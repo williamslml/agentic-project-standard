@@ -1,0 +1,21 @@
+name: Catálogo
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    name: Herramientas del catálogo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Comprobar que cada herramienta sigue publicada, activa y con su licencia
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tests/catalog.py

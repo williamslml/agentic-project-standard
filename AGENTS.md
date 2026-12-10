@@ -13,6 +13,7 @@ Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publi
 | Probar | `python tests/check.py` |
 | Revisar | `ruff check tests` |
 | Formatear | `ruff format tests` |
+| Catálogo | `python tests/catalog.py` |
 
 ### Dónde va cada cosa
 

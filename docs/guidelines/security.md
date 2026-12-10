@@ -16,7 +16,7 @@ Las reglas de seguridad de este repositorio.
 
 ## Dependencias
 
-- Cada herramienta del catálogo, con su licencia y lo que envía fuera comprobados en su repositorio oficial, y la fecha de la comprobación.
+- Cada herramienta del catálogo, con su licencia y lo que envía fuera comprobados en su repositorio oficial, y la fecha de la comprobación. La licencia y que siga activa se vuelven a comprobar cada semana en la CI (`tests/catalog.py`).
 - `tests/check.py` no usa dependencias.
 
 ## Datos
