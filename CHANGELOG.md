@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/williamslml/agentic-project-standard/compare/v0.2.0...v0.3.0) (2026-12-10)
+
+
+### Added
+
+* **plugin:** flujo de uso claro y herramientas que solo se actualizan ([#14](https://github.com/williamslml/agentic-project-standard/issues/14)) ([d0e311a](https://github.com/williamslml/agentic-project-standard/commit/d0e311ad56f30b9b296e6433c006efe37cafdac5))
+* **plugin:** plan y resumen en lenguaje llano y con buen formato ([#13](https://github.com/williamslml/agentic-project-standard/issues/13)) ([6e0b1c4](https://github.com/williamslml/agentic-project-standard/commit/6e0b1c49dca795894c8b0af239044e779b3167f4))
+
+
+### Fixed
+
+* **standard:** no crear ni cambiar archivos que se ejecutan ([#11](https://github.com/williamslml/agentic-project-standard/issues/11)) ([0d8216b](https://github.com/williamslml/agentic-project-standard/commit/0d8216b222e11a1f46b62d687f5fe3c16662d08a))
+
 ## [0.2.0](https://github.com/williamslml/agentic-project-standard/compare/v0.1.0...v0.2.0) (2026-12-10)
 
 
