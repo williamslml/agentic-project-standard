@@ -32,7 +32,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en {{NAMING_LANGUAGE}}; documentos y mensajes en {{CONTENT_LANGUAGE}}.
 - Ramas: `tipo/efecto-corto` en minúsculas y con guiones (`feat/exportar-pedidos`, `fix/total-negativo`).
 - Commits: Conventional Commits, `tipo(ámbito): efecto`. El tipo en inglés; el asunto dice qué notará alguien, sin punto final. Un cambio no trivial lleva cuerpo: qué pasaba, qué cambia, qué no cambia y cómo probarlo.
-- Sin firmas de asistentes de IA en commits ni en solicitudes de cambios.
+- Sin firmas de asistentes de IA en commits ni en solicitudes de cambios: si el asistente añade una (`Co-Authored-By` de un modelo, "Generated with…"), se quita antes de hacer el commit o de abrir la solicitud.
 - Solicitudes de cambios pequeñas, con su plantilla, la CI en verde y una revisión contra `docs/guidelines/` antes del merge.
 - Merge con squash; el mensaje sigue el formato de commit; la rama se borra después.
 - Versiones SemVer y tag `vX.Y.Z`. {{CHANGELOG_RULE}}
