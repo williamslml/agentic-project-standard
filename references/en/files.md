@@ -63,7 +63,7 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | The rows of those tables, taken from the project: main folders, domain terms, entities, design tokens and test types |
 | `{{DATA_MODEL}}` | The entities and relationships in `erDiagram` syntax |
 | `{{ENV_VARIABLES}}` | One `NOMBRE=` line per variable, with a comment on what it is for, without values |
-| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues, milestones or specifications; if there are none, `Por definir` |
+| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues being worked on now, each with its link (and its milestone or specification if they have one); if there are none, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | The users with the most commits (`@usuario`) and a contact for whoever maintains the project |
 
 When filling in: no `{{...}}` placeholder is left unreplaced; `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist; in `docs/guidelines/security.md`, the links to `.env.example` and to `rotate-secrets.md` if they do not exist; the Usage section can be named as its content requires (Operation, Commands…), always with one word; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.

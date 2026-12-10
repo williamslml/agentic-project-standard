@@ -61,7 +61,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | Las filas de esas tablas, sacadas del proyecto: carpetas principales, términos del dominio, entidades, tokens de diseño y tipos de prueba |
 | `{{DATA_MODEL}}` | Las entidades y relaciones en sintaxis `erDiagram` |
 | `{{ENV_VARIABLES}}` | Una línea `NOMBRE=` por variable, con un comentario de para qué sirve, sin valores |
-| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | La visión del README y los issues, milestones o especificaciones abiertos; si no hay, `Por definir` |
+| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | La visión del README y los issues abiertos que se trabajan ahora, cada uno con su enlace (y su milestone o especificación si la tienen); si no hay, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | Los usuarios con más commits (`@usuario`) y un contacto de quien mantiene el proyecto |
 
 Al rellenar: ninguna marca `{{...}}` queda sin sustituir; los comentarios `<!-- -->` se dejan; en el README se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú) y la frase de `.env.example` si no existe; en `docs/guidelines/security.md`, los enlaces a `.env.example` y a `rotate-secrets.md` si no existen; la sección Uso puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra; y va el logotipo en la cabecera si el proyecto lo tiene; `docs/architecture.md` se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
