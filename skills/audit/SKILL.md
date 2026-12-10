@@ -24,4 +24,6 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 | Git | Últimas 30 ramas y commits: formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
 | Comunidad | `LICENSE`; si es público o de equipo, `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` y `CODEOWNERS` en `.github/` |
 
-El informe: una línea con cuántos puntos se cumplen de cuántos; una tabla por área con **Cumple**, **No cumple** o **No aplica**, y en cada "No cumple" dónde y qué hacer; las tres correcciones con más impacto; y la oferta de ejecutar Actualizar para lo que se arregla solo.
+**Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.
+
+El informe: una línea con la puntuación (`Cumple 22 de 27 puntos: 81 %`); una tabla por área con **Cumple**, **No cumple** o **No aplica**, y en cada "No cumple" dónde y qué hacer; las tres correcciones con más impacto; la insignia con el resultado, lista para pegar en el README si la persona la quiere (`[![agentic-project-standard](https://img.shields.io/badge/agentic--project--standard-81%25-<color>?style=for-the-badge)](https://github.com/williamslml/agentic-project-standard)`, con `22c55e` desde el 90 %, `eab308` desde el 70 % y `ef4444` por debajo); y la oferta de ejecutar `/aps:update` para lo que se arregla solo.
