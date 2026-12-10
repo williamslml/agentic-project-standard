@@ -13,5 +13,5 @@ Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas s
 1. Quitar el bloque entre las marcas de `AGENTS.md` y la línea `@AGENTS.md` de `CLAUDE.md` si la añadió esta skill. Si quedan vacíos, proponer borrarlos.
 2. Proponer borrar los flujos, `dependabot.yml`, los archivos de release-please, `.spectral.yaml` y las skills copiadas.
 3. Los documentos con contenido del equipo **no se borran**; los que siguen idénticos a la plantilla, se propone borrarlos.
-4. Los plugins por persona y GitHub CLI no se tocan: se dice cómo quitarlos.
+4. Los plugins por persona, GitHub CLI, los ajustes y etiquetas de GitHub y lo añadido a `.gitignore` y `.editorconfig` no se tocan: se dice cómo revertirlos.
 5. Mostrar lo que se quita y lo que se queda con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a retirar el estándar de <proyecto> así:`), preguntar una vez, aplicar y resumir con el mismo formato.

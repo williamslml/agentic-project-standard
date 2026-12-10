@@ -20,7 +20,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - Código nuevo: en el `src/` de su paquete (`apps/<aplicación>/src/` o `packages/<paquete>/src/`). Lo que usan dos aplicaciones va a un paquete de `packages/`.
 - Pruebas: junto al código, `<modulo>.test.js` (como `packages/money/src/index.test.js`).
-- Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
+- Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.

@@ -69,7 +69,7 @@ Las claves que necesite un servidor MCP se leen de variables de entorno, nunca s
 ## Configuración y secretos
 
 - **Los secretos nunca entran en el repositorio,** ni "de prueba". Se leen de variables de entorno o del gestor de secretos de la plataforma.
-- **`.env.example`** en la raíz lista cada variable que necesita el proyecto, sin valores reales, con un comentario que dice para qué sirve. El README remite a él en Requisitos.
+- **`.env.example`** en la raíz lista cada variable que necesita el proyecto, sin valores reales, con un comentario que dice para qué sirve. El README remite a él en Instalación.
 - **`.env`** (con los valores de cada persona) va en `.gitignore` desde el primer commit.
 - **La configuración que no es secreta** y cambia por entorno vive en `config/`, un archivo por entorno (`development`, `staging`, `production`).
 
@@ -86,7 +86,7 @@ Todo proyecto tiene los mismos nombres de comando, para que cualquier persona o 
 | `format` | Formatea el código |
 | `build` | Genera lo que se despliega o se publica |
 
-Se declaran donde el lenguaje lo espera: `scripts` de `package.json`, un `Makefile` o un `justfile`, `[tool.*]` o `tasks` en Python. Solo los que apliquen; si uno no tiene sentido en el proyecto, no se crea.
+Se declaran donde el lenguaje lo espera: `scripts` de `package.json`, un `Makefile` o un `justfile`, `[tool.*]` o `tasks` en Python. Solo los que apliquen. La skill no los crea ni los cambia: usa los que existen y propone los que faltan.
 
 ## Formateador y linter
 
@@ -135,7 +135,7 @@ El README dice cómo levantarlo (`docker compose up`).
 | `docs/postmortems/` | Análisis de incidentes ([documents.md](documents.md#postmortems)) | En producción |
 | `docs/images/` | Imágenes que usan los documentos | Si hacen falta |
 
-Cada carpeta de `docs/` tiene un `README.md` con su índice y el formato de sus archivos; no hay archivos de plantilla sueltos.
+Cada carpeta de `docs/` con documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tiene un `README.md` con su índice y el formato de sus archivos; no hay archivos de plantilla sueltos.
 
 **Nombres de archivo.** Los documentos estándar tienen nombre fijo en inglés (`glossary.md`, `deploy.md`, `security.md`). Los que se crean libremente llevan su título en `kebab-case`, con número o fecha delante cuando corresponde: `0003-usar-postgres.md`, `2026-12-09-caida-de-pagos.md`.
 

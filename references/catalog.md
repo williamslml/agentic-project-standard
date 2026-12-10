@@ -59,7 +59,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 ## OpenAPI y oasdiff
 
-[OpenAPI](https://spec.openapis.org/oas/latest.html) es el formato del contrato de la API, en `docs/api/openapi.json` ([documents.md](documents.md#openapi)). [oasdiff](https://github.com/oasdiff/oasdiff) · Apache-2.0.0 compara dos versiones del contrato y dice qué cambios son incompatibles.
+[oasdiff](https://github.com/oasdiff/oasdiff) · Apache-2.0. Compara dos versiones del contrato y dice qué cambios son incompatibles. [OpenAPI](https://spec.openapis.org/oas/latest.html) es el formato del contrato de la API, en `docs/api/openapi.json` ([documents.md](documents.md#openapi)).
 
 - **Instalación local:** macOS y Linux `brew install oasdiff`; Windows, el binario de su última publicación; con Go, `go install github.com/oasdiff/oasdiff@latest`.
 - **Uso:** `oasdiff breaking <contrato-anterior> docs/api/openapi.json --fail-on ERR`. En la CI se descarga su último binario con `gh release download`.

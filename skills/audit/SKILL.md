@@ -21,7 +21,7 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 | Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md` |
 | Documentos | README con la estructura de [documents.md](../../references/documents.md#readme): cabecera, Instalación, una o dos secciones sobre el proyecto y Desarrollo con la licencia; bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses; arquitectura que no coincide con los módulos |
 | Aprendizaje | Lecciones con 3 o más apariciones sin convertir en regla; reglas adoptadas sin su lección |
-| Git | Últimas 30 ramas y commits: formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
+| Git | Últimas 30 ramas y commits (más que al detectar, para ver la tendencia): formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
 | Comunidad | `LICENSE`; si es público o de equipo, `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` y `CODEOWNERS` en `.github/` |
 
 **Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.

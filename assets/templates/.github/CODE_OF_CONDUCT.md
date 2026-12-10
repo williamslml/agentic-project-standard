@@ -1,6 +1,6 @@
 # Código de conducta
 
-Este proyecto adopta el [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) en su versión 2.1: queremos una comunidad abierta y respetuosa, sin acoso ni discriminación de ningún tipo.
+Este proyecto adopta el [Contributor Covenant](https://www.contributor-covenant.org/) en su última versión: queremos una comunidad abierta y respetuosa, sin acoso ni discriminación de ningún tipo.
 
 ## Cómo reportar un problema
 

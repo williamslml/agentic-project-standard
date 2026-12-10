@@ -17,7 +17,7 @@ Cuando hay cambios fusionados que deben llegar a quien usa el proyecto.
 
 ## Pasos
 
-<!-- En GitHub, revisar y fusionar la solicitud de publicación de release-please; fuera de GitHub, actualizar el CHANGELOG, crear el tag y publicar. Cada paso con el comando exacto. -->
+<!-- Mover lo de Unreleased a la nueva versión en el CHANGELOG, crear el tag anotado (git tag -a vX.Y.Z), subirlo y publicar las notas de esa versión. Cada paso con el comando exacto. -->
 1.
 
 ## Cómo comprobar que salió bien

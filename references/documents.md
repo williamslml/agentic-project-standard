@@ -53,7 +53,7 @@ Una lección registra algo no obvio que costó tiempo y puede repetirse: un erro
 
 Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí dónde queda lo que se escribe:
 
-- **Con agent-skills:** una carpeta por funcionalidad en `docs/specs/<funcionalidad>/`, con `spec.md` (qué debe hacer) y `plan.md` (tareas pequeñas, en orden, con casillas `- [ ]`, cada una del tamaño de una solicitud de cambios). El `README.md` de `docs/specs/` es el índice.
+- **Con agent-skills:** una carpeta por funcionalidad en `docs/specs/<funcionalidad>/`, con `spec.md` (qué debe hacer) y `plan.md` (tareas pequeñas y comprobables, en orden, con casillas `- [ ]`; la funcionalidad completa va en una sola solicitud de cambios). El `README.md` de `docs/specs/` es el índice.
 - **Con OpenSpec:** `openspec/`, con su propia estructura. No se mueve.
 - **Cada tarea grande enlaza a su issue,** y cada issue a su solicitud de cambios, para seguir el hilo desde el roadmap hasta el código.
 - **Una especificación terminada no se borra:** queda con estado `Done`. Si una decisión importa más allá de esa funcionalidad, va además a un ADR.
@@ -141,13 +141,13 @@ Solo en proyectos con API. `docs/api/openapi.json` es el contrato: qué rutas ha
 | Express | tsoa (`tsoa spec`) o zod-to-openapi |
 | Go | swag (`swag init`), que produce Swagger 2.0 en lugar de OpenAPI 3 |
 
-- **Se mantiene solo.** En GitHub, el flujo `.github/workflows/openapi.yml` lo regenera en cada solicitud de cambios y sube el resultado a esa misma rama; además, [Spectral](catalog.md#spectral) revisa que esté completo y oasdiff detecta cambios incompatibles. Fuera de GitHub, el asistente lo regenera en el mismo cambio que modifica la API.
+- **Se mantiene solo.** En GitHub, el flujo `.github/workflows/openapi.yml` lo regenera en cada solicitud de cambios y falla si no coincide con el subido, con el comando para actualizarlo; además, [Spectral](catalog.md#spectral) revisa que esté completo y oasdiff detecta cambios incompatibles. Fuera de GitHub, el asistente lo regenera en el mismo cambio que modifica la API.
 - **Cada ruta lleva** un resumen, sus parámetros, el cuerpo de la petición, las respuestas posibles con su código y un ejemplo.
 - **Un cambio es incompatible** si quita o renombra una ruta o un campo, vuelve obligatorio algo opcional o cambia un tipo. Se comprueba con [oasdiff](catalog.md#openapi-y-oasdiff) (`oasdiff breaking`) y, si lo es, exige versión mayor y un aviso `BREAKING CHANGE` en el commit ([git.md](git.md#commits)).
 
 ## CONTRIBUTING
 
-En `.github/CONTRIBUTING.md`, solo en repositorios públicos: cómo preparar el entorno, cómo ejecutar las pruebas y el enlace a [git.md](git.md) para ramas, commits y solicitudes de cambios.
+En `.github/CONTRIBUTING.md`, solo en repositorios públicos: cómo preparar el entorno, cómo ejecutar las pruebas y un resumen de las convenciones de ramas, commits y solicitudes de cambios.
 
 ## LICENSE
 

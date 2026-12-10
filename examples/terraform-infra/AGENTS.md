@@ -20,7 +20,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - Código nuevo: un entorno nuevo en `envs/<entorno>/`; lo reutilizable, como módulo en `modules/<recurso>/`.
 - Pruebas: Por definir (el proyecto no tiene pruebas; `terraform test` las buscaría en `tests/` de cada módulo).
-- Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
+- Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.

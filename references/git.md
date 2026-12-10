@@ -75,7 +75,7 @@ Bajo, medio o alto, y por qué. Qué vigilar después del merge.
 
 ## Merge
 
-- **Squash** cuando la solicitud es una sola unidad lógica, que es lo normal. **Merge commit** solo si sus commits son pasos con valor propio que conviene conservar.
+- **Siempre squash:** cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
 - **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
 - **La rama se borra** después del merge.
@@ -84,7 +84,7 @@ Bajo, medio o alto, y por qué. Qué vigilar después del merge.
 ## Versiones y publicaciones
 
 - **[SemVer](https://semver.org/lang/es/):** `MAJOR` si algo deja de ser compatible, `MINOR` si se añade algo compatible, `PATCH` si solo se corrige.
-- **En GitHub, [release-please](catalog.md#release-please) hace la publicación:** al fusionar su solicitud de cambios crea el tag `vX.Y.Z`, la publicación con ese título y sus notas desde el CHANGELOG. La versión sale de los commits: `fix` sube `PATCH`, `feat` sube `MINOR` y `!` sube `MAJOR`. GitHub no ejecuta la CI en las solicitudes que abre el token de Actions, así que la de release-please queda sin comprobaciones: quien mantiene el proyecto la cierra y la reabre (`gh pr close <número>` y `gh pr reopen <número>`), lo que lanza la CI con su cuenta, y la pone al día con `main` si hace falta. Nunca se fusiona saltándose la protección de la rama.
+- **En GitHub, [release-please](catalog.md#release-please) hace la publicación:** al fusionar su solicitud de cambios crea el tag `vX.Y.Z`, la publicación con ese título y sus notas desde el CHANGELOG. La versión sale de los commits: `fix` sube `PATCH`, `feat` sube `MINOR` y `!` sube `MAJOR`. GitHub no ejecuta la CI en las solicitudes que abre el token de Actions, así que la de release-please queda sin comprobaciones: quien mantiene el proyecto la cierra y la reabre (`gh pr close <número>` y `gh pr reopen <número>`), lo que lanza la CI con su cuenta, y la pone al día con la rama principal si hace falta. Nunca se fusiona saltándose la protección de la rama.
 - **Fuera de GitHub:** tag anotado `vX.Y.Z` (`git tag -a`) y notas copiadas de la sección de esa versión del CHANGELOG.
 - **Antes de `1.0.0`**, cualquier versión puede romper la compatibilidad y se dice en las notas.
 - **Se publica cuando hay algo que entregar,** no en cada fusión. La solicitud de versión de release-please se deja abierta acumulando cambios y se fusiona cuando el conjunto aporta algo a quien usa el proyecto: una funcionalidad terminada, un arreglo que alguien espera o el fin de una etapa. Nunca a mitad de un trabajo.

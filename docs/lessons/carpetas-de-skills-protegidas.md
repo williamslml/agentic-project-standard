@@ -2,7 +2,7 @@
 
 | Status | Date | Occurrences |
 |---|---|---|
-| Active | 2026-12-09 | 4 |
+| Active | 2026-12-09 | 3 |
 
 ## Cuándo aplica
 

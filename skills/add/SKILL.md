@@ -13,4 +13,4 @@ Antes de nada, lee [reglas y detección](../../references/rules.md) y [archivos]
 
 El documento pedido es el texto que sigue al comando (`/aps:add deploy`, `$aps:add guía de diseño`). Si no se indica, se listan los documentos del [mapa](../../references/structure.md#documentos-en-docs) que el proyecto aún no tiene y se pregunta cuál.
 
-Se crea desde su plantilla, se rellena con lo que hay en el proyecto, se añade al índice de su carpeta y, si es una guía, se menciona en `AGENTS.md`. Solo documentos del mapa; si el pedido no encaja en ninguno, se dice dónde iría o por qué no está previsto.
+Se crea desde su plantilla, se rellena con lo que hay en el proyecto y se añade al índice de su carpeta, si la carpeta tiene uno. Solo documentos del mapa; si el pedido no encaja en ninguno, se dice dónde iría o por qué no está previsto.

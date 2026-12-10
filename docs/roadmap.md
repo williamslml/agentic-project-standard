@@ -13,7 +13,7 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 
 ## Next
 
-- El estándar en inglés, con la skill generando los documentos en el idioma de cada equipo.
+- El estándar (`references/`) en inglés, para equipos que no leen español. Los documentos de cada proyecto ya se escriben en su idioma.
 
 ## Later
 
