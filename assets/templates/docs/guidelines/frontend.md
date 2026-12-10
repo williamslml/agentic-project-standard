@@ -12,14 +12,14 @@ Por definir.
 <!-- Cómo se gestiona el estado local y el compartido, y cómo se piden los datos al servidor. -->
 Por definir.
 
-## Estados
+## Pantallas
 
 - Toda pantalla que pide datos tiene estado de carga, de error y vacío.
 
 ## Rendimiento
 
 <!-- Presupuesto de tamaño, carga diferida de rutas e imágenes. -->
--
+Por definir.
 
 ## Compatibilidad
 

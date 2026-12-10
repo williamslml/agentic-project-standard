@@ -19,7 +19,7 @@ Por definir.
 
 ## Dependencias
 
-- Dependabot propone las actualizaciones; las de seguridad se fusionan primero.
+- Las actualizaciones de dependencias se revisan con regularidad (en GitHub las propone Dependabot); las de seguridad se aplican primero.
 - Una dependencia nueva se justifica en la solicitud de cambios.
 
 ## Datos

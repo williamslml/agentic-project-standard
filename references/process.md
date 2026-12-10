@@ -59,7 +59,7 @@ Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u o
 | GitHub | Alternativa |
 |---|---|
 | `ci.yml` ejecuta las pruebas con cobertura | El mismo comando en la CI del servidor (`.gitlab-ci.yml`, `bitbucket-pipelines.yml`) |
-| `openapi.yml` regenera el contrato y lo sube | El asistente lo regenera en el mismo cambio que modifica la API; Spectral y oasdiff se ejecutan en la CI del servidor con los mismos comandos |
+| `openapi.yml` regenera el contrato y falla si no coincide con el subido | El asistente lo regenera en el mismo cambio que modifica la API; Spectral y oasdiff se ejecutan en la CI del servidor con los mismos comandos |
 | `architecture.yml` revisa desvíos de arquitectura | El mismo comando de Archify en la CI del servidor |
 | release-please escribe el CHANGELOG y publica | CHANGELOG a mano con Keep a Changelog, tag anotado `vX.Y.Z` y notas copiadas del CHANGELOG |
 | Dependabot actualiza dependencias | Renovate, si el servidor lo admite, o revisión manual una vez al mes |

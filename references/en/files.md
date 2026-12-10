@@ -37,22 +37,23 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{STANDARD_VERSION}}` | The contents of `VERSION`, at the plugin root |
 | `{{ACTION:<dueño/repositorio>}}` | The action pinned to the commit of its latest release, with the tag in a comment (`actions/checkout@<commit> # <etiqueta>`): `gh api repos/<dueño/repositorio>/releases/latest` and `gh api repos/<dueño/repositorio>/git/ref/tags/<etiqueta>` |
 | `{{PROFILE}}`, `{{PROFILE_RULE}}` | The profile, and its Start and Dependencies columns in two sentences |
-| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | The project's standard commands. A row of the command table without a command is removed. Installation uses the lock file (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) only if it is in the repository; otherwise, the normal command (`npm install`, `pnpm install`, `uv sync`), and the summary proposes generating and committing it. In the CI, the lint step is only included if the linter has its configuration in the repository (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); otherwise, it is removed and the summary proposes it |
+| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | The project's standard commands. A row of the command table without a command is removed. Installation uses the lock file (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) only if it is in the repository; otherwise, the normal command (`npm install`, `pnpm install`, `uv sync`), and the summary proposes generating and committing it. In the CI, the lint step is only included if the linter has its configuration in the repository (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); otherwise, it is removed and the summary proposes it. A CI step without a command is removed entirely, with its name. Outside the table, a missing command is written `Por definir` and a code block without commands is removed |
 | `{{COVERAGE_COMMAND}}` | The language's test-with-coverage command ([structure.md](structure.md#tests)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Where they already are. If the code is organized by feature in another folder (`src/orders/`), new code follows that pattern; `src/features/` only in an empty project |
 | `{{NAMING_LANGUAGE}}`, `{{CONTENT_LANGUAGE}}` | The language of the code names and that of the documents and commits |
 | `{{SPECS_LOCATION}}` | `docs/specs/<funcionalidad>/` or `openspec/`, depending on what the project uses |
 | `{{API_LOCATION}}` | With API: " Contract: `docs/api/openapi.json`, generated with `<comando>` in the same change that modifies the API." Without API: empty |
 | `{{CHANGELOG_RULE}}` | On GitHub: "The CHANGELOG is written by release-please from the commits." Outside: "Entry in `CHANGELOG.md` in the same change." |
-| `{{TOOLS}}` | One line per installed tool, with its version and the command a teammate uses to install it |
-| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | The main branch and the manifest version (if there is none, `0.1.0`) |
-| `{{RELEASE_TYPE}}` | `node`, `python`, `go`, `rust`, `java`, `maven`, `php`, `ruby` or `simple` |
-| `{{DEPENDABOT_ECOSYSTEM}}` | `npm`, `pip`, `uv`, `gomod`, `cargo`, `maven`, `gradle`, `nuget`, `composer` or `bundler` |
-| `{{OPENAPI_COMMAND}}` | The commands that install dependencies and write `docs/api/openapi.json` ([documents.md](documents.md#openapi)). If it does not exist, the script is proposed in the summary |
-| `{{ARCHIFY_LANGUAGE}}` | `ts`, `py`, `java`, `go`, `rust`, `c` or `cpp` |
-| `{{CI_SETUP}}` | The language's `actions/setup-*` steps, pinned as `{{ACTION:...}}`; empty if they are not needed |
+| `{{TOOLS}}` | One list item (`- `) per installed tool, with its version and the command a teammate uses to install it; if there are none, `Ninguna.` |
+| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | The main branch and the last published version; if the project never published, `0.0.0`, so the first one is `0.1.0` |
+| `{{RELEASE_TYPE}}` | `node`, `python`, `go`, `rust`, `java`, `maven`, `php`, `ruby` or `simple` (for anything else, such as C# or a project without a manifest) |
+| `{{DEPENDABOT_ECOSYSTEM}}` | `npm`, `pip`, `uv`, `gomod`, `cargo`, `maven`, `gradle`, `nuget`, `composer` or `bundler`, `terraform` or `docker`; if the project has none, that entry is removed and only the `github-actions` one remains |
+| `{{OPENAPI_COMMAND}}` | The commands that install dependencies and write `docs/api/openapi.json` ([documents.md](documents.md#openapi)), one per line with the indentation of the `run: |` block. If it does not exist, the script is proposed in the summary |
+| `{{SPECTRAL_VERSION}}`, `{{OASDIFF_TAG}}` | The latest published version of Spectral (`npm view @stoplight/spectral-cli version`) and the latest oasdiff tag (`gh release view --repo oasdiff/oasdiff --json tagName`), checked when installing and when updating |
+| `{{ARCHIFY_LANGUAGE}}` | `ts` (also for JavaScript), `py`, `java`, `go`, `rust`, `c` or `cpp` |
+| `{{CI_SETUP}}` | The language's `actions/setup-*` steps, complete (`- name:`, `uses:` and `with:`), pinned as `{{ACTION:...}}` and with the indentation of the other steps (six spaces); if they are not needed, the placeholder and its blank line are removed |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | The name and a sentence on what it is and what it is for, without sales adjectives |
-| `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`, plus the standard's badge with its version: `[![agentic-project-standard](https://img.shields.io/badge/agentic--project--standard-<versión>-2563eb?style=for-the-badge)](https://github.com/williamslml/agentic-project-standard)` |
+| `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`, plus the standard's badge with its version. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">`, and the standard's one `<a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-<versión>-2563eb?style=for-the-badge" alt="agentic-project-standard <versión>"></a>` |
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |
 | `{{SETUP_COMMANDS}}` | All the commands, in order, to get it working from scratch: clone, install, configure and run |
 | `{{USAGE_EXAMPLE}}` | A real usage example in one or two sentences, and what happens next |
@@ -61,12 +62,14 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{TEST_COMMANDS}}` | The test commands, one per line, each with its comment (`npm test  # servidor`) |
 | `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`), or `por definir` |
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | The rows of those tables, taken from the project: main folders, domain terms, entities, design tokens and test types |
-| `{{DATA_MODEL}}` | The entities and relationships in `erDiagram` syntax |
-| `{{ENV_VARIABLES}}` | One `NOMBRE=` line per variable, with a comment on what it is for, without values |
-| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues, milestones or specifications; if there are none, `Por definir` |
-| `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | The users with the most commits (`@usuario`) and a contact for whoever maintains the project |
+| `{{RUNBOOKS}}` | One row per runbook created: `\| [deploy](deploy.md) \| When to use it \| Nunca \|` |
+| `{{ARCHITECTURE_DIAGRAM}}`, `{{MODULES}}` | The Mermaid module diagram (from Archify, or by hand from the imports) and one row per module with its responsibility |
+| `{{DATA_MODEL}}` | The entities and relationships in `erDiagram` syntax; without entities, the whole Mermaid block is removed and `Por definir.` remains |
+| `{{ENV_VARIABLES}}` | For each variable, a comment line saying what it is for and below it `NAME=`, without a value |
+| `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues being worked on now, each with its link (and its milestone or specification if they have one); if there are none, `Por definir` |
+| `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | The people with write permission on GitHub (`gh api repos/<dueño>/<repo>/collaborators --jq '.[]\|select(.permissions.push)\|.login'`, as `@user`), and a contact for whoever maintains the project; without a contact, the private report in the Security tab |
 
-When filling in: no `{{...}}` placeholder is left unreplaced; `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist; in `docs/guidelines/security.md`, the links to `.env.example` and to `rotate-secrets.md` if they do not exist; the Usage section can be named as its content requires (Operation, Commands…), always with one word; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
+When filling in: no `{{...}}` placeholder is left unreplaced; a table-rows placeholder without data becomes a `Por definir` row with as many cells as columns; `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist; in any document, a link to a file that is not created becomes its name without a link (such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`); the Usage section can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
 
 ## Existing README
 

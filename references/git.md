@@ -76,6 +76,7 @@ Bajo, medio o alto, y por qué. Qué vigilar después del merge.
 
 ## Merge
 
+- **Solo con la aprobación de la persona.** El asistente hace los cambios en local y los muestra; el commit, el push, la solicitud de cambios y el merge los hace cuando la persona lo pide para ese cambio. Pedir un cambio no autoriza a subirlo, y cada aprobación vale para una sola acción.
 - **Siempre squash:** cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
 - **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
@@ -116,6 +117,7 @@ Lo que este documento pide, aplicado en la configuración para que se cumpla sol
 - **Rama principal protegida:** solicitud de cambios obligatoria y la CI en verde antes de fusionar.
 - **Protección contra la subida de secretos** (*push protection*), gratuita en repositorios públicos.
 - **Las acciones pueden crear solicitudes de cambios,** para que release-please funcione.
+- **Reporte privado de vulnerabilidades activado,** para que funcione el botón que cita `SECURITY.md`.
 
 ## Seguridad
 

@@ -2,7 +2,7 @@
 
 | Status | Verified |
 |---|---|
-| Active | AAAA-MM-DD |
+| Needs review | Nunca |
 
 <!-- Status: Active o "Needs review" si el sistema cambió y nadie lo ha comprobado. Verified: la última vez que se siguió entero. -->
 
@@ -13,12 +13,12 @@ Cuando una clave o un token caduca, se filtró o lo tenía alguien que ya no est
 ## Requisitos previos
 
 <!-- Accesos, herramientas y versiones necesarios. -->
--
+Por definir.
 
 ## Pasos
 
 <!-- Crear el secreto nuevo, guardarlo en el gestor de secretos, desplegar, comprobar y solo entonces revocar el anterior. Cada paso con el comando exacto. -->
-1.
+Por definir.
 
 ## Cómo comprobar que salió bien
 

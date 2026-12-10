@@ -18,12 +18,12 @@ Por definir.
 ## Interacción
 
 <!-- Formularios y validación, confirmación de acciones destructivas, notificaciones, navegación. -->
--
+Por definir.
 
 ## Textos
 
 <!-- Voz y tono, tú o usted, y cómo se escribe un mensaje de error: qué pasó y cómo seguir, sin jerga. -->
--
+Por definir.
 
 ## Accesibilidad
 

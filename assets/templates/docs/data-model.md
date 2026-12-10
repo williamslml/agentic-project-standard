@@ -16,4 +16,4 @@ erDiagram
 ## Reglas
 
 <!-- Restricciones que no se ven en el diagrama: campos únicos, borrados lógicos, datos personales y cómo se protegen. -->
--
+Por definir.

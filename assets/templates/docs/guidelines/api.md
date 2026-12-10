@@ -4,7 +4,7 @@ Las reglas de la API de este proyecto. El contrato está en `docs/api/openapi.js
 
 ## Rutas
 
-<!-- Formato de los nombres: plural, minúsculas, con guiones (/orders, /order-items). Anidamiento máximo. -->
+<!-- Formato de los nombres: plural, minúsculas, con guiones (/orders, /order-items). Anidamiento máximo: dos niveles (/orders/{id}/items). -->
 Por definir.
 
 ## Errores

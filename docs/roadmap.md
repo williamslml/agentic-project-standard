@@ -1,6 +1,6 @@
 # Roadmap
 
-Hacia dónde va el proyecto, por orden de prioridad y sin fechas. Lo terminado sale de aquí y aparece en el CHANGELOG.
+Hacia dónde va el proyecto, por orden de prioridad y sin fechas. Cada elemento sale de un issue y lo enlaza. Lo terminado sale de aquí y aparece en el CHANGELOG.
 
 ## Visión
 

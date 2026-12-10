@@ -2,7 +2,7 @@
 
 | Status | Verified |
 |---|---|
-| Active | AAAA-MM-DD |
+| Needs review | Nunca |
 
 <!-- Status: Active o "Needs review" si el sistema cambió y nadie lo ha comprobado. Verified: la última vez que se siguió entero. -->
 
@@ -13,12 +13,12 @@ Cuando hay cambios fusionados que deben llegar a quien usa el proyecto.
 ## Requisitos previos
 
 <!-- Accesos, herramientas y versiones necesarios. -->
--
+Por definir.
 
 ## Pasos
 
 <!-- Mover lo de Unreleased a la nueva versión en el CHANGELOG, crear el tag anotado (git tag -a vX.Y.Z), subirlo y publicar las notas de esa versión. Cada paso con el comando exacto. -->
-1.
+Por definir.
 
 ## Cómo comprobar que salió bien
 

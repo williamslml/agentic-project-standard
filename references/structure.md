@@ -181,7 +181,7 @@ Cada carpeta de `docs/` con documentos que se van sumando (`adr/`, `lessons/`, `
 | Java y Kotlin | `./gradlew test jacocoTestReport` o `mvn verify` con JaCoCo |
 | C# | `dotnet test --collect:"XPlat Code Coverage"` |
 | PHP | `vendor/bin/phpunit --coverage-text` |
-| Ruby | `bundle exec rspec` con SimpleCov |
+| Ruby | `COVERAGE=true bundle exec rspec`, con SimpleCov activado por esa variable |
 
 ## Perfiles
 

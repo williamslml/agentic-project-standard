@@ -13,6 +13,18 @@ jobs:
       - name: Descargar el código
         uses: {{ACTION:actions/checkout}}
 
+      - name: Preparar Node.js
+        uses: {{ACTION:actions/setup-node}}
+        with:
+          node-version: lts/*
+
+      - name: Comprobar que Archify está en el proyecto
+        run: |
+          test -f .agents/skills/archify/bin/archify.mjs || {
+            echo "Falta Archify en .agents/skills/archify/: ejecuta /aps:update (en Codex, \$aps:update)."
+            exit 1
+          }
+
       - name: Revisar que el código respete la arquitectura
         env:
           ARCHIFY_UPDATE_CHECK_DISABLED: "1"

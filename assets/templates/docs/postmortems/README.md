@@ -14,7 +14,7 @@ Un análisis por incidente en producción, sin buscar culpables. Archivo `AAAA-M
 
 | Severity | Duration | Status |
 |---|---|---|
-| Alta | 0 h 00 min | Open |
+| High | 0 h 00 min | Open |
 
 ## Resumen
 Qué pasó y a quién afectó, en dos o tres frases.
@@ -31,4 +31,4 @@ La causa de fondo, no solo el síntoma.
 |---|---|---|
 ```
 
-`Severity`: `Alta`, `Media` o `Baja`. `Status`: `Open` mientras queden acciones pendientes. Lo que se aprende va también a `docs/lessons/`.
+`Severity`: `High`, `Medium` o `Low`. `Status`: `Open` mientras queden acciones pendientes. Lo que se aprende va también a `docs/lessons/`.

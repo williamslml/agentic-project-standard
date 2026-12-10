@@ -19,10 +19,13 @@ jobs:
 {{CI_SETUP}}
 
       - name: Instalar dependencias
-        run: {{INSTALL_COMMAND}}
+        run: |
+          {{INSTALL_COMMAND}}
 
       - name: Revisar el código
-        run: {{LINT_COMMAND}}
+        run: |
+          {{LINT_COMMAND}}
 
       - name: Ejecutar las pruebas con cobertura
-        run: {{COVERAGE_COMMAND}}
+        run: |
+          {{COVERAGE_COMMAND}}

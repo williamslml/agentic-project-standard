@@ -1,6 +1,6 @@
 name: Reportar un problema
 description: Algo no funciona como debería.
-title: "[Bug]: "
+title: "[Error]: "
 labels: ["bug"]
 body:
   - type: textarea

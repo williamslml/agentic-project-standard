@@ -2,7 +2,7 @@
 
 | Status | Verified |
 |---|---|
-| Active | AAAA-MM-DD |
+| Needs review | Nunca |
 
 <!-- Status: Active o "Needs review" si el sistema cambió y nadie lo ha comprobado. Verified: la última vez que se siguió entero. -->
 
@@ -13,12 +13,12 @@ Para llevar una versión a un entorno (pruebas o producción).
 ## Requisitos previos
 
 <!-- Accesos, herramientas y versiones necesarios. -->
--
+Por definir.
 
 ## Pasos
 
 <!-- Construir, publicar la imagen o el paquete, aplicar migraciones y activar la versión nueva, en ese orden. Cada paso con el comando exacto. -->
-1.
+Por definir.
 
 ## Cómo comprobar que salió bien
 
@@ -27,7 +27,7 @@ Para llevar una versión a un entorno (pruebas o producción).
 ## Volver atrás
 
 <!-- Cómo se vuelve a la última versión buena y qué se hace con las migraciones ya aplicadas. Si la vuelta atrás no es posible (por ejemplo, una migración que borró datos), se restaura con restore-backup.md. -->
-1.
+Por definir.
 
 ## Si algo falla
 
