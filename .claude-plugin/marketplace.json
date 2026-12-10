@@ -1,0 +1,15 @@
+{
+  "name": "agentic-project-standard",
+  "description": "Estándar de organización de proyectos para trabajar con asistentes de IA",
+  "owner": {
+    "name": "williamslml"
+  },
+  "plugins": [
+    {
+      "name": "aps",
+      "version": "0.1.0",
+      "source": "./",
+      "description": "Aplica, actualiza, retira y audita el estándar de organización de un proyecto"
+    }
+  ]
+}

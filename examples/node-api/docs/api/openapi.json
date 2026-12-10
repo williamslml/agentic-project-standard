@@ -1,0 +1,39 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "tienda-api",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/orders": {
+      "get": {
+        "summary": "Lista los pedidos",
+        "responses": {
+          "200": {
+            "description": "Lista los pedidos",
+            "content": {
+              "application/json": {
+                "example": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "Lista los usuarios",
+        "responses": {
+          "200": {
+            "description": "Lista los usuarios",
+            "content": {
+              "application/json": {
+                "example": []
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
