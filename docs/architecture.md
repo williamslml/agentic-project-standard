@@ -18,7 +18,7 @@ flowchart LR
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |
-| `examples/` | Un proyecto con el estándar aplicado, que muestra el resultado |
+| `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init`, que muestra el resultado |
 
 ## Reglas de dependencia
 

@@ -1,0 +1,13 @@
+{
+  "name": "@plataforma/api",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@plataforma/money": "workspace:*",
+    "fastify": "^5.0.0"
+  }
+}

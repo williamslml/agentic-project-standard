@@ -1,0 +1,16 @@
+[project]
+name = "slugkit"
+version = "0.1.0"
+description = "Convierte textos en slugs para URL"
+requires-python = ">=3.11"
+license = "MIT"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 100

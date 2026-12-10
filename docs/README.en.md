@@ -50,7 +50,7 @@ In your project folder, run:
 | Audit | `/aps:audit` | `$aps:audit` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
-They only run when you type the command. Before writing anything it shows what it will create and install, and asks once. It never overwrites files, never touches or runs the project's code and never commits. It starts with only what the project needs; **Update** adds the rest as it grows (an API, a database, a deployment, going to production). See the result in the [example project](../examples/node-api).
+They only run when you type the command. Before writing anything it shows what it will create and install, and asks once. It never overwrites files, never touches or runs the project's code and never commits. It starts with only what the project needs; **Update** adds the rest as it grows (an API, a database, a deployment, going to production). See the result in the [examples](../examples), one per profile.
 
 ## Standard
 
@@ -69,7 +69,7 @@ They only run when you type the command. Before writing anything it shows what i
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
 | `references/` | The standard and the rules the commands share |
 | `assets/templates/` | The templates copied into each project |
-| `examples/` | A project with the standard applied |
+| `examples/` | One project per profile with the standard applied by `/aps:init` |
 | `docs/` | Decisions, runbooks and architecture of this repository |
 | `tests/` | The repository checks |
 

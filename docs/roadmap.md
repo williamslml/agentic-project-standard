@@ -9,16 +9,15 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 ## Now
 
 - Probar los comandos en sesiones interactivas, donde el asistente pide permiso para escribir en `.claude/` y `.agents/` ([lección](lessons/carpetas-de-skills-protegidas.md)).
-- Probar `$aps:init` con el plugin instalado en Codex.
-- Ejecutar los flujos de las plantillas (pruebas, OpenAPI, arquitectura y publicación) en un repositorio de prueba.
+- Ejecutar el flujo de arquitectura (Archify) en un repositorio de prueba; la CI, OpenAPI y la publicación ya se probaron.
 
 ## Next
 
-- Un ejemplo generado por la skill para cada perfil.
+- El estándar en inglés, con la skill generando los documentos en el idioma de cada equipo.
 
 ## Later
 
-- El estándar en inglés, con la skill generando los documentos en el idioma de cada equipo.
+- Por definir.
 
 ## Descartado
 

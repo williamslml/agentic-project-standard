@@ -22,7 +22,7 @@ jobs:
           node-version: 22
 
       - name: Regenerar el contrato desde el código
-        run: npm ci && npm run openapi
+        run: npm install && npm run openapi
 
       - name: Revisar que el contrato esté completo
         env:
@@ -52,6 +52,6 @@ jobs:
         if: github.event.pull_request.head.repo.full_name != github.repository
         run: |
           git diff --exit-code -- docs/api/openapi.json || {
-            echo "El contrato no coincide con el código: ejecuta npm ci && npm run openapi y sube docs/api/openapi.json."
+            echo "El contrato no coincide con el código: ejecuta npm install && npm run openapi y sube docs/api/openapi.json."
             exit 1
           }

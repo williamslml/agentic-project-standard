@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Compilados y cachés
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno
+.env
+.env*.local
+
+# Registros
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Asistentes: ajustes personales
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
