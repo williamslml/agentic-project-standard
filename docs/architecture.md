@@ -16,6 +16,7 @@ flowchart LR
 |---|---|
 | `skills/` | Un comando por acción, cada uno corto y solo ejecutable con `/aps:<comando>` o `$aps:<comando>` |
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
+| `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |

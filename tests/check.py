@@ -143,12 +143,40 @@ def check_text():
                 problem(path, f"línea {number}: espacios al final")
 
 
+def shape(path):
+    """Los títulos y las filas de tabla de un documento, para comparar una traducción con su original."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    headings = [line.split(" ", 1)[0] for line in lines if re.match(r"^#{1,6} ", line)]
+    rows = sum(1 for line in lines if line.startswith("|"))
+    return headings, rows
+
+
+def check_translations():
+    english = ROOT / "references" / "en"
+    for original in sorted((ROOT / "references").glob("*.md")):
+        translation = english / original.name
+        if not translation.exists():
+            problem(original, f"falta su traducción en references/en/{original.name}")
+            continue
+        (headings, rows), (en_headings, en_rows) = shape(original), shape(translation)
+        if headings != en_headings or rows != en_rows:
+            problem(
+                translation,
+                f"no coincide con {original.name}: {len(en_headings)} títulos y {en_rows} filas de tabla "
+                f"frente a {len(headings)} y {rows}; actualiza la traducción",
+            )
+    for translation in sorted(english.glob("*.md")):
+        if not (ROOT / "references" / translation.name).exists():
+            problem(translation, "no tiene original en references/")
+
+
 def main():
     check_links()
     check_skills()
     check_plugin()
     check_root()
     check_text()
+    check_translations()
     for line in problems:
         print(line)
     print(f"{len(problems)} problemas" if problems else "Todo correcto.")

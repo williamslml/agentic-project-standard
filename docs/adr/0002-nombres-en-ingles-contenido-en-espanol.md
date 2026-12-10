@@ -21,3 +21,4 @@ Carpetas, archivos, claves, comandos y nombres de apartados estándar, en inglé
 
 - Las plantillas mezclan los dos idiomas a propósito, y la skill traduce el contenido si el equipo escribe en otro idioma.
 - La descripción del repositorio y sus temas van en inglés para que se encuentre en las búsquedas.
+- El estándar se publica también en inglés, en `references/en/`, para quien no lee español. Manda el original en español: los comandos lo leen a él, y `tests/check.py` avisa si la traducción se desfasa.
