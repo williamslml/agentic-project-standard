@@ -1,0 +1,28 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Terraform
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.tfvars
+*.tfvars.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Asistentes
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md

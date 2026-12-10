@@ -1,0 +1,10 @@
+{
+  "name": "aps",
+  "version": "0.1.0",
+  "description": "Aplica, actualiza, amplía con documentos, audita y retira un estándar de organización de proyectos para trabajar con asistentes de IA",
+  "author": {
+    "name": "williamslml"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

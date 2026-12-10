@@ -1,0 +1,74 @@
+# Development process
+
+> Translation of [process.md](../process.md). The Spanish version is the reference.
+
+Development work (specifying, planning, building, testing, debugging and reviewing) is guided by [agent-skills](catalog.md#agent-skills). This standard does not cover how it is done: it says which project documents are kept up to date at each moment and which catalog tool helps.
+
+| Moment | Update | Tool |
+|---|---|---|
+| A hard-to-reverse decision is made (framework, database, structure, public contract) | An ADR in `docs/adr/` and its line in the index | — |
+| The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
+| The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
+| How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
+| A problem appears that is not solved in this change | An issue with its label; if it is decided to solve it, a line in `docs/roadmap.md` that links the issue | GitHub CLI |
+| A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
+| A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
+| The pull request is prepared | The description with the template; the commit subject, which will be the CHANGELOG line | GitHub CLI |
+| A version is released | CHANGELOG, version, tag and release | release-please |
+| A dependency has a new version | The pull request Dependabot opens | Dependabot |
+
+## Learning
+
+The project learns from its mistakes: what cost time once should not cost it twice.
+
+```mermaid
+flowchart LR
+    E["Algo no obvio<br/>costó tiempo"] --> L["Lección en<br/>docs/lessons/"]
+    L -->|vuelve a servir| C["Occurrences + 1"]
+    C -->|3 apariciones<br/>independientes| R["Regla en una guía<br/>o en AGENTS.md"]
+    R --> A["Lección Adopted,<br/>con enlace a la regla"]
+    L -->|en varios proyectos| G["Instrucciones personales<br/>de la persona"]
+```
+
+- **When a lesson is recorded:** when a mistake was not obvious and may happen again, when the person corrects the assistant on something it should have known, or when an incident leaves a takeaway ([postmortems](documents.md#postmortems)).
+- **Before starting a change,** the assistant checks `docs/lessons/`.
+- **When a lesson is useful again** in an independent case, an occurrence is added with its evidence.
+- **With 3 occurrences,** the assistant proposes turning it into a rule in the corresponding guideline (`docs/guidelines/`) or in the `AGENTS.md` block. The lesson becomes `Adopted` with the link to the rule. Always with the person's approval.
+- **If the same lesson appears in several projects,** it is proposed to move it to the personal instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), also with approval.
+- **Nothing is learned from the chat alone:** what must last is written in the repository.
+
+## On-demand documents
+
+At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. The assistant proposes updating when a change brings any of these new elements, and the audit warns if it was forgotten:
+
+| Moment | Document |
+|---|---|
+| First deployment | `docs/runbooks/deploy.md` |
+| First database or migration | `docs/data-model.md` and `docs/runbooks/restore-backup.md` |
+| First API | `docs/api/openapi.json` and `docs/guidelines/api.md` |
+| First interface | `docs/guidelines/frontend.md` and `design.md` |
+| First secret or token | `docs/runbooks/rotate-secrets.md` |
+| Move to production | `docs/runbooks/incident-response.md`, `docs/postmortems/` and `docs/guidelines/observability.md` |
+| First specification with agent-skills | `docs/specs/` |
+| The project goes to GitHub | `.github/` templates, CI workflows, release-please, Dependabot, settings and labels |
+| The project becomes public or a team joins | `docs/roadmap.md`; if it is public, `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md` in `.github/` |
+| First incident | A postmortem in `docs/postmortems/` |
+
+## Without GitHub
+
+The standard's automations use GitHub Actions. On GitLab, Bitbucket or another server, each one has its manual equivalent or one in that server's own CI:
+
+| GitHub | Alternative |
+|---|---|
+| `ci.yml` runs the tests with coverage | The same command in the server's CI (`.gitlab-ci.yml`, `bitbucket-pipelines.yml`) |
+| `openapi.yml` regenerates the contract and commits it | The assistant regenerates it in the same change that modifies the API; Spectral and oasdiff run in the server's CI with the same commands |
+| `architecture.yml` checks for architecture drift | The same Archify command in the server's CI |
+| release-please writes the CHANGELOG and publishes | CHANGELOG by hand with Keep a Changelog, annotated tag `vX.Y.Z` and notes copied from the CHANGELOG |
+| Dependabot updates dependencies | Renovate, if the server supports it, or a manual review once a month |
+| `.github/pull_request_template.md` template | The server's template (`.gitlab/merge_request_templates/Default.md`) with the same content |
+
+## Rules
+
+- **Documents are updated in the same change** that makes them incorrect, not afterwards.
+- **In names, documents and structure, this standard prevails** over any skill ([catalog.md](catalog.md#who-decides-on-each-topic)).
+- **The assistant does not commit, push or merge** unless the person asks.

@@ -1,0 +1,23 @@
+data/
+models/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
+
+# Variables de entorno
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Asistentes
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
