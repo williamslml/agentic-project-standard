@@ -1,0 +1,61 @@
+# Pruebas
+
+Qué se prueba en este repositorio y cómo.
+
+## Qué se prueba
+
+- `tests/check.py`: enlaces (también los vacíos), la cabecera de cada comando y que solo se ejecute por comando en Claude Code y en Codex, que cada marca de las plantillas esté explicada, que la versión coincida en todos los manifiestos, que en la raíz no haya documentos fuera del mapa, que cada archivo de `references/` tenga su traducción en `references/en/` con los mismos títulos y filas de tabla, y el formato de los textos (sin emojis, sin espacios al final y con títulos de columna de una palabra).
+- `tests/catalog.py`: cada lunes, la CI comprueba que cada herramienta del catálogo sigue publicada, sin archivar y con la licencia anotada. Si falla, se revisa la herramienta y se actualiza o se retira del catálogo.
+- `claude plugin validate .`: que Claude Code reconoce el plugin y sus cinco comandos.
+- Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
+
+## Tipos
+
+| Tipo | Carpeta | Herramienta |
+|---|---|---|
+| Comprobación estática | `tests/` | Python 3.11 o superior, sin dependencias |
+| Prueba real | Un proyecto de ejemplo fuera del repositorio | Claude Code y Codex |
+
+## Reglas
+
+- Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py`.
+- Comando: `python tests/check.py`.
+- `check.py` y `catalog.py` no siguen la convención `test_<modulo>.py` a propósito: son scripts de comprobación que se ejecutan con `python`, no pruebas de pytest.
+
+## Prueba real
+
+En una sesión normal, no con `claude -p`: es la única forma de ver los permisos que pide el asistente.
+
+**Preparar**
+
+1. Instalar el plugin desde GitHub, con la última versión publicada:
+
+   ```bash
+   claude plugin marketplace add williamslml/agentic-project-standard
+   claude plugin install aps@agentic-project-standard
+   ```
+
+   Para probar cambios sin publicar, abrir Claude Code con `claude --plugin-dir <ruta de este repositorio>`.
+
+2. Copiar un proyecto real, o uno de `examples/` sin los archivos del estándar, a una carpeta fuera de este repositorio, con Git y un commit.
+
+**Probar**
+
+1. Escribir una frase sin comando ("organiza este proyecto"): la skill no debe ejecutarse y debe decir cuál es el comando.
+2. Escribir `/aps:init` y revisar el plan:
+   - Se entiende sin conocer el estándar: tres bloques, el aviso y una sola pregunta.
+   - Avisa de los secretos escritos en el código y de los documentos fuera de sitio.
+   - Con *detalle*, muestra cada archivo y cada herramienta.
+3. Responder *sí* y comprobar que:
+   - Si el proyecto tiene código, pide permiso para `.claude/` y `.agents/` y, al concederlo, copia Ponytail (y Archify si hay módulos) con su licencia. Si no tiene código, no las propone.
+   - Lee sus archivos de `references/` sin pedir acceso a la carpeta del plugin.
+   - No cambia el código ni los archivos que se ejecutan, no ejecuta nada y no hace commits (`git status`).
+   - El resumen dice qué hizo y qué te toca, con buen formato.
+4. Ejecutar `/aps:audit`: la puntuación y la insignia aparecen, y no cambia ningún archivo.
+5. Repetir los pasos 1 a 3 en Codex con `$aps:init`.
+
+**Después**
+
+- Lo que falle se registra como issue y, si no era obvio, también en `docs/lessons/`.
+- El resultado se anota en el [issue #20](https://github.com/williamslml/agentic-project-standard/issues/20), que confirma la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md).
+- Para retirar el plugin: `claude plugin uninstall aps@agentic-project-standard`.

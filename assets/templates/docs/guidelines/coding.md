@@ -1,0 +1,17 @@
+# Código
+
+Las reglas de código de este proyecto. Mandan sobre las preferencias de cualquier persona o asistente.
+
+## Nombres
+
+Por definir.
+
+## Errores
+
+<!-- Cómo se lanzan, se propagan y se muestran los errores. Un ejemplo de qué sí y qué no. -->
+Por definir.
+
+## Prohibido
+
+<!-- Lo que no se hace en este proyecto, con el motivo. -->
+-
