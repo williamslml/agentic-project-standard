@@ -1,0 +1,128 @@
+# Catálogo
+
+Las herramientas que forman parte de la metodología: cada una mantiene un documento del estándar o guía el proceso de desarrollo del proyecto. Lo que solo optimiza al asistente en la máquina de cada persona (resumir comandos, navegar símbolos, consultar documentación externa) queda fuera. La skill las instala dentro del plan que la persona confirma una sola vez. Cada una cubre una necesidad distinta: ninguna duplica a otra ni al estándar.
+
+Comprobado el 2026-12-09 en el repositorio oficial de cada herramienta.
+
+| Herramienta | Necesidad | Cuándo se instala | Licencia | Envía fuera |
+|---|---|---|---|---|
+| [agent-skills](#agent-skills) | Proceso de desarrollo | Siempre | MIT | Nada |
+| [Archify](#archify) | Diagramas de arquitectura | Siempre | Apache-2.0 | Una comprobación diaria de actualizaciones, que se apaga |
+| [GitHub CLI](#github-cli) | GitHub desde la terminal | Si el proyecto está en GitHub | MIT | Estadísticas de uso, que se apagan |
+| [OpenAPI y oasdiff](#openapi-y-oasdiff) | Contrato de la API | Proyectos con API | Apache-2.0 | Nada |
+| [Modern Web Guidance](#modern-web-guidance) | Buenas prácticas web | Proyectos web | Apache-2.0 y CC-BY 4.0 | Estadísticas de uso, que se apagan |
+| [frontend-design](#frontend-design) | Diseño de interfaces | Proyectos web | Apache-2.0 | Nada |
+| [Ponytail](#ponytail) | Escribir solo el código necesario | Siempre | MIT | Nada |
+| [release-please](#release-please) | CHANGELOG, versión y publicación | Si el proyecto está en GitHub | Apache-2.0 | Nada fuera de GitHub |
+| [Dependabot](#dependabot) | Dependencias al día | Si el proyecto está en GitHub | Servicio de GitHub | Nada fuera de GitHub |
+| [Spectral](#spectral) | Contrato de la API completo | Proyectos con API | Apache-2.0 | Estadísticas al instalar por npm, que se apagan |
+
+## Quién manda en cada tema
+
+- **Ramas, commits, solicitudes de cambios, versiones, documentos, ADR, estructura y `AGENTS.md`:** este estándar. Si una skill de agent-skills (`git-workflow-and-versioning`, `documentation-and-adrs`, `context-engineering`) propone otra cosa en estos temas, se sigue el estándar.
+- **Especificar, planificar, construir, probar, depurar y revisar:** agent-skills. El estándar no entra ahí.
+- **Diagrama de `docs/architecture.md`:** Archify.
+- **Buenas prácticas de la plataforma web** (accesibilidad, rendimiento, compatibilidad): Modern Web Guidance. **Criterio visual de las interfaces:** frontend-design.
+- **Contrato de la API:** OpenAPI; Spectral revisa que esté completo y oasdiff, que no rompa a nadie.
+- **Escribir solo lo necesario mientras se programa:** Ponytail. **Simplificar después:** `code-simplification` de agent-skills.
+- **CHANGELOG, versión y tag:** release-please, a partir de los commits.
+
+## agent-skills
+
+[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) · MIT · versión 0.6.19. Skills para cada etapa del desarrollo: definir, planificar, construir, verificar, revisar y entregar.
+
+| Asistente | Instalación (por persona) |
+|---|---|
+| Claude Code | `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` |
+| Codex 0.122 o superior | `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills` |
+
+- Requiere Git. El marketplace clona por SSH; sin claves SSH: `git config --global url."https://github.com/".insteadOf git@github.com:`.
+- Trae scripts de hooks en bash, que pueden no funcionar en Windows sin Git Bash.
+
+## Archify
+
+[tt-a1i/archify](https://github.com/tt-a1i/archify) · Apache-2.0 · versión 3.3.5. Skill que genera diagramas de arquitectura desde el código. El asistente la usa para mantener `docs/architecture.md`, y su análisis de código, que no necesita asistente, revisa en la CI que el código siga respetando la arquitectura.
+
+- **Instalación en el proyecto:** `npx -y skills@latest add https://archify.si --skill archify --agent claude-code --agent codex --copy --yes`. Escribe en `.claude/skills/` y `.agents/skills/`. Necesita Node.js.
+- **Red:** comprueba actualizaciones una vez al día; solo avisa, no descarga nada. Se apaga con `ARCHIFY_UPDATE_CHECK_DISABLED=1`.
+- **Retirar:** borrar `archify` de `.claude/skills/` y `.agents/skills/`.
+
+## GitHub CLI
+
+[cli/cli](https://github.com/cli/cli) · MIT · versión 2.106.1. Solicitudes de cambios, issues y CI desde la terminal, sin un servidor MCP que gaste contexto.
+
+- **Instalación:** Windows `winget install --id GitHub.cli --source winget`; macOS `brew install gh`; Linux, los repositorios oficiales apt o rpm. Después, `gh auth login`.
+- **Red:** envía estadísticas de uso por defecto; `gh config set telemetry disabled` las apaga.
+- **Retirar:** `winget uninstall --id GitHub.cli` o `brew uninstall gh`.
+
+## OpenAPI y oasdiff
+
+[OpenAPI](https://spec.openapis.org/oas/latest.html) es el formato del contrato de la API, en `docs/api/openapi.json` ([documents.md](documents.md#openapi)). [oasdiff](https://github.com/oasdiff/oasdiff) · Apache-2.0 · versión 1.42.0 compara dos versiones del contrato y dice qué cambios son incompatibles.
+
+- **Instalación:** macOS y Linux `brew install oasdiff`; Windows, el binario de su página de publicaciones; con Go, `go install github.com/oasdiff/oasdiff@latest`.
+- **Uso:** `oasdiff breaking <contrato-anterior> docs/api/openapi.json --fail-on ERR`. En la CI se usa su imagen `tufin/oasdiff`.
+- **Red:** el programa no envía nada. No se usa su servidor MCP alojado, que sí envía el contrato a su servicio.
+
+## Modern Web Guidance
+
+[GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) · código Apache-2.0, guías CC-BY 4.0 · versión 1.0.4. Buenas prácticas de frontend, accesibilidad, rendimiento y compatibilidad de navegadores.
+
+| Asistente | Instalación (por persona) |
+|---|---|
+| Claude Code | `claude plugin marketplace add GoogleChrome/modern-web-guidance` y `claude plugin install modern-web-guidance@googlechrome` |
+| Codex | `codex plugin marketplace add GoogleChrome/modern-web-guidance` y `codex plugin add modern-web-guidance@googlechrome` |
+
+- Necesita Node.js 22 o superior.
+- **Red:** envía estadísticas anónimas; `DISABLE_TELEMETRY=1` las apaga.
+
+## frontend-design
+
+[anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) · Apache-2.0 · actualizada el 2026-09-03. Skill de Anthropic para diseñar interfaces con criterio visual propio, en lugar del aspecto genérico.
+
+- Es solo Markdown: no ejecuta nada ni envía nada fuera.
+- **Instalación en el proyecto:** se copia la carpeta `skills/frontend-design/` del repositorio de Anthropic, con su `LICENSE.txt`, a `.claude/skills/frontend-design/` y a `.agents/skills/frontend-design/`. Así funciona igual en Claude Code y en Codex, y todo el equipo la tiene al clonar.
+- En Claude Code también existe como plugin: `claude plugin install frontend-design@claude-plugins-official`.
+- **Retirar:** borrar las dos carpetas.
+
+## Ponytail
+
+[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) · MIT. Antes de escribir código, el asistente sube una escalera: ¿hace falta?, ¿ya existe en el proyecto?, ¿lo da la librería estándar o la plataforma?, ¿una dependencia? Solo al final, el código mínimo con su prueba. No recorta validación, manejo de errores, seguridad ni accesibilidad.
+
+- **Se usa solo su skill, sin el plugin.** Se copia `skills/ponytail/SKILL.md` con su licencia a `.claude/skills/ponytail/` y a `.agents/skills/ponytail/`. Así no ejecuta nada, funciona igual en Claude Code y en Codex, y todo el equipo la tiene al clonar.
+- **Resultados declarados por su autor:** 53 % menos código y 26 % menos coste en 39 tareas con 5 ejecuciones cada una, sin comprobación independiente.
+- **Retirar:** borrar las dos carpetas.
+
+## release-please
+
+[googleapis/release-please](https://github.com/googleapis/release-please) · Apache-2.0 · acción 5.0.2. Mantiene abierta una solicitud de cambios de publicación a partir de los commits con Conventional Commits; al fusionarla escribe el `CHANGELOG.md`, sube la versión, crea el tag `vX.Y.Z` y la publicación en GitHub.
+
+- **Archivos:** `.github/workflows/release-please.yml`, `release-please-config.json` y `.release-please-manifest.json` (plantillas en `templates/`).
+- **Apartados del CHANGELOG:** `feat` → Added, `fix` → Fixed, `perf` y `refactor` → Changed, `revert` → Removed. `docs`, `test`, `ci`, `build` y `chore` no aparecen.
+- **Solo usa el `GITHUB_TOKEN` de Actions.** Puede hacer falta activar en el repositorio *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*. Las solicitudes que abre con ese token no lanzan otros flujos de CI.
+- **Retirar:** borrar los tres archivos.
+
+## Dependabot
+
+[Dependabot](https://docs.github.com/en/code-security/dependabot) · servicio de GitHub. Abre solicitudes de cambios cuando una dependencia tiene una versión nueva, agrupadas una vez por semana.
+
+- **Archivo:** `.github/dependabot.yml`, con el gestor de paquetes del proyecto y `github-actions`.
+- **No gasta minutos de Actions** en los ejecutores estándar.
+- **Las actualizaciones de seguridad** se activan en *Settings > Advanced Security > Dependabot security updates*, no en el archivo.
+- **Retirar:** borrar el archivo.
+
+## Spectral
+
+[stoplightio/spectral](https://github.com/stoplightio/spectral) · Apache-2.0 · versión 6.17.1. Revisa que el contrato OpenAPI esté completo: descripciones, ejemplos y respuestas de error.
+
+- **Archivo:** `.spectral.yaml` con `extends: ["spectral:oas"]`. Se ejecuta en la CI con `npx @stoplight/spectral-cli@6.17.1 lint docs/api/openapi.json`; necesita Node.js 22 o superior.
+- **Red:** su dependencia Scarf puede enviar estadísticas al instalarse; `SCARF_NO_ANALYTICS=true` lo evita.
+
+## Revisadas y fuera
+
+| Herramienta | Motivo |
+|---|---|
+| RTK, Caveman, Serena, Context7 | Optimizan al asistente en la máquina de cada persona, no el proyecto |
+| Plugin de Ponytail | Instala hooks de Node y escribe en la carpeta personal; se usa solo su skill |
+| skill-creator | Depende de funciones exclusivas de Claude Code; Codex trae el suyo |
+| Ralph loop | Solo Claude Code, sin límite de vueltas por defecto; Codex tiene `/goal` |
+| Playwright, Chrome DevTools | Son herramientas de pruebas, terreno de agent-skills |

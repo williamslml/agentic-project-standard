@@ -1,0 +1,7 @@
+{
+  "name": "agentic-project-standard",
+  "description": "Aplica, actualiza, retira y audita el estándar de organización de un proyecto para trabajar con asistentes de IA",
+  "author": { "name": "williamslml" },
+  "license": "MIT",
+  "skills": "./skills/"
+}

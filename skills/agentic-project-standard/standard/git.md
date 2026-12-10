@@ -1,0 +1,93 @@
+# Git: nombres y redacción
+
+Este estándar define cómo se nombran y se redactan las ramas, los commits, las solicitudes de cambios y las versiones. No instala hooks ni bloquea nada. Si el repositorio ya tiene su propia convención, manda la suya.
+
+## Ramas
+
+Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final solo si el equipo lo usa (`fix/total-negativo-142`).
+
+- **El tipo es el mismo que el de los commits:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`, `build`.
+- **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
+- **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
+- **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **Cortas:** salen de la rama principal y se borran después del merge.
+
+| Mal | Bien |
+|---|---|
+| `feature/validacion` | `feat/rechazar-correos-invalidos` |
+| `rama-ana-2` | `fix/registro-duplicado` |
+| `feat/Arreglos_Varios` | `fix/totales-mal-redondeados` |
+
+## Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `<tipo>(<ámbito>): <asunto>`.
+
+- **El tipo y el ámbito van en inglés**, porque las herramientas de versiones los leen. El asunto y el cuerpo van en el idioma del equipo.
+- **El asunto dice el efecto, no la implementación.** Imperativo o infinitivo, según el historial; sin punto final; menos de 72 caracteres.
+  - Mal: `feat(registro): validar formato antes de guardar`
+  - Bien: `feat(registro): rechazar correos con formato inválido`
+- **Un cambio no trivial lleva cuerpo**: qué pasaba antes y a quién afectaba, qué cambia visto desde quien usa el sistema, lo que no cambia si alguien podría suponerlo, y cómo comprobarlo. Una errata o un renombre solo necesitan el asunto.
+- **Un cambio incompatible** lleva `!` tras el tipo (`feat(api)!:`) y un pie `BREAKING CHANGE:` que diga qué deja de funcionar y cómo adaptarse.
+- **Un commit, una unidad lógica.** Se añaden rutas concretas, nunca `git add .` a ciegas. Ningún secreto entra, tampoco "de prueba".
+- **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). La autoría es de quien hace el commit.
+
+```text
+feat(registro): rechazar correos con formato inválido
+
+Hasta ahora el registro aceptaba cualquier texto como correo
+("ana@", "ana.com") y esas personas nunca recibían la confirmación.
+
+Qué cambia:
+- El formulario rechaza un correo mal formado y lo explica.
+- Las cuentas que ya existen no se ven afectadas.
+
+Cómo probarlo:
+- Registrarse con "ana@": aparece el mensaje de error.
+- npm test
+```
+
+## Solicitudes de cambios
+
+- **Título:** el asunto del commit principal, con el mismo formato.
+- **Pequeñas:** una unidad lógica. Si la descripción necesita "y además", son dos.
+- **Descripción** con la plantilla del proyecto (`.github/pull_request_template.md`):
+
+```markdown
+## Por qué
+El problema y a quién afecta, sin jerga.
+
+## Qué cambia
+- Efecto visible, contado desde quien usa el sistema.
+
+## Qué no cambia
+- Lo que alguien podría suponer que sí cambia.
+
+## Cómo probarlo
+1. Comando real del proyecto.
+2. Pasos manuales con el resultado esperado.
+
+## Riesgos
+Bajo, medio o alto, y por qué. Qué vigilar después del merge.
+```
+
+- **Antes del merge:** la CI en verde y al menos una revisión de otra persona, o de otra sesión del asistente si se trabaja en solitario.
+
+## Merge
+
+- **Squash** cuando la solicitud es una sola unidad lógica, que es lo normal. **Merge commit** solo si sus commits son pasos con valor propio que conviene conservar.
+- **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
+- **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
+- **La rama se borra** después del merge.
+- **No se reescribe la historia publicada** de la rama principal.
+
+## Versiones y publicaciones
+
+- **[SemVer](https://semver.org/lang/es/):** `MAJOR` si algo deja de ser compatible, `MINOR` si se añade algo compatible, `PATCH` si solo se corrige.
+- **En GitHub, [release-please](catalog.md#release-please) hace la publicación:** al fusionar su solicitud de cambios crea el tag `vX.Y.Z`, la publicación con ese título y sus notas desde el CHANGELOG. La versión sale de los commits: `fix` sube `PATCH`, `feat` sube `MINOR` y `!` sube `MAJOR`.
+- **Fuera de GitHub:** tag anotado `vX.Y.Z` (`git tag -a`) y notas copiadas de la sección de esa versión del CHANGELOG.
+- **Antes de `1.0.0`**, cualquier versión puede romper la compatibilidad y se dice en las notas.
+
+## Seguridad
+
+- **Nunca credenciales en la dirección del remoto** (`https://usuario:token@…`). Se usa el gestor de credenciales o SSH.
+- **`.env` y archivos con secretos**, en `.gitignore` desde el primer commit. Un secreto que llegó a un commit se da por expuesto y se cambia.

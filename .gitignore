@@ -1,0 +1,9 @@
+# Sistemas operativos y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Python (comprobaciones de la CI)
+__pycache__/

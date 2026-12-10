@@ -1,0 +1,40 @@
+name: OpenAPI
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Regenerar el contrato desde el código
+        run: {{OPENAPI_COMMAND}}
+
+      - name: Revisar que el contrato esté completo
+        env:
+          SCARF_NO_ANALYTICS: "true"
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint docs/api/openapi.json
+
+      - name: Detectar cambios incompatibles
+        run: |
+          if git show "origin/${{ github.base_ref }}:docs/api/openapi.json" > "$RUNNER_TEMP/base.json" 2>/dev/null; then
+            docker run --rm -v "$RUNNER_TEMP:/base" -v "$PWD:/head" tufin/oasdiff:v1.42.0 \
+              breaking /base/base.json /head/docs/api/openapi.json --fail-on ERR
+          else
+            echo "La rama base no tiene contrato: no hay nada con qué comparar."
+          fi
+
+      - name: Subir el contrato actualizado a la rama
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "docs(api): regenerar el contrato OpenAPI"
+          file_pattern: docs/api/openapi.json
