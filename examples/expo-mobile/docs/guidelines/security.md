@@ -4,8 +4,9 @@ Las reglas de seguridad de este proyecto.
 
 ## Secretos
 
-- Nunca en el código ni en el repositorio: se leen de variables de entorno. Hoy el proyecto no usa ninguna; la primera que aparezca va a un `.env.example`.
+- Nunca en el código ni en el repositorio: se leen de variables de entorno. Hoy la app no usa ninguno.
 - Un secreto que llegó a un commit se da por expuesto y se cambia.
+- Las claves de firma de Android e iOS (`*.jks`, `*.p8`, `*.p12`, `*.mobileprovision`) no se suben: están en `.gitignore`.
 
 ## Entradas
 
@@ -19,7 +20,6 @@ Por definir.
 
 ## Dependencias
 
-- Las actualizaciones, sobre todo las de seguridad, se revisan con `npm audit` y se aplican primero.
 - Una dependencia nueva se justifica en la solicitud de cambios.
 
 ## Datos

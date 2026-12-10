@@ -4,9 +4,8 @@ Las reglas de seguridad de este proyecto.
 
 ## Secretos
 
-- Nunca en el código ni en el repositorio: se leen de variables de entorno ([.env.example](../../.env.example)).
-- Un secreto que llegó a un commit se da por expuesto y se cambia ([rotate-secrets](../runbooks/rotate-secrets.md)).
-- Los archivos de estado (`*.tfstate`) y de variables (`*.tfvars`) pueden contener secretos: no se suben y el estado vive solo en el backend S3.
+- Nunca en el código ni en el repositorio: las credenciales de AWS se toman del entorno de quien ejecuta Terraform.
+- Los archivos de estado (`*.tfstate`) y de variables (`*.tfvars`) no se suben: están en `.gitignore`.
 
 ## Entradas
 
@@ -20,7 +19,7 @@ Por definir.
 
 ## Dependencias
 
-- La versión del proveedor de AWS se fija con un rango (`~> 6.0`) en cada entorno.
+- La versión del proveedor AWS se fija con `~> 6.0` en cada entorno.
 - Una dependencia nueva se justifica en la solicitud de cambios.
 
 ## Datos

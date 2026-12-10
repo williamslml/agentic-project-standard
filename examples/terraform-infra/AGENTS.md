@@ -1,32 +1,30 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Infraestructura**. Una carpeta por entorno (`envs/staging/`, `envs/prod/`) que usa módulos de `modules/`. Un entorno nunca usa el estado de otro; lo compartido vive en `modules/`.
+Estándar: agentic-project-standard 0.2.0. Perfil: **Infraestructura**. Una carpeta por entorno (`envs/staging/`, `envs/prod/`) que usa módulos de `modules/`. Un entorno nunca usa el estado de otro; lo compartido vive en `modules/`.
 
 ### Comandos
 
-Todos aceptan `ENV=staging` (por defecto) o `ENV=prod`.
+Sustituye `<entorno>` por `staging` o `prod`.
 
 | Acción | Comando |
 |---|---|
-| Instalar | `make install ENV=staging` |
-| Revisar | `make lint ENV=staging` |
-| Formatear | `make format` |
-| Compilar | `make build ENV=staging` |
-
-Pruebas: por definir (el proyecto aún no tiene archivos `*.tftest.hcl`). Desplegar: [docs/runbooks/deploy.md](docs/runbooks/deploy.md).
+| Instalar | `terraform -chdir=envs/<entorno> init` |
+| Probar | `terraform -chdir=envs/<entorno> validate` |
+| Revisar | `terraform fmt -check -recursive` |
+| Formatear | `terraform fmt -recursive` |
 
 ### Dónde va cada cosa
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: un entorno en `envs/<entorno>/main.tf`; lo reutilizable, en un módulo de `modules/<módulo>/`.
-- Pruebas: por definir; con `terraform test`, junto al módulo en `modules/<módulo>/tests/`.
+- Código nuevo: un entorno nuevo en `envs/<entorno>/`; lo reutilizable, como módulo en `modules/<recurso>/`.
+- Pruebas: Por definir (el proyecto no tiene pruebas; `terraform test` las buscaría en `tests/` de cada módulo).
 - Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
-- Mapa de módulos: `docs/architecture.md`, actualizado a mano en el mismo cambio que añade, quita o cambia las dependencias de un módulo (Archify no analiza Terraform).
+- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo.
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Convenciones
@@ -43,8 +41,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - Antes de empezar, consulta `docs/lessons/` para no repetir un error conocido.
 - Antes de escribir código, sigue la skill `ponytail`: ¿hace falta?, ¿ya existe en el proyecto o en la librería estándar? Solo lo que se pidió, la solución más simple y cambios mínimos, sin recortar validación, errores, seguridad ni accesibilidad.
-- Cada cambio, con su prueba. Mientras no haya pruebas, no está terminado hasta que `make lint` pasa en cada entorno afectado y `make build` muestra solo los cambios esperados.
-- Nunca ejecutes `terraform apply` ni `terraform destroy` sin que la persona lo pida.
+- Cada cambio, con su prueba. No está terminado hasta que `terraform -chdir=envs/<entorno> validate` pasa.
 - No hagas commit, push ni merge sin que la persona lo pida.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan las reglas de este bloque.
@@ -62,5 +59,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-- Ninguna instalada todavía. Pendiente: copiar la skill `ponytail` a `.claude/skills/` y `.agents/skills/` con `/aps:update` (`$aps:update` en Codex).
+Ninguna instalada todavía. Pendientes: agent-skills (plugin, por persona), y las skills `ponytail` y `archify` en `.claude/skills/` y `.agents/skills/`; se añaden con `/aps:update`.
 <!-- agentic-project-standard:end -->

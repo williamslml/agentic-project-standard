@@ -4,9 +4,9 @@ Las reglas de código de este proyecto. Mandan sobre las preferencias de cualqui
 
 ## Nombres
 
-- Código en inglés y TypeScript estricto (`strict: true`): `nextEvent`, `Event`, `src/features/events/`.
-- Funciones con `camelCase` y tipos con `PascalCase`; las pantallas son componentes con `export default`.
-- Se importa desde `src/` con el alias `@/` (`@/features/events/next`), no con rutas relativas largas.
+- TypeScript en modo estricto (`strict: true` en `tsconfig.json`).
+- Nombres del código en inglés: `Event`, `nextEvent`, `src/features/events/`.
+- Una carpeta por funcionalidad en `src/features/<funcionalidad>/`; se importa con el alias `@/` (`@/features/events/next`), no con rutas relativas largas.
 
 ## Errores
 
@@ -16,4 +16,4 @@ Por definir.
 ## Prohibido
 
 <!-- Lo que no se hace en este proyecto, con el motivo. -->
--
+Por definir.

@@ -5,11 +5,7 @@ Cómo es y cómo se comporta la interfaz para quien la usa. Manda sobre el crite
 ## Identidad
 
 <!-- Los tokens con nombre que usa el código en lugar de valores sueltos: colores, tipografía, espaciado, bordes y sombras. -->
-
-Por definir: el proyecto aún no tiene tema ni tokens.
-
-| Token | Valor | Uso |
-|---|---|---|
+Por definir: el código todavía no tiene estilos ni tokens.
 
 ## Componentes
 
@@ -19,12 +15,12 @@ Por definir.
 ## Interacción
 
 <!-- Formularios y validación, confirmación de acciones destructivas, notificaciones, navegación. -->
--
+Por definir.
 
 ## Textos
 
 <!-- Voz y tono, tú o usted, y cómo se escribe un mensaje de error: qué pasó y cómo seguir, sin jerga. -->
-- En español.
+Por definir.
 
 ## Accesibilidad
 

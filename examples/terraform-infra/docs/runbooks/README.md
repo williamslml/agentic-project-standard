@@ -6,9 +6,8 @@ Las operaciones que alguien hace a mano, paso a paso.
 
 | Procedimiento | Uso | Comprobado |
 |---|---|---|
-| [deploy](deploy.md) | Aplicar cambios de Terraform en staging o producción | Nunca |
-| [rotate-secrets](rotate-secrets.md) | Cambiar las credenciales de AWS | Nunca |
-| [incident-response](incident-response.md) | Producción falla | Nunca |
+| [deploy](deploy.md) | Llevar un cambio de infraestructura a staging o prod | Por definir |
+| [incident-response](incident-response.md) | Producción falla o se comporta mal | Por definir |
 
 ## Formato
 

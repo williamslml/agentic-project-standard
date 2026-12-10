@@ -4,9 +4,9 @@ Las reglas de código de este proyecto. Mandan sobre las preferencias de cualqui
 
 ## Nombres
 
-- Identificadores de Terraform en inglés y `snake_case`; el recurso principal de un módulo se llama `this` (`aws_s3_bucket.this`).
-- Nombres de recursos en AWS con el patrón `<uso>-<entorno>-ejemplo` (`assets-staging-ejemplo`).
-- Formato con `terraform fmt` (`make format`).
+- Recursos y módulos en inglés y `snake_case`; el recurso único de un módulo se llama `this` (`aws_s3_bucket.this`).
+- Los buckets llevan el entorno en el nombre: `assets-staging-ejemplo`, `assets-prod-ejemplo`.
+- El formato lo decide `terraform fmt`.
 
 ## Errores
 
@@ -16,5 +16,5 @@ Por definir.
 ## Prohibido
 
 <!-- Lo que no se hace en este proyecto, con el motivo. -->
-- Usar el estado de otro entorno (`terraform_remote_state` entre `envs/`): cada entorno es independiente.
-- Copiar recursos entre entornos: lo que se repite va a un módulo de `modules/`.
+- Que un entorno lea el estado de otro: cada uno tiene su clave en el backend.
+- Copiar recursos entre entornos: lo compartido va en `modules/`.

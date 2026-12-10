@@ -2,37 +2,37 @@
 
 | Status | Verified |
 |---|---|
-| Needs review | — |
+| Needs review | Por definir |
 
 <!-- Status: Active o "Needs review" si el sistema cambió y nadie lo ha comprobado. Verified: la última vez que se siguió entero. -->
 
 ## Cuándo usarlo
 
-Para aplicar los cambios de Terraform en un entorno: primero `staging`, después `prod`.
+Para llevar un cambio de infraestructura a un entorno (`staging` o `prod`). Primero staging, después prod.
 
 ## Requisitos previos
 
-- Terraform y `make` instalados.
-- `.env` con credenciales de AWS que pueden leer y escribir el bucket de estado `tfstate-ejemplo` y los buckets del entorno.
-- El cambio revisado y fusionado en la rama principal.
+<!-- Accesos, herramientas y versiones necesarios. -->
+- Terraform (versión por definir).
+- Credenciales de AWS con permisos sobre `eu-west-1` y el bucket de estado `tfstate-ejemplo`.
 
 ## Pasos
 
-1. Preparar el entorno: `make install ENV=staging`.
-2. Revisar formato y validez: `make lint ENV=staging`.
-3. Generar el plan y leerlo entero: `make build ENV=staging`. Debe mostrar solo los cambios esperados.
-4. Aplicar ese mismo plan: `terraform -chdir=envs/staging apply tfplan`.
-5. Repetir los pasos 1 a 4 con `ENV=prod` (y `envs/prod` en el paso 4).
+<!-- Construir, publicar la imagen o el paquete, aplicar migraciones y activar la versión nueva, en ese orden. Cada paso con el comando exacto. -->
+1. `terraform -chdir=envs/<entorno> init`
+2. `terraform -chdir=envs/<entorno> plan -out=cambio.tfplan` y revisar los cambios.
+3. `terraform -chdir=envs/<entorno> apply cambio.tfplan`
 
 ## Cómo comprobar que salió bien
 
-`make build ENV=<entorno>` vuelve a ejecutarse y responde "No changes".
+<!-- La comprobación de salud, la página o la ruta que confirma la versión desplegada. -->
+`terraform -chdir=envs/<entorno> plan` no muestra cambios pendientes.
 
 ## Volver atrás
 
-1. Volver a la versión anterior del código: `git checkout <commit-anterior>`.
-2. Generar y aplicar el plan de ese código con los pasos 1 a 4.
-3. Si se borraron objetos de un bucket, recuperarlos desde sus versiones anteriores (los buckets tienen versionado).
+<!-- Cómo se vuelve a la última versión buena y qué se hace con las migraciones ya aplicadas. Si la vuelta atrás no es posible (por ejemplo, una migración que borró datos), se restaura con restore-backup.md. -->
+1. Volver al commit anterior bueno y repetir los pasos.
+2. El contenido borrado o sobrescrito en el bucket se recupera de sus versiones anteriores (el versionado está activado).
 
 ## Si algo falla
 

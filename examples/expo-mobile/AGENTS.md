@@ -1,22 +1,22 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (rutas en `app/` por Expo Router, lógica en `src/features/`). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
+Estándar: agentic-project-standard 0.2.0. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (Expo Router). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
 
 ### Comandos
 
 | Acción | Comando |
 |---|---|
 | Instalar | `npm install` |
-| Ejecutar | `npm run dev` |
+| Ejecutar | `npm start` |
 | Probar | `npm test` |
 
 ### Dónde va cada cosa
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: las pantallas en `app/` (Expo Router); la lógica de cada funcionalidad en `src/features/<funcionalidad>/`, importada con el alias `@/`.
-- Pruebas: junto al código, `<modulo>.test.ts`.
+- Código nuevo: las pantallas en `app/` (rutas de Expo Router); la lógica, por funcionalidad en `src/features/<funcionalidad>/`, como `src/features/events/`. Se importa con el alias `@/` (apunta a `src/`).
+- Pruebas: junto al código, `<modulo>.test.ts` (como `src/features/events/next.test.ts`).
 - Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
@@ -56,5 +56,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-Ninguna instalada todavía. Pendientes de `/aps:update` (en Codex, `$aps:update`): las skills `ponytail` y `archify` en `.claude/skills/` y `.agents/skills/`, y el plugin agent-skills, que instala cada persona.
+- Ninguna instalada todavía. Pendientes: las skills `ponytail` y `archify` en `.claude/skills/` y `.agents/skills/`, que añade `/aps:update` (en Codex, `$aps:update`), y agent-skills, que cada persona instala con `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills`.
 <!-- agentic-project-standard:end -->

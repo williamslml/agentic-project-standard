@@ -2,30 +2,23 @@
 node_modules/
 .pnpm-store/
 
-# Compilados y cobertura
+# Compilados y cachés
 dist/
 build/
 coverage/
-*.tsbuildinfo
+.vite/
+*.log
 
 # Variables de entorno
 .env
 .env.*
 !.env.example
 
-# Registros
-*.log
-npm-debug.log*
-pnpm-debug.log*
-
-# Sistema y editores
+# Sistema
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/*
-!.vscode/extensions.json
 
-# Asistentes: ajustes y notas de cada persona
+# Asistentes
 .claude/settings.local.json
 .claude/*.local.*
 CLAUDE.local.md

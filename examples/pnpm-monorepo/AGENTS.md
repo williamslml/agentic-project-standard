@@ -1,38 +1,30 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Monorepo**. Cada aplicación es un paquete en `apps/` y lo compartido de verdad va en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra: solo paquetes de `packages/`.
+Estándar: agentic-project-standard 0.2.0. Perfil: **Monorepo**. Un paquete por aplicación en `apps/` y lo compartido de verdad en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra; solo paquetes de `packages/`.
 
-Paquetes, cada uno con su `AGENTS.md`:
-
-| Paquete | Perfil |
-|---|---|
-| `apps/api` (`@plataforma/api`) | API / backend |
-| `apps/web` (`@plataforma/web`) | Frontend |
-| `packages/money` (`@plataforma/money`) | Librería / SDK |
+Cada paquete tiene su propio `AGENTS.md` con su perfil y sus comandos: `apps/api/` (API / backend), `apps/web/` (Frontend) y `packages/money/` (Librería / SDK).
 
 ### Comandos
 
 | Acción | Comando |
 |---|---|
 | Instalar | `pnpm install` |
-| Ejecutar | `pnpm dev` |
+| Ejecutar | `pnpm -r --parallel dev` |
 | Probar | `pnpm test` |
 | Compilar | `pnpm build` |
-
-Para un solo paquete: `pnpm --filter <nombre> <comando>` (por ejemplo, `pnpm --filter @plataforma/money test`).
 
 ### Dónde va cada cosa
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: en el `src/` de su paquete. Una aplicación nueva, en `apps/<nombre>/`; código compartido por dos o más aplicaciones, en `packages/<nombre>/`.
-- Pruebas: junto al código, `<modulo>.test.js`, como en `packages/money/src/`.
+- Código nuevo: en el `src/` de su paquete (`apps/<aplicación>/src/` o `packages/<paquete>/src/`). Lo que usan dos aplicaciones va a un paquete de `packages/`.
+- Pruebas: junto al código, `<modulo>.test.js` (como `packages/money/src/index.test.js`).
 - Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
-- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo. Contrato de la API: `apps/api/docs/api/openapi.json`, con un comando de generación por definir.
+- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo. Contrato de la API: `apps/api/docs/api/openapi.json`, por definir (aún no hay comando que lo genere).
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Convenciones
@@ -67,5 +59,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-Ninguna instalada todavía. Pendientes: Ponytail y Archify (copias en `.claude/skills/` y `.agents/skills/`), frontend-design, y por persona agent-skills y Modern Web Guidance. Se añaden con `/aps:update`.
+Ninguna instalada todavía. Pendientes de `/aps:update` (`$aps:update` en Codex): las skills `ponytail`, `archify` y `frontend-design` en `.claude/skills/` y `.agents/skills/`, y, por persona, los plugins agent-skills y Modern Web Guidance.
 <!-- agentic-project-standard:end -->
