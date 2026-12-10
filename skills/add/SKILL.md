@@ -9,8 +9,8 @@ argument-hint: [documento]
 
 **Solo con el comando.** Si la persona no escribió `/aps:add` ni `$aps:add`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../playbook/rules.md) y [archivos](../../playbook/files.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md) y [archivos](../../references/files.md). Las rutas son relativas a la raíz del plugin.
 
-El documento pedido es el texto que sigue al comando (`/aps:add deploy`, `$aps:add guía de diseño`). Si no se indica, se listan los documentos del [mapa](../../standard/structure.md#documentos-en-docs) que el proyecto aún no tiene y se pregunta cuál.
+El documento pedido es el texto que sigue al comando (`/aps:add deploy`, `$aps:add guía de diseño`). Si no se indica, se listan los documentos del [mapa](../../references/structure.md#documentos-en-docs) que el proyecto aún no tiene y se pregunta cuál.
 
 Se crea desde su plantilla, se rellena con lo que hay en el proyecto, se añade al índice de su carpeta y, si es una guía, se menciona en `AGENTS.md`. Solo documentos del mapa; si el pedido no encaja en ninguno, se dice dónde iría o por qué no está previsto.

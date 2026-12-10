@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, las reglas comunes en `playbook/`, el estándar en `standard/` y las plantillas en `templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
@@ -16,7 +16,7 @@ Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publi
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: cada comando en `skills/<comando>/SKILL.md`, lo que comparten en `playbook/`, las reglas del estándar en `standard/` y los archivos que se copian al proyecto en `templates/`.
+- Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, y los archivos que se copian al proyecto en `assets/templates/`.
 - Pruebas: `tests/check.py`.
 - Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
@@ -64,5 +64,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ## Reglas propias de este repositorio
 
-- Este repositorio cumple su propio estándar: un cambio en `standard/` o en `templates/` se aplica también aquí en el mismo cambio.
-- Si cambia un comando, `playbook/` o una plantilla, se prueba la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
+- Este repositorio cumple su propio estándar: un cambio en `references/` o en `assets/templates/` se aplica también aquí en el mismo cambio.
+- Si cambia un comando, `references/` o una plantilla, se prueba la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.

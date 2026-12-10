@@ -1,4 +1,4 @@
-# 0001. Distribuir el estándar como una skill, sin programa propio
+# 0001. Distribuir el estándar como un plugin de skills, sin programa propio
 
 | Status | Date |
 |---|---|
@@ -10,7 +10,7 @@ El estándar tiene que poder aplicarse a cualquier proyecto, en cualquier lengua
 
 ## Decisión
 
-Se distribuye como un plugin, `aps`, con un comando por acción en `skills/`, las reglas comunes en `playbook/`, el estándar en `standard/` y las plantillas en `templates/`. El asistente hace el trabajo; no hay programa propio que instalar.
+Se distribuye como un plugin, `aps`, con un comando por acción en `skills/`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/templates/`. El asistente hace el trabajo; no hay programa propio que instalar.
 
 ## Alternativas
 

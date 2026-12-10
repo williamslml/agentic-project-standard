@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:init` ni `$aps:init`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../playbook/rules.md), [archivos](../../playbook/files.md) y [herramientas](../../playbook/tools.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin.
 
 1. **Detectar** el proyecto.
 2. **Mostrar el plan** en dos tablas: archivos (se **crea**, se **completa**, se **mueve** a su sitio, se **reorganiza** o **ya existe**) y herramientas (qué hace, licencia, qué envía fuera, por persona o en el proyecto). Debajo: el perfil con su porqué, los comandos encontrados, los valores escritos en el código que deberían ser variables de entorno y el aviso de permisos de `.claude/` y `.agents/`. Preguntar una vez.

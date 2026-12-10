@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:audit` ni `$aps:audit`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../playbook/rules.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas son relativas a la raíz del plugin.
 
 Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instalado.
 
@@ -19,7 +19,7 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 | Secretos | Secretos o configuración escritos en el código; `.env` u otros secretos versionados; `.env.example` |
 | Estructura | Perfil reconocible; nombres estándar de carpetas; código nuevo fuera de su ubicación; `.gitignore` y `.editorconfig` |
 | Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md` |
-| Documentos | README con la estructura de [documents.md](../../standard/documents.md#readme): cabecera, Instalación, una o dos secciones sobre el proyecto y Desarrollo con la licencia; bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses; arquitectura que no coincide con los módulos |
+| Documentos | README con la estructura de [documents.md](../../references/documents.md#readme): cabecera, Instalación, una o dos secciones sobre el proyecto y Desarrollo con la licencia; bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses; arquitectura que no coincide con los módulos |
 | Aprendizaje | Lecciones con 3 o más apariciones sin convertir en regla; reglas adoptadas sin su lección |
 | Git | Últimas 30 ramas y commits: formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
 | Comunidad | `LICENSE`; si es público o de equipo, `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` y `CODEOWNERS` en `.github/` |

@@ -8,7 +8,8 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 | Lección | Aplica | Apariciones |
 |---|---|---|
-| [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | Al copiar skills en un proyecto | 3 |
+| [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | Al copiar skills en un proyecto | 4 |
+| [Codex ignora la invocación explícita](codex-ignora-la-invocacion-explicita.md) | Al publicar una skill que solo debe ejecutarse con su comando | 1 |
 
 ## Adoptadas
 
@@ -16,7 +17,8 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 | Lección | Regla |
 |---|---|
-| [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [playbook/rules.md](../../playbook/rules.md) |
+| [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [references/rules.md](../../references/rules.md) |
+| [Nombres propios en lugar de estándar](nombres-propios-en-lugar-de-estandar.md) | [coding.md](../guidelines/coding.md) y [ADR 0004](../adr/0004-estructura-del-plugin.md) |
 
 ## Formato
 

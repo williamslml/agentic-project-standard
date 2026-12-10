@@ -14,7 +14,7 @@ Sin una prohibición explícita, el asistente "completa" el proyecto: añade Bio
 
 ## Solución
 
-La skill no toca el código, no ejecuta nada del proyecto y no añade dependencias. Lo que falta se propone en el resumen con su comando. Quedó como regla 2 de [playbook/rules.md](../../playbook/rules.md).
+La skill no toca el código, no ejecuta nada del proyecto y no añade dependencias. Lo que falta se propone en el resumen con su comando. Quedó como regla 2 de [references/rules.md](../../references/rules.md).
 
 ## Evidencia
 
