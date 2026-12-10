@@ -6,14 +6,15 @@ Cualquier persona puede proponer cambios. Los acepta quien mantiene el proyecto,
 
 1. Haz un *fork* del repositorio y crea una rama `tipo/efecto-corto`, por ejemplo `docs/perfil-de-monorepo`.
 2. Haz el cambio. Cada comando está en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/templates/`.
-3. Ejecuta la comprobación, con Python 3.11 o superior:
+3. Ejecuta las comprobaciones, con Python 3.11 o superior y [Ruff](https://docs.astral.sh/ruff/):
 
    ```bash
    python tests/check.py
+   ruff check tests
    ```
 
-4. Prueba la skill en un proyecto de ejemplo con Claude Code o Codex si cambiaste un comando, `references/` o las plantillas.
-5. Abre una solicitud de cambios hacia `master` y completa la plantilla.
+4. Si cambiaste un comando, `references/` o las plantillas, prueba la skill en un proyecto de ejemplo con Claude Code y Codex, siguiendo [Prueba real](../docs/guidelines/testing.md#prueba-real).
+5. Abre una solicitud de cambios hacia `main` y completa la plantilla.
 
 ## Reglas
 

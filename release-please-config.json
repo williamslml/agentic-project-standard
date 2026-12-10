@@ -25,6 +25,10 @@
           "type": "json",
           "path": ".agents/plugins/marketplace.json",
           "jsonpath": "$.plugins[0].version"
+        },
+        {
+          "type": "generic",
+          "path": "AGENTS.md"
         }
       ],
       "changelog-sections": [
