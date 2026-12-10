@@ -61,7 +61,7 @@ The standard's automations use GitHub Actions. On GitLab, Bitbucket or another s
 | GitHub | Alternative |
 |---|---|
 | `ci.yml` runs the tests with coverage | The same command in the server's CI (`.gitlab-ci.yml`, `bitbucket-pipelines.yml`) |
-| `openapi.yml` regenerates the contract and commits it | The assistant regenerates it in the same change that modifies the API; Spectral and oasdiff run in the server's CI with the same commands |
+| `openapi.yml` regenerates the contract and fails if it does not match the committed one | The assistant regenerates it in the same change that modifies the API; Spectral and oasdiff run in the server's CI with the same commands |
 | `architecture.yml` checks for architecture drift | The same Archify command in the server's CI |
 | release-please writes the CHANGELOG and publishes | CHANGELOG by hand with Keep a Changelog, annotated tag `vX.Y.Z` and notes copied from the CHANGELOG |
 | Dependabot updates dependencies | Renovate, if the server supports it, or a manual review once a month |

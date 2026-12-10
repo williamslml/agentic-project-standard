@@ -33,6 +33,7 @@ The tools in the [catalog](catalog.md), the GitHub settings and monorepos.
 | Actions that create pull requests | `gh api -X PUT repos/<dueño>/<repo>/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true` |
 | Protected branch | `gh api -X PUT repos/<dueño>/<repo>/branches/<rama principal>/protection --input -` with `{"required_status_checks":{"strict":true,"contexts":["<trabajo de CI>"]},"enforce_admins":false,"required_pull_request_reviews":{"required_approving_review_count":<aprobaciones>},"restrictions":null}`. `<trabajo de CI>` is the name of the project's test job (`Pruebas` in the template, or the one its CI already has); `<aprobaciones>` is 1 with Team and 0 if a single person works on it, since they cannot approve their own pull requests |
 | Secret protection | `gh api -X PATCH repos/<dueño>/<repo> --input -` with `{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}` |
+| Private vulnerability reporting | `gh api -X PUT repos/<dueño>/<repo>/private-vulnerability-reporting` |
 | Labels | `gh label create <nombre> --force` for each label in [git.md](git.md#issue-labels) |
 
 **Monorepo:** one `AGENTS.md` per package with its profile and commands; release-please with one entry per package and `include-component-in-tag: true`; Dependabot with `directories`; CI as a matrix or with the workspace manager; one OpenAPI contract per service in `<paquete>/docs/api/`; `docs/architecture.md` at the root with the packages.

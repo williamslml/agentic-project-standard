@@ -78,6 +78,7 @@ Low, medium or high, and why. What to watch after the merge.
 
 ## Merge
 
+- **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it, and each approval covers a single action.
 - **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
@@ -118,6 +119,7 @@ What this document asks for, applied in the configuration so it is enforced auto
 - **Protected main branch:** pull request required and the CI green before merging.
 - **Protection against pushing secrets** (*push protection*), free in public repositories.
 - **Actions can create pull requests,** so release-please works.
+- **Private vulnerability reporting enabled,** so the button that `SECURITY.md` mentions works.
 
 ## Security
 

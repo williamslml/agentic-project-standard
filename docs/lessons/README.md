@@ -20,6 +20,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 | [Archify analiza su propia copia](archify-analiza-su-propia-copia.md) | La plantilla `.github/workflows/architecture.yml` |
 | [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [references/rules.md](../../references/rules.md) |
 | [Nombres propios en lugar de estándar](nombres-propios-en-lugar-de-estandar.md) | [coding.md](../guidelines/coding.md) y [ADR 0004](../adr/0004-estructura-del-plugin.md) |
+| [Subir sin aprobación](subir-sin-aprobacion.md) | [git.md](../../references/git.md#merge) y la plantilla de `AGENTS.md` |
 | [Una solicitud por cada paso](una-solicitud-por-cada-paso.md) | [git.md](../../references/git.md#solicitudes-de-cambios) y la plantilla de `AGENTS.md` |
 
 ## Formato

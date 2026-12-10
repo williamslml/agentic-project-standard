@@ -2,7 +2,7 @@
 
 | Status | Verified |
 |---|---|
-| Active | AAAA-MM-DD |
+| Needs review | Nunca |
 
 <!-- Status: Active o "Needs review" si el sistema cambió y nadie lo ha comprobado. Verified: la última vez que se siguió entero. -->
 
@@ -13,12 +13,12 @@ Cuando se perdieron o se dañaron datos.
 ## Requisitos previos
 
 <!-- Accesos, herramientas y versiones necesarios. -->
--
+Por definir.
 
 ## Pasos
 
 <!-- Elegir la copia, restaurarla primero en un entorno aparte, comprobarla y solo después en producción. Cada paso con el comando exacto. -->
-1.
+Por definir.
 
 ## Cómo comprobar que salió bien
 

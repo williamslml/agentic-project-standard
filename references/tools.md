@@ -31,6 +31,7 @@ Las herramientas del [catálogo](catalog.md), los ajustes de GitHub y los monore
 | Acciones que crean solicitudes | `gh api -X PUT repos/<dueño>/<repo>/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true` |
 | Rama protegida | `gh api -X PUT repos/<dueño>/<repo>/branches/<rama principal>/protection --input -` con `{"required_status_checks":{"strict":true,"contexts":["<trabajo de CI>"]},"enforce_admins":false,"required_pull_request_reviews":{"required_approving_review_count":<aprobaciones>},"restrictions":null}`. `<trabajo de CI>` es el nombre del trabajo de pruebas del proyecto (`Pruebas` en la plantilla, o el que ya tenga su CI); `<aprobaciones>` es 1 con Equipo y 0 si lo trabaja una sola persona, que no puede aprobar sus propias solicitudes |
 | Protección de secretos | `gh api -X PATCH repos/<dueño>/<repo> --input -` con `{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}` |
+| Reporte privado de vulnerabilidades | `gh api -X PUT repos/<dueño>/<repo>/private-vulnerability-reporting` |
 | Etiquetas | `gh label create <nombre> --force` por cada etiqueta de [git.md](git.md#etiquetas-de-issues) |
 
 **Monorepo:** un `AGENTS.md` por paquete con su perfil y comandos; release-please con una entrada por paquete e `include-component-in-tag: true`; Dependabot con `directories`; CI en matriz o con el gestor de workspaces; un contrato OpenAPI por servicio en `<paquete>/docs/api/`; `docs/architecture.md` en la raíz con los paquetes.

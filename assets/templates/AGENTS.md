@@ -42,7 +42,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Antes de empezar, consulta `docs/lessons/` para no repetir un error conocido.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene, o la misma idea si no: ¿hace falta?, ¿ya existe en el proyecto o en la librería estándar? Solo lo que se pidió, la solución más simple y cambios mínimos, sin recortar validación, errores, seguridad ni accesibilidad.
 - Cada cambio, con su prueba. No está terminado hasta que `{{TEST_COMMAND}}` pasa.
-- No hagas commit, push ni merge sin que la persona lo pida.
+- No hagas commit, push ni merge sin que la persona lo pida para ese cambio. Pedir un cambio no autoriza a subirlo: lo haces en local, muestras qué cambió y esperas a que lo apruebe. Cada aprobación vale para una sola acción.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Un problema que no se resuelve en el cambio actual se registra como issue con su etiqueta; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan las reglas de este bloque.

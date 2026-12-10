@@ -183,7 +183,7 @@ Each `docs/` folder with documents that accumulate (`adr/`, `lessons/`, `specs/`
 | Java and Kotlin | `./gradlew test jacocoTestReport` or `mvn verify` with JaCoCo |
 | C# | `dotnet test --collect:"XPlat Code Coverage"` |
 | PHP | `vendor/bin/phpunit --coverage-text` |
-| Ruby | `bundle exec rspec` with SimpleCov |
+| Ruby | `COVERAGE=true bundle exec rspec`, with SimpleCov enabled by that variable |
 
 ## Profiles
 
