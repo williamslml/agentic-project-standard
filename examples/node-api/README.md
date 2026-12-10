@@ -7,6 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/licencia-por_definir-6b7280?style=for-the-badge" alt="Licencia por definir">
   <img src="https://img.shields.io/badge/node-22_o_superior-22c55e?style=for-the-badge" alt="Node.js 22 o superior">
+  <a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-0.1.0-2563eb?style=for-the-badge" alt="agentic-project-standard 0.1.0"></a>
 </p>
 
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)

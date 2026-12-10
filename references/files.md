@@ -50,7 +50,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{ARCHIFY_LANGUAGE}}` | `ts`, `py`, `java`, `go`, `rust`, `c` o `cpp` |
 | `{{CI_SETUP}}` | Los pasos `actions/setup-*` del lenguaje, fijados como `{{ACTION:...}}`; vacío si no hacen falta |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | El nombre y una frase con qué es y para qué sirve, sin adjetivos de venta |
-| `{{BADGES}}` | Insignias de licencia, plataforma y compatibilidad, con el formato de [shields.io](https://shields.io) que ya use el proyecto o `for-the-badge` |
+| `{{BADGES}}` | Insignias de licencia, plataforma y compatibilidad, con el formato de [shields.io](https://shields.io) que ya use el proyecto o `for-the-badge`, más la del estándar con su versión: `[![agentic-project-standard](https://img.shields.io/badge/agentic--project--standard-<versión>-2563eb?style=for-the-badge)](https://github.com/williamslml/agentic-project-standard)` |
 | `{{REQUIREMENTS}}` | Todos los requisitos en una frase: sistema, lenguaje y versión, servicios y cuentas |
 | `{{SETUP_COMMANDS}}` | Todos los comandos, en orden, para dejarlo funcionando desde cero: clonar, instalar, configurar y ejecutar |
 | `{{USAGE_EXAMPLE}}` | Un ejemplo real de uso en una o dos frases, y qué pasa después |
