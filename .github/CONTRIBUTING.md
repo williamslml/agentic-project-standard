@@ -1,6 +1,6 @@
 # Cómo contribuir
 
-Cualquier persona puede proponer cambios. Los aceptan los mantenedores, [williamslml](https://github.com/williamslml) y [ncuzcoz-cloud](https://github.com/ncuzcoz-cloud).
+Cualquier persona puede proponer cambios. Los acepta quien mantiene el proyecto, [williamslml](https://github.com/williamslml).
 
 ## Proponer un cambio
 
