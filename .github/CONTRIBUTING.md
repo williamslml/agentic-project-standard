@@ -5,7 +5,7 @@ Cualquier persona puede proponer cambios. Los acepta quien mantiene el proyecto,
 ## Proponer un cambio
 
 1. Haz un *fork* del repositorio y crea una rama `tipo/efecto-corto`, por ejemplo `docs/perfil-de-monorepo`.
-2. Haz el cambio. Cada comando está en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/`.
+2. Haz el cambio. Cada comando está en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/templates/`.
 3. Ejecuta la comprobación, con Python 3.11 o superior:
 
    ```bash

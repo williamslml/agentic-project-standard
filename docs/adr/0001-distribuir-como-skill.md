@@ -10,7 +10,7 @@ El estándar tiene que poder aplicarse a cualquier proyecto, en cualquier lengua
 
 ## Decisión
 
-Se distribuye como un plugin, `aps`, con un comando por acción en `skills/`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/`. El asistente hace el trabajo; no hay programa propio que instalar.
+Se distribuye como un plugin, `aps`, con un comando por acción en `skills/`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/templates/`. El asistente hace el trabajo; no hay programa propio que instalar.
 
 ## Alternativas
 

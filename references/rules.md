@@ -1,6 +1,6 @@
 # Reglas y detección
 
-Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del plugin: el estándar está en esta carpeta, `references/`, y las plantillas en `assets/`.
+Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del plugin: el estándar está en esta carpeta, `references/`, y las plantillas en `assets/templates/`.
 
 ## Reglas
 

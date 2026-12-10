@@ -7,7 +7,7 @@ Reglas para todos:
 - **Se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
 - **Nada se borra por antigüedad:** cambia su estado y su lugar en el índice.
 
-Las plantillas están en `assets/` de esta skill. Cada carpeta de `docs/` lleva en su `README.md` el índice y el formato de sus archivos.
+Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `docs/` lleva en su `README.md` el índice y el formato de sus archivos.
 
 ## README
 
@@ -114,7 +114,7 @@ Un runbook es un procedimiento que alguien repite a mano. Los habituales tienen 
 
 ## Postmortems
 
-`docs/postmortems/`, en proyectos en producción: un análisis por incidente, `AAAA-MM-DD-titulo.md`, sin buscar culpables. Severidad, duración, cronología, causa de fondo y acciones con responsable. Se escribe después de [incident-response](../assets/docs/runbooks/incident-response.md), y lo que se aprende va también a `docs/lessons/`.
+`docs/postmortems/`, en proyectos en producción: un análisis por incidente, `AAAA-MM-DD-titulo.md`, sin buscar culpables. Severidad, duración, cronología, causa de fondo y acciones con responsable. Se escribe después de [incident-response](../assets/templates/docs/runbooks/incident-response.md), y lo que se aprende va también a `docs/lessons/`.
 
 ## Arquitectura
 

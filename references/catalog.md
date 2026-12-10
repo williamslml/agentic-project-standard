@@ -98,7 +98,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 [googleapis/release-please](https://github.com/googleapis/release-please) · Apache-2.0. Mantiene abierta una solicitud de cambios de publicación a partir de los commits con Conventional Commits; al fusionarla escribe el `CHANGELOG.md`, sube la versión, crea el tag `vX.Y.Z` y la publicación en GitHub.
 
-- **Archivos:** `.github/workflows/release-please.yml`, `release-please-config.json` y `.release-please-manifest.json` (plantillas en `assets/`).
+- **Archivos:** `.github/workflows/release-please.yml`, `release-please-config.json` y `.release-please-manifest.json` (plantillas en `assets/templates/`).
 - **Apartados del CHANGELOG:** `feat` → Added, `fix` → Fixed, `perf` y `refactor` → Changed, `revert` → Removed. `docs`, `test`, `ci`, `build` y `chore` no aparecen.
 - **Solo usa el `GITHUB_TOKEN` de Actions.** Puede hacer falta activar en el repositorio *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*. Las solicitudes que abre con ese token no lanzan otros flujos de CI.
 - **Retirar:** borrar los tres archivos.

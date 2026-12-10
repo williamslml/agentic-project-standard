@@ -68,7 +68,7 @@ They only run when you type the command. Before writing anything it shows what i
 |---|---|
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
 | `references/` | The standard and the rules the commands share |
-| `assets/` | The templates copied into each project |
+| `assets/templates/` | The templates copied into each project |
 | `examples/` | A project with the standard applied |
 | `docs/` | Decisions, runbooks and architecture of this repository |
 | `tests/` | The repository checks |

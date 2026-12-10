@@ -66,7 +66,7 @@ Solo se ejecutan cuando escribes el comando. Antes de escribir nada muestra qué
 |---|---|
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos |
-| `assets/` | Las plantillas que se copian a cada proyecto |
+| `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `examples/` | Un proyecto con el estándar aplicado |
 | `docs/` | Decisiones, procedimientos y arquitectura de este repositorio |
 | `tests/` | La comprobación del repositorio |

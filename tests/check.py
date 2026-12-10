@@ -9,7 +9,7 @@ import sys
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TEMPLATES = ROOT / "assets"
+TEMPLATES = ROOT / "assets" / "templates"
 problems = []
 
 
