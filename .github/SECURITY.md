@@ -12,7 +12,7 @@ Solo se corrige la versión más reciente.
 2. Elige **Report a vulnerability**.
 3. Describe qué ocurre, cómo reproducirlo y qué impacto podría tener.
 
-El reporte solo lo ven los mantenedores. Se intentará responder en una semana y se acordará contigo cómo y cuándo se publica la corrección.
+El reporte solo lo ve quien mantiene el proyecto. Se intentará responder en una semana y se acordará contigo cómo y cuándo se publica la corrección.
 
 ## Qué interesa
 
