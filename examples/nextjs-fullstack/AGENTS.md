@@ -1,0 +1,51 @@
+<!-- agentic-project-standard:start -->
+## Organización del proyecto
+
+Estándar: agentic-project-standard 0.1.0. Perfil: **Fullstack**. Una carpeta por funcionalidad que cruza interfaz, lógica y datos, respetando las rutas del framework (`src/app/` de Next.js). La interfaz no accede a la base de datos: pasa por la API de su funcionalidad.
+
+### Comandos
+
+| Acción | Comando |
+|---|---|
+| Instalar | `npm install` |
+| Ejecutar | `npm run dev` |
+| Probar | `npm test` |
+| Revisar | `npm run lint` |
+| Compilar | `npm run build` |
+
+### Dónde va cada cosa
+
+Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
+
+- Código nuevo: `src/features/<funcionalidad>/` (como `src/features/bookings/`); rutas y páginas en `src/app/`, como pide Next.js.
+- Pruebas: junto al código, `<modulo>.test.ts` (como `src/features/bookings/validate.test.ts`).
+- Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
+- Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
+- Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
+- Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
+- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo. Contrato: `docs/api/openapi.json`, generado con un comando por definir.
+- En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
+
+### Reglas
+
+- Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
+- Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
+- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y esperas su aprobación, que vale para una sola acción.
+- Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
+- Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa.
+- Actualiza en el mismo cambio los documentos que deje incorrectos.
+- Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
+- Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
+- Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
+- Si un cambio añade una base de datos, una API, una interfaz, un despliegue, un secreto o el paso a producción, propón ejecutar `/aps:update` (en Codex, `$aps:update`).
+
+### Herramientas del proyecto
+
+Ninguna instalada todavía. Pendientes, con el comando con el que se instalan:
+
+- agent-skills (por persona): `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills`.
+- Modern Web Guidance (por persona): `claude plugin marketplace add GoogleChrome/modern-web-guidance` y `claude plugin install modern-web-guidance@googlechrome`.
+- Ponytail, Archify y frontend-design (en el proyecto): se copian a `.claude/skills/` y `.agents/skills/` con `/aps:update`.
+- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
+<!-- agentic-project-standard:end -->

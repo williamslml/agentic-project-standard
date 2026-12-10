@@ -1,0 +1,18 @@
+# Sistemas operativos y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Python (comprobaciones de la CI)
+__pycache__/
+
+# Secretos y ajustes personales de los asistentes
+.env
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
+
+# Resultados de claude plugin eval
+tests/evals/results/

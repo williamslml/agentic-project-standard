@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 135 460 185" width="460" height="185" role="img" aria-label="agentic-project-standard">
+  <g transform="translate(250, 205) scale(0.5) translate(-250, -240)">
+    <path d="M 90 240 Q 250 90 410 240 Q 250 390 90 240 Z" stroke="#111111" stroke-width="22" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="250" cy="240" r="75" stroke="#111111" stroke-width="22" fill="none" />
+  </g>
+  <text x="250" y="302" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="34" text-anchor="middle" fill="#111111" letter-spacing="-1"><tspan font-weight="800">agentic</tspan><tspan font-weight="400">-project-standard</tspan></text>
+</svg>
