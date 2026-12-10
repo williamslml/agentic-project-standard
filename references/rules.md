@@ -6,12 +6,39 @@ Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del pl
 
 1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay dos excepciones, siempre dentro del plan que se confirma: el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
 2. **No se toca el código, no se ejecuta nada del proyecto y no se añaden dependencias.** Ni pruebas, ni instalación de paquetes, ni scripts del proyecto. Tampoco se crean ni se cambian archivos que se ejecutan (`Makefile`, `Taskfile`, `scripts/`, los scripts de `package.json` o de `pyproject.toml`): la tabla de comandos usa los que ya existen o el comando directo de la herramienta (`terraform fmt -recursive`). Lo que falte (un linter, un script) se propone en el resumen con su comando.
-3. **Se pregunta una sola vez**, con el plan completo a la vista, y se aplica entero.
+3. **Se pregunta una sola vez**, con el plan a la vista en el formato de [Mensajes](#mensajes), y se aplica entero.
 4. **Sin commits ni push.** Se instalan herramientas, pero solo las del plan confirmado, y siempre su última versión publicada ([tools.md](tools.md)).
 5. **Nada en el repositorio que no esté en el mapa** de [structure.md](structure.md#mapa-del-repositorio). Las descargas van a la carpeta temporal del sistema y se borran al terminar; si no se pueden borrar, se dice dónde quedaron.
 6. **Nada inventado:** los comandos y las reglas que se escriben son los que existen en el proyecto. Lo que no se encuentra queda `Por definir` y se dice.
 7. **Nombres en inglés estándar;** el contenido en el idioma del equipo (si no hay pistas, el de la persona).
 8. **Directo:** leer solo lo necesario para decidir, sin repasar archivos dos veces.
+
+## Mensajes
+
+Todo lo que la skill responde (planes, resúmenes, el informe de auditoría, avisos y errores) se escribe para alguien que no conoce el estándar y con buen formato:
+
+- Lenguaje llano, sin términos técnicos sin explicar.
+- Bloques cortos con un título en negrita; listas de una idea por línea; ningún párrafo de más de tres líneas.
+- Nombres de archivos, carpetas y comandos entre acentos graves (`` `docs/` ``); los comandos que la persona debe ejecutar, en su propio bloque de código.
+- Una línea en blanco entre bloques y nada de relleno: ni saludos ni repetir lo que ya se dijo.
+- Tablas solo en el *detalle* y en el informe de auditoría, con títulos de columna de una palabra.
+
+El plan y el resumen siguen además esta estructura:
+
+**Plan:**
+
+1. Una línea: `Voy a organizar <proyecto> así:`.
+2. Hasta tres bloques numerados, solo los que tengan algo, en este orden:
+   - **Documentos**, con el total entre paréntesis (`14 nuevos, 2 mejorados`) y dos o tres frases sobre qué se crea, qué se reordena y qué se mueve.
+   - **Herramientas**, una por línea: su nombre, una frase sobre para qué sirve y dónde queda (`solo en tu equipo` o `en el proyecto`).
+   - **GitHub**, con lo que hará por la persona (comprobar cada cambio, publicar versiones, mantener las dependencias) y los ajustes que cambia.
+3. **Para que lo sepas antes de empezar:** lo que pide atención, como valores secretos en el código, archivos que se mueven o reorganizan, o los permisos que se pedirán.
+4. Una línea con lo que no se hace: `No toco tu código, no ejecuto nada y no hago commits.`
+5. La pregunta: `¿Lo aplico? Responde sí, no o qué quieres cambiar. Si quieres ver la lista completa de archivos, escribe detalle.`
+
+**Detalle:** si la persona escribe *detalle*, se muestra cada archivo con su acción (se crea, se completa, se mueve, se reorganiza, ya existe) y cada herramienta con su versión, licencia y qué envía fuera. Después se vuelve a preguntar.
+
+**Resumen:** con los mismos bloques, en pasado (`Creé 14 documentos…`), más **Lo que te toca:** lo que falló con su comando para reintentarlo, lo que falta en el proyecto con su comando, los ajustes que activa la persona y lo que quedó `Por definir`. Termina con `No hice commits.`
 
 ## Detectar
 

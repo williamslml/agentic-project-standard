@@ -14,4 +14,4 @@ Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas s
 2. Proponer borrar los flujos, `dependabot.yml`, los archivos de release-please, `.spectral.yaml` y las skills copiadas.
 3. Los documentos con contenido del equipo **no se borran**; los que siguen idénticos a la plantilla, se propone borrarlos.
 4. Los plugins por persona y GitHub CLI no se tocan: se dice cómo quitarlos.
-5. Mostrar la lista, preguntar una vez y aplicar.
+5. Mostrar lo que se quita y lo que se queda con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a retirar el estándar de <proyecto> así:`), preguntar una vez, aplicar y resumir con el mismo formato.

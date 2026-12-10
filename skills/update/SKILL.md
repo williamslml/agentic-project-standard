@@ -14,4 +14,4 @@ Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nuev
 
 1. **Detectar** el proyecto entero otra vez.
 2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada.
-3. **Mostrar** lo que se añade y lo que se actualiza, preguntar una vez y aplicar. Del bloque de `AGENTS.md` solo cambia lo que está entre sus marcas; lo escrito fuera no se toca.
+3. **Mostrar** lo que se añade y lo que se actualiza con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a poner al día <proyecto> así:`), preguntar una vez, aplicar y resumir con el mismo formato. Del bloque de `AGENTS.md` solo cambia lo que está entre sus marcas; lo escrito fuera no se toca.
