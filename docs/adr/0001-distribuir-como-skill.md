@@ -1,4 +1,4 @@
-# 0001. Distribuir el estándar como una skill, sin programa propio
+# 0001. Distribuir el estándar como un plugin de skills, sin programa propio
 
 | Status | Date |
 |---|---|

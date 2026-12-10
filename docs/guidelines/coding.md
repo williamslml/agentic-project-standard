@@ -13,6 +13,7 @@ Las reglas de este repositorio, que es casi todo Markdown más un script de comp
 
 ## Prohibido
 
+- Nombres propios donde existe uno estándar: en el plugin, `skills/`, `references/` y `assets/`, como pide la especificación de skills.
 - Fijar versiones de herramientas en el estándar o en la skill: siempre se consulta la última.
 - Que una plantilla cite archivos de este repositorio: se copia a otros proyectos.
 - Emojis, voseo y títulos de columna de más de una palabra.
