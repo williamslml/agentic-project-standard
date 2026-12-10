@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/williamslml/agentic-project-standard/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+
+### Fixed
+
+* **standard:** plantillas robustas y subir solo con aprobación ([#27](https://github.com/williamslml/agentic-project-standard/issues/27)) ([85d1f95](https://github.com/williamslml/agentic-project-standard/commit/85d1f954047bfc825542cdd1026cc9cb80c364ae))
+
 ## [0.1.0](https://github.com/williamslml/agentic-project-standard/releases/tag/v0.1.0) (2026-12-10)
 
 
