@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:remove` ni `$aps:remove`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../playbook/rules.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas son relativas a la raíz del plugin.
 
 1. Quitar el bloque entre las marcas de `AGENTS.md` y la línea `@AGENTS.md` de `CLAUDE.md` si la añadió esta skill. Si quedan vacíos, proponer borrarlos.
 2. Proponer borrar los flujos, `dependabot.yml`, los archivos de release-please, `.spectral.yaml` y las skills copiadas.

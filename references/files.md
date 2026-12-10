@@ -22,7 +22,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Público (los dos últimos, en GitHub) |
 | `docs/runbooks/README.md` | Con al menos un runbook |
 
-Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](../standard/structure.md#archivos-de-los-asistentes)); los **comandos estándar** que falten ([structure.md](../standard/structure.md#comandos-estándar)), como scripts que llaman a herramientas que el proyecto ya tiene; y una **`LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
+Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)); los **comandos estándar** que falten ([structure.md](structure.md#comandos-estándar)), como scripts que llaman a herramientas que el proyecto ya tiene; y una **`LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
 
 **No se crea** `docs/README.md` ni ningún archivo fuera del mapa.
 
@@ -36,7 +36,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{ACTION:<dueño/repositorio>}}` | La acción fijada al commit de su última publicación, con la etiqueta en un comentario (`actions/checkout@<commit> # <etiqueta>`): `gh api repos/<dueño/repositorio>/releases/latest` y `gh api repos/<dueño/repositorio>/git/ref/tags/<etiqueta>` |
 | `{{PROFILE}}`, `{{PROFILE_RULE}}` | El perfil, y sus columnas Inicio y Dependencias en dos frases |
 | `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | Los comandos estándar del proyecto. Una fila de la tabla de comandos sin comando se quita |
-| `{{COVERAGE_COMMAND}}` | El comando de pruebas con cobertura del lenguaje ([structure.md](../standard/structure.md#pruebas)) |
+| `{{COVERAGE_COMMAND}}` | El comando de pruebas con cobertura del lenguaje ([structure.md](structure.md#pruebas)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Donde ya están. Si el código se organiza por funcionalidad en otra carpeta (`src/orders/`), lo nuevo sigue ese patrón; `src/features/` solo en un proyecto vacío |
 | `{{NAMING_LANGUAGE}}`, `{{CONTENT_LANGUAGE}}` | El idioma de los nombres del código y el de los documentos y commits |
 | `{{SPECS_LOCATION}}` | `docs/specs/<funcionalidad>/` u `openspec/`, según lo que use el proyecto |
@@ -46,7 +46,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | La rama principal y la versión del manifiesto (si no hay, `0.1.0`) |
 | `{{RELEASE_TYPE}}` | `node`, `python`, `go`, `rust`, `java`, `maven`, `php`, `ruby` o `simple` |
 | `{{DEPENDABOT_ECOSYSTEM}}` | `npm`, `pip`, `uv`, `gomod`, `cargo`, `maven`, `gradle`, `nuget`, `composer` o `bundler` |
-| `{{OPENAPI_COMMAND}}` | Los comandos que instalan dependencias y escriben `docs/api/openapi.json` ([documents.md](../standard/documents.md#openapi)). Si no existe, se propone el script en el resumen |
+| `{{OPENAPI_COMMAND}}` | Los comandos que instalan dependencias y escriben `docs/api/openapi.json` ([documents.md](documents.md#openapi)). Si no existe, se propone el script en el resumen |
 | `{{ARCHIFY_LANGUAGE}}` | `ts`, `py`, `java`, `go`, `rust`, `c` o `cpp` |
 | `{{CI_SETUP}}` | Los pasos `actions/setup-*` del lenguaje, fijados como `{{ACTION:...}}`; vacío si no hacen falta |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | El nombre y una frase con qué es y para qué sirve, sin adjetivos de venta |
@@ -68,7 +68,7 @@ Al rellenar: ninguna marca `{{...}}` queda sin sustituir; los comentarios `<!-- 
 
 ## README existente
 
-Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.md](../standard/documents.md#readme), el plan incluye **"README: se reorganiza"**:
+Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.md](documents.md#readme), el plan incluye **"README: se reorganiza"**:
 
 - **No se pierde nada:** cada parte de su contenido pasa a la sección que le corresponde (los comandos a Instalación, los ejemplos y capturas a Funcionamiento, las carpetas a Desarrollo). Lo repetido se junta y lo que no encaja se dice.
 - **No se inventa:** lo que falta queda `Por definir`.
@@ -76,7 +76,7 @@ Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.m
 
 ## Documentos fuera de lugar
 
-Si un documento existe pero no está donde dice el [mapa](../standard/structure.md#mapa-del-repositorio), el plan incluye moverlo, por ejemplo `ROADMAP.md` → `docs/roadmap.md` o `CONTRIBUTING.md` → `.github/CONTRIBUTING.md`:
+Si un documento existe pero no está donde dice el [mapa](structure.md#mapa-del-repositorio), el plan incluye moverlo, por ejemplo `ROADMAP.md` → `docs/roadmap.md` o `CONTRIBUTING.md` → `.github/CONTRIBUTING.md`:
 
 - **Solo documentos, nunca código.**
 - **Con `git mv`,** para conservar su historial, y con el nombre estándar del sitio nuevo.

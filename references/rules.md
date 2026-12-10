@@ -1,6 +1,6 @@
 # Reglas y detección
 
-Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del plugin: el estándar en [standard/](../standard/) y las plantillas en `templates/`.
+Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del plugin: el estándar está en esta carpeta, `references/`, y las plantillas en `assets/`.
 
 ## Reglas
 
@@ -8,7 +8,7 @@ Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del pl
 2. **No se toca el código, no se ejecuta nada del proyecto y no se añaden dependencias.** Ni pruebas, ni instalación de paquetes, ni scripts del proyecto. Lo que falte (un linter, un script) se propone en el resumen con su comando.
 3. **Se pregunta una sola vez**, con el plan completo a la vista, y se aplica entero.
 4. **Sin commits ni push.** Se instalan herramientas, pero solo las del plan confirmado, y siempre su última versión publicada ([tools.md](tools.md)).
-5. **Nada en el repositorio que no esté en el mapa** de [structure.md](../standard/structure.md#mapa-del-repositorio). Las descargas van a la carpeta temporal del sistema y se borran al terminar; si no se pueden borrar, se dice dónde quedaron.
+5. **Nada en el repositorio que no esté en el mapa** de [structure.md](structure.md#mapa-del-repositorio). Las descargas van a la carpeta temporal del sistema y se borran al terminar; si no se pueden borrar, se dice dónde quedaron.
 6. **Nada inventado:** los comandos y las reglas que se escriben son los que existen en el proyecto. Lo que no se encuentra queda `Por definir` y se dice.
 7. **Nombres en inglés estándar;** el contenido en el idioma del equipo (si no hay pistas, el de la persona).
 8. **Directo:** leer solo lo necesario para decidir, sin repasar archivos dos veces.
@@ -19,7 +19,7 @@ Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.
 
 | Rasgo | Señal |
 |---|---|
-| Perfil | "Cómo se elige el perfil" de [structure.md](../standard/structure.md); en un monorepo, uno por paquete |
+| Perfil | "Cómo se elige el perfil" de [structure.md](structure.md); en un monorepo, uno por paquete |
 | API | Rutas HTTP declaradas con un framework |
 | Interfaz | Código que corre en el navegador, en móvil o en escritorio |
 | Base | Migraciones, modelos de un ORM o un cliente de base de datos |

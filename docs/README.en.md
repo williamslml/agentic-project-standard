@@ -56,19 +56,19 @@ They only run when you type the command. Before writing anything it shows what i
 
 | Document | Content |
 |---|---|
-| [Structure](../standard/structure.md) | Repository map, folders, assistant files, secrets, commands, formatter, containers, tests and profiles by project type |
-| [Documents](../standard/documents.md) | README, CHANGELOG, roadmap, specs, glossary, guidelines (coding, security, testing, API, frontend, design and observability), ADRs, lessons, runbooks, postmortems, architecture, data model, OpenAPI, license and code of conduct |
-| [Git](../standard/git.md) | Branches, commits, pull requests, merging, versions, labels and repository settings |
-| [Process](../standard/process.md) | What gets updated at each moment, how the project learns from its mistakes and what is added as it grows |
-| [Catalog](../standard/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance and frontend-design: what each does, its license and what it sends over the network |
+| [Structure](../references/structure.md) | Repository map, folders, assistant files, secrets, commands, formatter, containers, tests and profiles by project type |
+| [Documents](../references/documents.md) | README, CHANGELOG, roadmap, specs, glossary, guidelines (coding, security, testing, API, frontend, design and observability), ADRs, lessons, runbooks, postmortems, architecture, data model, OpenAPI, license and code of conduct |
+| [Git](../references/git.md) | Branches, commits, pull requests, merging, versions, labels and repository settings |
+| [Process](../references/process.md) | What gets updated at each moment, how the project learns from its mistakes and what is added as it grows |
+| [Catalog](../references/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance and frontend-design: what each does, its license and what it sends over the network |
 
 ## Development
 
 | Folder | Content |
 |---|---|
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
-| `playbook/` | The rules the commands share: detection, files and tools |
-| `standard/` and `templates/` | The standard and the files copied into each project |
+| `references/` | The standard and the rules the commands share |
+| `assets/` | The templates copied into each project |
 | `examples/` | A project with the standard applied |
 | `docs/` | Decisions, runbooks and architecture of this repository |
 | `tests/` | The repository checks |

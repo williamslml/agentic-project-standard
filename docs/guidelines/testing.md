@@ -5,7 +5,7 @@ Qué se prueba en este repositorio y cómo.
 ## Qué se prueba
 
 - `tests/check.py`: enlaces, la cabecera de la skill, que cada marca de las plantillas esté explicada, que la versión coincida en todos los manifiestos y el formato de los textos.
-- Si cambia un comando, `playbook/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
+- Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
 
 ## Tipos
 

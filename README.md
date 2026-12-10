@@ -54,19 +54,19 @@ Solo se ejecutan cuando escribes el comando. Antes de escribir nada muestra qué
 
 | Documento | Contenido |
 |---|---|
-| [Estructura](standard/structure.md) | Mapa del repositorio, carpetas, archivos de los asistentes, secretos, comandos, formateador, contenedores, pruebas y perfiles por tipo de proyecto |
-| [Documentos](standard/documents.md) | README, CHANGELOG, roadmap, especificaciones, glosario, guías (código, seguridad, pruebas, API, frontend, diseño y observabilidad), ADR, lecciones, runbooks, postmortems, arquitectura, modelo de datos, OpenAPI, licencia y código de conducta |
-| [Git](standard/git.md) | Ramas, commits, solicitudes de cambios, merge, versiones, etiquetas y ajustes del repositorio |
-| [Proceso](standard/process.md) | Qué se actualiza en cada momento, cómo aprende el proyecto de sus errores y qué se añade cuando crece |
-| [Catálogo](standard/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance y frontend-design: qué hace cada una, su licencia y qué envía fuera |
+| [Estructura](references/structure.md) | Mapa del repositorio, carpetas, archivos de los asistentes, secretos, comandos, formateador, contenedores, pruebas y perfiles por tipo de proyecto |
+| [Documentos](references/documents.md) | README, CHANGELOG, roadmap, especificaciones, glosario, guías (código, seguridad, pruebas, API, frontend, diseño y observabilidad), ADR, lecciones, runbooks, postmortems, arquitectura, modelo de datos, OpenAPI, licencia y código de conducta |
+| [Git](references/git.md) | Ramas, commits, solicitudes de cambios, merge, versiones, etiquetas y ajustes del repositorio |
+| [Proceso](references/process.md) | Qué se actualiza en cada momento, cómo aprende el proyecto de sus errores y qué se añade cuando crece |
+| [Catálogo](references/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance y frontend-design: qué hace cada una, su licencia y qué envía fuera |
 
 ## Desarrollo
 
 | Carpeta | Contenido |
 |---|---|
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
-| `playbook/` | Las reglas que comparten: detección, archivos y herramientas |
-| `standard/` y `templates/` | El estándar y los archivos que se copian a cada proyecto |
+| `references/` | El estándar y las reglas que comparten los comandos |
+| `assets/` | Las plantillas que se copian a cada proyecto |
 | `examples/` | Un proyecto con el estándar aplicado |
 | `docs/` | Decisiones, procedimientos y arquitectura de este repositorio |
 | `tests/` | La comprobación del repositorio |

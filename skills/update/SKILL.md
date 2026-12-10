@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:update` ni `$aps:update`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../playbook/rules.md), [archivos](../../playbook/files.md) y [herramientas](../../playbook/tools.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin.
 
 Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nueva del estándar como cuando el proyecto creció (nueva API, base de datos, despliegue, paso a producción).
 

@@ -5,19 +5,19 @@ Cualquier persona puede proponer cambios. Los acepta quien mantiene el proyecto,
 ## Proponer un cambio
 
 1. Haz un *fork* del repositorio y crea una rama `tipo/efecto-corto`, por ejemplo `docs/perfil-de-monorepo`.
-2. Haz el cambio. El estándar está en `standard/`, las plantillas en `templates/` y las instrucciones de la skill en `SKILL.md`.
+2. Haz el cambio. Cada comando está en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/`.
 3. Ejecuta la comprobación, con Python 3.11 o superior:
 
    ```bash
    python tests/check.py
    ```
 
-4. Prueba la skill en un proyecto de ejemplo con Claude Code o Codex si cambiaste un comando, `playbook/` o las plantillas.
+4. Prueba la skill en un proyecto de ejemplo con Claude Code o Codex si cambiaste un comando, `references/` o las plantillas.
 5. Abre una solicitud de cambios hacia `master` y completa la plantilla.
 
 ## Reglas
 
-Este repositorio sigue su propio estándar: [git.md](../standard/git.md) para ramas, commits y solicitudes de cambios, y [documents.md](../standard/documents.md) para los documentos. El CHANGELOG lo escribe release-please a partir de los commits. Además:
+Este repositorio sigue su propio estándar: [git.md](../references/git.md) para ramas, commits y solicitudes de cambios, y [documents.md](../references/documents.md) para los documentos. El CHANGELOG lo escribe release-please a partir de los commits. Además:
 
 - Textos en español neutro y en lenguaje claro, sin emojis ni voseo.
 - Nombres de archivos, carpetas y claves en inglés estándar.

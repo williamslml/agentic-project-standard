@@ -9,7 +9,7 @@ import sys
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TEMPLATES = ROOT / "templates"
+TEMPLATES = ROOT / "assets"
 problems = []
 
 
@@ -43,6 +43,8 @@ def check_links():
     link = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
     for path in markdown_files():
         text = re.sub(r"```.*?```|<!--.*?-->|`[^`\n]*`", "", path.read_text(encoding="utf-8"), flags=re.S)
+        if "]()" in text:
+            problem(path, "tiene un enlace vacío: []()")
         for target in link.findall(text):
             if re.match(r"[a-z]+:", target) or target.startswith("../../issues"):
                 continue
@@ -72,14 +74,14 @@ def check_skills():
         if not policy.exists() or "allow_implicit_invocation: false" not in policy.read_text(encoding="utf-8"):
             problem(skill_md, "falta agents/openai.yaml con allow_implicit_invocation: false (solo por comando en Codex)")
 
-    guide = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "playbook").glob("*.md")))
+    guide = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "references").glob("*.md")))
     guide += "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").glob("*/SKILL.md")))
     used = set()
     for path in TEMPLATES.rglob("*"):
         if path.is_file():
             used |= set(re.findall(r"\{\{([A-Z_]+)(?::[^}]*)?\}\}", path.read_text(encoding="utf-8")))
     documented = set(re.findall(r"\{\{([A-Z_]+)(?::[^}]*)?\}\}", guide))
-    files_md = ROOT / "playbook" / "files.md"
+    files_md = ROOT / "references" / "files.md"
     for mark in sorted(used - documented):
         problem(files_md, f"la marca {{{{{mark}}}}} de las plantillas no se explica")
     for mark in sorted(documented - used):

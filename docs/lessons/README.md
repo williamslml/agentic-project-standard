@@ -16,7 +16,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 | Lección | Regla |
 |---|---|
-| [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [playbook/rules.md](../../playbook/rules.md) |
+| [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [references/rules.md](../../references/rules.md) |
 
 ## Formato
 

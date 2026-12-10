@@ -14,7 +14,7 @@ Cada asistente protege su propia carpeta: Claude Code no escribe en `.claude/` s
 
 ## Solución
 
-El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Está en [playbook/tools.md](../../playbook/tools.md); falta confirmarlo en una prueba interactiva antes de darla por adoptada.
+El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Está en [references/tools.md](../../references/tools.md); falta confirmarlo en una prueba interactiva antes de darla por adoptada.
 
 ## Evidencia
 
