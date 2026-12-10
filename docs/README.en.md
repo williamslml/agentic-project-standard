@@ -50,7 +50,7 @@ In your project folder, run:
 | Audit | `/aps:audit` | `$aps:audit` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
-They only run when you type the command. Before changing anything they show you the plan and ask once; they never touch your code or commit. They create only what the project needs today, and **Update** adds the rest as it grows. See the [examples](../examples), one per profile.
+They only run when you type the command. Before changing anything they show you the plan and ask once; they never touch your code or commit. They create only what the project needs today; as it grows, the assistant suggests **Update** to add the rest. See the [examples](../examples), one per profile.
 
 ## Standard
 

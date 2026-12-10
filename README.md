@@ -48,7 +48,7 @@ En la carpeta del proyecto, ejecuta:
 | Auditar | `/aps:audit` | `$aps:audit` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
-Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy, y **Actualizar** añade el resto cuando crece. Mira los [ejemplos](examples), uno por perfil.
+Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy; cuando crece, el asistente te propone **Actualizar** para añadir el resto. Mira los [ejemplos](examples), uno por perfil.
 
 ## Estándar
 
