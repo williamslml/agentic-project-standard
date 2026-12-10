@@ -58,18 +58,18 @@ It starts with only what the project needs; **Update** adds the rest as it grows
 
 | Document | Content |
 |---|---|
-| [Structure](../references/structure.md) | Repository map, folders, assistant files, secrets, commands, formatter, containers, tests and profiles by project type |
-| [Documents](../references/documents.md) | README, CHANGELOG, roadmap, specs, glossary, guidelines (coding, security, testing, API, frontend, design and observability), ADRs, lessons, runbooks, postmortems, architecture, data model, OpenAPI, license and code of conduct |
-| [Git](../references/git.md) | Branches, commits, pull requests, merging, versions, labels and repository settings |
-| [Process](../references/process.md) | What gets updated at each moment, how the project learns from its mistakes and what is added as it grows |
-| [Catalog](../references/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance and frontend-design: what each does, its license and what it sends over the network |
+| [Structure](../references/en/structure.md) | Repository map, folders, assistant files, secrets, commands, formatter, containers, tests and profiles by project type |
+| [Documents](../references/en/documents.md) | README, CHANGELOG, roadmap, specs, glossary, guidelines (coding, security, testing, API, frontend, design and observability), ADRs, lessons, runbooks, postmortems, architecture, data model, OpenAPI, license and code of conduct |
+| [Git](../references/en/git.md) | Branches, commits, pull requests, merging, versions, labels and repository settings |
+| [Process](../references/en/process.md) | What gets updated at each moment, how the project learns from its mistakes and what is added as it grows |
+| [Catalog](../references/en/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance and frontend-design: what each does, its license and what it sends over the network |
 
 ## Development
 
 | Folder | Content |
 |---|---|
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
-| `references/` | The standard and the rules the commands share |
+| `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
 | `examples/` | One project per profile with the standard applied by `/aps:init` |
 | `docs/` | Decisions, lessons, guidelines, roadmap and architecture of this repository |

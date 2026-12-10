@@ -69,5 +69,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ## Reglas propias de este repositorio
 
+- Un cambio en `references/` se aplica en el mismo cambio a su traducción en `references/en/`; `tests/check.py` avisa si no coinciden.
 - Este repositorio cumple su propio estándar: un cambio en `references/` o en `assets/templates/` se aplica también aquí en el mismo cambio.
 - Si cambia un comando, `references/` o una plantilla, se prueba la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.

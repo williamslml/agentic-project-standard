@@ -16,9 +16,16 @@ jobs:
       - name: Revisar que el código respete la arquitectura
         env:
           ARCHIFY_UPDATE_CHECK_DISABLED: "1"
-        run: >-
-          node .agents/skills/archify/bin/archify.mjs code-analysis check .
-          --language {{ARCHIFY_LANGUAGE}}
-          --out "$RUNNER_TEMP/archify"
-          --fail-on error
-          --json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const base = JSON.parse(fs.readFileSync(".agents/skills/archify/modules/code-analysis/config/defaults.json", "utf8"));
+            base.exclude = [...base.exclude, "**/.agents/**", "**/.claude/**"];
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/archify.json", JSON.stringify(base));
+          '
+          node .agents/skills/archify/bin/archify.mjs code-analysis check . \
+            --language {{ARCHIFY_LANGUAGE}} \
+            --config "$RUNNER_TEMP/archify.json" \
+            --out "$RUNNER_TEMP/archify" \
+            --fail-on error \
+            --json

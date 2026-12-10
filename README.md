@@ -67,7 +67,7 @@ Al principio crea solo lo que el proyecto necesita; **Actualizar** añade el res
 | Carpeta | Contenido |
 |---|---|
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
-| `references/` | El estándar y las reglas que comparten los comandos |
+| `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
 | `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
