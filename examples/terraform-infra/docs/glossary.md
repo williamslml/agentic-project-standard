@@ -6,7 +6,6 @@ Los términos del negocio y cómo se llaman en el código. Si un término aparec
 
 | Término | Significado | Código |
 |---|---|---|
-| Assets | Bucket con los archivos de la aplicación en cada entorno | `module "assets"` |
-| Bucket | Bucket S3 con versionado, reutilizable por cualquier entorno | `modules/bucket` |
-| Entorno | Una instancia separada de la infraestructura, con su propio estado | `envs/<entorno>` (`staging`, `prod`) |
-| Estado | Registro de Terraform de lo que existe en AWS, uno por entorno | `backend "s3"`, `<entorno>/terraform.tfstate` |
+| Entorno | Copia independiente de la infraestructura, con su propio estado | `envs/staging`, `envs/prod` |
+| Estado | Registro de Terraform de lo que existe en AWS, guardado en S3 | `backend "s3"`, `tfstate-ejemplo` |
+| Recursos (assets) | Bucket S3 de archivos de cada entorno | `module "assets"` |

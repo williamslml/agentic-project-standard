@@ -5,8 +5,7 @@ Cómo se construye la interfaz de este proyecto.
 ## Componentes
 
 <!-- Dónde viven los componentes compartidos y cuándo se crea uno nuevo. -->
-- Componentes de React Native (`View`, `Text`). Las pantallas son rutas de Expo Router en `app/`; la lógica vive aparte, en `src/features/<funcionalidad>/`.
-- Dónde van los componentes compartidos: por definir.
+Las pantallas usan los componentes de React Native (`View`, `Text`) y viven en `app/`, una por ruta de Expo Router. Dónde van los componentes compartidos: por definir.
 
 ## Estado
 
@@ -20,9 +19,9 @@ Por definir.
 ## Rendimiento
 
 <!-- Presupuesto de tamaño, carga diferida de rutas e imágenes. -->
--
+Por definir.
 
 ## Compatibilidad
 
 <!-- Navegadores y versiones que se soportan. -->
-iOS y Android con Expo SDK 53 (React Native 0.79). Versiones mínimas de sistema: por definir.
+Android e iOS con Expo SDK 53. Versiones mínimas de cada sistema: por definir.

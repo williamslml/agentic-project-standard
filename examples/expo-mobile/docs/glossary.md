@@ -6,5 +6,5 @@ Los términos del negocio y cómo se llaman en el código. Si un término aparec
 
 | Término | Significado | Código |
 |---|---|---|
-| Evento | Algo de la agenda con título y fecha y hora | `Event` (`title`, `at`) |
-| Próximo evento | El evento futuro más cercano a ahora; ninguno si no hay eventos futuros | `nextEvent` |
+| Evento | Algo agendado, con un título y una fecha y hora | `Event` (`title`, `at`) |
+| Próximo evento | El evento futuro más cercano a ahora | `nextEvent` |

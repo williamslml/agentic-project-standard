@@ -4,9 +4,8 @@ Las reglas de código de este proyecto. Mandan sobre las preferencias de cualqui
 
 ## Nombres
 
-- En inglés y en `camelCase` para funciones y variables (`format`, `cents`).
-- Módulos ES (`"type": "module"`) con exportaciones con nombre: `export const format = …`, no `export default`.
-- Cada paquete se llama `@plataforma/<carpeta>` (`@plataforma/money` vive en `packages/money/`).
+- Identificadores en inglés y en `camelCase` (`format`, `cents`); paquetes con el ámbito `@plataforma/` (`@plataforma/money`).
+- Módulos ES (`"type": "module"`, `import`/`export`).
 
 ## Errores
 
@@ -16,4 +15,4 @@ Por definir.
 ## Prohibido
 
 <!-- Lo que no se hace en este proyecto, con el motivo. -->
-- Importar el código interno de otra aplicación (`apps/web` desde `apps/api`, o al revés): lo compartido va en un paquete de `packages/` y se importa por su nombre (`@plataforma/money`).
+- Importar desde una aplicación el código interno de otra (`apps/web` → `apps/api/src/...`): lo compartido va a un paquete de `packages/`.

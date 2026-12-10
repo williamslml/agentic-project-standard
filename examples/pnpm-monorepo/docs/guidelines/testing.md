@@ -11,7 +11,7 @@ Por definir.
 
 | Tipo | Carpeta | Herramienta |
 |---|---|---|
-| Unitarias | Junto al código, `<modulo>.test.js` | `node:test` en `apps/api` y `packages/money`; Vitest en `apps/web` |
+| Unitarias | Junto al código, `<modulo>.test.js` | `node:test` en `packages/money` y `apps/api`; Vitest en `apps/web` |
 
 ## Reglas
 

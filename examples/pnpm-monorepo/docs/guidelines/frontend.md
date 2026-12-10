@@ -5,7 +5,7 @@ Cómo se construye la interfaz de este proyecto (`apps/web`, con Vite).
 ## Componentes
 
 <!-- Dónde viven los componentes compartidos y cuándo se crea uno nuevo. -->
-Por definir. React está declarado como dependencia, pero `src/main.js` todavía escribe directamente en el DOM.
+Por definir.
 
 ## Estado
 

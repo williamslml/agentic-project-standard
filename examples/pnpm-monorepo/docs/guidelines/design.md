@@ -8,7 +8,7 @@ Cómo es y cómo se comporta la interfaz para quien la usa. Manda sobre el crite
 
 | Token | Valor | Uso |
 |---|---|---|
-| Por definir | | La web aún no tiene estilos |
+| Por definir | | |
 
 ## Componentes
 

@@ -2,15 +2,15 @@
 
 # Agenda
 
-**App móvil con Expo que muestra el próximo evento de tu agenda.**
+**App móvil que muestra tu próximo evento.**
 
 <p>
-<img alt="Expo 53" src="https://img.shields.io/badge/Expo-53-000020?style=for-the-badge&logo=expo&logoColor=white">
-<img alt="React Native 0.79" src="https://img.shields.io/badge/React_Native-0.79-61DAFB?style=for-the-badge&logo=react&logoColor=black">
-<img alt="iOS y Android" src="https://img.shields.io/badge/plataforma-iOS_%7C_Android-lightgrey?style=for-the-badge">
+<img alt="Plataforma: Android | iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-555555?style=for-the-badge">
+<img alt="Expo SDK 53" src="https://img.shields.io/badge/Expo%20SDK-53-000020?style=for-the-badge">
+<a href="https://github.com/williamslml/agentic-project-standard"><img alt="agentic-project-standard 0.2.0" src="https://img.shields.io/badge/agentic--project--standard-0.2.0-2563eb?style=for-the-badge"></a>
 </p>
 
-[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)
+[Instalación](#instalación) · [Funcionamiento](#funcionamiento) · [Desarrollo](#desarrollo)
 
 </div>
 
@@ -18,37 +18,38 @@
 
 ## Instalación
 
-Necesitas Node.js y npm, y para abrir la app Expo Go en tu móvil o un emulador de Android o iOS.
+Necesitas Node.js con npm; para compilar en Android, Android Studio, y en iOS, un Mac con Xcode.
 
 ```bash
-git clone <url-del-repositorio>
+git clone <url-del-repositorio> agenda-movil
 cd agenda-movil
 npm install
-npm run dev
+npm start
 ```
 
-## Uso
+`npm run android` y `npm run ios` compilan y abren la app en un emulador o dispositivo.
 
-Al abrir la app, la pantalla de inicio muestra el título del próximo evento futuro, o "nada" si no hay ninguno. Por ahora la lista de eventos está vacía: la fuente de datos está por definir.
+## Funcionamiento
+
+Abres la app y la pantalla de inicio muestra el título de tu próximo evento futuro. Por ahora la lista de eventos está vacía, así que verás «Próximo: nada».
 
 | Parte | Contenido |
 |---|---|
-| Inicio (`app/index.tsx`) | Pantalla que muestra el próximo evento |
-| Eventos (`src/features/events/`) | Elige el evento futuro más cercano de una lista |
-| `npm run android` / `npm run ios` | Compila y abre la app nativa en Android o iOS |
+| `app/index.tsx` | Pantalla de inicio: muestra el próximo evento |
+| `src/features/events/` | Eventos: `nextEvent` elige el evento futuro más cercano |
 
 ## Desarrollo
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | Pantallas y rutas de Expo Router |
-| `src/features/` | Lógica de cada funcionalidad, con sus pruebas al lado |
+| `app/` | Pantallas, una por ruta de Expo Router |
+| `src/features/` | Lógica por funcionalidad, con sus pruebas al lado |
 | `docs/` | Arquitectura, glosario, decisiones, lecciones y guías |
 
 Pruebas:
 
 ```bash
-npm test  # pruebas unitarias con Jest (jest-expo)
+npm test  # pruebas unitarias con Jest
 ```
 
 **Licencia:** por definir.
