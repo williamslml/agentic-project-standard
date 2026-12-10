@@ -7,6 +7,10 @@ Las reglas de este repositorio, que es casi todo Markdown más un script de comp
 - Carpetas, archivos, claves y marcas en inglés estándar; el contenido en español neutro.
 - Las marcas de las plantillas en mayúsculas con guiones bajos: `{{TEST_COMMAND}}`.
 
+## Formato
+
+- Ruff revisa y formatea `tests/` con la configuración de `ruff.toml`; la CI lo comprueba en cada solicitud de cambios.
+
 ## Errores
 
 - `tests/check.py` no se detiene en el primer problema: los reúne todos, los imprime con su archivo y línea, y termina con código 1.

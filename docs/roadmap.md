@@ -17,7 +17,6 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 - Una auditoría con puntuación y una insignia para el README de cada proyecto.
 - Una comprobación semanal del catálogo: que cada herramienta siga existiendo y su licencia no haya cambiado.
 - Un ejemplo generado por la skill para cada perfil.
-- Linter y formateador para `tests/check.py`.
 
 ## Later
 
