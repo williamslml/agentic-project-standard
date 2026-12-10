@@ -2,7 +2,7 @@
 
 | Status | Date | Occurrences |
 |---|---|---|
-| Active | 2026-12-09 | 3 |
+| Adopted | 2026-12-09 | 3 |
 
 ## Cuándo aplica
 
@@ -14,7 +14,7 @@ Cada asistente protege su propia carpeta: Claude Code no escribe en `.claude/` s
 
 ## Solución
 
-El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Está en [references/tools.md](../../references/tools.md); falta confirmarlo en una prueba interactiva antes de darla por adoptada.
+El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Quedó como regla en [references/tools.md](../../references/tools.md). Falta confirmar en una sesión normal que el asistente pide el permiso: está en el [issue #20](https://github.com/williamslml/agentic-project-standard/issues/20).
 
 ## Evidencia
 

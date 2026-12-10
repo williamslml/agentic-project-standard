@@ -7,9 +7,10 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | Moment | Update | Tool |
 |---|---|---|
 | A hard-to-reverse decision is made (framework, database, structure, public contract) | An ADR in `docs/adr/` and its line in the index | — |
-| The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify; in the CI, its analysis warns about drift |
+| The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
 | How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
+| A problem appears that is not solved in this change | An issue with its label; if it is decided to solve it, a line in `docs/roadmap.md` that links the issue | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
 | The pull request is prepared | The description with the template; the commit subject, which will be the CHANGELOG line | GitHub CLI |

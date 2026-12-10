@@ -64,7 +64,8 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 
 - **Apartados:** Visión, Now, Next, Later y Descartado (con el motivo).
 - **Sin fechas,** solo orden de prioridad. Si hace falta una fecha, va en el milestone de GitHub y se enlaza.
-- **Cada elemento de Now** enlaza a su issue, a su milestone o a su especificación.
+- **Los problemas, primero en issues.** Todo problema que no se resuelve en el cambio actual (un error, un punto de la auditoría que no se cumple, una prueba pendiente, una idea) se registra como issue con su etiqueta. Si se decide resolverlo, entra en Now, Next o Later con el enlace a su issue; si se descarta, el issue se cierra con el motivo y, si es una decisión de rumbo, se anota en Descartado.
+- **Cada elemento** enlaza a su issue, y a su milestone o a su especificación si los tiene. Fuera de GitHub, al gestor de issues del servidor.
 - **Lo terminado sale** en el mismo cambio que lo cierra; queda registrado en el CHANGELOG.
 - Las tareas sueltas, los sprints y las estimaciones no van aquí: son de los issues o de la herramienta del equipo.
 
@@ -120,8 +121,8 @@ Un runbook es un procedimiento que alguien repite a mano. Los habituales tienen 
 
 `docs/architecture.md` es el mapa del sistema: qué módulos hay, qué hace cada uno y de cuál depende.
 
-- Un diagrama de módulos y dependencias, sacado del código real (los imports), no de cómo debería ser. El asistente lo regenera con [Archify](catalog.md#archify) en el mismo cambio que toca los módulos, y lo enlaza desde este archivo; sin Archify, un diagrama Mermaid escrito a mano con el mismo criterio.
-- En GitHub, el flujo `.github/workflows/architecture.yml` ejecuta el análisis de código de Archify en cada solicitud de cambios y avisa si el código dejó de respetar la arquitectura.
+- Un diagrama de módulos y dependencias, sacado del código real (los imports), no de cómo debería ser. El asistente lo regenera con [Archify](catalog.md#archify) en el mismo cambio que toca los módulos, y lo enlaza desde este archivo. Si el proyecto no tiene módulos que Archify analice, o Archify no puede ejecutarse, un diagrama Mermaid escrito a mano con el mismo criterio, que en un repositorio sin código muestra cómo se relacionan sus carpetas.
+- En GitHub, si el proyecto tiene módulos, el flujo `.github/workflows/architecture.yml` ejecuta el análisis de código de Archify en cada solicitud de cambios y avisa si el código dejó de respetar la arquitectura.
 - Una línea por módulo con su responsabilidad.
 - Las reglas de dependencia del perfil ([structure.md](structure.md)).
 - Se actualiza cuando aparece, desaparece o cambia de dependencias un módulo.

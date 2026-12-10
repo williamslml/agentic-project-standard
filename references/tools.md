@@ -7,8 +7,8 @@ Las herramientas del [catálogo](catalog.md), los ajustes de GitHub y los monore
 | Herramienta | Cuándo | Cómo |
 |---|---|---|
 | agent-skills | Siempre | Plugin, por persona, en los asistentes instalados |
-| Ponytail | Siempre | Copiar `skills/ponytail/` de su última publicación, con su licencia, a `.claude/skills/` y `.agents/skills/` |
-| Archify | Siempre | Copiar `archify/` de su última publicación, con su licencia, a `.claude/skills/` y `.agents/skills/` |
+| Ponytail | Código | Copiar `skills/ponytail/` de su última publicación, con su licencia, a `.claude/skills/` y `.agents/skills/` |
+| Archify | Módulos | Copiar `archify/` de su última publicación, con su licencia, a `.claude/skills/` y `.agents/skills/` |
 | GitHub CLI | GitHub, si no está instalado | Su instalador; después, `gh config set telemetry disabled` |
 | Modern Web Guidance | Interfaz web | Plugin, por persona |
 | frontend-design | Interfaz web | Copiar `skills/frontend-design/` de la rama principal de su repositorio, con su licencia, a `.claude/skills/` y `.agents/skills/` |

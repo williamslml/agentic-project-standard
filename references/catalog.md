@@ -9,15 +9,17 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 | Herramienta | Necesidad | Cuándo | Licencia | Red |
 |---|---|---|---|---|
 | [agent-skills](#agent-skills) | Proceso de desarrollo | Siempre | MIT | Nada |
-| [Archify](#archify) | Diagramas de arquitectura | Siempre | Apache-2.0 | Una comprobación diaria de actualizaciones, que se apaga |
+| [Archify](#archify) | Diagramas de arquitectura | Proyectos con módulos | Apache-2.0 | Una comprobación diaria de actualizaciones, que se apaga |
 | [GitHub CLI](#github-cli) | GitHub desde la terminal | Si el proyecto está en GitHub | MIT | Estadísticas de uso, que se apagan |
 | [OpenAPI y oasdiff](#openapi-y-oasdiff) | Contrato de la API | Proyectos con API | Apache-2.0 | Nada |
 | [Modern Web Guidance](#modern-web-guidance) | Buenas prácticas web | Proyectos web | Apache-2.0 y CC-BY 4.0 | Estadísticas de uso, que se apagan |
 | [frontend-design](#frontend-design) | Diseño de interfaces | Proyectos web | Apache-2.0 | Nada |
-| [Ponytail](#ponytail) | Escribir solo el código necesario | Siempre | MIT | Nada |
+| [Ponytail](#ponytail) | Escribir solo el código necesario | Proyectos con código | MIT | Nada |
 | [release-please](#release-please) | CHANGELOG, versión y publicación | Si el proyecto está en GitHub | Apache-2.0 | Nada fuera de GitHub |
 | [Dependabot](#dependabot) | Dependencias al día | Si el proyecto está en GitHub | Servicio de GitHub | Nada fuera de GitHub |
 | [Spectral](#spectral) | Contrato de la API completo | Proyectos con API | Apache-2.0 | Estadísticas al instalar por npm, que se apagan |
+
+**Obligatorias según el proyecto.** Las de **Siempre** se instalan en todo proyecto. Las demás son igual de obligatorias cuando el proyecto cumple su condición ([rasgos de detección](rules.md#detectar)); si no la cumple, no se instalan y la auditoría las marca como *No aplica*. Un repositorio de documentación o de configuración, por ejemplo, no recibe Ponytail ni Archify.
 
 ## Quién manda en cada tema
 

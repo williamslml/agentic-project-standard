@@ -82,6 +82,8 @@ python tests/check.py
 ruff check tests
 ```
 
+The catalog check, `tests/catalog.py`, uses an optional GitHub token: see [.env.example](../.env.example).
+
 How to test the skill on a project: [testing.md](guidelines/testing.md#prueba-real) (Spanish).
 
 To propose a change, read [CONTRIBUTING.md](../.github/CONTRIBUTING.md); for security issues, [SECURITY.md](../.github/SECURITY.md).

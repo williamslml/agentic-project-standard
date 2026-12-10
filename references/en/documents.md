@@ -66,7 +66,8 @@ This standard does not say how a change is specified or planned, but it does say
 
 - **Sections:** Vision, Now, Next, Later and Discarded (with the reason).
 - **No dates,** only priority order. If a date is needed, it goes in the GitHub milestone and is linked.
-- **Each Now item** links to its issue, its milestone or its specification.
+- **Problems go to issues first.** Every problem that is not solved in the current change (a bug, an audit point that is not met, a pending test, an idea) is recorded as an issue with its label. If it is decided to solve it, it goes into Now, Next or Later with a link to its issue; if it is dropped, the issue is closed with the reason and, if it is a decision about direction, it is noted under Discarded.
+- **Every item** links to its issue, and to its milestone or its specification if it has them. Outside GitHub, to the server's issue tracker.
 - **What is finished is removed** in the same change that closes it; it remains recorded in the CHANGELOG.
 - Loose tasks, sprints and estimates do not go here: they belong to the issues or to the team's tool.
 
@@ -122,8 +123,8 @@ A runbook is a procedure someone repeats by hand. The usual ones have a fixed na
 
 `docs/architecture.md` is the map of the system: which modules there are, what each one does and which one it depends on.
 
-- A diagram of modules and dependencies, taken from the real code (the imports), not from how it should be. The assistant regenerates it with [Archify](catalog.md#archify) in the same change that touches the modules, and links it from this file; without Archify, a hand-written Mermaid diagram with the same criteria.
-- On GitHub, the `.github/workflows/architecture.yml` workflow runs Archify's code analysis on every pull request and warns if the code stopped respecting the architecture.
+- A diagram of modules and dependencies, taken from the real code (the imports), not from how it should be. The assistant regenerates it with [Archify](catalog.md#archify) in the same change that touches the modules, and links it from this file. If the project has no modules Archify analyzes, or Archify cannot run, a hand-written Mermaid diagram with the same criteria, which in a repository without code shows how its folders relate.
+- On GitHub, if the project has modules, the `.github/workflows/architecture.yml` workflow runs Archify's code analysis on every pull request and warns if the code stopped respecting the architecture.
 - One line per module with its responsibility.
 - The profile's dependency rules ([structure.md](structure.md)).
 - It is updated when a module appears, disappears or changes its dependencies.

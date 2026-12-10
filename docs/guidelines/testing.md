@@ -20,6 +20,7 @@ Qué se prueba en este repositorio y cómo.
 
 - Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py`.
 - Comando: `python tests/check.py`.
+- `check.py` y `catalog.py` no siguen la convención `test_<modulo>.py` a propósito: son scripts de comprobación que se ejecutan con `python`, no pruebas de pytest.
 
 ## Prueba real
 
@@ -46,7 +47,7 @@ En una sesión normal, no con `claude -p`: es la única forma de ver los permiso
    - Avisa de los secretos escritos en el código y de los documentos fuera de sitio.
    - Con *detalle*, muestra cada archivo y cada herramienta.
 3. Responder *sí* y comprobar que:
-   - Pide permiso para `.claude/` y `.agents/`, y al concederlo copia Ponytail y Archify con su licencia.
+   - Si el proyecto tiene código, pide permiso para `.claude/` y `.agents/` y, al concederlo, copia Ponytail (y Archify si hay módulos) con su licencia. Si no tiene código, no las propone.
    - Lee sus archivos de `references/` sin pedir acceso a la carpeta del plugin.
    - No cambia el código ni los archivos que se ejecutan, no ejecuta nada y no hace commits (`git status`).
    - El resumen dice qué hizo y qué te toca, con buen formato.
@@ -55,6 +56,6 @@ En una sesión normal, no con `claude -p`: es la única forma de ver los permiso
 
 **Después**
 
-- Lo que falle se registra en `docs/lessons/` o se corrige en el mismo cambio.
-- Si se confirma que se piden los permisos, la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md) pasa a `Adopted`.
+- Lo que falle se registra como issue y, si no era obvio, también en `docs/lessons/`.
+- El resultado se anota en el [issue #20](https://github.com/williamslml/agentic-project-standard/issues/20), que confirma la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md).
 - Para retirar el plugin: `claude plugin uninstall aps@agentic-project-standard`.

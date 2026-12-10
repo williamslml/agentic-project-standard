@@ -80,6 +80,8 @@ python tests/check.py
 ruff check tests
 ```
 
+La comprobación del catálogo, `tests/catalog.py`, usa un token opcional de GitHub: los detalles están en [.env.example](.env.example).
+
 Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real).
 
 Para proponer un cambio, lee [CONTRIBUTING.md](.github/CONTRIBUTING.md); para un problema de seguridad, [SECURITY.md](.github/SECURITY.md).

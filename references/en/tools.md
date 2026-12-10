@@ -9,8 +9,8 @@ The tools in the [catalog](catalog.md), the GitHub settings and monorepos.
 | Tool | When | How |
 |---|---|---|
 | agent-skills | Always | Plugin, per person, in the installed assistants |
-| Ponytail | Always | Copy `skills/ponytail/` from its latest release, with its license, to `.claude/skills/` and `.agents/skills/` |
-| Archify | Always | Copy `archify/` from its latest release, with its license, to `.claude/skills/` and `.agents/skills/` |
+| Ponytail | Code | Copy `skills/ponytail/` from its latest release, with its license, to `.claude/skills/` and `.agents/skills/` |
+| Archify | Modules | Copy `archify/` from its latest release, with its license, to `.claude/skills/` and `.agents/skills/` |
 | GitHub CLI | GitHub, if it is not installed | Its installer; then, `gh config set telemetry disabled` |
 | Modern Web Guidance | Web interface | Plugin, per person |
 | frontend-design | Web interface | Copy `skills/frontend-design/` from the main branch of its repository, with its license, to `.claude/skills/` and `.agents/skills/` |
