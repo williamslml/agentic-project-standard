@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.2.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
