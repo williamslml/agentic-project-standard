@@ -2,6 +2,7 @@
 
 Uso: python tests/check.py   (Python 3.11 o superior, sin dependencias)
 """
+
 import json
 import pathlib
 import re
@@ -72,7 +73,9 @@ def check_skills():
             problem(skill_md, "falta disable-model-invocation: true (solo por comando en Claude Code)")
         policy = folder / "agents" / "openai.yaml"
         if not policy.exists() or "allow_implicit_invocation: false" not in policy.read_text(encoding="utf-8"):
-            problem(skill_md, "falta agents/openai.yaml con allow_implicit_invocation: false (solo por comando en Codex)")
+            problem(
+                skill_md, "falta agents/openai.yaml con allow_implicit_invocation: false (solo por comando en Codex)"
+            )
 
     guide = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "references").glob("*.md")))
     guide += "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").glob("*/SKILL.md")))
@@ -118,17 +121,21 @@ def check_root():
     allowed = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"}
     for path in sorted(ROOT.glob("*.md")):
         if path.name not in allowed:
-            problem(path, "en la raíz solo van README.md, AGENTS.md, CLAUDE.md y CHANGELOG.md; muévelo a su sitio del mapa")
+            problem(
+                path, "en la raíz solo van README.md, AGENTS.md, CLAUDE.md y CHANGELOG.md; muévelo a su sitio del mapa"
+            )
 
 
 def check_text():
     for path in markdown_files():
         lines = path.read_text(encoding="utf-8").splitlines()
-        for number, (line, below) in enumerate(zip(lines, lines[1:] + [""]), 1):
+        for number, (line, below) in enumerate(zip(lines, lines[1:] + [""], strict=True), 1):
             if line.startswith("|") and re.match(r"^\|[\s|:-]+\|$", below):
                 for cell in line.strip("|").split("|"):
                     if len(cell.split()) > 1:
-                        problem(path, f"línea {number}: el título de columna '{cell.strip()}' debe ser una sola palabra")
+                        problem(
+                            path, f"línea {number}: el título de columna '{cell.strip()}' debe ser una sola palabra"
+                        )
         for number, line in enumerate(lines, 1):
             if any(unicodedata.category(c) == "So" and ord(c) > 0x2500 for c in line):
                 problem(path, f"línea {number}: tiene un emoji o un símbolo decorativo")

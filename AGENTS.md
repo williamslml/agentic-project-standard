@@ -11,6 +11,8 @@ Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publi
 |---|---|
 | Ejecutar | `claude --plugin-dir .` |
 | Probar | `python tests/check.py` |
+| Revisar | `ruff check tests` |
+| Formatear | `ruff format tests` |
 
 ### Dónde va cada cosa
 
