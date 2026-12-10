@@ -50,7 +50,9 @@ In your project folder, run:
 | Audit | `/aps:audit` | `$aps:audit` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
-They only run when you type the command. Before writing anything it shows what it will create and install, and asks once. It never overwrites files, never touches or runs the project's code and never commits. It starts with only what the project needs; **Update** adds the rest as it grows (an API, a database, a deployment, going to production). See the result in the [examples](../examples), one per profile.
+They only run when you type the command. Before changing anything it explains, in plain language, what it will create, install or update, and asks once. Tools you already have are only updated. It never overwrites files, never touches or runs the project's code and never commits: when it finishes it tells you what changed, what is left for you and how to undo it.
+
+It starts with only what the project needs; **Update** adds the rest as it grows (an API, a database, a deployment, going to production). **Audit** gives you a score and a badge for the README. See the result in the [examples](../examples), one per profile.
 
 ## Standard
 
@@ -70,14 +72,17 @@ They only run when you type the command. Before writing anything it shows what i
 | `references/` | The standard and the rules the commands share |
 | `assets/templates/` | The templates copied into each project |
 | `examples/` | One project per profile with the standard applied by `/aps:init` |
-| `docs/` | Decisions, runbooks and architecture of this repository |
-| `tests/` | The repository checks |
+| `docs/` | Decisions, lessons, guidelines, roadmap and architecture of this repository |
+| `tests/` | The repository checks and the catalog check |
 
-Checks, with Python 3.11 or later:
+Checks, with Python 3.11 or later and [Ruff](https://docs.astral.sh/ruff/):
 
 ```bash
 python tests/check.py
+ruff check tests
 ```
+
+How to test the skill on a project: [testing.md](guidelines/testing.md#prueba-real) (Spanish).
 
 To propose a change, read [CONTRIBUTING.md](../.github/CONTRIBUTING.md); for security issues, [SECURITY.md](../.github/SECURITY.md).
 

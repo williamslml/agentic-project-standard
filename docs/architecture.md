@@ -9,6 +9,7 @@ flowchart LR
     skills --> assets["assets/templates/"]
     check["tests/check.py"] --> skills
     check --> assets
+    catalog["tests/catalog.py"] --> references
 ```
 
 | Módulo | Responsabilidad |
@@ -18,6 +19,7 @@ flowchart LR
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |
+| `tests/catalog.py` | Cada semana, en la CI, comprueba que las herramientas del catálogo siguen publicadas y con su licencia |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init`, que muestra el resultado |
 
 ## Reglas de dependencia

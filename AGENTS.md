@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.2.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
@@ -20,7 +20,7 @@ Estándar: agentic-project-standard 0.1.0. Perfil: **Librería / SDK**. Se publi
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
 - Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, y los archivos que se copian al proyecto en `assets/templates/`.
-- Pruebas: `tests/check.py`.
+- Pruebas: `tests/check.py`, y `tests/catalog.py` para el catálogo. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
