@@ -64,7 +64,8 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 
 - **Apartados:** Visión, Now, Next, Later y Descartado (con el motivo).
 - **Sin fechas,** solo orden de prioridad. Si hace falta una fecha, va en el milestone de GitHub y se enlaza.
-- **Cada elemento de Now** enlaza a su issue, a su milestone o a su especificación.
+- **Los problemas, primero en issues.** Todo problema que no se resuelve en el cambio actual (un error, un punto de la auditoría que no se cumple, una prueba pendiente, una idea) se registra como issue con su etiqueta. Si se decide resolverlo, entra en Now, Next o Later con el enlace a su issue; si se descarta, el issue se cierra con el motivo y, si es una decisión de rumbo, se anota en Descartado.
+- **Cada elemento** enlaza a su issue, y a su milestone o a su especificación si los tiene. Fuera de GitHub, al gestor de issues del servidor.
 - **Lo terminado sale** en el mismo cambio que lo cierra; queda registrado en el CHANGELOG.
 - Las tareas sueltas, los sprints y las estimaciones no van aquí: son de los issues o de la herramienta del equipo.
 

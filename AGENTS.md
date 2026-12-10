@@ -45,6 +45,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` pasa.
 - No hagas commit, push ni merge sin que la persona lo pida.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
+- Un problema que no se resuelve en el cambio actual se registra como issue con su etiqueta; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan las reglas de este bloque.
 
 ### Aprendizaje

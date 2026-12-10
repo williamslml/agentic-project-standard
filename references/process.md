@@ -8,6 +8,7 @@ El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y 
 | Cambian los módulos o sus dependencias | `docs/architecture.md`, por el asistente | Archify, si el proyecto tiene módulos; en la CI, su análisis avisa de desvíos |
 | Cambia la API | `docs/api/openapi.json`, regenerado en el mismo cambio; la CI comprueba que coincide | Spectral y oasdiff |
 | Cambia cómo se instala, se usa o se prueba | `README.md` y el bloque de `AGENTS.md` | — |
+| Aparece un problema que no se resuelve en este cambio | Un issue con su etiqueta; si se decide resolverlo, una línea en `docs/roadmap.md` que enlaza el issue | GitHub CLI |
 | Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
 | Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |
 | Se prepara la solicitud de cambios | La descripción con la plantilla; el asunto del commit, que será la línea del CHANGELOG | GitHub CLI |
