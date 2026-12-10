@@ -2,7 +2,7 @@
 
 | Status | Date | Occurrences |
 |---|---|---|
-| Active | 2026-12-09 | 3 |
+| Active | 2026-12-09 | 4 |
 
 ## Cuándo aplica
 
@@ -20,3 +20,4 @@ El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resum
 
 - 2026-12-09: API Node, librería Python y monorepo con Claude Code (sin `.claude/skills/`).
 - 2026-12-09: API FastAPI y frontend React con Codex (sin `.agents/skills/` en el frontend).
+- 2026-12-09: `/aps:init` sobre una copia de este repositorio con Claude Code (ninguna copia).

@@ -25,7 +25,7 @@ Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.
 | Base | Migraciones, modelos de un ORM o un cliente de base de datos |
 | Despliegue | `Dockerfile`, `compose.yaml`, un flujo de despliegue o un script de despliegue |
 | Secretos | Variables de entorno leídas en el código, y **valores escritos en el código** que parecen configuración o secretos (cadenas de conexión, claves, tokens, URLs con credenciales). Estos se listan en el resumen para moverlos a variables de entorno; el código no se cambia |
-| GitHub | El remoto apunta a `github.com` |
+| GitHub | El remoto apunta a `github.com`. La rama principal es la de GitHub (`gh repo view --json defaultBranchRef`) o la del remoto (`git symbolic-ref refs/remotes/origin/HEAD`), nunca la rama actual |
 | Público | El repositorio es público en GitHub (`gh repo view --json visibility`) |
 | Equipo | Más de una persona en el historial de commits |
 | Producción | Un despliegue a un entorno de producción, o la persona lo dice |
