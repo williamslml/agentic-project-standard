@@ -50,9 +50,7 @@ In your project folder, run:
 | Audit | `/aps:audit` | `$aps:audit` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
-They only run when you type the command. Before changing anything it explains, in plain language, what it will create, install or update, and asks once. Tools you already have are only updated. It never overwrites files, never touches or runs the project's code and never commits: when it finishes it tells you what changed, what is left for you and how to undo it.
-
-It starts with only what the project needs; **Update** adds the rest as it grows (an API, a database, a deployment, going to production). **Audit** gives you a score and a badge for the README. See the result in the [examples](../examples), one per profile.
+They only run when you type the command. Before changing anything they show you the plan and ask once; they never touch your code or commit. They create only what the project needs today, and **Update** adds the rest as it grows. See the [examples](../examples), one per profile.
 
 ## Standard
 

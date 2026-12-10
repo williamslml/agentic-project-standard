@@ -48,9 +48,7 @@ En la carpeta del proyecto, ejecuta:
 | Auditar | `/aps:audit` | `$aps:audit` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
-Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te explica, en lenguaje llano, qué va a crear, instalar o actualizar, y pregunta una sola vez. Lo que ya tienes instalado solo lo actualiza. No sobrescribe archivos, no toca el código, no ejecuta nada del proyecto y no hace commits: al terminar te dice qué cambió, qué te toca y cómo deshacerlo.
-
-Al principio crea solo lo que el proyecto necesita; **Actualizar** añade el resto cuando crece (una API, una base de datos, un despliegue, el paso a producción). **Auditar** te da una puntuación y una insignia para el README. Mira el resultado en los [ejemplos](examples), uno por perfil.
+Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy, y **Actualizar** añade el resto cuando crece. Mira los [ejemplos](examples), uno por perfil.
 
 ## Estándar
 
