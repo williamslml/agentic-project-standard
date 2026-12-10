@@ -6,7 +6,7 @@ El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y 
 |---|---|---|
 | Se toma una decisión difícil de revertir (framework, base de datos, estructura, contrato público) | Un ADR en `docs/adr/` y su línea en el índice | — |
 | Cambian los módulos o sus dependencias | `docs/architecture.md`, por el asistente | Archify; en la CI, su análisis avisa de desvíos |
-| Cambia la API | `docs/api/openapi.json`, regenerado solo en la CI | Spectral y oasdiff |
+| Cambia la API | `docs/api/openapi.json`, regenerado en el mismo cambio; la CI comprueba que coincide | Spectral y oasdiff |
 | Cambia cómo se instala, se usa o se prueba | `README.md` y el bloque de `AGENTS.md` | — |
 | Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
 | Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |

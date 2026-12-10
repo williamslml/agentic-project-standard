@@ -8,7 +8,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 | Lección | Aplica | Apariciones |
 |---|---|---|
-| [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | Al copiar skills en un proyecto | 4 |
+| [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | Al copiar skills en un proyecto | 3 |
 | [Codex ignora la invocación explícita](codex-ignora-la-invocacion-explicita.md) | Al publicar una skill que solo debe ejecutarse con su comando | 1 |
 
 ## Adoptadas

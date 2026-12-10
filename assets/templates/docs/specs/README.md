@@ -5,7 +5,7 @@ Una carpeta por funcionalidad, `<funcionalidad>/`, en `kebab-case`, con dos arch
 | Archivo | Contenido |
 |---|---|
 | `spec.md` | Qué debe hacer: el problema, los requisitos y los criterios de aceptación |
-| `plan.md` | Cómo se construye: tareas pequeñas, en orden, cada una del tamaño de una solicitud de cambios |
+| `plan.md` | Cómo se construye: tareas pequeñas y comprobables, en orden; la funcionalidad completa va en una sola solicitud de cambios |
 
 <!-- Una fila por funcionalidad: | [exportar-pedidos](exportar-pedidos/spec.md) | Qué hace | In progress | -->
 

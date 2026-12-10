@@ -21,12 +21,12 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - Código nuevo: `src/<recurso>/`, como `src/orders/` y `src/users/`.
 - Pruebas: `tests/unit/`, con el nombre `<modulo>.test.js`.
-- Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
+- Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
 - Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo.
-- Contrato de la API: `docs/api/openapi.json`, generado con `npm run openapi`; en GitHub se regenera solo.
+- Contrato de la API: `docs/api/openapi.json`, generado con `npm run openapi` en el mismo cambio que modifica la API; en GitHub, la CI comprueba que está al día.
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Convenciones
@@ -62,6 +62,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Herramientas del proyecto
 
 - agent-skills: `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
-- Ponytail y Archify: copiados en `.claude/skills/` y `.agents/skills/` con su licencia (no incluidos en este ejemplo).
+- Ponytail y Archify: copiados en `.claude/skills/` y `.agents/skills/` con su licencia (no incluidos en este ejemplo, por eso tampoco tiene el flujo de arquitectura).
 - release-please, Dependabot y los flujos de `.github/workflows/`: se ejecutan solos en GitHub.
 <!-- agentic-project-standard:end -->

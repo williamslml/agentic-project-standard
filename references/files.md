@@ -22,7 +22,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Público (los dos últimos, en GitHub) |
 | `docs/runbooks/README.md` | Con al menos un runbook |
 
-Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)); los **comandos estándar** que falten ([structure.md](structure.md#comandos-estándar)), como scripts que llaman a herramientas que el proyecto ya tiene; y una **`LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
+Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)); los **comandos estándar** que falten ([structure.md](structure.md#comandos-estándar)) no se crean: se proponen en el resumen con su comando (regla 2 de [rules.md](rules.md)); y una **`LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
 
 **No se crea** `docs/README.md` ni ningún archivo fuera del mapa.
 
@@ -40,7 +40,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Donde ya están. Si el código se organiza por funcionalidad en otra carpeta (`src/orders/`), lo nuevo sigue ese patrón; `src/features/` solo en un proyecto vacío |
 | `{{NAMING_LANGUAGE}}`, `{{CONTENT_LANGUAGE}}` | El idioma de los nombres del código y el de los documentos y commits |
 | `{{SPECS_LOCATION}}` | `docs/specs/<funcionalidad>/` u `openspec/`, según lo que use el proyecto |
-| `{{API_LOCATION}}` | Con API: " Contrato: `docs/api/openapi.json`, generado con `<comando>`." Sin API: vacío |
+| `{{API_LOCATION}}` | Con API: " Contrato: `docs/api/openapi.json`, generado con `<comando>` en el mismo cambio que modifica la API." Sin API: vacío |
 | `{{CHANGELOG_RULE}}` | En GitHub: "El CHANGELOG lo escribe release-please desde los commits." Fuera: "Entrada en `CHANGELOG.md` en el mismo cambio." |
 | `{{TOOLS}}` | Una línea por herramienta instalada, con su versión y el comando con el que la instala un compañero |
 | `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | La rama principal y la versión del manifiesto (si no hay, `0.1.0`) |
@@ -64,7 +64,7 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | La visión del README y los issues, milestones o especificaciones abiertos; si no hay, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | Los usuarios con más commits (`@usuario`) y un contacto de quien mantiene el proyecto |
 
-Al rellenar: ninguna marca `{{...}}` queda sin sustituir; los comentarios `<!-- -->` se dejan; en el README se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú) y la frase de `.env.example` si no existe; la sección Uso puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra; y va el logotipo en la cabecera si el proyecto lo tiene; `docs/architecture.md` se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
+Al rellenar: ninguna marca `{{...}}` queda sin sustituir; los comentarios `<!-- -->` se dejan; en el README se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú) y la frase de `.env.example` si no existe; en `docs/guidelines/security.md`, los enlaces a `.env.example` y a `rotate-secrets.md` si no existen; la sección Uso puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra; y va el logotipo en la cabecera si el proyecto lo tiene; `docs/architecture.md` se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
 
 ## README existente
 

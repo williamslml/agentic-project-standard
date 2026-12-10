@@ -4,7 +4,7 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   openapi:
@@ -38,15 +38,7 @@ jobs:
             echo "La rama base no tiene contrato: no hay nada con qué comparar."
           fi
 
-      - name: Subir el contrato actualizado a la rama
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        uses: {{ACTION:stefanzweifel/git-auto-commit-action}}
-        with:
-          commit_message: "docs(api): regenerar el contrato OpenAPI"
-          file_pattern: docs/api/openapi.json
-
-      - name: Avisar si el contrato de un fork está desactualizado
-        if: github.event.pull_request.head.repo.full_name != github.repository
+      - name: Comprobar que el contrato subido está al día
         run: |
           git diff --exit-code -- docs/api/openapi.json || {
             echo "El contrato no coincide con el código: ejecuta {{OPENAPI_COMMAND}} y sube docs/api/openapi.json."

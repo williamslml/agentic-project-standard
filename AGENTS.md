@@ -21,7 +21,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, y los archivos que se copian al proyecto en `assets/templates/`.
 - Pruebas: `tests/check.py`, y `tests/catalog.py` para el catálogo. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
-- Documentación: solo en `docs/`. Cada carpeta tiene en su `README.md` el índice y el formato.
+- Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
@@ -63,6 +63,8 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - release-please: CHANGELOG, versión y publicación (`.github/workflows/release-please.yml`).
 - Dependabot: mantiene al día las acciones de GitHub (`.github/dependabot.yml`).
 - GitHub CLI: `winget install --id GitHub.cli` o `brew install gh`.
+- agent-skills: por persona, `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
+- Ponytail y Archify: aún sin copiar en `.claude/skills/` y `.agents/skills/`; se añaden con `/aps:update`.
 <!-- agentic-project-standard:end -->
 
 ## Reglas propias de este repositorio
