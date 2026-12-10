@@ -29,7 +29,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **Un cambio no trivial lleva cuerpo**: qué pasaba antes y a quién afectaba, qué cambia visto desde quien usa el sistema, lo que no cambia si alguien podría suponerlo, y cómo comprobarlo. En un `fix`, "Cómo probarlo" nombra la prueba que reproduce el error. Una errata o un renombre solo necesitan el asunto.
 - **Un cambio incompatible** lleva `!` tras el tipo (`feat(api)!:`) y un pie `BREAKING CHANGE:` que diga qué deja de funcionar y cómo adaptarse.
 - **Un commit, una unidad lógica.** Se añaden rutas concretas, nunca `git add .` a ciegas. Ningún secreto entra, tampoco "de prueba".
-- **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). La autoría es de quien hace el commit.
+- **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). Si el asistente añade una, se quita antes del commit o de abrir la solicitud de cambios. La autoría es de quien hace el commit.
 
 ```text
 feat(registro): rechazar correos con formato inválido
