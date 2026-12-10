@@ -83,7 +83,7 @@ Bajo, medio o alto, y por qué. Qué vigilar después del merge.
 ## Versiones y publicaciones
 
 - **[SemVer](https://semver.org/lang/es/):** `MAJOR` si algo deja de ser compatible, `MINOR` si se añade algo compatible, `PATCH` si solo se corrige.
-- **En GitHub, [release-please](catalog.md#release-please) hace la publicación:** al fusionar su solicitud de cambios crea el tag `vX.Y.Z`, la publicación con ese título y sus notas desde el CHANGELOG. La versión sale de los commits: `fix` sube `PATCH`, `feat` sube `MINOR` y `!` sube `MAJOR`.
+- **En GitHub, [release-please](catalog.md#release-please) hace la publicación:** al fusionar su solicitud de cambios crea el tag `vX.Y.Z`, la publicación con ese título y sus notas desde el CHANGELOG. La versión sale de los commits: `fix` sube `PATCH`, `feat` sube `MINOR` y `!` sube `MAJOR`. GitHub no ejecuta la CI en las solicitudes que abre el token de Actions, así que la de release-please queda sin comprobaciones: se fusiona como administrador (`gh pr merge <número> --squash --admin`), porque sus cambios son solo de versión y CHANGELOG.
 - **Fuera de GitHub:** tag anotado `vX.Y.Z` (`git tag -a`) y notas copiadas de la sección de esa versión del CHANGELOG.
 - **Antes de `1.0.0`**, cualquier versión puede romper la compatibilidad y se dice en las notas.
 
