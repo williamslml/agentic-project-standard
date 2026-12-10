@@ -12,6 +12,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **The description states the effect**, in 2 to 5 words: what someone will notice when it is done.
 - **Lowercase, numbers and hyphens**, without spaces, accents, `ñ` or symbols. Fewer than 50 characters.
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **Before touching any file:** every change starts on its own branch, created from the up-to-date main branch. Nobody works directly on the main branch. If the assistant is on it when asked for a change, it proposes the branch name and creates it before editing.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
 
 | Bad | Good |

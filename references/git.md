@@ -10,6 +10,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
 - **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **Antes de tocar ningún archivo:** todo cambio empieza en su rama, creada desde la rama principal actualizada. Nunca se trabaja directamente en la rama principal. Si el asistente está en ella cuando le piden un cambio, propone el nombre de la rama y la crea antes de editar.
 - **Cortas:** salen de la rama principal y se borran después del merge.
 
 | Mal | Bien |

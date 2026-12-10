@@ -30,7 +30,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Convenciones
 
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
-- Ramas: `tipo/efecto-corto` en minúsculas y con guiones (`feat/exportar-pedidos`, `fix/total-negativo`).
+- Ramas: `tipo/efecto-corto` en minúsculas y con guiones (`feat/exportar-pedidos`, `fix/total-negativo`). Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo; nunca se trabaja en la rama principal.
 - Commits: Conventional Commits, `tipo(ámbito): efecto`. El tipo en inglés; el asunto dice qué notará alguien, sin punto final. Un cambio no trivial lleva cuerpo: qué pasaba, qué cambia, qué no cambia y cómo probarlo.
 - Sin firmas de asistentes de IA en commits ni en solicitudes de cambios: si el asistente añade una (`Co-Authored-By` de un modelo, "Generated with…"), se quita antes de hacer el commit o de abrir la solicitud.
 - Una solicitud de cambios por funcionalidad o arreglo completo, no una por cada paso, con su plantilla, la CI en verde y una revisión contra `docs/guidelines/` antes del merge.
