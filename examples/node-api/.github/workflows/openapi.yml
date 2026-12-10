@@ -1,0 +1,49 @@
+name: OpenAPI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.head_ref }}
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Regenerar el contrato desde el código
+        run: npm install && npm run openapi
+
+      - name: Revisar que el contrato esté completo
+        env:
+          SCARF_NO_ANALYTICS: "true"
+        run: npx --yes @stoplight/spectral-cli lint docs/api/openapi.json
+
+      - name: Detectar cambios incompatibles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth 1 "https://github.com/${{ github.repository }}.git" "${{ github.base_ref }}"
+          if git show "FETCH_HEAD:docs/api/openapi.json" > "$RUNNER_TEMP/base.json" 2>/dev/null; then
+            gh release download --repo oasdiff/oasdiff --pattern '*_linux_amd64.tar.gz' --output - | tar -xz -C "$RUNNER_TEMP" oasdiff
+            "$RUNNER_TEMP/oasdiff" breaking "$RUNNER_TEMP/base.json" docs/api/openapi.json --fail-on ERR
+          else
+            echo "La rama base no tiene contrato: no hay nada con qué comparar."
+          fi
+
+      - name: Comprobar que el contrato subido está al día
+        run: |
+          git diff --exit-code -- docs/api/openapi.json || {
+            echo "El contrato no coincide con el código: ejecuta npm install && npm run openapi y sube docs/api/openapi.json."
+            exit 1
+          }

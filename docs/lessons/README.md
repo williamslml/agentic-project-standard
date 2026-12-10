@@ -1,0 +1,47 @@
+# Lecciones aprendidas
+
+Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `titulo.md`.
+
+## Vigentes
+
+<!-- Una fila por lección: | [Título](titulo.md) | Cuándo vuelve a servir | 1 | -->
+
+| Lección | Aplica | Apariciones |
+|---|---|---|
+| [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | Al copiar skills en un proyecto | 3 |
+| [Codex ignora la invocación explícita](codex-ignora-la-invocacion-explicita.md) | Al publicar una skill que solo debe ejecutarse con su comando | 1 |
+
+## Adoptadas
+
+<!-- Las que ya son una regla, con el enlace a la regla. -->
+
+| Lección | Regla |
+|---|---|
+| [Archify analiza su propia copia](archify-analiza-su-propia-copia.md) | La plantilla `.github/workflows/architecture.yml` |
+| [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [references/rules.md](../../references/rules.md) |
+| [Nombres propios en lugar de estándar](nombres-propios-en-lugar-de-estandar.md) | [coding.md](../guidelines/coding.md) y [ADR 0004](../adr/0004-estructura-del-plugin.md) |
+| [Una solicitud por cada paso](una-solicitud-por-cada-paso.md) | [git.md](../../references/git.md#solicitudes-de-cambios) y la plantilla de `AGENTS.md` |
+
+## Formato
+
+```markdown
+# Título corto de la lección
+
+| Status | Date | Occurrences |
+|---|---|---|
+| Active | AAAA-MM-DD | 1 |
+
+## Cuándo aplica
+La situación en la que vuelve a servir.
+
+## Problema
+Qué pasó y por qué no era obvio.
+
+## Solución
+Qué hacer, de forma concreta.
+
+## Evidencia
+- AAAA-MM-DD: dónde se vio (solicitud de cambios, incidente o commit).
+```
+
+`Status`: `Active`, `Adopted` (con el enlace a la regla) u `Obsolete` (con el motivo). `Occurrences`: las veces independientes que ha vuelto a servir; con 3 se propone convertirla en regla.

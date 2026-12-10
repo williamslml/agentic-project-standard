@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Agenda",
+    "slug": "agenda-movil",
+    "scheme": "agenda",
+    "ios": {
+      "bundleIdentifier": "com.ejemplo.agenda"
+    },
+    "android": {
+      "package": "com.ejemplo.agenda"
+    }
+  }
+}

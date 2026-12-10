@@ -1,0 +1,28 @@
+{
+  "name": "aps",
+  "version": "0.1.0",
+  "description": "Aplica, actualiza, amplía con documentos, audita y retira un estándar de organización de proyectos para trabajar con asistentes de IA.",
+  "author": {
+    "name": "williamslml",
+    "url": "https://github.com/williamslml"
+  },
+  "homepage": "https://github.com/williamslml/agentic-project-standard",
+  "repository": "https://github.com/williamslml/agentic-project-standard",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agentic Project Standard",
+    "shortDescription": "Estándar de organización de proyectos: estructura, documentos, Git y herramientas.",
+    "developerName": "williamslml",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "$aps:init",
+      "$aps:audit"
+    ]
+  }
+}
