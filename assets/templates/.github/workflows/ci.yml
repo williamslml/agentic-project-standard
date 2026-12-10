@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [{{DEFAULT_BRANCH}}]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: {{ACTION:actions/checkout}}
+
+{{CI_SETUP}}
+
+      - name: Instalar dependencias
+        run: {{INSTALL_COMMAND}}
+
+      - name: Revisar el código
+        run: {{LINT_COMMAND}}
+
+      - name: Ejecutar las pruebas con cobertura
+        run: {{COVERAGE_COMMAND}}

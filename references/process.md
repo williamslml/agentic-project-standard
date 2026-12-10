@@ -1,0 +1,71 @@
+# Proceso de desarrollo
+
+El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y revisar) lo guía [agent-skills](catalog.md#agent-skills). Este estándar no entra en cómo se hace: dice qué documentos del proyecto se mantienen al día en cada momento y qué herramienta del catálogo ayuda.
+
+| Momento | Actualización | Herramienta |
+|---|---|---|
+| Se toma una decisión difícil de revertir (framework, base de datos, estructura, contrato público) | Un ADR en `docs/adr/` y su línea en el índice | — |
+| Cambian los módulos o sus dependencias | `docs/architecture.md`, por el asistente | Archify; en la CI, su análisis avisa de desvíos |
+| Cambia la API | `docs/api/openapi.json`, regenerado solo en la CI | Spectral y oasdiff |
+| Cambia cómo se instala, se usa o se prueba | `README.md` y el bloque de `AGENTS.md` | — |
+| Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
+| Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |
+| Se prepara la solicitud de cambios | La descripción con la plantilla; el asunto del commit, que será la línea del CHANGELOG | GitHub CLI |
+| Se publica una versión | CHANGELOG, versión, tag y publicación | release-please |
+| Una dependencia tiene versión nueva | La solicitud que abre Dependabot | Dependabot |
+
+## Aprendizaje
+
+El proyecto aprende de sus errores: lo que costó tiempo una vez no debe costarlo dos.
+
+```mermaid
+flowchart LR
+    E["Algo no obvio<br/>costó tiempo"] --> L["Lección en<br/>docs/lessons/"]
+    L -->|vuelve a servir| C["Occurrences + 1"]
+    C -->|3 apariciones<br/>independientes| R["Regla en una guía<br/>o en AGENTS.md"]
+    R --> A["Lección Adopted,<br/>con enlace a la regla"]
+    L -->|en varios proyectos| G["Instrucciones personales<br/>de la persona"]
+```
+
+- **Cuándo se registra una lección:** cuando un error no era obvio y puede repetirse, cuando la persona corrige al asistente en algo que debió saber, o cuando un incidente deja una enseñanza ([postmortems](documents.md#postmortems)).
+- **Antes de empezar un cambio,** el asistente consulta `docs/lessons/`.
+- **Cuando una lección vuelve a servir** en un caso independiente, se suma una aparición con su evidencia.
+- **Con 3 apariciones,** el asistente propone convertirla en regla de la guía que corresponda (`docs/guidelines/`) o del bloque de `AGENTS.md`. La lección pasa a `Adopted` con el enlace a la regla. Siempre con la aprobación de la persona.
+- **Si la misma lección aparece en varios proyectos,** se propone llevarla a las instrucciones personales (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), también con aprobación.
+- **Nada se aprende solo del chat:** lo que debe durar se escribe en el repositorio.
+
+## Documentos bajo demanda
+
+Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. El asistente propone actualizar cuando un cambio trae alguna de estas novedades, y la auditoría avisa si se olvidó:
+
+| Momento | Documento |
+|---|---|
+| Primer despliegue | `docs/runbooks/deploy.md` |
+| Primera base de datos o migración | `docs/data-model.md` y `docs/runbooks/restore-backup.md` |
+| Primera API | `docs/api/openapi.json` y `docs/guidelines/api.md` |
+| Primera interfaz | `docs/guidelines/frontend.md` y `design.md` |
+| Primer secreto o token | `docs/runbooks/rotate-secrets.md` |
+| Paso a producción | `docs/runbooks/incident-response.md`, `docs/postmortems/` y `docs/guidelines/observability.md` |
+| Primera especificación con agent-skills | `docs/specs/` |
+| El proyecto sube a GitHub | Plantillas de `.github/`, flujos de CI, release-please, Dependabot, ajustes y etiquetas |
+| El proyecto se hace público o entra un equipo | `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md` y `CODE_OF_CONDUCT.md` en `.github/` |
+| Primer incidente | Un postmortem en `docs/postmortems/` |
+
+## Sin GitHub
+
+Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u otro servidor, cada una tiene su equivalente manual o en su propia CI:
+
+| GitHub | Alternativa |
+|---|---|
+| `ci.yml` ejecuta las pruebas con cobertura | El mismo comando en la CI del servidor (`.gitlab-ci.yml`, `bitbucket-pipelines.yml`) |
+| `openapi.yml` regenera el contrato y lo sube | El asistente lo regenera en el mismo cambio que modifica la API; Spectral y oasdiff se ejecutan en la CI del servidor con los mismos comandos |
+| `architecture.yml` revisa desvíos de arquitectura | El mismo comando de Archify en la CI del servidor |
+| release-please escribe el CHANGELOG y publica | CHANGELOG a mano con Keep a Changelog, tag anotado `vX.Y.Z` y notas copiadas del CHANGELOG |
+| Dependabot actualiza dependencias | Renovate, si el servidor lo admite, o revisión manual una vez al mes |
+| Plantilla `.github/pull_request_template.md` | La plantilla del servidor (`.gitlab/merge_request_templates/Default.md`) con el mismo contenido |
+
+## Reglas
+
+- **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
+- **En nombres, documentos y estructura manda este estándar** sobre cualquier skill ([catalog.md](catalog.md#quién-manda-en-cada-tema)).
+- **El asistente no hace commit, push ni merge** sin que la persona lo pida.

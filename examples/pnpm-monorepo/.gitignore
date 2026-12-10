@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Compilados y cachés
+dist/
+build/
+coverage/
+.vite/
+*.log
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Asistentes
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md

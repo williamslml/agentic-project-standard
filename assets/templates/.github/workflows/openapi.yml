@@ -1,0 +1,54 @@
+name: OpenAPI
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: {{ACTION:actions/checkout}}
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.head_ref }}
+
+{{CI_SETUP}}
+
+      - name: Regenerar el contrato desde el código
+        run: {{OPENAPI_COMMAND}}
+
+      - name: Revisar que el contrato esté completo
+        env:
+          SCARF_NO_ANALYTICS: "true"
+        run: npx --yes @stoplight/spectral-cli lint docs/api/openapi.json
+
+      - name: Detectar cambios incompatibles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth 1 "https://github.com/${{ github.repository }}.git" "${{ github.base_ref }}"
+          if git show "FETCH_HEAD:docs/api/openapi.json" > "$RUNNER_TEMP/base.json" 2>/dev/null; then
+            gh release download --repo oasdiff/oasdiff --pattern '*_linux_amd64.tar.gz' --output - | tar -xz -C "$RUNNER_TEMP" oasdiff
+            "$RUNNER_TEMP/oasdiff" breaking "$RUNNER_TEMP/base.json" docs/api/openapi.json --fail-on ERR
+          else
+            echo "La rama base no tiene contrato: no hay nada con qué comparar."
+          fi
+
+      - name: Subir el contrato actualizado a la rama
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: {{ACTION:stefanzweifel/git-auto-commit-action}}
+        with:
+          commit_message: "docs(api): regenerar el contrato OpenAPI"
+          file_pattern: docs/api/openapi.json
+
+      - name: Avisar si el contrato de un fork está desactualizado
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          git diff --exit-code -- docs/api/openapi.json || {
+            echo "El contrato no coincide con el código: ejecuta {{OPENAPI_COMMAND}} y sube docs/api/openapi.json."
+            exit 1
+          }
