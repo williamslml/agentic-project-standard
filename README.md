@@ -48,7 +48,7 @@ En la carpeta del proyecto, ejecuta:
 | Auditar | `/aps:audit` | `$aps:audit` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
-Solo se ejecutan cuando escribes el comando. Antes de escribir nada muestra qué va a crear e instalar, y pregunta una sola vez. No sobrescribe archivos, no toca el código, no ejecuta nada del proyecto y no hace commits. Al principio crea solo lo que el proyecto necesita; **Actualizar** añade el resto cuando crece (una API, una base de datos, un despliegue, el paso a producción). Mira el resultado en el [proyecto de ejemplo](examples/node-api).
+Solo se ejecutan cuando escribes el comando. Antes de escribir nada muestra qué va a crear e instalar, y pregunta una sola vez. No sobrescribe archivos, no toca el código, no ejecuta nada del proyecto y no hace commits. Al principio crea solo lo que el proyecto necesita; **Actualizar** añade el resto cuando crece (una API, una base de datos, un despliegue, el paso a producción). Mira el resultado en los [ejemplos](examples), uno por perfil.
 
 ## Estándar
 
@@ -67,7 +67,7 @@ Solo se ejecutan cuando escribes el comando. Antes de escribir nada muestra qué
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
-| `examples/` | Un proyecto con el estándar aplicado |
+| `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
 | `docs/` | Decisiones, procedimientos y arquitectura de este repositorio |
 | `tests/` | La comprobación del repositorio |
 

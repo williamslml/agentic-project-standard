@@ -9,7 +9,7 @@ Estándar: agentic-project-standard 0.1.0. Perfil: **API / backend**. Una carpet
 
 | Acción | Comando |
 |---|---|
-| Instalar | `npm ci` |
+| Instalar | `npm install` |
 | Ejecutar | `npm run dev` |
 | Probar | `npm test` |
 | Revisar | `npm run lint` |

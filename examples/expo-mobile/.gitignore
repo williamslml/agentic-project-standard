@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+
+# Expo y compilados
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Pruebas
+coverage/
+
+# Variables de entorno
+.env
+.env*.local
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Registros
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Asistentes
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md

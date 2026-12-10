@@ -25,7 +25,7 @@ Necesitas Node.js 22 o superior.
 ```bash
 git clone https://github.com/ejemplo/tienda-api.git
 cd tienda-api
-npm ci
+npm install
 cp .env.example .env
 npm run dev
 ```
