@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Configuración local
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Asistentes
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md

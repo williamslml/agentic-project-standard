@@ -1,0 +1,87 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-oscuro.svg">
+  <img src="docs/images/logo.svg" alt="agentic-project-standard" width="460">
+</picture>
+
+**Un estándar de organización para proyectos que se desarrollan con asistentes de IA.**
+
+<p>
+  <img src="https://img.shields.io/badge/licencia-MIT-22c55e?style=for-the-badge" alt="Licencia MIT">
+  <img src="https://img.shields.io/badge/compatibilidad-Claude_Code_y_Codex-0ea5e9?style=for-the-badge" alt="Compatible con Claude Code y Codex">
+</p>
+
+[Instalación](#instalación) · [Uso](#uso) · [Estándar](#estándar) · [Desarrollo](#desarrollo) · [English](docs/README.en.md)
+
+</div>
+
+---
+
+## Instalación
+
+Necesitas Claude Code o Codex, Git y Node.js.
+
+En Claude Code:
+
+```text
+/plugin marketplace add williamslml/agentic-project-standard
+/plugin install aps@agentic-project-standard
+```
+
+En Codex:
+
+```bash
+codex plugin marketplace add williamslml/agentic-project-standard
+codex plugin add aps@agentic-project-standard
+```
+
+## Uso
+
+En la carpeta del proyecto, ejecuta:
+
+| Acción | Claude | Codex |
+|---|---|---|
+| Aplicar | `/aps:init` | `$aps:init` |
+| Actualizar | `/aps:update` | `$aps:update` |
+| Añadir | `/aps:add deploy` | `$aps:add deploy` |
+| Auditar | `/aps:audit` | `$aps:audit` |
+| Retirar | `/aps:remove` | `$aps:remove` |
+
+Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy; cuando crece, el asistente te propone **Actualizar** para añadir el resto. Mira los [ejemplos](examples), uno por perfil.
+
+## Estándar
+
+| Documento | Contenido |
+|---|---|
+| [Estructura](references/structure.md) | Mapa del repositorio, carpetas, archivos de los asistentes, secretos, comandos, formateador, contenedores, pruebas y perfiles por tipo de proyecto |
+| [Documentos](references/documents.md) | README, CHANGELOG, roadmap, especificaciones, glosario, guías (código, seguridad, pruebas, API, frontend, diseño y observabilidad), ADR, lecciones, runbooks, postmortems, arquitectura, modelo de datos, OpenAPI, licencia y código de conducta |
+| [Git](references/git.md) | Ramas, commits, solicitudes de cambios, merge, versiones, etiquetas y ajustes del repositorio |
+| [Proceso](references/process.md) | Qué se actualiza en cada momento, cómo aprende el proyecto de sus errores y qué se añade cuando crece |
+| [Catálogo](references/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance y frontend-design: qué hace cada una, su licencia y qué envía fuera |
+
+## Desarrollo
+
+| Carpeta | Contenido |
+|---|---|
+| `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
+| `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
+| `assets/templates/` | Las plantillas que se copian a cada proyecto |
+| `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
+| `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
+| `tests/` | La comprobación del repositorio y la del catálogo |
+
+Pruebas, con Python 3.11 o superior y [Ruff](https://docs.astral.sh/ruff/):
+
+```bash
+python tests/check.py
+ruff check tests
+```
+
+La comprobación del catálogo, `tests/catalog.py`, usa un token opcional de GitHub: los detalles están en [.env.example](.env.example).
+
+Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real).
+
+Para proponer un cambio, lee [CONTRIBUTING.md](.github/CONTRIBUTING.md); para un problema de seguridad, [SECURITY.md](.github/SECURITY.md).
+
+**Licencia:** [MIT](LICENSE).
