@@ -20,6 +20,7 @@ Qué se prueba en este repositorio y cómo.
 
 - Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py`.
 - Comando: `python tests/check.py`.
+- `check.py` y `catalog.py` no siguen la convención `test_<modulo>.py` a propósito: son scripts de comprobación que se ejecutan con `python`, no pruebas de pytest.
 
 ## Prueba real
 

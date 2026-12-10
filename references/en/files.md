@@ -11,7 +11,7 @@ Which templates are created depending on what is detected, and how they are fill
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md` | Always |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
-| `.github/workflows/architecture.yml` | GitHub, with a language that Archify analyzes (TypeScript, JavaScript, Python, Java, Go, Rust, C, C++) |
+| `.github/workflows/architecture.yml` | GitHub and Modules |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (the last two, on GitHub) |
 | `docs/guidelines/frontend.md` and `design.md` | Interface |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Database |

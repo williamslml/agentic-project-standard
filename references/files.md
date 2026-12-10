@@ -9,7 +9,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md` | Siempre |
 | `CHANGELOG.md` | Fuera de GitHub (en GitHub lo crea release-please) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` y `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
-| `.github/workflows/architecture.yml` | GitHub, con un lenguaje que analiza Archify (TypeScript, JavaScript, Python, Java, Go, Rust, C, C++) |
+| `.github/workflows/architecture.yml` | GitHub y Módulos |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (los dos últimos, en GitHub) |
 | `docs/guidelines/frontend.md` y `design.md` | Interfaz |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Base |

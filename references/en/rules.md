@@ -71,3 +71,5 @@ Read, without running anything: the manifests (`package.json`, `pyproject.toml`,
 | Public | The repository is public on GitHub (`gh repo view --json visibility`) |
 | Team | More than one person in the commit history |
 | Production | A deployment to a production environment, or the person says so |
+| Code | The project's own code for the application, the API, the library or the interface (`src/`, `app/` or equivalent). Check scripts, configuration and documentation do not count |
+| Modules | That code, in a language Archify analyzes (TypeScript, JavaScript, Python, Java, Go, Rust, C, C++), split into modules that import each other |

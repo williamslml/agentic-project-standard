@@ -7,7 +7,7 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | Moment | Update | Tool |
 |---|---|---|
 | A hard-to-reverse decision is made (framework, database, structure, public contract) | An ADR in `docs/adr/` and its line in the index | — |
-| The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify; in the CI, its analysis warns about drift |
+| The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
 | How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |

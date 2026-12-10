@@ -24,7 +24,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Reglas del proyecto: `docs/guidelines/`. Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: {{SPECS_LOCATION}}.
-- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo.{{API_LOCATION}}
+- Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene.{{API_LOCATION}}
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Convenciones
@@ -40,7 +40,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Cómo trabajar aquí
 
 - Antes de empezar, consulta `docs/lessons/` para no repetir un error conocido.
-- Antes de escribir código, sigue la skill `ponytail`: ¿hace falta?, ¿ya existe en el proyecto o en la librería estándar? Solo lo que se pidió, la solución más simple y cambios mínimos, sin recortar validación, errores, seguridad ni accesibilidad.
+- Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene, o la misma idea si no: ¿hace falta?, ¿ya existe en el proyecto o en la librería estándar? Solo lo que se pidió, la solución más simple y cambios mínimos, sin recortar validación, errores, seguridad ni accesibilidad.
 - Cada cambio, con su prueba. No está terminado hasta que `{{TEST_COMMAND}}` pasa.
 - No hagas commit, push ni merge sin que la persona lo pida.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.

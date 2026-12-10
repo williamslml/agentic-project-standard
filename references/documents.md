@@ -120,8 +120,8 @@ Un runbook es un procedimiento que alguien repite a mano. Los habituales tienen 
 
 `docs/architecture.md` es el mapa del sistema: qué módulos hay, qué hace cada uno y de cuál depende.
 
-- Un diagrama de módulos y dependencias, sacado del código real (los imports), no de cómo debería ser. El asistente lo regenera con [Archify](catalog.md#archify) en el mismo cambio que toca los módulos, y lo enlaza desde este archivo; sin Archify, un diagrama Mermaid escrito a mano con el mismo criterio.
-- En GitHub, el flujo `.github/workflows/architecture.yml` ejecuta el análisis de código de Archify en cada solicitud de cambios y avisa si el código dejó de respetar la arquitectura.
+- Un diagrama de módulos y dependencias, sacado del código real (los imports), no de cómo debería ser. El asistente lo regenera con [Archify](catalog.md#archify) en el mismo cambio que toca los módulos, y lo enlaza desde este archivo. Si el proyecto no tiene módulos que Archify analice, o Archify no puede ejecutarse, un diagrama Mermaid escrito a mano con el mismo criterio, que en un repositorio sin código muestra cómo se relacionan sus carpetas.
+- En GitHub, si el proyecto tiene módulos, el flujo `.github/workflows/architecture.yml` ejecuta el análisis de código de Archify en cada solicitud de cambios y avisa si el código dejó de respetar la arquitectura.
 - Una línea por módulo con su responsabilidad.
 - Las reglas de dependencia del perfil ([structure.md](structure.md)).
 - Se actualiza cuando aparece, desaparece o cambia de dependencias un módulo.

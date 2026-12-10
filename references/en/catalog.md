@@ -11,15 +11,17 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 | Tool | Need | When | License | Network |
 |---|---|---|---|---|
 | [agent-skills](#agent-skills) | Development process | Always | MIT | Nothing |
-| [Archify](#archify) | Architecture diagrams | Always | Apache-2.0 | A daily update check, which can be turned off |
+| [Archify](#archify) | Architecture diagrams | Projects with modules | Apache-2.0 | A daily update check, which can be turned off |
 | [GitHub CLI](#github-cli) | GitHub from the terminal | If the project is on GitHub | MIT | Usage statistics, which can be turned off |
 | [OpenAPI and oasdiff](#openapi-and-oasdiff) | API contract | Projects with an API | Apache-2.0 | Nothing |
 | [Modern Web Guidance](#modern-web-guidance) | Web best practices | Web projects | Apache-2.0 and CC-BY 4.0 | Usage statistics, which can be turned off |
 | [frontend-design](#frontend-design) | Interface design | Web projects | Apache-2.0 | Nothing |
-| [Ponytail](#ponytail) | Writing only the necessary code | Always | MIT | Nothing |
+| [Ponytail](#ponytail) | Writing only the necessary code | Projects with code | MIT | Nothing |
 | [release-please](#release-please) | CHANGELOG, version and release | If the project is on GitHub | Apache-2.0 | Nothing outside GitHub |
 | [Dependabot](#dependabot) | Up-to-date dependencies | If the project is on GitHub | GitHub service | Nothing outside GitHub |
 | [Spectral](#spectral) | Complete API contract | Projects with an API | Apache-2.0 | Statistics when installing via npm, which can be turned off |
+
+**Required depending on the project.** Tools marked **Always** are installed in every project. The others are just as required when the project meets their condition ([detection traits](rules.md#detection)); if it does not, they are not installed and the audit marks them as *Not applicable*. A documentation or configuration repository, for example, does not get Ponytail or Archify.
 
 ## Who decides on each topic
 

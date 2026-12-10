@@ -69,3 +69,5 @@ Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.
 | Público | El repositorio es público en GitHub (`gh repo view --json visibility`) |
 | Equipo | Más de una persona en el historial de commits |
 | Producción | Un despliegue a un entorno de producción, o la persona lo dice |
+| Código | Código propio de la aplicación, la API, la librería o la interfaz (`src/`, `app/` o su equivalente). No cuentan los scripts de comprobación, la configuración ni la documentación |
+| Módulos | Ese código, en un lenguaje que analiza Archify (TypeScript, JavaScript, Python, Java, Go, Rust, C, C++), repartido en módulos que se importan entre sí |
