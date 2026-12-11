@@ -4,13 +4,13 @@ Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del pl
 
 ## Reglas
 
-1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay dos excepciones, siempre dentro del plan que se confirma: el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
+1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay tres excepciones, siempre dentro del plan que se confirma: las **copias de herramientas** que el estándar ya no guarda en el proyecto, como Archify, que `/aps:update` borra al migrar; el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
 2. **No se toca el código, no se ejecuta nada del proyecto y no se añaden dependencias.** Ni pruebas, ni instalación de paquetes, ni scripts del proyecto. Tampoco se crean ni se cambian archivos que se ejecutan (`Makefile`, `Taskfile`, `scripts/`, los scripts de `package.json` o de `pyproject.toml`): la tabla de comandos usa los que ya existen o el comando directo de la herramienta (`terraform fmt -recursive`). Lo que falte (un linter, un script) se propone en el resumen con su comando.
 3. **Se pregunta una sola vez**, con el plan a la vista en el formato de [Mensajes](#mensajes), y se aplica entero.
 4. **Sin commits ni push.** Se instalan herramientas, pero solo las del plan confirmado, y siempre su última versión publicada ([tools.md](tools.md)).
 5. **Nada en el repositorio que no esté en el mapa** de [structure.md](structure.md#mapa-del-repositorio). Las descargas van a la carpeta temporal del sistema y se borran al terminar; si no se pueden borrar, se dice dónde quedaron.
 6. **Nada inventado:** los comandos y las reglas que se escriben son los que existen en el proyecto. Lo que no se encuentra queda `Por definir` y se dice.
-7. **Nombres en inglés estándar;** el contenido en el idioma del equipo (si no hay pistas, el de la persona).
+7. **Nombres e idioma:** como dice [structure.md](structure.md#reglas-comunes); si no hay pistas del idioma del equipo, el de la persona.
 8. **Directo:** leer solo lo necesario para decidir, sin repasar archivos dos veces.
 
 ## Flujo
@@ -20,22 +20,18 @@ Cómo se usa la skill de principio a fin, para que la persona sepa siempre qué 
 - **Un solo permiso, antes de cambiar nada.** Se analiza en silencio, se muestra el plan y se pregunta una vez. Solo se vuelve a preguntar si al aplicar aparece algo que el plan no mostraba y que borra, mueve o publica.
 - **Lo que se dio por supuesto, a la vista.** Si la detección duda (el perfil, la rama principal, si un archivo es un borrador), el plan dice qué se supuso y cómo cambiarlo, en lugar de preguntar antes.
 - **Progreso mientras se aplica:** una línea por bloque (`Paso 2 de 3: herramientas…`), sin listar cada archivo.
-- **Cada paso, comprobado:** al terminar cada bloque, el asistente ejecuta `node <raíz del plugin>/scripts/validate.js todo .` y corrige lo que liste antes de seguir. Es del plugin, no del proyecto, así que no rompe la regla 2. En Claude Code, además, actúan los hooks del plugin (`hooks/hooks.json`). En un proyecto con el estándar, siempre: validan cada documento que rige el estándar al escribirlo, avisan si Git lo ignoraría, no dejan crear documentos sueltos en la raíz y aplican las reglas de [git.md](git.md) (aprobación, rama, formato del commit y sin firmas de IA). Mientras se ejecuta un comando `/aps:`, además, bloquean tocar código, ejecutar el proyecto y subir nada, y revisan el formato de cada mensaje. En proyectos sin el estándar, fuera de los comandos, no hacen nada. Codex no carga esos hooks, así que allí la comprobación por paso es la única red.
+- **Cada paso, comprobado:** al terminar cada bloque, el asistente ejecuta `node <raíz del plugin>/scripts/validate.js todo .` y corrige lo que liste antes de seguir. Es del plugin, no del proyecto, así que no rompe la regla 2. Además actúan los hooks del plugin (`hooks/hooks.json`), en Claude Code y en Codex, que los carga del plugin después de aprobarlos una vez con `/hooks`. Revisan tanto las ediciones (en Codex, `apply_patch`) como lo que se escribe desde la terminal. En un proyecto con el estándar, siempre: validan cada documento que rige el estándar al escribirlo, avisan si Git lo ignoraría, no dejan crear documentos sueltos en la raíz y aplican las reglas de [git.md](git.md) (aprobación, rama, formato del commit y sin firmas de IA). Durante un comando `/aps:`, además, van por pasos: en el **plan** solo se lee, hasta que la persona responde que sí; al **aplicar**, no se toca el código, no se ejecuta el proyecto y no se sube nada; en la **lectura** de `/aps:audit` no se cambia nada y, tras el sí, solo se abren los issues que ofreció. Al terminar cada paso revisan su mensaje: el plan, con una sola pregunta al final; el resumen, con "No hice commits" y **Siguiente**; el informe, con la puntuación. Si un hook falla por un error propio, deja seguir y lo anota en la carpeta temporal del sistema (`aps-hooks/errores.log`). En proyectos sin el estándar, fuera de los comandos, no hacen nada.
 - **Errores que ayudan:** qué pasó, por qué y cómo arreglarlo, con el comando listo para copiar. Si una parte falla, se sigue con el resto y se dice al final.
-- **Siempre se puede deshacer:** como no se hacen commits, el resumen recuerda que `git status` muestra cada cambio y que `/aps:remove` (`$aps:remove` en Codex) retira el estándar.
-- **Un siguiente paso:** el resumen termina con el bloque **Siguiente**, una sola recomendación concreta, como revisar los cambios y hacer el commit, o ejecutar `/aps:audit`.
+- **Siempre se puede deshacer y hay un siguiente paso:** el resumen lo dice como pide [Mensajes](#mensajes).
 - **Ejecutarlo dos veces es seguro.** Si el proyecto ya tiene el estándar, `init` lo dice y propone `/aps:update` en lugar de rehacerlo. Si una ejecución se cortó a medias, `update` completa lo que falta.
-- **Ayuda cuando algo no encaja.** Si el texto del comando no se entiende o falta lo que necesita, se muestran los cinco comandos, cada uno con una frase y un ejemplo, y no se hace nada.
+- **Ayuda cuando algo no encaja.** Si el texto del comando no se entiende o falta lo que necesita, se muestran los seis comandos, cada uno con una frase y un ejemplo, y no se hace nada.
 
 ## Mensajes
 
 Todo lo que la skill responde (planes, resúmenes, el informe de auditoría, avisos y errores) se escribe para alguien que no conoce el estándar y con buen formato:
 
-- Lenguaje llano, sin términos técnicos sin explicar.
-- Bloques cortos con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. En el informe de auditoría, además, el nombre de cada área.
-- Listas de una idea por línea; ningún párrafo de más de tres líneas.
-- Nombres de archivos, carpetas y comandos entre acentos graves (`` `docs/` ``); los comandos que la persona debe ejecutar, en su propio bloque de código.
-- Una línea en blanco entre bloques y nada de relleno: ni saludos ni repetir lo que ya se dijo.
+- Voz y forma, las de [writing.md](../assets/templates/docs/guidelines/writing.md): lenguaje llano, frases y párrafos cortos, listas de una idea por línea, archivos y comandos entre acentos graves, y nada de relleno.
+- Bloques con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo. Estos títulos son los de los comandos `/aps:`; el asistente, cuando trabaja en el proyecto, usa los de `writing.md`: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. En el informe de auditoría, además, el nombre de cada área.
 - Tablas solo en el *detalle* y en el informe de auditoría, con títulos de columna de una palabra.
 
 El plan y el resumen siguen además esta estructura:
@@ -47,13 +43,19 @@ El plan y el resumen siguen además esta estructura:
    - **Documentos**, con el total entre paréntesis (`14 nuevos, 2 mejorados, 1 movido`), que cuenta todo lo que aparece en el *detalle*, movimientos incluidos, y dos o tres frases sobre qué se crea, qué se reordena y qué se mueve.
    - **Herramientas**, una por línea: su nombre, una frase sobre para qué sirve, dónde queda (`solo en tu equipo` o `en el proyecto`) y qué se hace con ella (`la instalo`, `la actualizo de la v5.2.0 a la v5.3.3` o `ya la tienes al día`).
    - **GitHub**, con lo que hará por la persona (comprobar cada cambio, publicar versiones, mantener las dependencias) y los ajustes que cambia.
-3. **Avisos**, lo que pide atención antes de empezar: valores secretos en el código, archivos que se mueven o reorganizan, lo que se dio por supuesto y los permisos que se pedirán.
+3. **Avisos**, lo que pide atención antes de empezar: valores secretos en el código, archivos que se mueven o reorganizan, lo que se dio por supuesto y los permisos que se pedirán (`.claude/`, `.agents/` y la carpeta personal de skills).
 4. Una línea con lo que no se hace: `No toco tu código, no ejecuto nada y no hago commits.`
 5. La pregunta: `¿Lo aplico? Responde sí, no o qué quieres cambiar. Si quieres ver la lista completa de archivos, escribe detalle.`
 
 **Detalle:** si la persona escribe *detalle*, se muestra cada archivo con su acción (se crea, se completa, se mueve, se reorganiza, ya existe) y cada herramienta con su versión, licencia y qué envía fuera. Después se vuelve a preguntar.
 
-**Resumen:** una línea con el resultado (`Organicé <proyecto>.` o qué quedó a medias), los mismos bloques en pasado (`Creé 14 documentos…`) y **Pendiente**: lo que falló con su comando para reintentarlo, lo que falta en el proyecto con su comando, los ajustes que activa la persona y lo que quedó `Por definir`. Después, `No hice commits: revisa los cambios con git status, o retíralos con /aps:remove.` y, al final, **Siguiente**: una sola recomendación.
+**Resumen:**
+
+1. Una línea con el resultado: `Organicé <proyecto>.` o qué quedó a medias.
+2. Los mismos bloques, en pasado (`Creé 14 documentos…`).
+3. **Pendiente**: lo que falló con su comando para reintentarlo, lo que falta en el proyecto (linter, scripts) con su comando, los ajustes de GitHub que no se pudieron aplicar (sin permiso de administración) y lo que quedó `Por definir`.
+4. La línea `No hice commits: revisa los cambios con git status, o retíralos con /aps:remove.`
+5. **Siguiente**: una sola recomendación.
 
 ## Detectar
 

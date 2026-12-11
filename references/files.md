@@ -6,7 +6,8 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 
 | Plantilla | Cuándo |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md` | Siempre |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
+| `docs/guidelines/dependencies.md` | Código |
 | `CHANGELOG.md` | Fuera de GitHub (en GitHub lo crea release-please) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` y `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
 | `.github/workflows/architecture.yml` | GitHub y Módulos |
@@ -22,7 +23,11 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Público (los dos últimos, en GitHub) |
 | `docs/runbooks/README.md` | Con al menos un runbook |
 
-Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)); los **comandos estándar** que falten ([structure.md](structure.md#comandos-estándar)) no se crean: se proponen en el resumen con su comando (regla 2 de [rules.md](rules.md)); y una **`LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
+Además:
+
+- **Un `.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)).
+- **Los comandos estándar que falten** ([structure.md](structure.md#comandos-estándar)) no se crean: se proponen en el resumen con su comando (regla 2 de [rules.md](rules.md)).
+- **Una `LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
 
 **No se crea** `docs/README.md` ni ningún archivo fuera del mapa.
 
@@ -68,7 +73,15 @@ Además: un **`.gitignore`** para el lenguaje, con `.env`, compilados, archivos 
 | `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | La visión del README y los issues abiertos que se trabajan ahora, cada uno con su enlace (y su milestone o especificación si la tienen); si no hay, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | Las personas con permiso de escritura en GitHub (`gh api repos/<dueño>/<repo>/collaborators --jq '.[]\|select(.permissions.push)\|.login'`, como `@usuario`), y un contacto de quien mantiene el proyecto; sin contacto, el reporte privado de la pestaña Security |
 
-Al rellenar: ninguna marca `{{...}}` queda sin sustituir; una marca de filas de tabla sin datos se cambia por una fila `Por definir` con tantas celdas como columnas, salvo en el README, donde la tabla, el bloque o la línea sin datos se quitan (como Pruebas sin comandos); los comentarios `<!-- -->` se dejan; en el README se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú) y la frase de `.env.example` si no existe (si el proyecto usa otro archivo de ejemplo, como `.dev.vars.example`, se nombra ese); en cualquier documento, un enlace a un archivo que no se crea se cambia por su nombre sin enlace (como `.env.example` y `rotate-secrets.md` en `security.md`, o `incident-response.md` en `deploy.md`); la sección Uso puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra y con su enlace del menú cambiado igual; y va el logotipo en la cabecera si el proyecto lo tiene; `docs/architecture.md` se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
+Al rellenar:
+
+- **Ninguna marca `{{...}}` queda sin sustituir.** Una marca de filas de tabla sin datos se cambia por una fila `Por definir` con tantas celdas como columnas. En el README, la tabla, el bloque o la línea sin datos se quitan (como Pruebas sin comandos).
+- **Los comentarios `<!-- -->` se dejan.**
+- **En el README** se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú), y la frase de `.env.example` si no existe. Si el proyecto usa otro archivo de ejemplo, como `.dev.vars.example`, se nombra ese.
+- **Un enlace a un archivo que no se crea** se cambia por su nombre sin enlace, como `.env.example` y `rotate-secrets.md` en `security.md`, o `incident-response.md` en `deploy.md`.
+- **La sección Uso** puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra y con su enlace del menú cambiado igual.
+- **El logotipo**, si el proyecto tiene uno propio, sustituye al título de la cabecera como dice [documents.md](documents.md#readme).
+- **`docs/architecture.md`** se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
 
 ## README existente
 
@@ -79,7 +92,7 @@ Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.m
 - **Solo lo que aporta:** lo que no cabe en las secciones del README (límites, preguntas frecuentes, detalles) pasa al documento de `docs/` que ya trate ese tema (la especificación, una guía o un runbook) con un enlace, o se quita si ya está en otro documento. La insignia de agentic-project-standard que dejaron versiones anteriores se quita.
 - **Se enseña completo:** el README nuevo se muestra en la misma confirmación única del plan. Si la persona no lo quiere, el README se queda como estaba.
 
-Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme): tres o cuatro secciones con títulos de una palabra, sin `Por definir`, y Desarrollo con la tabla de carpetas, las pruebas y `**Licencia:**` al final. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
+Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme); lo que se puede medir, con `validate.js readme`. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
 
 ## Documentos fuera de lugar
 

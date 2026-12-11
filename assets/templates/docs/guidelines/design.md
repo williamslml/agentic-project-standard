@@ -22,8 +22,7 @@ Por definir.
 
 ## Textos
 
-<!-- Voz y tono, tú o usted, y cómo se escribe un mensaje de error: qué pasó y cómo seguir, sin jerga. -->
-Por definir.
+La voz, los botones y los mensajes de error de la interfaz: [writing.md](writing.md#interfaz).
 
 ## Accesibilidad
 

@@ -43,5 +43,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Herramientas del proyecto
 
 Por definir: todavía no hay ninguna instalada. Ponytail y frontend-design (skills en `.claude/skills/` y `.agents/skills/`) y Archify (por persona, en `~/.claude/skills/` y `~/.agents/skills/`) quedan pendientes de `/aps:update`.
-- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
+- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->

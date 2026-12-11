@@ -1,7 +1,7 @@
 {
   "name": "aps",
   "version": "0.1.0",
-  "description": "Aplica, actualiza, amplía con documentos, audita y retira un estándar de organización de proyectos para trabajar con asistentes de IA.",
+  "description": "Aplica, actualiza, amplía con documentos, comprueba, audita y retira un estándar de organización de proyectos para trabajar con asistentes de IA.",
   "author": {
     "name": "williamslml",
     "url": "https://github.com/williamslml"
@@ -24,5 +24,6 @@
       "$aps:init",
       "$aps:audit"
     ]
-  }
+  },
+  "hooks": "./hooks/hooks.json"
 }

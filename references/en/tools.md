@@ -6,14 +6,7 @@ The tools in the [catalog](catalog.md), the GitHub settings and monorepos.
 
 ## Installation
 
-| Tool | When | How |
-|---|---|---|
-| agent-skills | Always | Plugin, per person, in the installed assistants |
-| Ponytail | Code | Copy `skills/ponytail/` from its latest release, with its license, to `.claude/skills/` and `.agents/skills/` |
-| Archify | Modules | Per person: copy `archify/` from its latest release, with its license, to `~/.claude/skills/` and `~/.agents/skills/`. It is not copied into the project: it weighs about 26 MB, and the CI downloads it at the recorded version |
-| GitHub CLI | GitHub, if it is not installed | Its installer; then, `gh config set telemetry disabled` |
-| Modern Web Guidance | Web interface | Plugin, per person |
-| frontend-design | Web interface | Copy `skills/frontend-design/` from the main branch of its repository, with its license, to `.claude/skills/` and `.agents/skills/` |
+Which tool is installed, when, where and how is in the [catalog](catalog.md), one section per tool. Here, how what is already there is detected, which version is installed and how it is checked.
 
 - **What is already installed is updated, not reinstalled.** Before the plan, each tool is checked:
   - Per-person plugins: `claude plugin list --json` and `codex plugin list`. If it is there, it is updated with `claude plugin update <plugin>` or, in Codex, with `codex plugin marketplace upgrade` and `codex plugin add <plugin>` again.
@@ -24,6 +17,7 @@ The tools in the [catalog](catalog.md), the GitHub settings and monorepos.
 - **Always the latest version,** checked at that moment (`gh release view --repo <dueño/repositorio> --json tagName`, or `git ls-remote --tags` if the API does not respond); it is recorded in `{{TOOLS}}`.
 - **Without network,** no version is written from memory: everything that does not depend on a version is created, and the workflows and skill copies are left in the summary as pending for `/aps:update` (`$aps:update` in Codex) with a connection.
 - **The skill folders are protected:** Claude Code asks for permission to write in `.claude/` and Codex in `.agents/`. The plan warns about it; if it is not granted, say which copy is missing.
+- **Checked at the end:** after the tools step, `node <raíz del plugin>/scripts/validate.js herramientas .` checks that each copied skill is in `.claude/skills/` and `.agents/skills/` with its `SKILL.md` and its license, that Archify is not inside the project and is in the personal folder, that the per-person plugins are installed and that the versions match `AGENTS.md`. What it lists goes in the summary, under **Pendiente**, with its command.
 
 **GitHub settings,** each one in view in the plan; without admin permission, they are left as steps for the person:
 
@@ -34,6 +28,7 @@ The tools in the [catalog](catalog.md), the GitHub settings and monorepos.
 | Protected branch | `gh api -X PUT repos/<dueño>/<repo>/branches/<rama principal>/protection --input -` with `{"required_status_checks":{"strict":true,"contexts":["<trabajo de CI>"]},"enforce_admins":false,"required_pull_request_reviews":{"required_approving_review_count":<aprobaciones>},"restrictions":null}`. `<trabajo de CI>` is the name of the project's test job (`Pruebas` in the template, or the one its CI already has); `<aprobaciones>` is 1 with Team and 0 if a single person works on it, since they cannot approve their own pull requests |
 | Secret protection | `gh api -X PATCH repos/<dueño>/<repo> --input -` with `{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}` |
 | Private vulnerability reporting | `gh api -X PUT repos/<dueño>/<repo>/private-vulnerability-reporting` |
+| Security updates | `gh api -X PUT repos/<dueño>/<repo>/vulnerability-alerts` and, then, `gh api -X PUT repos/<dueño>/<repo>/automated-security-fixes` |
 | Labels | `gh label create <nombre> --force` for each label in [git.md](git.md#issue-labels) |
 
 **Monorepo:** one `AGENTS.md` per package with its profile and commands; release-please with one entry per package and `include-component-in-tag: true`; Dependabot with `directories`; CI as a matrix or with the workspace manager; one OpenAPI contract per service in `<paquete>/docs/api/`; `docs/architecture.md` at the root with the packages.

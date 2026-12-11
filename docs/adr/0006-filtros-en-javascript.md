@@ -10,7 +10,12 @@ El [ADR 0001](0001-distribuir-como-skill.md) dejó todo el trabajo al asistente,
 
 ## Decisión
 
-El plugin lleva filtros en JavaScript, sin dependencias. `scripts/validate.js` comprueba lo que crea cada paso y lo ejecuta la skill en Claude Code y en Codex. En Claude Code, los hooks de `hooks/hooks.json` actúan en todo lo que rige el estándar: en un proyecto con el estándar validan sus documentos, el mapa de la raíz y las reglas de Git; durante `/aps:`, además, protegen el código y revisan el formato de los mensajes. En proyectos sin el estándar, fuera de los comandos, no hacen nada.
+El plugin lleva filtros en JavaScript, sin dependencias:
+
+- **Validador:** `scripts/validate.js` comprueba lo que crea cada paso, y lo ejecuta la skill.
+- **Hooks:** los de `hooks/hooks.json`, en Claude Code y en Codex, actúan en todo lo que rige el estándar. En un proyecto con el estándar validan sus documentos, el mapa de la raíz y las reglas de Git.
+- **Pasos:** durante `/aps:` van además por pasos (plan de solo lectura hasta el sí, aplicar sin tocar código ni subir nada, y lectura en la auditoría) y revisan el mensaje de cada paso.
+- **Fuera del estándar:** en proyectos sin el estándar, fuera de los comandos, no hacen nada.
 
 ## Alternativas
 
@@ -21,6 +26,8 @@ El plugin lleva filtros en JavaScript, sin dependencias. `scripts/validate.js` c
 ## Consecuencias
 
 - Hace falta Node.js 18 o superior, que el README ya pedía.
+- Codex carga los mismos hooks del plugin (`hooks/hooks.json`, con `CLAUDE_PLUGIN_ROOT` por compatibilidad) después de aprobarlos con `/hooks`. Como Codex edita con `apply_patch` y suele escribir desde la terminal, los hooks leen el parche y los archivos que escribe cada comando ([issue #34](https://github.com/williamslml/agentic-project-standard/issues/34)).
 - Las reglas que se comprueban viven en dos sitios: el texto de `references/` y `scripts/lib/`. Un cambio en una regla comprobable cambia los dos, con su prueba en `tests/scripts/`.
 - Los hooks se aplican a toda sesión de Claude Code con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
 - Si un hook bloquea algo legítimo, su mensaje dice qué regla aplica y dónde está escrita.
+- Un fallo propio de un hook no bloquea: deja seguir y se anota en `aps-hooks/errores.log`, en la carpeta temporal del sistema. Un estado de sesión de más de 12 horas se ignora.

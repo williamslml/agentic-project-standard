@@ -4,7 +4,7 @@ Las herramientas que forman parte de la metodología: cada una mantiene un docum
 
 Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su repositorio oficial.
 
-**Siempre la última versión.** El catálogo no fija versiones: al instalar o actualizar, la skill consulta la última publicada (`gh release view --repo <dueño/repositorio>` o `npm view <paquete> version`) y la anota en el proyecto. Las acciones de GitHub de las plantillas se escriben fijadas al commit de su última versión, y Dependabot las mantiene al día.
+**Siempre la última versión:** la skill la consulta al instalar o actualizar y la anota en el proyecto ([tools.md](tools.md#instalación)). Las acciones de GitHub de las plantillas se fijan al commit de su última versión, y Dependabot las mantiene al día.
 
 | Herramienta | Necesidad | Cuándo | Licencia | Red |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 [cli/cli](https://github.com/cli/cli) · MIT. Solicitudes de cambios, issues y CI desde la terminal, sin un servidor MCP que gaste contexto.
 
-- **Instalación:** Windows `winget install --id GitHub.cli --source winget`; macOS `brew install gh`; Linux, los repositorios oficiales apt o rpm. Después, `gh auth login`.
+- **Instalación:** Windows `winget install --id GitHub.cli --source winget`; macOS `brew install gh`; Linux, los repositorios oficiales apt o rpm. Después, `gh auth login` y `gh config set telemetry disabled`.
 - **Red:** envía estadísticas de uso por defecto; `gh config set telemetry disabled` las apaga.
 - **Retirar:** `winget uninstall --id GitHub.cli` o `brew uninstall gh`.
 
@@ -93,7 +93,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) · MIT. Antes de escribir código, el asistente sube una escalera: ¿hace falta?, ¿ya existe en el proyecto?, ¿lo da la librería estándar o la plataforma?, ¿una dependencia? Solo al final, el código mínimo con su prueba. No recorta validación, manejo de errores, seguridad ni accesibilidad.
 
-- **Se usa solo su skill, sin el plugin.** Se copia `skills/ponytail/SKILL.md` de su última publicación, con la licencia del repositorio, a `.claude/skills/ponytail/` y a `.agents/skills/ponytail/`. Así no ejecuta nada, funciona igual en Claude Code y en Codex, y todo el equipo la tiene al clonar.
+- **Se usa solo su skill, sin el plugin.** Se copia la carpeta `skills/ponytail/` de su última publicación, con la licencia del repositorio, a `.claude/skills/ponytail/` y a `.agents/skills/ponytail/`. Así no ejecuta nada, funciona igual en Claude Code y en Codex, y todo el equipo la tiene al clonar.
 - **Resultados declarados por su autor:** 53 % menos código y 26 % menos coste en 39 tareas con 5 ejecuciones cada una, sin comprobación independiente.
 - **Retirar:** borrar las dos carpetas.
 
@@ -102,7 +102,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 [googleapis/release-please](https://github.com/googleapis/release-please) · Apache-2.0. Mantiene abierta una solicitud de cambios de publicación a partir de los commits con Conventional Commits; al fusionarla escribe el `CHANGELOG.md`, sube la versión, crea el tag `vX.Y.Z` y la publicación en GitHub.
 
 - **Archivos:** `.github/workflows/release-please.yml`, `release-please-config.json` y `.release-please-manifest.json` (plantillas en `assets/templates/`).
-- **Apartados del CHANGELOG:** `feat` → Added, `fix` → Fixed, `perf` y `refactor` → Changed, `revert` → Removed. `docs`, `test`, `ci`, `build` y `chore` no aparecen.
+- **Apartados del CHANGELOG:** los que dice [documents.md](documents.md#changelog) según el tipo de cada commit.
 - **Solo usa el `GITHUB_TOKEN` de Actions.** Puede hacer falta activar en el repositorio *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*. Las solicitudes que abre con ese token no lanzan otros flujos de CI.
 - **Retirar:** borrar los tres archivos.
 
@@ -112,7 +112,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 - **Archivo:** `.github/dependabot.yml`, con el gestor de paquetes del proyecto y `github-actions`.
 - **No gasta minutos de Actions** en los ejecutores estándar.
-- **Las actualizaciones de seguridad** se activan en *Settings > Advanced Security > Dependabot security updates*, no en el archivo.
+- **Las actualizaciones de seguridad** no van en el archivo: la skill las activa como ajuste de GitHub ([tools.md](tools.md#instalación)).
 - **Retirar:** borrar el archivo.
 
 ## Spectral

@@ -54,27 +54,9 @@ How to test it:
 - **Title:** the subject of the main commit, with the same format.
 - **Complete:** an entire feature or fix, with its code, its tests and its documents. The branch holds as many commits as needed; a pull request is not opened for each step, because when merging with squash each pull request leaves one commit on the main branch and the history should read as a list of finished things.
 - **Reviewable in one go:** if the description needs "and also" for something unrelated, they are two.
-- **Description** with the project template (`.github/pull_request_template.md`):
+- **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 
-```markdown
-## Why
-The problem and whom it affects, without jargon.
-
-## What changes
-- Visible effect, described from the point of view of whoever uses the system.
-
-## What does not change
-- What someone might assume does change.
-
-## How to test it
-1. A real project command.
-2. Manual steps with the expected result.
-
-## Risks
-Low, medium or high, and why. What to watch after the merge.
-```
-
-- **Before the merge:** the CI green and at least one review by another person, or by another assistant session if working alone.
+- **Before the merge:** the CI green and a review. With a team, by another person, and the protected branch asks for one approval; working alone, by another assistant session, and the protected branch asks for zero, because nobody can approve their own changes.
 
 ## Merge
 
@@ -115,13 +97,7 @@ If more are needed, they follow the same style: in English, lowercase and short.
 
 ## Repository settings on GitHub
 
-What this document asks for, applied in the configuration so it is enforced automatically:
-
-- **Squash merge only** and **delete the branch on merge.**
-- **Protected main branch:** pull request required and the CI green before merging.
-- **Protection against pushing secrets** (*push protection*), free in public repositories.
-- **Actions can create pull requests,** so release-please works.
-- **Private vulnerability reporting enabled,** so the button that `SECURITY.md` mentions works.
+What this document asks for is applied in the configuration so it is enforced automatically: squash merge only, protected branch, protection against pushing secrets, actions that create pull requests and private vulnerability reporting. The command for each setting is in [tools.md](tools.md#installation).
 
 ## Security
 

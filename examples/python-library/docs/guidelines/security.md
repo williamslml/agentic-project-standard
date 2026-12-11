@@ -19,8 +19,7 @@ La librería no autentica ni comprueba permisos: se ejecuta dentro del programa 
 
 ## Dependencias
 
-- La librería no tiene dependencias en ejecución; `pytest` y `ruff` son solo de desarrollo.
-- Una dependencia nueva se justifica en la solicitud de cambios.
+Cómo se eligen y se actualizan, con las de seguridad primero: [dependencies.md](dependencies.md).
 
 ## Datos
 

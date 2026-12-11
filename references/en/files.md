@@ -8,7 +8,8 @@ Which templates are created depending on what is detected, and how they are fill
 
 | Template | When |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md` | Always |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
+| `docs/guidelines/dependencies.md` | Code |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
 | `.github/workflows/architecture.yml` | GitHub and Modules |
@@ -24,7 +25,11 @@ Which templates are created depending on what is detected, and how they are fill
 | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Public (the last two, on GitHub) |
 | `docs/runbooks/README.md` | With at least one runbook |
 
-Also: a **`.gitignore`** for the language, with `.env`, build output, system files and the assistant files that are not committed ([structure.md](structure.md#assistant-files)); the missing **standard commands** ([structure.md](structure.md#standard-commands)) are not created: they are proposed in the summary with their command (rule 2 of [rules.md](rules.md)); and a **`LICENSE`** if it is missing in a project that is shared, chosen by the person in the same confirmation.
+Also:
+
+- **A `.gitignore`** for the language, with `.env`, build output, system files and the assistant files that are not committed ([structure.md](structure.md#assistant-files)).
+- **The missing standard commands** ([structure.md](structure.md#standard-commands)) are not created: they are proposed in the summary with their command (rule 2 of [rules.md](rules.md)).
+- **A `LICENSE`** if it is missing in a project that is shared, chosen by the person in the same confirmation.
 
 **Not created:** `docs/README.md` or any file outside the map.
 
@@ -70,7 +75,15 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues being worked on now, each with its link (and its milestone or specification if they have one); if there are none, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | The people with write permission on GitHub (`gh api repos/<dueño>/<repo>/collaborators --jq '.[]\|select(.permissions.push)\|.login'`, as `@user`), and a contact for whoever maintains the project; without a contact, the private report in the Security tab |
 
-When filling in: no `{{...}}` placeholder is left unreplaced; a table-rows placeholder without data becomes a `Por definir` row with as many cells as columns, except in the README, where the table, block or line without data is removed (such as Tests without commands); `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist (if the project uses another example file, such as `.dev.vars.example`, that one is named); in any document, a link to a file that is not created becomes its name without a link (such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`); the Usage section can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
+When filling in:
+
+- **No `{{...}}` placeholder is left unreplaced.** A table-rows placeholder without data becomes a `Por definir` row with as many cells as columns. In the README, the table, block or line without data is removed (such as Tests without commands).
+- **`<!-- -->` comments are kept.**
+- **In the README**, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist. If the project uses another example file, such as `.dev.vars.example`, that one is named.
+- **A link to a file that is not created** becomes its name without a link, such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`.
+- **The Usage section** can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way.
+- **The logo**, if the project has its own, replaces the header title as [documents.md](documents.md#readme) says.
+- **`docs/architecture.md`** is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
 
 ## Existing README
 
@@ -81,7 +94,7 @@ If the project already has a README and it does not follow the structure and voi
 - **Only what adds value:** whatever does not fit in the README sections (limits, frequently asked questions, details) moves to the `docs/` document that already covers that topic (the specification, a guide or a runbook) with a link, or is removed if it is already in another document. The agentic-project-standard badge left by earlier versions is removed.
 - **Shown in full:** the new README is shown in the same single plan confirmation. If the person does not want it, the README stays as it was.
 
-A README follows the standard only if it meets every point of [documents.md](documents.md#readme): three or four sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
+A README follows the standard only if it meets every point of [documents.md](documents.md#readme); what can be measured, with `validate.js readme`. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
 
 ## Misplaced documents
 

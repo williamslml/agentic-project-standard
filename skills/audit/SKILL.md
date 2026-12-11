@@ -36,19 +36,13 @@ Las partes son las que crean `/aps:init`, `/aps:update` y `/aps:add` ([archivos]
 
 ## README
 
-Con `/aps:audit readme`, cada punto es una fila del informe. En la auditoría completa, el README es un solo punto, que cumple si cumple todos, y su Acción dice cuáles fallan. Los puntos salen de [documents.md](../../references/documents.md#readme):
-
-| Punto | Comprobación |
-|---|---|
-| Cabecera | Centrada y solo con esto: logotipo o un solo nombre, una frase en negrita de 20 palabras o menos que dice qué es y qué hace, las insignias sin la del estándar, el menú con un enlace por sección y la línea separadora |
-| Secciones | Tres o cuatro, con títulos de una palabra: Instalación, una o dos sobre el proyecto y Desarrollo |
-| Instalación | "Necesitas…" con todos los requisitos en una frase, un bloque de comandos, o uno por asistente o sistema, y si hacen falta, una o dos frases sobre el primer uso y cómo actualizar |
-| Proyecto | Cada sección sobre el proyecto tiene un ejemplo real, una tabla de dos columnas con filas del mismo tipo (o de comandos, con una columna por asistente o sistema) y, como mucho, una frase de cierre de menos de 30 palabras |
-| Tablas | Cada celda es una sola frase, sin pasos, de menos de 30 palabras sin contar el código |
-| Desarrollo | Tabla de carpetas; pruebas automáticas con un comentario por comando, o el enlace a `testing.md` si no hay; un enlace a la arquitectura o a lo pendiente; `**Licencia:**` al final |
-| Contenido | Sin `Por definir`, sin secciones de más (actualizar, privacidad, límites o preguntas frecuentes van donde dice [documents.md](../../references/documents.md#readme)) y enlaces que funcionan |
-| Voz | De tú, en presente, con frases cortas, sin adjetivos de venta ni emojis, y en un solo idioma, el del proyecto |
+Con `/aps:audit readme`, cada punto de [documents.md](../../references/documents.md#readme) es una fila, con su nombre: Cabecera, Logotipo, Secciones, Instalación, Proyecto, Desarrollo, Tablas, Contenido y Voz. Lo que se puede medir lo da `node <raíz del plugin>/scripts/validate.js readme .`; el resto se revisa con criterio. En la auditoría completa, el README es un solo punto, que cumple si cumple todos, y su Acción dice cuáles fallan.
 
 **Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.
 
-El informe, con el formato de [Mensajes](../../references/rules.md#mensajes): una línea con la puntuación (`Cumple 22 de 27 puntos: 81 %`, o `README: cumple 6 de 8 puntos: 75 %` con el nombre de la parte, si se revisó una); una tabla por área revisada con las columnas `Punto`, `Estado` y `Acción`, y en Estado **Cumple**, **No cumple** o **No aplica**, y en cada "No cumple" dónde y qué hacer; **Prioridades**, con las tres correcciones con más impacto (o menos, si fallan menos); **Siguiente**, con la oferta de ejecutar `/aps:update` para lo que se arregla solo y, para el resto de los "No cumple", la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).
+El informe, con el formato de [Mensajes](../../references/rules.md#mensajes):
+
+1. Una línea con la puntuación: `Cumple 22 de 27 puntos: 81 %`, o `README: cumple 6 de 8 puntos: 75 %` con el nombre de la parte, si se revisó una.
+2. Una tabla por área revisada con las columnas `Punto`, `Estado` y `Acción`. En Estado, **Cumple**, **No cumple** o **No aplica**; en cada "No cumple", dónde y qué hacer.
+3. **Prioridades**, con las tres correcciones con más impacto (o menos, si fallan menos).
+4. **Siguiente**, con la oferta de ejecutar `/aps:update` para lo que se arregla solo. Para el resto de los "No cumple", la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).

@@ -15,7 +15,7 @@ Cómo se nombran y se suben los cambios en este proyecto. Las reglas que el asis
 ## Solicitudes
 
 - Una por funcionalidad o arreglo completo, no una por cada paso, con su plantilla.
-- Antes del merge: la CI en verde y una revisión contra `docs/guidelines/`.
+- Antes del merge: la CI en verde y una revisión contra `docs/guidelines/`, de otra persona o, si se trabaja en solitario, de otra sesión del asistente.
 
 ## Merge
 
