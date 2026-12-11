@@ -5,7 +5,6 @@
 **Monorepo con una API, una web y una librería compartida que da formato a importes en euros.**
 
 <p>
-<a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-0.1.0-2563eb?style=for-the-badge" alt="agentic-project-standard"></a>
 </p>
 
 [Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)
@@ -53,5 +52,3 @@ pnpm --filter @plataforma/money test     # librería
 pnpm --filter @plataforma/api test       # API
 pnpm --filter @plataforma/web test       # web
 ```
-
-**Licencia:** por definir.

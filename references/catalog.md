@@ -47,9 +47,10 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 [tt-a1i/archify](https://github.com/tt-a1i/archify) · Apache-2.0. Skill que genera diagramas de arquitectura desde el código. El asistente la usa para mantener `docs/architecture.md`, y su análisis de código, que no necesita asistente, revisa en la CI que el código siga respetando la arquitectura.
 
-- **Instalación en el proyecto:** se copia la carpeta `archify/` de su última publicación (`git clone --depth 1 --branch <última etiqueta> https://github.com/tt-a1i/archify.git`), con su licencia, a `.claude/skills/archify/` y a `.agents/skills/archify/`. Necesita Node.js. El flujo de la CI usa esa misma copia.
+- **Instalación por persona:** se copia la carpeta `archify/` de su última publicación (`git clone --depth 1 --branch <última etiqueta> https://github.com/tt-a1i/archify.git`), con su licencia, a `~/.claude/skills/archify/` y a `~/.agents/skills/archify/`. Necesita Node.js. No se copia al proyecto, porque pesa unos 26 MB y 670 archivos; `AGENTS.md` anota la versión y cómo instalarla.
+- **En la CI:** el flujo `architecture.yml` la descarga en la versión anotada, fuera del proyecto, en cada ejecución. `/aps:update` sube esa versión.
 - **Red:** comprueba actualizaciones una vez al día; solo avisa, no descarga nada. Se apaga con `ARCHIFY_UPDATE_CHECK_DISABLED=1`.
-- **Retirar:** borrar `archify` de `.claude/skills/` y `.agents/skills/`.
+- **Retirar:** borrar `archify` de `~/.claude/skills/` y `~/.agents/skills/`, y el flujo `architecture.yml`.
 
 ## GitHub CLI
 

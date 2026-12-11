@@ -13,12 +13,16 @@ Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `doc
 
 Como los README de [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) y [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent):
 
-1. **Cabecera centrada:** logotipo o nombre, una frase en negrita, insignias, menú y una línea separadora.
-2. **Instalación:** "Necesitas…" y un bloque con los comandos.
-3. **Una o dos secciones sobre el proyecto,** con el nombre que pida su contenido: Uso, Funcionamiento, Seguridad…
-4. **Desarrollo:** tabla de carpetas, pruebas y `**Licencia:**` al final.
+1. **Cabecera centrada:** logotipo o nombre; una frase corta en negrita, de menos de 20 palabras, que dice qué es y qué hace (`Una aplicación de escritorio que…`, `Un estándar de organización para…`); las insignias; el menú, con un enlace por sección; y una línea separadora.
+2. **Instalación:** "Necesitas…" con todos los requisitos en una frase, un solo bloque con los comandos (`bash`, o `powershell` si el proyecto solo funciona en Windows) y, si hacen falta, una o dos frases sobre el primer uso (qué configurar y dónde) y cómo actualizar. Otra forma de instalar, como un botón de despliegue, va en una frase con su botón.
+3. **Una o dos secciones sobre el proyecto,** con el nombre que pida su contenido (Uso, Funcionamiento, Seguridad…): un ejemplo real en una o dos frases (o un bloque corto de código, si es una librería o un comando), una tabla de dos columnas y, si aporta, una frase de cierre.
+4. **Desarrollo:** la tabla de carpetas, las pruebas automáticas en un bloque con un comentario por comando (sin ellas, el bloque se quita y se enlaza `testing.md`), un enlace a la arquitectura o a lo pendiente y `**Licencia:**` al final.
 
-De tú, en presente, con frases cortas y sin adjetivos de venta. Títulos de una palabra. Lo largo se enlaza.
+**Tablas cortas:** en todas las del README, cada celda es una frase de menos de 15 palabras, sin contar el código; los pasos van al primer uso de Instalación y los detalles a `docs/`.
+
+**Nada más:** cuatro o cinco secciones en total. Lo que no aporta a quien llega por primera vez no va en el README: cómo actualizar va al final de Instalación; la privacidad, en Seguridad; los límites, las preguntas frecuentes y los detalles, en su documento de `docs/`, enlazado. Tampoco se escribe `Por definir`: lo que falta se quita del README y el resumen lo dice.
+
+De tú, en presente, con frases cortas y sin adjetivos de venta ni emojis. Títulos de una palabra. En el idioma del proyecto.
 
 ## CHANGELOG
 

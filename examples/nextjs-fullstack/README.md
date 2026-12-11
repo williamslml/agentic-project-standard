@@ -18,13 +18,11 @@
 
 ## Instalación
 
-Necesitas Node.js (versión por definir), npm y una base de datos PostgreSQL accesible.
+Necesitas Node.js, npm y una base de datos PostgreSQL accesible.
 
 ```bash
-# Clona el repositorio (URL por definir) y entra en su carpeta
 npm install
 cp .env.example .env   # y completa DATABASE_URL
-# Crear las tablas en la base de datos: por definir (el proyecto aún no tiene migraciones)
 npm run dev
 ```
 
@@ -66,5 +64,3 @@ Pruebas:
 ```bash
 npm test  # pruebas unitarias con Vitest
 ```
-
-**Licencia:** por definir.

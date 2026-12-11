@@ -42,7 +42,7 @@ El plan y el resumen siguen además esta estructura:
 
 1. Una línea: `Voy a organizar <proyecto> así:`.
 2. Hasta tres bloques numerados, solo los que tengan algo, en este orden:
-   - **Documentos**, con el total entre paréntesis (`14 nuevos, 2 mejorados`) y dos o tres frases sobre qué se crea, qué se reordena y qué se mueve.
+   - **Documentos**, con el total entre paréntesis (`14 nuevos, 2 mejorados, 1 movido`), que cuenta todo lo que aparece en el *detalle*, movimientos incluidos, y dos o tres frases sobre qué se crea, qué se reordena y qué se mueve.
    - **Herramientas**, una por línea: su nombre, una frase sobre para qué sirve, dónde queda (`solo en tu equipo` o `en el proyecto`) y qué se hace con ella (`la instalo`, `la actualizo de la v5.2.0 a la v5.3.3` o `ya la tienes al día`).
    - **GitHub**, con lo que hará por la persona (comprobar cada cambio, publicar versiones, mantener las dependencias) y los ajustes que cambia.
 3. **Para que lo sepas antes de empezar:** lo que pide atención, como valores secretos en el código, archivos que se mueven o reorganizan, o los permisos que se pedirán.

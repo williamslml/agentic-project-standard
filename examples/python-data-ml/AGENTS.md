@@ -40,6 +40,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-- Ninguna instalada todavía. Las skills `ponytail` y `archify` quedan pendientes de `/aps:update` (en Codex, `$aps:update`).
+- Ninguna instalada todavía. La skill `ponytail` en el proyecto y, por persona, la skill `archify` quedan pendientes de `/aps:update` (en Codex, `$aps:update`).
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
 <!-- agentic-project-standard:end -->

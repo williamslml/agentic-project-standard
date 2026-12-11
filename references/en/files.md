@@ -51,16 +51,17 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{OPENAPI_COMMAND}}` | The commands that install dependencies and write `docs/api/openapi.json` ([documents.md](documents.md#openapi)), one per line with the indentation of the `run: |` block. If it does not exist, the script is proposed in the summary |
 | `{{SPECTRAL_VERSION}}`, `{{OASDIFF_TAG}}` | The latest published version of Spectral (`npm view @stoplight/spectral-cli version`) and the latest oasdiff tag (`gh release view --repo oasdiff/oasdiff --json tagName`), checked when installing and when updating |
 | `{{ARCHIFY_LANGUAGE}}` | `ts` (also for JavaScript), `py`, `java`, `go`, `rust`, `c` or `cpp` |
+| `{{ARCHIFY_VERSION}}` | The latest Archify tag (`gh release view --repo tt-a1i/archify --json tagName`), the same one recorded in `{{TOOLS}}` |
 | `{{CI_SETUP}}` | The language's `actions/setup-*` steps, complete (`- name:`, `uses:` and `with:`), pinned as `{{ACTION:...}}` and with the indentation of the other steps (six spaces); if they are not needed, the placeholder and its blank line are removed |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | The name and a sentence on what it is and what it is for, without sales adjectives |
-| `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`, plus the standard's badge with its version. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">`, and the standard's one `<a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-<versión>-2563eb?style=for-the-badge" alt="agentic-project-standard <versión>"></a>` |
+| `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">` |
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |
 | `{{SETUP_COMMANDS}}` | All the commands, in order, to get it working from scratch: clone, install, configure and run |
 | `{{USAGE_EXAMPLE}}` | A real usage example in one or two sentences, and what happens next |
 | `{{PARTS}}` | The rows of the Part and Content table: screens, commands, modules or routes, depending on the project |
 | `{{SECURITY_PRINCIPLE}}`, `{{SECURITY_DATA}}`, `{{SECURITY_LIMITS}}` | The security principle in one paragraph, the rows of the Data and Location table, and what the project does **not** do |
 | `{{TEST_COMMANDS}}` | The test commands, one per line, each with its comment (`npm test  # servidor`) |
-| `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`), or `por definir` |
+| `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`); without a license, the line and its badge are removed |
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | The rows of those tables, taken from the project: main folders, domain terms, entities, design tokens and test types |
 | `{{RUNBOOKS}}` | One row per runbook created: `\| [deploy](deploy.md) \| When to use it \| Nunca \|` |
 | `{{ARCHITECTURE_DIAGRAM}}`, `{{MODULES}}` | The Mermaid module diagram (from Archify, or by hand from the imports) and one row per module with its responsibility |
@@ -69,15 +70,18 @@ Also: a **`.gitignore`** for the language, with `.env`, build output, system fil
 | `{{ROADMAP_VISION}}`, `{{ROADMAP_NOW}}` | The vision from the README and the open issues being worked on now, each with its link (and its milestone or specification if they have one); if there are none, `Por definir` |
 | `{{CODEOWNERS}}`, `{{CONDUCT_CONTACT}}` | The people with write permission on GitHub (`gh api repos/<dueño>/<repo>/collaborators --jq '.[]\|select(.permissions.push)\|.login'`, as `@user`), and a contact for whoever maintains the project; without a contact, the private report in the Security tab |
 
-When filling in: no `{{...}}` placeholder is left unreplaced; a table-rows placeholder without data becomes a `Por definir` row with as many cells as columns; `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist; in any document, a link to a file that is not created becomes its name without a link (such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`); the Usage section can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
+When filling in: no `{{...}}` placeholder is left unreplaced; a table-rows placeholder without data becomes a `Por definir` row with as many cells as columns, except in the README, where the table, block or line without data is removed (such as Tests without commands); `<!-- -->` comments are kept; in the README, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist (if the project uses another example file, such as `.dev.vars.example`, that one is named); in any document, a link to a file that is not created becomes its name without a link (such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`); the Usage section can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way; and the logo goes in the header if the project has one; `docs/architecture.md` is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
 
 ## Existing README
 
 If the project already has a README and it does not follow the structure and voice of [documents.md](documents.md#readme), the plan includes **"README: reorganized"**:
 
 - **Nothing is lost:** each part of its content goes to the section where it belongs (commands to Installation, examples and screenshots to Operation, folders to Development). Repeated content is merged and whatever does not fit is reported.
-- **Nothing is made up:** what is missing stays `Por definir`.
+- **Nothing is made up:** what is missing is not written, and the summary says so.
+- **Only what adds value:** whatever does not fit in the README sections (limits, frequently asked questions, details) moves to the `docs/` document that already covers that topic (the specification, a guide or a runbook) with a link, or is removed if it is already in another document. The agentic-project-standard badge left by earlier versions is removed.
 - **Shown in full:** the new README is shown in the same single plan confirmation. If the person does not want it, the README stays as it was.
+
+A README follows the standard only if it meets every point of [documents.md](documents.md#readme): four or five sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
 
 ## Misplaced documents
 
@@ -86,5 +90,5 @@ If a document exists but is not where the [map](structure.md#repository-map) say
 - **Only documents, never code.**
 - **With `git mv`,** to keep its history, and with the standard name of the new location.
 - **The links** that pointed to the old location **are updated** across the whole repository.
-- **What does not fit in the map** (notes, drafts, `TODO.md`, loose documents) is neither moved nor deleted: it is shown in the plan with a proposal (merge it into a standard document, move it to its place or delete it) and the person decides.
+- **What does not fit in the map** (notes, drafts, `TODO.md`, loose documents) is neither moved nor deleted: it is shown in the plan with a proposal (merge it into a standard document, move it to its place or delete it) and the person decides: the proposal is applied with the *yes* to the plan, and the person can change it in that same answer, without a second question.
 - **Each move is shown** in the plan before it is applied.

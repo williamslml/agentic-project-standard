@@ -20,7 +20,6 @@
 Necesitas Python 3.11 o superior y pip 25.1 o superior.
 
 ```bash
-# Clona el repositorio (URL por definir) y entra en su carpeta
 pip install -e . --group dev
 ```
 

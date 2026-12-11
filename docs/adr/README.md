@@ -12,6 +12,7 @@ Una decisión por archivo, `NNNN-titulo.md`, numerado desde `0001` y sin reutili
 | [0002](0002-nombres-en-ingles-contenido-en-espanol.md) | Nombres estándar en inglés y contenido en español | Accepted |
 | [0003](0003-catalogo-una-herramienta-por-necesidad.md) | Catálogo con una herramienta por necesidad | Accepted |
 | [0004](0004-estructura-del-plugin.md) | Estructura del plugin con nombres estándar: `skills/`, `references/` y `assets/templates/` | Accepted |
+| [0005](0005-archify-por-persona.md) | Archify por persona y descargado en la CI, no copiado en el proyecto | Accepted |
 
 ## Reemplazadas
 

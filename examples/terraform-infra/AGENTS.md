@@ -43,6 +43,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-Ninguna instalada todavía. Pendientes: agent-skills (plugin, por persona), y las skills `ponytail` y `archify` en `.claude/skills/` y `.agents/skills/`; se añaden con `/aps:update`.
+Ninguna instalada todavía. Pendientes: agent-skills (plugin, por persona), la skill `ponytail` en `.claude/skills/` y `.agents/skills/` y la skill `archify`, por persona, en `~/.claude/skills/` y `~/.agents/skills/`; se añaden con `/aps:update`.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
 <!-- agentic-project-standard:end -->

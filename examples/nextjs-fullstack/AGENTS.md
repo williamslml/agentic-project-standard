@@ -46,6 +46,7 @@ Ninguna instalada todavía. Pendientes, con el comando con el que se instalan:
 
 - agent-skills (por persona): `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills`.
 - Modern Web Guidance (por persona): `claude plugin marketplace add GoogleChrome/modern-web-guidance` y `claude plugin install modern-web-guidance@googlechrome`.
-- Ponytail, Archify y frontend-design (en el proyecto): se copian a `.claude/skills/` y `.agents/skills/` con `/aps:update`.
+- Ponytail y frontend-design (en el proyecto): se copian a `.claude/skills/` y `.agents/skills/` con `/aps:update`.
+- Archify (por persona): se copia a `~/.claude/skills/` y `~/.agents/skills/` con `/aps:update`.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
 <!-- agentic-project-standard:end -->

@@ -5,7 +5,6 @@
 **Panel web que muestra los pedidos de una API con su cliente y su total.**
 
 <p>
-<img alt="Licencia: por definir" src="https://img.shields.io/badge/licencia-por%20definir-lightgrey?style=for-the-badge">
 <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
 <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white">
 </p>
@@ -62,5 +61,3 @@ Pruebas:
 ```bash
 npm test  # pruebas unitarias con Vitest
 ```
-
-**Licencia:** por definir.

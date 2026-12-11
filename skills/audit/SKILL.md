@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:audit` ni `$aps:audit`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, nunca con la terminal: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
 Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instalado.
 
@@ -26,4 +26,4 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 
 **Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.
 
-El informe, con el formato de [Mensajes](../../references/rules.md#mensajes): una línea con la puntuación (`Cumple 22 de 27 puntos: 81 %`); una tabla por área con las columnas `Punto`, `Estado` y `Acción`, y en Estado **Cumple**, **No cumple** o **No aplica**, y en cada "No cumple" dónde y qué hacer; las tres correcciones con más impacto; la insignia con el resultado, lista para pegar en el README si la persona la quiere en HTML, como el resto de las insignias del README (`<a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-81%25-<color>?style=for-the-badge" alt="agentic-project-standard 81 %"></a>`, con `22c55e` desde el 90 %, `eab308` desde el 70 % y `ef4444` por debajo); la oferta de ejecutar `/aps:update` para lo que se arregla solo; y, para el resto de los "No cumple", la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).
+El informe, con el formato de [Mensajes](../../references/rules.md#mensajes): una línea con la puntuación (`Cumple 22 de 27 puntos: 81 %`); una tabla por área con las columnas `Punto`, `Estado` y `Acción`, y en Estado **Cumple**, **No cumple** o **No aplica**, y en cada "No cumple" dónde y qué hacer; las tres correcciones con más impacto; la oferta de ejecutar `/aps:update` para lo que se arregla solo; y, para el resto de los "No cumple", la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).
