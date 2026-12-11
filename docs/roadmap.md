@@ -8,7 +8,7 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 
 ## Now
 
-- [Probar los comandos en una sesión normal](https://github.com/williamslml/agentic-project-standard/issues/20) de Claude Code y de Codex, con la guía [Prueba real](guidelines/testing.md#prueba-real): permisos de `.claude/` y `.agents/` ([lección](lessons/carpetas-de-skills-protegidas.md)), lectura de la carpeta del plugin y el plan en lenguaje llano.
+- Por definir.
 
 ## Next
 
