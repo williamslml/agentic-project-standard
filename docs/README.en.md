@@ -48,6 +48,7 @@ In your project folder, run:
 | Update | `/aps:update` | `$aps:update` |
 | Add | `/aps:add deploy` | `$aps:add deploy` |
 | Audit | `/aps:audit` | `$aps:audit` |
+| Audit one part | `/aps:audit readme` | `$aps:audit readme` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
 They only run when you type the command. Before changing anything they show you the plan and ask once; they never touch your code or commit. They create only what the project needs today; as it grows, the assistant suggests **Update** to add the rest. See the [examples](../examples), one per profile.
