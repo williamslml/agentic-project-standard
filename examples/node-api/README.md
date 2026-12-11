@@ -5,9 +5,7 @@
 **Una API que gestiona los pedidos y los usuarios de una tienda en línea.**
 
 <p>
-  <img src="https://img.shields.io/badge/licencia-por_definir-6b7280?style=for-the-badge" alt="Licencia por definir">
   <img src="https://img.shields.io/badge/node-22_o_superior-22c55e?style=for-the-badge" alt="Node.js 22 o superior">
-  <a href="https://github.com/williamslml/agentic-project-standard"><img src="https://img.shields.io/badge/agentic--project--standard-0.1.0-2563eb?style=for-the-badge" alt="agentic-project-standard 0.1.0"></a>
 </p>
 
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
@@ -16,7 +14,7 @@
 
 ---
 
-> Ejemplo de un proyecto con agentic-project-standard aplicado. Las acciones de los flujos se fijaron a su última versión el día en que se generó; en un proyecto real, Dependabot las mantiene al día. Las skills copiadas (Ponytail y Archify) no se incluyen.
+> Ejemplo de un proyecto con agentic-project-standard aplicado. Las acciones de los flujos se fijaron a su última versión el día en que se generó; en un proyecto real, Dependabot las mantiene al día. La skill copiada (Ponytail) no se incluye.
 
 ## Instalación
 
@@ -67,5 +65,3 @@ Pruebas:
 npm test                 # pruebas unitarias
 npm run test:coverage    # con cobertura
 ```
-
-**Licencia:** por definir.

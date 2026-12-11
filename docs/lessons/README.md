@@ -4,7 +4,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 ## Cuándo registrar
 
-- Un error no era obvio y puede repetirse, o la persona corrige algo que el asistente debía saber: lección nueva, con 1 aparición.
+- Un error no era obvio y puede repetirse, la persona corrige algo que el asistente debía saber o un incidente deja una enseñanza: lección nueva, con 1 aparición.
 - La lección vuelve a servir en un caso independiente: se suma una aparición con su evidencia.
 - Con 3 apariciones se propone convertirla en regla de la guía que corresponda o de `AGENTS.md`. Nunca se aplica sin aprobación.
 
@@ -24,6 +24,8 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 |---|---|
 | [Carpetas de skills protegidas](carpetas-de-skills-protegidas.md) | La regla de las carpetas protegidas en [references/tools.md](../../references/tools.md) |
 | [Archify analiza su propia copia](archify-analiza-su-propia-copia.md) | La plantilla `.github/workflows/architecture.yml` |
+| [Destino ignorado por Git](destino-ignorado-por-git.md) | "A un sitio que Git no ignore" en [references/files.md](../../references/files.md#documentos-fuera-de-lugar) y los hooks |
+| [El asistente lee el plugin con la terminal](el-asistente-lee-el-plugin-con-la-terminal.md) | La cabecera de cada comando en `skills/` |
 | [El asistente instala dependencias](el-asistente-instala-dependencias.md) | Regla 2 de [references/rules.md](../../references/rules.md) |
 | [Nombres propios en lugar de estándar](nombres-propios-en-lugar-de-estandar.md) | [coding.md](../guidelines/coding.md) y [ADR 0004](../adr/0004-estructura-del-plugin.md) |
 | [Subir sin aprobación](subir-sin-aprobacion.md) | [git.md](../../references/git.md#merge) y la plantilla de `AGENTS.md` |
@@ -48,7 +50,7 @@ Qué pasó y por qué no era obvio.
 Qué hacer, de forma concreta.
 
 ## Evidencia
-- AAAA-MM-DD: dónde se vio (solicitud de cambios, incidente o commit).
+- AAAA-MM-DD: dónde se vio (solicitud de cambios o incidente).
 ```
 
 `Status`: `Active`, `Adopted` (con el enlace a la regla) u `Obsolete` (con el motivo). `Occurrences`: las veces independientes que ha vuelto a servir.

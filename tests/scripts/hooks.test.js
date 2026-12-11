@@ -1,0 +1,527 @@
+// Pruebas de los hooks y del validador. Uso: node --test tests/scripts
+
+const { test } = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync, execFileSync } = require("node:child_process");
+const { checkReadme } = require("../../scripts/lib/standard");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const HOOKS = path.join(ROOT, "scripts", "hooks");
+const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
+
+function project({ standard = true, branch = "feat/prueba" } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-test-"));
+  if (standard) fs.writeFileSync(path.join(dir, "AGENTS.md"), MARK);
+  execFileSync("git", ["init", "-q", "-b", branch], { cwd: dir });
+  return dir;
+}
+
+function transcript(dir, assistantText) {
+  const file = path.join(dir, "transcript.jsonl");
+  const line = { type: "assistant", message: { content: [{ type: "text", text: assistantText }] } };
+  fs.writeFileSync(file, `${JSON.stringify(line)}\n`);
+  return file;
+}
+
+let sessions = 0;
+function session() {
+  return `prueba-${process.pid}-${++sessions}`;
+}
+
+function run(hook, data) {
+  const result = spawnSync(process.execPath, [path.join(HOOKS, `${hook}.js`)], { input: JSON.stringify(data), encoding: "utf8" });
+  return result.stdout ? JSON.parse(result.stdout) : null;
+}
+
+function say(sessionId, dir, prompt, assistantText = "") {
+  run("prompt", { session_id: sessionId, prompt, transcript_path: transcript(dir, assistantText) });
+}
+
+function bash(sessionId, dir, command) {
+  const out = run("pre-tool", { session_id: sessionId, cwd: dir, tool_name: "Bash", tool_input: { command } });
+  return out?.hookSpecificOutput?.permissionDecision || "allow";
+}
+
+function write(sessionId, dir, file) {
+  const out = run("pre-tool", { session_id: sessionId, cwd: dir, tool_name: "Write", tool_input: { file_path: path.join(dir, file) } });
+  return out?.hookSpecificOutput?.permissionDecision || "allow";
+}
+
+function written(sessionId, dir, file, content) {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.writeFileSync(path.join(dir, file), content);
+  return run("post-tool", { session_id: sessionId, cwd: dir, tool_name: "Write", tool_input: { file_path: path.join(dir, file) } });
+}
+
+test("en un proyecto sin el estándar y fuera de /aps:, los hooks no hacen nada", () => {
+  const dir = project({ standard: false });
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.equal(bash(id, dir, 'git commit -m "lo que sea"'), "allow");
+  assert.equal(bash(id, dir, "git add ."), "allow");
+  assert.equal(write(id, dir, "NOTAS.md"), "allow");
+  assert.equal(written(id, dir, "README.md", "# App\n\nPor definir.\n"), null);
+});
+
+test("en un proyecto con el estándar, el trabajo normal sigue libre", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.equal(bash(id, dir, "npm install"), "allow");
+  assert.equal(write(id, dir, "src/index.js"), "allow");
+  assert.equal(bash(id, dir, "git status --short"), "allow");
+});
+
+test("en un proyecto con el estándar, el commit necesita que la persona lo pida", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
+  say(id, dir, "sí", "¿Hago el commit, subo la rama y abro la solicitud?");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  assert.equal(bash(id, dir, "git push -u origin feat/prueba"), "allow");
+  assert.equal(bash(id, dir, "gh pr merge 3 --squash"), "deny");
+});
+
+test("un texto que nombra git no es un commit, y un push con opciones -c sí lo es", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "corrige los documentos");
+  assert.equal(bash(id, dir, "python - <<'EOF'\nrep('references/git.md', 'ver [git.md](git.md#commits)')\nEOF"), "allow");
+  assert.equal(bash(id, dir, "python - <<'EOF'\nprint('`<aprobaciones>` son las de [git.md](git.md)')\nopen('x') > NOTAS.md\nEOF"), "allow");
+  assert.equal(bash(id, dir, "cat > NOTAS.md <<'EOF'\nhola\nEOF"), "deny");
+  assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "deny");
+  say(id, dir, "súbelo");
+  assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "allow");
+});
+
+test("un push --dry-run y la palabra commit en un texto no cuentan como subir en main", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  say(id, dir, "revisa que todo esté subido");
+  assert.equal(bash(id, dir, 'echo "sin commit: $(git status --short | wc -l)"; git push --tags --dry-run origin'), "allow");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+  say(id, dir, "súbelo");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+});
+
+test("en un proyecto con el estándar, los commits siguen git.md", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "arreglos varios"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo" -m "Co-Authored-By: Claude <noreply@anthropic.com>"'), "deny");
+  assert.equal(bash(id, dir, "git add ."), "deny");
+  assert.equal(bash(id, dir, "git add src/login.js"), "allow");
+  assert.equal(bash(id, dir, "grep -c 'git add . ni git add -A' scripts/hooks/pre-tool.js"), "allow");
+  assert.equal(bash(id, dir, 'git commit --no-verify -m "fix: algo"'), "deny");
+  const main = project({ branch: "main" });
+  say(id, main, "haz el commit");
+  assert.equal(bash(id, main, 'git commit -m "fix: algo"'), "deny");
+});
+
+test("en un proyecto con el estándar, la raíz y los documentos se validan", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "mejora la documentación");
+  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  assert.equal(write(id, dir, "CHANGELOG.md"), "allow");
+  const out = written(id, dir, "README.md", "# App\n\n## Instalación\n\nPor definir.\n");
+  assert.equal(out?.decision, "block");
+  assert.match(out.reason, /Por definir/);
+});
+
+test("un documento no va a un sitio que Git ignora", () => {
+  const dir = project();
+  const id = session();
+  fs.writeFileSync(path.join(dir, ".gitignore"), "argoz/\n");
+  say(id, dir, "mueve el diseño");
+  assert.equal(bash(id, dir, "git mv BLUEPRINT.md docs/specs/argoz/spec.md"), "deny");
+  assert.equal(bash(id, dir, "git mv BLUEPRINT.md docs/specs/diseno/spec.md"), "allow");
+  const out = written(id, dir, "docs/specs/argoz/spec.md", "# Diseño\n");
+  assert.equal(out?.decision, "block");
+  assert.match(out.reason, /Git ignora/);
+});
+
+const PLAN = "Voy a organizar x así:\n\n**Avisos**\n- algo\n\n¿Lo aplico?";
+
+test("paso plan: hasta el sí, no se cambia nada", () => {
+  const dir = project({ standard: false });
+  const id = session();
+  say(id, dir, "/aps:init");
+  assert.equal(write(id, dir, "docs/glossary.md"), "deny");
+  assert.equal(bash(id, dir, "mkdir -p docs"), "deny");
+  assert.equal(bash(id, dir, "echo hola > notas.txt"), "deny");
+  assert.equal(bash(id, dir, "claude plugin install agent-skills@addy-agent-skills"), "deny");
+  assert.equal(bash(id, dir, "gh api -X PUT repos/a/b/private-vulnerability-reporting"), "deny");
+  assert.equal(bash(id, dir, "git status --short 2>&1"), "allow");
+  assert.equal(bash(id, dir, "gh release view --repo tt-a1i/archify --json tagName"), "allow");
+  assert.equal(bash(id, dir, "claude plugin list --json"), "allow");
+  say(id, dir, "detalle", PLAN);
+  assert.equal(write(id, dir, "docs/glossary.md"), "deny");
+});
+
+test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el proyecto y sin subir nada", () => {
+  const dir = project({ standard: false });
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí", PLAN);
+  assert.equal(write(id, dir, "docs/glossary.md"), "allow");
+  assert.equal(write(id, dir, ".claude/skills/ponytail/SKILL.md"), "allow");
+  assert.equal(bash(id, dir, "mkdir -p docs/adr"), "allow");
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  assert.equal(write(id, dir, "package.json"), "deny");
+  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  assert.equal(bash(id, dir, "npm install"), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "docs: estándar"'), "deny");
+  assert.equal(bash(id, dir, "gh pr create --fill"), "deny");
+});
+
+test("paso lectura: /aps:audit no cambia nada; tras el sí, solo abre los issues", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:audit readme");
+  assert.equal(write(id, dir, "README.md"), "deny");
+  assert.equal(bash(id, dir, "gh issue create --title x"), "deny");
+  say(id, dir, "sí", "Cumple 6 de 8 puntos.\n\n¿Abro los issues?");
+  assert.equal(bash(id, dir, "gh issue create --title x"), "allow");
+  assert.equal(write(id, dir, "README.md"), "deny");
+  assert.equal(bash(id, dir, "git commit -m x"), "deny");
+  assert.equal(bash(id, dir, "git log --oneline -5"), "allow");
+  assert.equal(bash(id, dir, "git tag -l"), "allow");
+  assert.equal(bash(id, dir, "grep -ln \"Status\" docs/*.md"), "allow");
+  assert.equal(bash(id, dir, "ls -la && rm -rf docs"), "deny");
+  assert.equal(bash(id, dir, "git tag --list v*"), "allow");
+  assert.equal(bash(id, dir, "git tag v1.0.0"), "deny");
+});
+
+test("/aps:add con documento aplica directamente; sin documento, primero pregunta", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:add deploy");
+  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "allow");
+  say(id, dir, "/aps:add");
+  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "deny");
+  say(id, dir, "deploy", "¿Cuál creo?");
+  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "allow");
+});
+
+test("el comando sigue en curso mientras se responde a su pregunta, y no después", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "gracias, ahora arregla el login", "Organicé x.\n\n**Siguiente**\n- Revisa los cambios con git status.");
+  assert.equal(write(id, dir, "src/index.js"), "allow");
+});
+
+test("durante /aps:, al escribir un README que no cumple, se pide corregirlo", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí", PLAN);
+  const out = written(id, dir, "README.md", "# App\n\n## Instalación\n\nPor definir.\n");
+  assert.equal(out?.decision, "block");
+  assert.match(out.reason, /Por definir/);
+});
+
+test("cada paso revisa su mensaje", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  const bad = transcript(dir, "Voy a organizar x así:\n\n**Para que lo sepas antes de empezar:**\n- algo\n\n¿Lo aplico?\n\n¿Seguro?");
+  assert.equal(run("stop", { session_id: id, transcript_path: bad })?.decision, "block");
+  assert.equal(run("stop", { session_id: id, transcript_path: transcript(dir, PLAN) }), null);
+  assert.equal(run("stop", { session_id: id, transcript_path: bad, stop_hook_active: true }), null);
+  say(id, dir, "sí", PLAN);
+  const noSummary = transcript(dir, "Organicé x.\n\n**Documentos**\n- Creé 3.");
+  assert.match(run("stop", { session_id: id, transcript_path: noSummary })?.reason || "", /No hice commits/);
+  const summary = transcript(dir, "Organicé x.\n\n**Documentos**\n- Creé 3.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Haz el commit.");
+  assert.equal(run("stop", { session_id: id, transcript_path: summary }), null);
+});
+
+test("un fallo propio o un estado viejo no bloquean a nadie", () => {
+  const dir = project({ standard: false });
+  const id = session();
+  const stateDir = path.join(os.tmpdir(), "aps-hooks");
+  fs.mkdirSync(stateDir, { recursive: true });
+  fs.writeFileSync(path.join(stateDir, `${id}.json`), "{ esto no es JSON");
+  assert.equal(write(id, dir, "src/index.js"), "allow");
+  fs.writeFileSync(path.join(stateDir, `${id}.json`), JSON.stringify({ aps: "init", step: "plan", at: 0 }));
+  assert.equal(write(id, dir, "src/index.js"), "allow");
+  const out = spawnSync(process.execPath, [path.join(HOOKS, "pre-tool.js")], { input: "no es JSON", encoding: "utf8" });
+  assert.equal(out.status, 0);
+  assert.equal(out.stdout, "");
+});
+
+test("los README de este repositorio y de los ejemplos cumplen el estándar", () => {
+  const readmes = [path.join(ROOT, "README.md"), ...fs.readdirSync(path.join(ROOT, "examples")).map((e) => path.join(ROOT, "examples", e, "README.md"))];
+  for (const file of readmes) {
+    assert.deepEqual(checkReadme(fs.readFileSync(file, "utf8"), path.dirname(file)), [], file);
+  }
+});
+
+test("el validador detecta lo que los modelos no hacen", () => {
+  const readme = [
+    '<div align="center">',
+    "",
+    "# Producto · Otro nombre",
+    "",
+    "**Una herramienta que mide tu sitio.**",
+    "",
+    "*An English sales pitch.*",
+    "",
+    "[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)",
+    "",
+    "</div>",
+    "",
+    "---",
+    "",
+    "## Instalación",
+    "",
+    "Necesitas Node.js.",
+    "",
+    "```bash",
+    "npm ci",
+    "```",
+    "",
+    "## Uso",
+    "",
+    "Pones el script y navegas.",
+    "",
+    "| Parte | Contenido |",
+    "|---|---|",
+    "| Panel | Los eventos |",
+    "",
+    "Primera frase del cierre. Segunda frase del cierre.",
+    "",
+    "## Desarrollo",
+    "",
+    "| Carpeta | Contenido |",
+    "|---|---|",
+    "| `src/` | Código |",
+  ].join("\n");
+  const problems = checkReadme(readme, null).join("\n");
+  assert.match(problems, /un solo nombre/);
+  assert.match(problems, /sobra "\*An English/);
+  assert.match(problems, /Uso: después de la tabla/);
+});
+
+test("validate.js herramientas comprueba lo instalado frente a AGENTS.md", () => {
+  const { checkTools } = require("../../scripts/lib/tools");
+  const dir = project();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aps-home-"));
+  const plugins = path.join(home, "plugins.json");
+  fs.writeFileSync(plugins, JSON.stringify([{ id: "agent-skills@addy-agent-skills", version: "0.6.18" }]));
+  fs.appendFileSync(
+    path.join(dir, "AGENTS.md"),
+    "\n### Herramientas del proyecto\n\n- agent-skills 0.6.19, por persona.\n- Ponytail v5.3.3, en el proyecto.\n- Archify v3.3.5, por persona.\n- Modern Web Guidance: pendiente de /aps:update.\n",
+  );
+  for (const base of [".claude/skills/ponytail", ".agents/skills/ponytail"]) {
+    fs.mkdirSync(path.join(dir, base), { recursive: true });
+    fs.writeFileSync(path.join(dir, base, "SKILL.md"), "# ponytail\n");
+  }
+  fs.writeFileSync(path.join(dir, ".claude/skills/ponytail/LICENSE"), "MIT");
+  fs.mkdirSync(path.join(dir, ".agents/skills/archify"), { recursive: true });
+  process.env.APS_HOME = home;
+  process.env.APS_PLUGINS_JSON = plugins;
+  try {
+    const problems = checkTools(dir).join("\n");
+    assert.match(problems, /Ponytail: falta la licencia en \.agents\/skills\/ponytail/);
+    assert.match(problems, /Archify: no va dentro del proyecto/);
+    assert.match(problems, /Archify: falta en ~\/\.claude\/skills\/archify/);
+    assert.match(problems, /agent-skills: está la 0\.6\.18 y AGENTS\.md anota la 0\.6\.19/);
+    assert.doesNotMatch(problems, /Modern Web Guidance/);
+  } finally {
+    delete process.env.APS_HOME;
+    delete process.env.APS_PLUGINS_JSON;
+  }
+});
+
+test("Codex: las ediciones con apply_patch y el último mensaje pasan por los mismos filtros", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  const patch = (file, line) => ({ session_id: id, cwd: dir, tool_name: "apply_patch", tool_input: { command: `*** Begin Patch\n*** Add File: ${file}\n+${line}\n*** End Patch` } });
+  const decision = (out) => out?.hookSpecificOutput?.permissionDecision || "allow";
+  assert.equal(decision(run("pre-tool", patch("docs/glossary.md", "# Glosario"))), "deny");
+  run("stop", { session_id: id, last_assistant_message: PLAN });
+  run("prompt", { session_id: id, prompt: "sí", transcript_path: null });
+  assert.equal(decision(run("pre-tool", patch("docs/glossary.md", "# Glosario"))), "allow");
+  assert.equal(decision(run("pre-tool", patch("src/index.js", "x"))), "deny");
+  assert.equal(decision(run("pre-tool", patch("docs/notas.md", "token ghp_" + "a".repeat(36)))), "deny");
+  fs.writeFileSync(path.join(dir, "README.md"), "# App\n\nPor definir.\n");
+  const out = run("post-tool", { ...patch("README.md", "Por definir."), tool_response: {} });
+  assert.equal(out?.decision, "block");
+});
+
+test("Git: rama, solicitud, merge y secretos siguen git.md y security.md", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  say(id, dir, "crea la rama, haz el commit, sube, abre la solicitud y mergea");
+  assert.equal(bash(id, dir, "git switch -c arreglos"), "deny");
+  assert.equal(bash(id, dir, "git switch -c feat/wip-cosas"), "deny");
+  assert.equal(bash(id, dir, "git switch -c fix/registro-duplicado"), "allow");
+  assert.equal(bash(id, dir, "git add .env"), "deny");
+  assert.equal(bash(id, dir, "git add .env.example"), "allow");
+  assert.equal(bash(id, dir, "gh pr create --fill"), "deny");
+  assert.equal(bash(id, dir, 'gh pr create --title "arreglos" --body "x"'), "deny");
+  assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "x"'), "allow");
+  fs.mkdirSync(path.join(dir, ".github"), { recursive: true });
+  fs.writeFileSync(path.join(dir, ".github", "pull_request_template.md"), "## Por qué\n\n## Qué cambia\n");
+  assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "## Por qué"'), "deny");
+  assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "## Por qué y ## Qué cambia"'), "allow");
+  assert.equal(bash(id, dir, "gh pr merge 3"), "deny");
+  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados (#3)"'), "deny");
+  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados"'), "deny");
+  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --delete-branch --subject "fix(registro): evitar duplicados"'), "allow");
+  assert.equal(write(id, dir, "src/config.js"), "allow");
+});
+
+test("el validador revisa índices, formatos, enlaces, CHANGELOG y voseo", () => {
+  const { checkAll } = require("../../scripts/lib/standard");
+  const dir = project();
+  fs.mkdirSync(path.join(dir, "docs", "adr"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "adr", "README.md"), "| [0002](0002-b.md) | b |\n| [0001](0001-a.md) | a |\n");
+  fs.writeFileSync(path.join(dir, "docs", "adr", "0001-a.md"), "# A\n\n## Contexto\n");
+  fs.writeFileSync(path.join(dir, "docs", "adr", "0002-b.md"), "# B\n");
+  fs.writeFileSync(path.join(dir, "docs", "adr", "0003-c.md"), "# C\n");
+  fs.writeFileSync(path.join(dir, "docs", "glossary.md"), "Si querés, mirá [esto](nada.md) y [aquello](adr/0001-a.md#no-existe).\n");
+  fs.writeFileSync(path.join(dir, "CHANGELOG.md"), "# Cambios\n");
+  const all = JSON.stringify(checkAll(dir));
+  assert.match(all, /falta 0003-c.md en el índice/);
+  assert.match(all, /no van en orden/);
+  assert.match(all, /falta la tabla de estado/);
+  assert.match(all, /voseo/);
+  assert.match(all, /nada.md apunta a algo que no existe/);
+  assert.match(all, /sección que no existe/);
+  assert.match(all, /Unreleased/);
+});
+
+
+test("lo que se escribe desde la terminal pasa por los mismos filtros", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "toma notas");
+  assert.equal(bash(id, dir, 'powershell -Command "Set-Content -LiteralPath NOTAS.md -Value hola"'), "deny");
+  assert.equal(bash(id, dir, "echo hola > NOTAS.md"), "deny");
+  assert.equal(bash(id, dir, "echo hola > docs/notas.md"), "allow");
+  assert.equal(bash(id, dir, "git status 2>&1"), "allow");
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí", PLAN);
+  assert.equal(bash(id, dir, "echo x > src/index.js"), "deny");
+  assert.equal(bash(id, dir, "cp -r /tmp/ponytail .claude/skills/ponytail"), "allow");
+});
+
+test("toda la skill se lee bien: sin estilo de informe, párrafos y frases cortos", () => {
+  const { checkReadable, checkVoice } = require("../../scripts/lib/standard");
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
+  const files = ["references", "skills", "assets/templates", "docs", "examples"].flatMap((d) => walk(path.join(ROOT, d)));
+  for (const file of [...files, path.join(ROOT, "README.md"), path.join(ROOT, "AGENTS.md")]) {
+    const text = fs.readFileSync(file, "utf8");
+    assert.deepEqual([...checkReadable(text), ...checkVoice(text)], [], path.relative(ROOT, file));
+  }
+  const report = "# Guía\n\n## Introducción\n\nEs importante destacar que esto funciona.\n\n#### Salto\n";
+  const problems = checkReadable(report).join("\n");
+  assert.match(problems, /título de informe/);
+  assert.match(problems, /relleno de informe/);
+  assert.match(problems, /salta del nivel 2 al 4/);
+});
+
+test("el logotipo propio va en la cabecera, con versión oscura si la hay; el genérico no cuenta", () => {
+  const dir = project();
+  const base = '<div align="center">\n\n# App\n\n**Una app que mide tu sitio.**\n\n[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)\n\n</div>\n\n---\n\n## Instalación\n\nNecesitas Node.js.\n\n```bash\nnpm ci\n```\n\n## Uso\n\nPones el script.\n\n| Parte | Contenido |\n|---|---|\n| Panel | Eventos |\n\n## Desarrollo\n\n| Carpeta | Contenido |\n|---|---|\n| `src/` | Código |\n';
+  fs.mkdirSync(path.join(dir, "public"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "public", "vite.svg"), "<svg/>");
+  assert.doesNotMatch(checkReadme(base, dir).join(), /Logotipo/);
+  fs.mkdirSync(path.join(dir, "docs", "images"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "images", "logo.svg"), "<svg/>");
+  assert.match(checkReadme(base, dir).join(), /Logotipo: el proyecto tiene docs\/images\/logo.svg/);
+  fs.writeFileSync(path.join(dir, "docs", "images", "logo-dark.svg"), "<svg/>");
+  const withImg = base.replace("# App", '<img src="docs/images/logo.svg" alt="App" width="300">');
+  assert.match(checkReadme(withImg, dir).join(), /prefers-color-scheme/);
+  const withPicture = base.replace("# App", '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">\n  <img src="docs/images/logo.svg" alt="App" width="300">\n</picture>');
+  assert.doesNotMatch(checkReadme(withPicture, dir).join(), /Logotipo/);
+});
+
+test("lo que la persona pide de forma explícita no se bloquea", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  say(id, dir, "haz el commit y súbelo");
+  assert.equal(bash(id, dir, "git push --force origin main"), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+  say(id, dir, "unifica los commits de hoy y súbelo con push --force");
+  assert.equal(bash(id, dir, "git push --force origin main"), "allow");
+  say(id, dir, "haz el commit directamente en main");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "allow");
+  say(id, dir, "crea NOTAS.md en la raíz");
+  assert.equal(write(id, dir, "NOTAS.md"), "allow");
+  say(id, dir, "/aps:init");
+  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+});
+
+test("las preferencias solo cambian con aprobación, y el modo por día pide la rama del día", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Historial: por día.\n");
+  say(id, dir, "arregla el login");
+  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
+  assert.equal(bash(id, dir, "git switch -c chore/dia-2026-12-11"), "allow");
+  say(id, dir, "cambia la preferencia de historial a por cambio");
+  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
+  say(id, dir, "hazlo");
+  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
+  say(id, dir, "Sí, escríbelas", "¿Escribo estas preferencias en docs/preferences.md?");
+  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
+});
+
+test("ramas desde main, dependencias con aprobación y documentos fuera del código", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto main"), "allow");
+  assert.equal(bash(id, dir, "npm install left-pad"), "deny");
+  assert.equal(bash(id, dir, "npm install"), "allow");
+  assert.equal(write(id, dir, "src/notas.md"), "deny");
+  assert.equal(write(id, dir, "src/README.md"), "allow");
+  say(id, dir, "instala la dependencia left-pad");
+  assert.equal(bash(id, dir, "npm install left-pad"), "allow");
+});
+
+
+test("metodología troncal: sin develop ni hotfix, y release/X.Y solo con versiones mantenidas y solo con arreglos", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Ramas: troncal.\n- Historial: por cambio.\n");
+  say(id, dir, "prepara el arreglo");
+  assert.equal(bash(id, dir, "git switch -c develop"), "deny");
+  assert.equal(bash(id, dir, "git switch -c hotfix/caida-login"), "deny");
+  assert.equal(bash(id, dir, "git switch -c release/1.2"), "deny");
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Ramas: con versiones.\n- Historial: por cambio.\n");
+  assert.equal(bash(id, dir, "git switch -c release/1.2"), "allow");
+  execFileSync("git", ["switch", "-q", "-c", "release/1.2"], { cwd: dir });
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "feat: algo nuevo"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "fix: corregir el total"'), "allow");
+});
+
+test("al trabajar en un proyecto con el estándar, la respuesta sigue writing.md", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  const bad = transcript(dir, "Listo.\n\n**Lo que hice**\n- algo\n\n¿Sigo?\n\n¿Seguro?");
+  assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: bad })?.decision, "block");
+  const good = transcript(dir, "Arreglé el login.\n\n**Cambios**\n- algo\n\n**Pruebas**\n- pasan\n\n¿Hago el commit?");
+  assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: good }), null);
+  const other = project({ standard: false });
+  assert.equal(run("stop", { session_id: session(), cwd: other, transcript_path: bad }), null);
+});
+

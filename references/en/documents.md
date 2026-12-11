@@ -4,7 +4,7 @@
 
 Rules for all of them:
 
-- **For someone who does not know the code.** First what happens and what it means; jargon is explained or avoided. Short sentences, lists when there are several ideas, no filler or emojis.
+- **Voice and form:** those of each project's [writing.md](../../assets/templates/docs/guidelines/writing.md) guide, which owns them: addressing the reader as "you", direct, no reports or filler.
 - **No references nobody will follow:** no "see file X" or commit identifiers instead of explaining.
 - **They are updated in the same change** that makes them incorrect, not afterwards.
 - **Nothing is deleted for being old:** its status and its place in the index change.
@@ -13,14 +13,25 @@ The templates are in `assets/templates/` of this skill. Each `docs/` folder has 
 
 ## README
 
-Like the READMEs of [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) and [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent):
+Like the READMEs of [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) and [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent). Each point has a name, the one used by `/aps:audit readme` and `validate.js readme`:
 
-1. **Centered header:** logo or name, a sentence in bold, badges, menu and a separator line.
-2. **Installation:** "You need…" and a block with the commands.
-3. **One or two sections about the project,** with the name its content calls for: Usage, How it works, Security…
-4. **Development:** table of folders, tests and `**License:**` at the end.
+1. **Header:** centered and only this: the logo or a single name; a sentence in bold of 20 words or fewer that says what it is and what it does (`A desktop application that…`); the badges; the menu, with one link per section and, if the README has a translation, one to it at the end (`Español`); and a separator line. A description in another language goes in the repository description, not in the header.
+2. **Logo:** only if it applies. It applies if all these conditions are met; if one fails, it does not appear and the header carries the name:
+   - It belongs to the project: it is in the repository and Git does not ignore it.
+   - It is not generic: not from the framework, the template or the generator, nor an app icon.
+   - It is an image to display: SVG, PNG or WebP, and if PNG, 128 px wide or more.
 
-Addressing the reader as "you", in the present tense, with short sentences and no sales adjectives. One-word headings. Long content is linked.
+   When it applies, it goes in the header instead of the title, with the project name in `alt`:
+   - With a version for dark backgrounds (`logo-dark`, `logo-oscuro`…), in a `<picture>` with `<source media="(prefers-color-scheme: dark)">`; without it, in an `<img>`.
+   - It is looked for in `docs/images/`, `assets/`, `public/`, `static/`, `.github/` and the root: images with "logo", "brand", "marca" or "isotipo" in the name, or that start with the project name.
+   - Generic ones from the framework or generator do not count: `vite.svg`, `react.svg`, `next.svg`, `favicon.ico`, `logo192.png` and similar.
+3. **Sections:** three or four `##` with standard one-word titles, in this order: **Installation**; one or two about the project, from **Usage**, **Operation**, **Configuration**, **Commands**, **Examples**, **Documentation** and **Security** (if none fits what the project offers, one word that names it, such as **Standard** or **Catalog**); and **Development**. In Spanish: Instalación, Uso, Funcionamiento, Configuración, Comandos, Ejemplos, Documentación, Seguridad and Desarrollo.
+4. **Installation:** "You need…" with all the requirements in one sentence and a block with the commands, or one per assistant or system, each with a line saying which one (`bash`, or `powershell` if the project only works on Windows). Then, if needed, one or two sentences on first use and how to update. Another way to install, such as a deploy button, goes in one sentence with its button.
+5. **Project:** each section about the project has a real example in one or two sentences (or a short code block, if it is a library or a command), a two-column table whose rows are of the same kind (or a commands table, with one column per assistant or system) and, if it adds something, a single closing sentence under 30 words. In Security, the closing is the limits and the link to the details.
+6. **Development:** the folder table, automated tests in a block with a comment per command (without them, `testing.md` is linked), a link to the architecture or to what is pending, and `**License:**` at the end. If needed, one-line sentences that link to other guides: how to contribute, how to report a security problem or how to test something specific.
+7. **Tables:** in every README table, each cell is a single sentence, without steps, under 30 words not counting code.
+8. **Content:** nothing else. How to update goes at the end of Installation; privacy, in Security; limits, frequently asked questions and details, in their document in `docs/`, linked. `Por definir` is not written either: what is missing is left out of the README and the summary says so.
+9. **Voice:** that of [writing.md](../../assets/templates/docs/guidelines/writing.md), in a single language, the project's.
 
 ## CHANGELOG
 
@@ -34,22 +45,15 @@ Addressing the reader as "you", in the present tense, with short sentences and n
 
 An ADR (architecture decision record) explains a decision that is hard to reverse: a framework, a database, a structure, a public contract.
 
-- File: `docs/adr/NNNN-title-in-kebab-case.md`, numbered from `0001` and without reusing numbers.
-- Status: `Proposed`, `Accepted`, `Deprecated` or `Superseded by NNNN`. A superseded ADR is not deleted: it points to the one that supersedes it.
-- Sections: **Context** (what problem there was and what constraints), **Decision** (what was chosen, in one or two sentences), **Alternatives** (what else was considered and why not), **Consequences** (what is gained, what is lost and what changes).
-- It is written when the decision is made, not afterwards. If nobody is going to ask "why is this like this?", no ADR is needed.
-- `docs/adr/README.md` is the index: one line per current ADR with its link, and the superseded ones separately.
+- It is written when the decision is made, not afterwards. If nobody is going to ask "why is this like this?", an ADR is not needed.
+- The name, status, sections and index are in the folder's `README.md` ([template](../../assets/templates/docs/adr/README.md)).
 
 ## Lessons
 
-A lesson records something non-obvious that cost time and may happen again: a bug that reappeared, a tool's pitfall, a decision that turned out to be wrong.
+A lesson records something non-obvious that cost time and may happen again: a bug that came back, a tool trap, a decision that turned out to be wrong.
 
-- File: `docs/lessons/title-in-kebab-case.md`.
-- Sections: **When it applies**, **Problem**, **Solution**, **Evidence** (where it was seen: pull request or incident).
-- Status: `Active`, `Adopted` (it is already a project rule, and it says which one) or `Obsolete` (with the reason).
-- `Occurrences`: how many independent times it has proved useful again, with the evidence for each. At 3, it is proposed to turn it into a rule ([process.md](process.md#learning)).
-- A lesson is not written for every mistake: only if someone will need it.
-- `docs/lessons/README.md` is the index: the current ones with their occurrences, and separately the adopted ones with the link to their rule.
+- A lesson is not written for every mistake: only if someone will need it. When it is recorded and when it becomes a rule, in [process.md](process.md#learning).
+- The name, status, sections and index are in the folder's `README.md` ([template](../../assets/templates/docs/lessons/README.md)).
 
 ## Specifications
 
@@ -82,16 +86,18 @@ This standard does not say how a change is specified or planned, but it does say
 | Guideline | Content | When |
 |---|---|---|
 | `coding.md` | Naming, errors and what is forbidden | Always |
-| `security.md` | Secrets, inputs, access, dependencies and data; the threat model if there is personal data or payments | Always |
+| `security.md` | Secrets, inputs, access and data; the threat model if there is personal data or payments | Always |
+| `writing.md` | Voice and form of texts: documents, assistant replies, issues and interface copy | Always |
+| `dependencies.md` | When a dependency is added, how it is chosen, how its versions are pinned and how it is updated | Code |
 | `testing.md` | What is tested, test types and tools | Always |
 | `git.md` | Branches, commits, pull requests, merge and versions of the project (the standard's [git.md](git.md)) | Always |
 | `api.md` | Routes, error format, versions and pagination | With an API |
 | `frontend.md` | Components, state, loading and error states, performance and compatibility | With an interface |
-| `design.md` | Identity (tokens), components, interaction, copy, accessibility and responsiveness | With an interface |
+| `design.md` | Identity (tokens), components, interaction, accessibility and responsiveness; copy, in `writing.md` | With an interface |
 | `observability.md` | Logs, metrics, alerts and service level objectives | In production |
 
 - **They are filled in with what the project already does.** What does not exist stays `Por definir`, never invented.
-- **They take precedence over skills.** If a skill proposes something else on these topics, the guideline is followed.
+- **They take precedence over skills,** as [catalog.md](catalog.md#who-decides-on-each-topic) says.
 - **The review** of a pull request checks the change against these guidelines.
 - **They grow with learning:** a lesson that repeats becomes a rule in the relevant guideline ([process.md](process.md#learning)).
 
@@ -107,10 +113,7 @@ A runbook is a procedure someone repeats by hand. The usual ones have a fixed na
 | `rotate-secrets.md` | It uses keys or tokens |
 | `release.md` | It publishes versions by hand (without release-please) |
 
-- A custom one carries its title in `kebab-case` and follows the format of the folder's `README.md`.
-- Sections: **When to use it**, **Prerequisites**, **Steps** (numbered, with the exact commands), **How to check it went well**, **If something fails**.
-- It carries its status and the `Verified` date of the last time it was followed in full. If the system changed and nobody has checked it, its status becomes `Needs review`.
-- `docs/runbooks/README.md` is the index.
+- The name, the sections, the status and the `Verified` date are in the folder's `README.md`, which is its index ([template](../../assets/templates/docs/runbooks/README.md)).
 
 ## Data model
 

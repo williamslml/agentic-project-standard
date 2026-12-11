@@ -88,7 +88,7 @@ Every project has the same command names, so any person or assistant knows what 
 | `format` | Formats the code |
 | `build` | Produces what is deployed or published |
 
-They are declared where the language expects them: `scripts` in `package.json`, a `Makefile` or a `justfile`, `[tool.*]` or `tasks` in Python. Only those that apply. The skill does not create or change them: it uses the existing ones and proposes the missing ones.
+They are declared where the language expects them: `scripts` in `package.json`, a `Makefile` or a `justfile`, `[tool.*]` or `tasks` in Python. Only those that apply. The skill uses the existing ones and proposes the missing ones (rule 2 of [rules.md](rules.md)).
 
 ## Formatter and linter
 
@@ -126,6 +126,7 @@ The README says how to start it (`docker compose up`).
 |---|---|---|
 | `docs/architecture.md` | Map of modules and dependencies ([documents.md](documents.md#architecture)) | Always |
 | `docs/glossary.md` | Business terms and their name in the code ([documents.md](documents.md#glossary)) | Always |
+| `docs/preferences.md` | The project preferences, such as the history mode ([process.md](process.md#preferences)) | Always |
 | `docs/roadmap.md` | Where the project is going ([documents.md](documents.md#roadmap)) | Public or team |
 | `docs/adr/` | Architecture decisions ([documents.md](documents.md#adr)) | Always |
 | `docs/lessons/` | Lessons learned ([documents.md](documents.md#lessons)) | Always |
@@ -170,7 +171,7 @@ Each `docs/` folder with documents that accumulate (`adr/`, `lessons/`, `specs/`
 - **One test per behavior,** with a name that describes it: `test_rechaza_correo_sin_arroba`, not `test_1`.
 - **Tests do not depend on order or on other tests,** and leave everything as it was.
 - **No real network or external services in unit tests:** they are mocked.
-- **A fixed bug comes with a test that reproduces it,** so it does not return, and the fix's commit names it in its "How to test it" section.
+- **A fixed bug comes with a test that reproduces it,** so it does not return ([git.md](git.md#commits)).
 - **The command to run them** is in the README and in `AGENTS.md`, and the CI runs it on every pull request.
 
 **Coverage.** The CI measures it and shows it on every pull request, to see which code remains untested. No mandatory minimum percentage is set: it pushes people to write tests that check nothing.

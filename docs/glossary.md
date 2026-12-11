@@ -5,7 +5,7 @@ Los términos del estándar y cómo se llaman en el repositorio. Si un término 
 | Término | Significado | Código |
 |---|---|---|
 | Catálogo | Las herramientas que forman parte de la metodología, una por necesidad | `references/catalog.md` |
-| Comando | Cada acción del plugin: `init`, `update`, `add`, `audit` y `remove` | `skills/<comando>/SKILL.md` |
+| Comando | Cada acción del plugin: `init`, `update`, `add`, `audit`, `check` y `remove` | `skills/<comando>/SKILL.md` |
 | Estándar | Las reglas de organización que aplica la skill | `references/` |
 | Mapa del repositorio | La lista cerrada de sitios donde puede vivir cada archivo | `references/structure.md#mapa-del-repositorio` |
 | Marca | Un hueco `{{NOMBRE}}` de una plantilla que la skill rellena con datos del proyecto | `assets/templates/` |

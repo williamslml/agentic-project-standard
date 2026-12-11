@@ -67,7 +67,11 @@ def check_skills():
         fields = dict(line.split(": ", 1) for line in match.group(1).splitlines() if ": " in line)
         if fields.get("name") != folder.name:
             problem(skill_md, f"name debe ser {folder.name}")
-        if not 50 <= len(fields.get("description", "")) <= 1024:
+        description = fields.get("description", "")
+        if ": " in description and not (description.startswith('"') and description.endswith('"')):
+            problem(skill_md, "description lleva ': ' sin comillas y rompe el YAML: escríbela entre comillas dobles")
+        description = description.strip('"')
+        if not 50 <= len(description) <= 1024:
             problem(skill_md, "description debe tener entre 50 y 1024 caracteres")
         if fields.get("disable-model-invocation") != "true":
             problem(skill_md, "falta disable-model-invocation: true (solo por comando en Claude Code)")

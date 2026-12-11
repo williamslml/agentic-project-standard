@@ -86,7 +86,7 @@ Todo proyecto tiene los mismos nombres de comando, para que cualquier persona o 
 | `format` | Formatea el código |
 | `build` | Genera lo que se despliega o se publica |
 
-Se declaran donde el lenguaje lo espera: `scripts` de `package.json`, un `Makefile` o un `justfile`, `[tool.*]` o `tasks` en Python. Solo los que apliquen. La skill no los crea ni los cambia: usa los que existen y propone los que faltan.
+Se declaran donde el lenguaje lo espera: `scripts` de `package.json`, un `Makefile` o un `justfile`, `[tool.*]` o `tasks` en Python. Solo los que apliquen. La skill usa los que existen y propone los que faltan (regla 2 de [rules.md](rules.md)).
 
 ## Formateador y linter
 
@@ -124,6 +124,7 @@ El README dice cómo levantarlo (`docker compose up`).
 |---|---|---|
 | `docs/architecture.md` | Mapa de módulos y dependencias ([documents.md](documents.md#arquitectura)) | Siempre |
 | `docs/glossary.md` | Términos del negocio y su nombre en el código ([documents.md](documents.md#glosario)) | Siempre |
+| `docs/preferences.md` | Las preferencias del proyecto, como el modo de historial ([process.md](process.md#preferencias)) | Siempre |
 | `docs/roadmap.md` | Hacia dónde va el proyecto ([documents.md](documents.md#roadmap)) | Público o de equipo |
 | `docs/adr/` | Decisiones de arquitectura ([documents.md](documents.md#adr)) | Siempre |
 | `docs/lessons/` | Lecciones aprendidas ([documents.md](documents.md#lecciones)) | Siempre |
@@ -168,7 +169,7 @@ Cada carpeta de `docs/` con documentos que se van sumando (`adr/`, `lessons/`, `
 - **Una prueba por comportamiento,** con un nombre que lo describa: `test_rechaza_correo_sin_arroba`, no `test_1`.
 - **Las pruebas no dependen del orden ni de otras pruebas,** y dejan todo como estaba.
 - **Sin red real ni servicios externos en las unitarias:** se simulan.
-- **Un error corregido lleva una prueba que lo reproduce,** para que no vuelva, y el commit del arreglo dice cuál es en su apartado "Cómo probarlo".
+- **Un error corregido lleva una prueba que lo reproduce,** para que no vuelva ([git.md](git.md#commits)).
 - **El comando para ejecutarlas** está en el README y en `AGENTS.md`, y la CI lo ejecuta en cada solicitud de cambios.
 
 **Cobertura.** La CI la mide y la muestra en cada solicitud de cambios, para ver qué código queda sin probar. No se fija un porcentaje mínimo obligatorio: empuja a escribir pruebas que no comprueban nada.

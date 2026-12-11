@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Frontend**. Una carpeta por funcionalidad o página (`src/features/orders/`) con componentes, lógica y estado; `src/shared/ui/` solo para lo usado en dos o más. Una funcionalidad no importa componentes internos de otra; solo lo publicado en `shared/ui/`.
+Estándar: agentic-project-standard 0.1.1. Perfil: **Frontend**. Una carpeta por funcionalidad o página (`src/features/orders/`) con componentes, lógica y estado; `src/shared/ui/` solo para lo usado en dos o más. Una funcionalidad no importa componentes internos de otra; solo lo publicado en `shared/ui/`.
 
 ### Comandos
 
@@ -23,18 +23,19 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
-- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo.
+- Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene.
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Reglas
 
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y esperas su aprobación, que vale para una sola acción.
+- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y propones en una sola pregunta el commit, el push y la solicitud, nombrando cada uno. La aprobación vale solo para lo que nombraste; el merge se pregunta aparte.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
+- Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
 - Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
@@ -42,6 +43,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-Por definir: todavía no hay ninguna instalada. Ponytail, Archify y frontend-design (skills en `.claude/skills/` y `.agents/skills/`) quedan pendientes de `/aps:update`.
-- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
+Por definir: todavía no hay ninguna instalada. Ponytail y frontend-design (skills en `.claude/skills/` y `.agents/skills/`) y Archify (por persona, en `~/.claude/skills/` y `~/.agents/skills/`) quedan pendientes de `/aps:update`.
+- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->

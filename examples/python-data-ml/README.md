@@ -68,5 +68,3 @@ Pruebas:
 ```bash
 uv run python -m pytest  # pruebas unitarias
 ```
-
-**Licencia:** por definir.

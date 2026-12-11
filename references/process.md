@@ -35,6 +35,29 @@ flowchart LR
 - **Si la misma lección aparece en varios proyectos,** se propone llevarla a las instrucciones personales (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), también con aprobación.
 - **Nada se aprende solo del chat:** lo que debe durar se escribe en el repositorio.
 
+## Preferencias
+
+Hay dos tipos, y cada uno tiene su sitio:
+
+| Tipo | Dónde | Ejemplos |
+|---|---|---|
+| Del proyecto | `docs/preferences.md`, que comparte el equipo y que `AGENTS.md` manda leer | Los modos de ramas y de historial ([git.md](git.md#metodología)) |
+| De la persona | Un apartado "Preferencias" en sus instrucciones personales: `~/.claude/CLAUDE.md` y `~/.codex/AGENTS.md`, con el mismo texto | Cómo le responde el asistente, cómo pide aprobación, su modo de historial para proyectos nuevos y qué cuenta usar |
+
+- **Qué manda:** en lo que es del proyecto, `AGENTS.md`; en cómo trabaja cada persona, sus preferencias.
+- **La skill las lee:** `/aps:init` y `/aps:update` buscan el apartado "Preferencias" de las instrucciones personales. Si trae un modo de historial, lo proponen para el proyecto en lugar de "por cambio".
+- **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), el asistente propone anotarla donde corresponde, del proyecto o personal, y nunca la escribe sin su aprobación.
+- **Formato del apartado personal,** una preferencia por línea:
+
+```markdown
+## Preferencias
+
+- Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
+- Aprobación: una sola pregunta para el commit, el push y la solicitud de cambios; el merge, aparte.
+- Historial por defecto: por cambio.
+- Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
+```
+
 ## Documentos bajo demanda
 
 Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. El asistente propone actualizar cuando un cambio trae alguna de estas novedades, y la auditoría avisa si se olvidó:
@@ -67,6 +90,6 @@ Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u o
 
 ## Reglas
 
-- **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
+- **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos ([documents.md](documents.md)).
 - **En nombres, documentos y estructura manda este estándar** sobre cualquier skill ([catalog.md](catalog.md#quién-manda-en-cada-tema)).
-- **El asistente no hace commit, push ni merge** sin que la persona lo pida.
+- **El asistente no sube nada sin aprobación:** commit, push, solicitud y merge, como dice [git.md](git.md#merge).

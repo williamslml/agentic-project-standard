@@ -6,7 +6,7 @@ The tools that are part of the methodology: each one maintains a document of the
 
 Licenses and data each tool sends, checked on 2026-12-09 in its official repository.
 
-**Always the latest version.** The catalog does not pin versions: when installing or updating, the skill looks up the latest published one (`gh release view --repo <owner/repository>` or `npm view <package> version`) and records it in the project. The GitHub actions in the templates are written pinned to the commit of their latest version, and Dependabot keeps them up to date.
+**Always the latest version:** the skill looks it up when installing or updating and records it in the project ([tools.md](tools.md#installation)). The GitHub actions in the templates are pinned to the commit of their latest version, and Dependabot keeps them up to date.
 
 | Tool | Need | When | License | Network |
 |---|---|---|---|---|
@@ -49,15 +49,16 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 
 [tt-a1i/archify](https://github.com/tt-a1i/archify) · Apache-2.0. A skill that generates architecture diagrams from the code. The assistant uses it to maintain `docs/architecture.md`, and its code analysis, which needs no assistant, checks in the CI that the code still respects the architecture.
 
-- **Installation in the project:** the `archify/` folder from its latest release (`git clone --depth 1 --branch <latest tag> https://github.com/tt-a1i/archify.git`) is copied, with its license, to `.claude/skills/archify/` and to `.agents/skills/archify/`. It needs Node.js. The CI workflow uses that same copy.
+- **Installation per person:** the `archify/` folder from its latest release (`git clone --depth 1 --branch <latest tag> https://github.com/tt-a1i/archify.git`) is copied, with its license, to `~/.claude/skills/archify/` and to `~/.agents/skills/archify/`. It needs Node.js. It is not copied into the project, because it weighs about 26 MB and 670 files; `AGENTS.md` records the version and how to install it.
+- **In the CI:** the `architecture.yml` workflow downloads it at the recorded version, outside the project, on every run. `/aps:update` bumps that version.
 - **Network:** it checks for updates once a day; it only notifies, it does not download anything. It is turned off with `ARCHIFY_UPDATE_CHECK_DISABLED=1`.
-- **Remove:** delete `archify` from `.claude/skills/` and `.agents/skills/`.
+- **Remove:** delete `archify` from `~/.claude/skills/` and `~/.agents/skills/`, and the `architecture.yml` workflow.
 
 ## GitHub CLI
 
 [cli/cli](https://github.com/cli/cli) · MIT. Pull requests, issues and CI from the terminal, without an MCP server that consumes context.
 
-- **Installation:** Windows `winget install --id GitHub.cli --source winget`; macOS `brew install gh`; Linux, the official apt or rpm repositories. Then, `gh auth login`.
+- **Installation:** Windows `winget install --id GitHub.cli --source winget`; macOS `brew install gh`; Linux, the official apt or rpm repositories. Then, `gh auth login` and `gh config set telemetry disabled`.
 - **Network:** it sends usage statistics by default; `gh config set telemetry disabled` turns them off.
 - **Remove:** `winget uninstall --id GitHub.cli` or `brew uninstall gh`.
 
@@ -94,7 +95,7 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 
 [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) · MIT. Before writing code, the assistant climbs a ladder: is it needed?, does it already exist in the project?, does the standard library or the platform provide it?, a dependency? Only at the end, the minimal code with its test. It does not cut validation, error handling, security or accessibility.
 
-- **Only its skill is used, without the plugin.** `skills/ponytail/SKILL.md` from its latest release is copied, with the repository's license, to `.claude/skills/ponytail/` and to `.agents/skills/ponytail/`. This way it runs nothing, works the same in Claude Code and in Codex, and the whole team has it when cloning.
+- **Only its skill is used, without the plugin.** The `skills/ponytail/` folder from its latest release is copied, with the repository's license, to `.claude/skills/ponytail/` and to `.agents/skills/ponytail/`. This way it runs nothing, works the same in Claude Code and in Codex, and the whole team has it when cloning.
 - **Results reported by its author:** 53 % less code and 26 % lower cost across 39 tasks with 5 runs each, without independent verification.
 - **Remove:** delete both folders.
 
@@ -103,8 +104,8 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 [googleapis/release-please](https://github.com/googleapis/release-please) · Apache-2.0. Keeps a release pull request open based on the commits with Conventional Commits; when it is merged it writes the `CHANGELOG.md`, bumps the version, creates the `vX.Y.Z` tag and the release on GitHub.
 
 - **Files:** `.github/workflows/release-please.yml`, `release-please-config.json` and `.release-please-manifest.json` (templates in `assets/templates/`).
-- **CHANGELOG sections:** `feat` → Added, `fix` → Fixed, `perf` and `refactor` → Changed, `revert` → Removed. `docs`, `test`, `ci`, `build` and `chore` do not appear.
-- **It only uses the Actions `GITHUB_TOKEN`.** You may need to enable *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests* in the repository. The pull requests it opens with that token do not trigger other CI workflows.
+- **CHANGELOG sections:** those [documents.md](documents.md#changelog) sets by the type of each commit.
+- **It only uses the Actions `GITHUB_TOKEN`.** It needs the GitHub setting that lets actions create pull requests ([tools.md](tools.md#installation)). The pull requests it opens with that token do not trigger other CI workflows.
 - **Remove:** delete the three files.
 
 ## Dependabot
@@ -113,7 +114,7 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 
 - **File:** `.github/dependabot.yml`, with the project's package manager and `github-actions`.
 - **It does not consume Actions minutes** on standard runners.
-- **Security updates** are enabled in *Settings > Advanced Security > Dependabot security updates*, not in the file.
+- **Security updates** do not go in the file: the skill enables them as a GitHub setting ([tools.md](tools.md#installation)).
 - **Remove:** delete the file.
 
 ## Spectral

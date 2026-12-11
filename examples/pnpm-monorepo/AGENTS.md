@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Monorepo**. Un paquete por aplicación en `apps/` y lo compartido de verdad en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra; solo paquetes de `packages/`.
+Estándar: agentic-project-standard 0.1.1. Perfil: **Monorepo**. Un paquete por aplicación en `apps/` y lo compartido de verdad en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra; solo paquetes de `packages/`.
 
 Cada paquete tiene su propio `AGENTS.md` con su perfil y sus comandos: `apps/api/` (API / backend), `apps/web/` (Frontend) y `packages/money/` (Librería / SDK).
 
@@ -24,18 +24,19 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
-- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo. Contrato de la API: `apps/api/docs/api/openapi.json`, por definir (aún no hay comando que lo genere).
+- Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene. Contrato de la API: `apps/api/docs/api/openapi.json`, por definir (aún no hay comando que lo genere).
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Reglas
 
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y esperas su aprobación, que vale para una sola acción.
+- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y propones en una sola pregunta el commit, el push y la solicitud, nombrando cada uno. La aprobación vale solo para lo que nombraste; el merge se pregunta aparte.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `pnpm test` pasa.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
+- Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
 - Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
@@ -43,6 +44,6 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 ### Herramientas del proyecto
 
-Ninguna instalada todavía. Pendientes de `/aps:update` (`$aps:update` en Codex): las skills `ponytail`, `archify` y `frontend-design` en `.claude/skills/` y `.agents/skills/`, y, por persona, los plugins agent-skills y Modern Web Guidance.
-- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
+Ninguna instalada todavía. Pendientes de `/aps:update` (`$aps:update` en Codex): las skills `ponytail` y `frontend-design` en `.claude/skills/` y `.agents/skills/`, y, por persona, la skill `archify` y los plugins agent-skills y Modern Web Guidance.
+- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->

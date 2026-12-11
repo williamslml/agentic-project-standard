@@ -2,7 +2,27 @@
 
 > Translation of [git.md](../git.md). The Spanish version is the reference.
 
-This standard defines how branches, commits, pull requests and versions are named and written. It does not install hooks or block anything. If the repository already has its own convention, that one wins.
+This standard defines how to work with branches and how commits, pull requests and versions are named and written. The plugin filters apply these rules in projects with the standard ([rules.md](rules.md#flow)). If the repository already has its own convention, that one wins.
+
+## Methodology
+
+Trunk-based development: a single main branch, always ready to release, and short branches that go back to it with squash.
+
+- **The main branch** is protected and requires the CI to be green. Nobody works directly on it.
+- **Branches** last hours or a few days; how many are opened depends on the [History](#history) mode.
+- **Unfinished work** that has to go in before it is done goes behind a feature flag, not in a long branch.
+- **Releases** are published from the main branch, with a `vX.Y.Z` tag ([Versions and releases](#versions-and-releases)).
+- **No `develop` or `hotfix/*`:** GitFlow duplicates the work of release-please and squash, and adds merges and conflicts between long branches.
+
+The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal` or `Ramas: con versiones`). If they say nothing, trunk-based.
+
+| Mode | Branches | When |
+|---|---|---|
+| Trunk-based | The main branch and short branches | A single released version: almost always |
+| With versions | Also, a `release/X.Y` branch per maintained version | Old versions that someone uses have to be fixed, such as a library with users on 1.x and 2.x |
+
+- **A `release/X.Y` branch** starts from the `vX.Y.0` tag and only receives fixes (`fix`). The fix is made first on the main branch and copied with `git cherry-pick`. It is never merged into the main branch.
+- **Its releases** (`vX.Y.Z`) are published from that branch, with release-please configured for it or with [release.md](../../assets/templates/docs/runbooks/release.md).
 
 ## Branches
 
@@ -14,12 +34,25 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
 - **Before touching any file:** every change starts on its own branch, created from the up-to-date main branch. Nobody works directly on the main branch. If the assistant is on it when asked for a change, it proposes the branch name and creates it before editing.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
+- **Branches by history mode:** how many branches are opened depends on the project's [History](#history) mode.
 
 | Bad | Good |
 |---|---|
 | `feature/validacion` | `feat/rechazar-correos-invalidos` |
 | `rama-ana-2` | `fix/registro-duplicado` |
 | `feat/Arreglos_Varios` | `fix/totales-mal-redondeados` |
+
+## History
+
+The person chooses how they want the main branch history, and it is recorded in `docs/preferences.md` (`Historial: por cambio` or `Historial: por día`). If they say nothing, per change.
+
+| Mode | Branches | Main |
+|---|---|---|
+| Per change | One branch per large change; small ones go in the open branch, each in its own commit | One commit per pull request, with squash: the trail of each large change remains |
+| Per day | One branch per day (`chore/dia-AAAA-MM-DD`), with one commit per change | At the end of the day, a single pull request with squash: one commit per day |
+
+- **In both modes,** the detail of each commit is kept in its pull request, and the main branch is not rewritten.
+- **Changing mode** means changing that line of `docs/preferences.md`; it applies from the next change.
 
 ## Commits
 
@@ -31,7 +64,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
   - Good: `feat(signup): reject emails with an invalid format`
 - **A non-trivial change has a body**: what happened before and whom it affected, what changes from the point of view of whoever uses the system, what does not change if someone might assume it does, and how to verify it. In a `fix`, "How to test it" names the test that reproduces the bug. A typo or a rename only needs the subject.
 - **An incompatible change** has `!` after the type (`feat(api)!:`) and a `BREAKING CHANGE:` footer saying what stops working and how to adapt.
-- **One commit, one logical unit.** Specific paths are added, never a blind `git add .`. No secret goes in, not even a "test" one.
+- **One commit, one logical unit.** Specific paths are added, never a blind `git add .`. No secret goes in ([structure.md](structure.md#configuration-and-secrets)).
 - **No AI assistant signatures** (a model's `Co-Authored-By`, "Generated with…"). If the assistant adds one, it is removed before the commit or before opening the pull request. Authorship belongs to whoever makes the commit.
 
 ```text
@@ -54,37 +87,20 @@ How to test it:
 - **Title:** the subject of the main commit, with the same format.
 - **Complete:** an entire feature or fix, with its code, its tests and its documents. The branch holds as many commits as needed; a pull request is not opened for each step, because when merging with squash each pull request leaves one commit on the main branch and the history should read as a list of finished things.
 - **Reviewable in one go:** if the description needs "and also" for something unrelated, they are two.
-- **Description** with the project template (`.github/pull_request_template.md`):
+- **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 
-```markdown
-## Why
-The problem and whom it affects, without jargon.
-
-## What changes
-- Visible effect, described from the point of view of whoever uses the system.
-
-## What does not change
-- What someone might assume does change.
-
-## How to test it
-1. A real project command.
-2. Manual steps with the expected result.
-
-## Risks
-Low, medium or high, and why. What to watch after the merge.
-```
-
-- **Before the merge:** the CI green and at least one review by another person, or by another assistant session if working alone.
+- **Before the merge:** the CI green and a review. With a team, by another person, and the protected branch asks for one approval; working alone, by another assistant session, and the protected branch asks for zero, because nobody can approve their own changes.
 
 ## Merge
 
-- **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it, and each approval covers a single action.
+- **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it.
+- **One question to upload.** When done, the assistant proposes the commit, the push and the pull request in a single question, naming each one (`Shall I commit, push the branch and open the pull request?`). The approval covers only the actions named and only that change. The merge is asked separately, once the CI passes.
 - **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
 - **The branch is deleted** after the merge.
-- **Published history** of the main branch is not rewritten.
+- **Published history** of the main branch is not rewritten, unless the person asks for it explicitly. Then the assistant warns about what it implies (tags, releases, branch protection), does it and records it in an ADR.
 
 ## Versions and releases
 
@@ -114,15 +130,9 @@ If more are needed, they follow the same style: in English, lowercase and short.
 
 ## Repository settings on GitHub
 
-What this document asks for, applied in the configuration so it is enforced automatically:
-
-- **Squash merge only** and **delete the branch on merge.**
-- **Protected main branch:** pull request required and the CI green before merging.
-- **Protection against pushing secrets** (*push protection*), free in public repositories.
-- **Actions can create pull requests,** so release-please works.
-- **Private vulnerability reporting enabled,** so the button that `SECURITY.md` mentions works.
+What this document asks for is applied in the configuration so it is enforced automatically: squash merge only, protected branch, protection against pushing secrets, actions that create pull requests and private vulnerability reporting. The command for each setting is in [tools.md](tools.md#installation).
 
 ## Security
 
 - **Never credentials in the remote URL** (`https://user:token@…`). Use the credential manager or SSH.
-- **`.env` and files with secrets**, in `.gitignore` from the first commit. A secret that reached a commit is considered exposed and is rotated.
+- **`.env` and files with secrets:** as [structure.md](structure.md#configuration-and-secrets) says.

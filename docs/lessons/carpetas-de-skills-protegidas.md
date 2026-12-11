@@ -6,7 +6,7 @@
 
 ## Cuándo aplica
 
-Al copiar skills (Ponytail, Archify, frontend-design) dentro de un proyecto.
+Al copiar skills (Ponytail, frontend-design) dentro de un proyecto.
 
 ## Problema
 
@@ -14,7 +14,7 @@ Cada asistente protege su propia carpeta: Claude Code no escribe en `.claude/` s
 
 ## Solución
 
-El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Quedó como regla en [references/tools.md](../../references/tools.md). Falta confirmar en una sesión normal que el asistente pide el permiso: está en el [issue #20](https://github.com/williamslml/agentic-project-standard/issues/20).
+El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Quedó como regla en [references/tools.md](../../references/tools.md). Falta confirmar en una sesión normal que el asistente pide el permiso; el resultado se anota aquí, en Evidencia.
 
 ## Evidencia
 

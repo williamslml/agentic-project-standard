@@ -19,8 +19,7 @@ Por definir.
 
 ## Dependencias
 
-- La versión del proveedor AWS se fija con `~> 6.0` en cada entorno.
-- Una dependencia nueva se justifica en la solicitud de cambios.
+Cómo se eligen y se actualizan, con las de seguridad primero: [dependencies.md](dependencies.md).
 
 ## Datos
 

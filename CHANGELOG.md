@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.3](https://github.com/williamslml/agentic-project-standard/compare/v0.1.2...v0.1.3) (2026-12-11)
+
+
+### Added
+
+* **standard:** preferencias, metodología troncal y filtros completos ([b1d5154](https://github.com/williamslml/agentic-project-standard/commit/b1d5154cb7efc4f1e2e2c5db11367eff1a856e9f))
+
+## [0.1.2](https://github.com/williamslml/agentic-project-standard/compare/v0.1.1...v0.1.2) (2026-12-11)
+
+
+### Fixed
+
+* **scripts:** push --dry-run y textos con commit ya no bloquean ([22ca76d](https://github.com/williamslml/agentic-project-standard/commit/22ca76d8d7fe7f5cb7a4f0db1a6ded4fad2edabb))
+
+## [0.1.1](https://github.com/williamslml/agentic-project-standard/compare/v0.1.0...v0.1.1) (2026-12-11)
+
+
+### Added
+
+* **audit:** revisar una sola parte del estándar ([dc43692](https://github.com/williamslml/agentic-project-standard/commit/dc43692fdfc0f12b49afc8e2d544a41b04363a5e))
+* **scripts:** filtros que comprueban cada paso del estándar ([6145de1](https://github.com/williamslml/agentic-project-standard/commit/6145de152f37e85b0e0bebcca077f1fde586ef0f))
+* **standard:** filtros por pasos, guías nuevas y comando /aps:check ([62eb71b](https://github.com/williamslml/agentic-project-standard/commit/62eb71b5c30b1b0f1be2389fd6f49256fd6e94df))
+
+
+### Fixed
+
+* **init:** corregir el plan, el README y la instalación de Archify ([86891e3](https://github.com/williamslml/agentic-project-standard/commit/86891e3108df4a66f05cad8b4c77fd449f521e0f))
+
 ## [0.1.0](https://github.com/williamslml/agentic-project-standard/releases/tag/v0.1.0) (2026-12-10)
 
 

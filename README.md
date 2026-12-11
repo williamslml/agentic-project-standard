@@ -36,9 +36,11 @@ codex plugin marketplace add williamslml/agentic-project-standard
 codex plugin add aps@agentic-project-standard
 ```
 
+Después, en Codex, aprueba los filtros del plugin con `/hooks`.
+
 ## Uso
 
-En la carpeta del proyecto, ejecuta:
+En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto.
 
 | Acción | Claude | Codex |
 |---|---|---|
@@ -46,16 +48,20 @@ En la carpeta del proyecto, ejecuta:
 | Actualizar | `/aps:update` | `$aps:update` |
 | Añadir | `/aps:add deploy` | `$aps:add deploy` |
 | Auditar | `/aps:audit` | `$aps:audit` |
+| Auditar una parte | `/aps:audit readme` | `$aps:audit readme` |
+| Comprobar en segundos | `/aps:check` | `$aps:check` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
-Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy; cuando crece, el asistente te propone **Actualizar** para añadir el resto. Mira los [ejemplos](examples), uno por perfil.
+Nunca tocan tu código ni hacen commits, y crean solo lo que el proyecto necesita hoy; mira los [ejemplos](examples), uno por perfil.
 
 ## Estándar
+
+Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un README: tres o cuatro secciones, de tú y sin huecos sin rellenar.
 
 | Documento | Contenido |
 |---|---|
 | [Estructura](references/structure.md) | Mapa del repositorio, carpetas, archivos de los asistentes, secretos, comandos, formateador, contenedores, pruebas y perfiles por tipo de proyecto |
-| [Documentos](references/documents.md) | README, CHANGELOG, roadmap, especificaciones, glosario, guías (código, seguridad, pruebas, Git, API, frontend, diseño y observabilidad), ADR, lecciones, runbooks, postmortems, arquitectura, modelo de datos, OpenAPI, licencia y código de conducta |
+| [Documentos](references/documents.md) | README, CHANGELOG, roadmap, especificaciones, glosario, guías, ADR, lecciones, runbooks, postmortems, arquitectura, modelo de datos, OpenAPI, licencia y código de conducta |
 | [Git](references/git.md) | Ramas, commits, solicitudes de cambios, merge, versiones, etiquetas y ajustes del repositorio |
 | [Proceso](references/process.md) | Qué se actualiza en cada momento, cómo aprende el proyecto de sus errores y qué se añade cuando crece |
 | [Catálogo](references/catalog.md) | agent-skills, Ponytail, Archify, release-please, Dependabot, GitHub CLI, Spectral, oasdiff, Modern Web Guidance y frontend-design: qué hace cada una, su licencia y qué envía fuera |
@@ -64,23 +70,26 @@ Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el
 
 | Carpeta | Contenido |
 |---|---|
-| `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
+| `skills/` | Los seis comandos: `init`, `update`, `add`, `audit`, `check` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
+| `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code y Codex |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
 | `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
 | `tests/` | Las comprobaciones del repositorio y del catálogo, y los casos de evaluación de la skill |
 
-Pruebas, con Python 3.11 o superior y [Ruff](https://docs.astral.sh/ruff/):
+Pruebas, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 18 o superior:
 
 ```bash
-python tests/check.py
-ruff check tests
+python tests/check.py                    # enlaces, comandos, plantillas y formato
+ruff check tests                         # estilo del código de las comprobaciones
+ruff format --check tests                # formato del código de las comprobaciones
+node --test "tests/scripts/*.test.js"    # validador y hooks
 ```
 
 La comprobación del catálogo, `tests/catalog.py`, usa un token opcional de GitHub: los detalles están en [.env.example](.env.example).
 
-Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real).
+Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real). Para entender cómo está construido, empieza por [architecture.md](docs/architecture.md); lo pendiente está en [roadmap.md](docs/roadmap.md).
 
 Para proponer un cambio, lee [CONTRIBUTING.md](.github/CONTRIBUTING.md); para un problema de seguridad, [SECURITY.md](.github/SECURITY.md).
 
