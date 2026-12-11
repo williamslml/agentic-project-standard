@@ -79,7 +79,7 @@ Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.m
 - **Solo lo que aporta:** lo que no cabe en las secciones del README (límites, preguntas frecuentes, detalles) pasa al documento de `docs/` que ya trate ese tema (la especificación, una guía o un runbook) con un enlace, o se quita si ya está en otro documento. La insignia de agentic-project-standard que dejaron versiones anteriores se quita.
 - **Se enseña completo:** el README nuevo se muestra en la misma confirmación única del plan. Si la persona no lo quiere, el README se queda como estaba.
 
-Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme): cuatro o cinco secciones con títulos de una palabra, sin `Por definir`, y Desarrollo con la tabla de carpetas, las pruebas y `**Licencia:**` al final. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
+Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme): tres o cuatro secciones con títulos de una palabra, sin `Por definir`, y Desarrollo con la tabla de carpetas, las pruebas y `**Licencia:**` al final. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
 
 ## Documentos fuera de lugar
 
@@ -87,6 +87,7 @@ Si un documento existe pero no está donde dice el [mapa](structure.md#mapa-del-
 
 - **Solo documentos, nunca código.**
 - **Con `git mv`,** para conservar su historial, y con el nombre estándar del sitio nuevo.
+- **A un sitio que Git no ignore:** antes de mover o crear un documento, `git check-ignore -v <destino>`. Si una línea del `.gitignore` lo cubre, el plan la corrige (por ejemplo, `argoz/` pasa a `/argoz/`) y lo dice en **Avisos**.
 - **Se actualizan los enlaces** que apuntaban al sitio anterior, en todo el repositorio.
 - **Lo que no encaja en el mapa** (notas, borradores, `TODO.md`, documentos sueltos) no se mueve ni se borra: se enseña en el plan con una propuesta (integrarlo en un documento del estándar, moverlo a su sitio o eliminarlo) y decide la persona: la propuesta se aplica con el *sí* del plan, y la persona puede cambiarla en esa misma respuesta, sin una segunda pregunta.
 - **Cada movimiento se muestra** en el plan antes de aplicarlo.

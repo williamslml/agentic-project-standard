@@ -38,7 +38,7 @@ codex plugin add aps@agentic-project-standard
 
 ## Uso
 
-En la carpeta del proyecto, ejecuta:
+En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto.
 
 | Acción | Claude | Codex |
 |---|---|---|
@@ -49,9 +49,11 @@ En la carpeta del proyecto, ejecuta:
 | Auditar una parte | `/aps:audit readme` | `$aps:audit readme` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
-Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy; cuando crece, el asistente te propone **Actualizar** para añadir el resto. Mira los [ejemplos](examples), uno por perfil.
+Nunca tocan tu código ni hacen commits, y crean solo lo que el proyecto necesita hoy; mira los [ejemplos](examples), uno por perfil.
 
 ## Estándar
+
+Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un README: tres o cuatro secciones, de tú y sin huecos sin rellenar.
 
 | Documento | Contenido |
 |---|---|
@@ -68,20 +70,22 @@ Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
+| `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
 | `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
 | `tests/` | Las comprobaciones del repositorio y del catálogo, y los casos de evaluación de la skill |
 
-Pruebas, con Python 3.11 o superior y [Ruff](https://docs.astral.sh/ruff/):
+Pruebas, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 18 o superior:
 
 ```bash
-python tests/check.py
-ruff check tests
+python tests/check.py                    # enlaces, comandos, plantillas y formato
+ruff check tests                         # estilo del código de las comprobaciones
+node --test "tests/scripts/*.test.js"    # validador y hooks
 ```
 
 La comprobación del catálogo, `tests/catalog.py`, usa un token opcional de GitHub: los detalles están en [.env.example](.env.example).
 
-Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real).
+Cómo probar la skill en un proyecto: [testing.md](docs/guidelines/testing.md#prueba-real). Para entender cómo está construido, empieza por [architecture.md](docs/architecture.md); lo pendiente está en [roadmap.md](docs/roadmap.md).
 
 Para proponer un cambio, lee [CONTRIBUTING.md](.github/CONTRIBUTING.md); para un problema de seguridad, [SECURITY.md](.github/SECURITY.md).
 

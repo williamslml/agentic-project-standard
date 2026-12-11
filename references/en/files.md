@@ -81,7 +81,7 @@ If the project already has a README and it does not follow the structure and voi
 - **Only what adds value:** whatever does not fit in the README sections (limits, frequently asked questions, details) moves to the `docs/` document that already covers that topic (the specification, a guide or a runbook) with a link, or is removed if it is already in another document. The agentic-project-standard badge left by earlier versions is removed.
 - **Shown in full:** the new README is shown in the same single plan confirmation. If the person does not want it, the README stays as it was.
 
-A README follows the standard only if it meets every point of [documents.md](documents.md#readme): four or five sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
+A README follows the standard only if it meets every point of [documents.md](documents.md#readme): three or four sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
 
 ## Misplaced documents
 
@@ -89,6 +89,7 @@ If a document exists but is not where the [map](structure.md#repository-map) say
 
 - **Only documents, never code.**
 - **With `git mv`,** to keep its history, and with the standard name of the new location.
+- **To a place Git does not ignore:** before moving or creating a document, `git check-ignore -v <destination>`. If a `.gitignore` line covers it, the plan fixes it (for example, `argoz/` becomes `/argoz/`) and says so in **Avisos**.
 - **The links** that pointed to the old location **are updated** across the whole repository.
 - **What does not fit in the map** (notes, drafts, `TODO.md`, loose documents) is neither moved nor deleted: it is shown in the plan with a proposal (merge it into a standard document, move it to its place or delete it) and the person decides: the proposal is applied with the *yes* to the plan, and the person can change it in that same answer, without a second question.
 - **Each move is shown** in the plan before it is applied.

@@ -14,7 +14,7 @@ La regla decía "no hagas commit, push ni merge sin que la persona lo pida". El 
 
 ## Solución
 
-Pedir un cambio no autoriza a subirlo: el asistente lo hace en local, muestra qué cambió y espera la aprobación, y cada aprobación vale para una sola acción. Quedó como regla en [git.md](../../references/git.md#merge) y en la plantilla de `AGENTS.md`.
+Pedir un cambio no autoriza a subirlo: el asistente lo hace en local, muestra qué cambió y espera la aprobación. Desde 2026-12-11, una sola pregunta propone el commit, el push y la solicitud, nombrando cada uno, y la aprobación vale solo para lo nombrado; el merge se pregunta aparte. Quedó como regla en [git.md](../../references/git.md#merge) y en la plantilla de `AGENTS.md`.
 
 ## Evidencia
 

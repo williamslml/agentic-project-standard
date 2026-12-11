@@ -78,7 +78,8 @@ Low, medium or high, and why. What to watch after the merge.
 
 ## Merge
 
-- **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it, and each approval covers a single action.
+- **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it.
+- **One question to upload.** When done, the assistant proposes the commit, the push and the pull request in a single question, naming each one (`Shall I commit, push the branch and open the pull request?`). The approval covers only the actions named and only that change. The merge is asked separately, once the CI passes.
 - **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.

@@ -76,7 +76,8 @@ Bajo, medio o alto, y por qué. Qué vigilar después del merge.
 
 ## Merge
 
-- **Solo con la aprobación de la persona.** El asistente hace los cambios en local y los muestra; el commit, el push, la solicitud de cambios y el merge los hace cuando la persona lo pide para ese cambio. Pedir un cambio no autoriza a subirlo, y cada aprobación vale para una sola acción.
+- **Solo con la aprobación de la persona.** El asistente hace los cambios en local y los muestra; el commit, el push, la solicitud de cambios y el merge los hace cuando la persona lo pide para ese cambio. Pedir un cambio no autoriza a subirlo.
+- **Una pregunta para subir.** Al terminar, el asistente propone en una sola pregunta el commit, el push y la solicitud de cambios, nombrando cada uno (`¿Hago el commit, subo la rama y abro la solicitud?`). La aprobación vale solo para las acciones nombradas y para ese cambio. El merge se pregunta aparte, cuando la CI pasa.
 - **Siempre squash:** cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
 - **Sin el número de la solicitud en el asunto.** GitHub añade `(#42)` al final por defecto; se quita escribiendo el asunto al fusionar (`gh pr merge <número> --squash --subject "<asunto>"`, o editándolo en la web antes de confirmar). La solicitud sigue enlazada desde el commit en GitHub.
