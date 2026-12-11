@@ -6,11 +6,11 @@
 
 ## Contexto
 
-El [ADR 0001](0001-distribuir-como-skill.md) dejó todo el trabajo al asistente, sin programa propio. Las pruebas en un proyecto real mostraron que, al ejecutar los comandos, el asistente se salta reglas que se pueden comprobar sin él: un README con siete secciones, dos preguntas en el plan o títulos que no son los estándar.
+El [ADR 0001](0001-distribuir-como-skill.md) dejó todo el trabajo al asistente, sin programa propio. Las pruebas en un proyecto real mostraron que el asistente se salta reglas que se pueden comprobar sin él: un README con siete secciones, dos preguntas en el plan o títulos que no son los estándar.
 
 ## Decisión
 
-El plugin lleva filtros en JavaScript, sin dependencias. `scripts/validate.js` comprueba lo que crea cada paso y lo ejecuta la skill en Claude Code y en Codex. En Claude Code, los hooks de `hooks/hooks.json` validan cada archivo al escribirlo, revisan el formato de cada mensaje y bloquean lo que rompe una regla. Solo actúan mientras se ejecuta un comando `/aps:` y la persona responde a sus preguntas.
+El plugin lleva filtros en JavaScript, sin dependencias. `scripts/validate.js` comprueba lo que crea cada paso y lo ejecuta la skill en Claude Code y en Codex. En Claude Code, los hooks de `hooks/hooks.json` actúan en todo lo que rige el estándar: en un proyecto con el estándar validan sus documentos, el mapa de la raíz y las reglas de Git; durante `/aps:`, además, protegen el código y revisan el formato de los mensajes. En proyectos sin el estándar, fuera de los comandos, no hacen nada.
 
 ## Alternativas
 
@@ -22,4 +22,5 @@ El plugin lleva filtros en JavaScript, sin dependencias. `scripts/validate.js` c
 
 - Hace falta Node.js 18 o superior, que el README ya pedía.
 - Las reglas que se comprueban viven en dos sitios: el texto de `references/` y `scripts/lib/`. Un cambio en una regla comprobable cambia los dos, con su prueba en `tests/scripts/`.
-- Fuera de los comandos, los hooks no hacen nada, aunque el proyecto tenga el estándar: el resto del trabajo lo guían `AGENTS.md` y las guías, no el plugin.
+- Los hooks se aplican a toda sesión de Claude Code con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
+- Si un hook bloquea algo legítimo, su mensaje dice qué regla aplica y dónde está escrita.

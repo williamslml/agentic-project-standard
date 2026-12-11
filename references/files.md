@@ -87,6 +87,7 @@ Si un documento existe pero no está donde dice el [mapa](structure.md#mapa-del-
 
 - **Solo documentos, nunca código.**
 - **Con `git mv`,** para conservar su historial, y con el nombre estándar del sitio nuevo.
+- **A un sitio que Git no ignore:** antes de mover o crear un documento, `git check-ignore -v <destino>`. Si una línea del `.gitignore` lo cubre, el plan la corrige (por ejemplo, `argoz/` pasa a `/argoz/`) y lo dice en **Avisos**.
 - **Se actualizan los enlaces** que apuntaban al sitio anterior, en todo el repositorio.
 - **Lo que no encaja en el mapa** (notas, borradores, `TODO.md`, documentos sueltos) no se mueve ni se borra: se enseña en el plan con una propuesta (integrarlo en un documento del estándar, moverlo a su sitio o eliminarlo) y decide la persona: la propuesta se aplica con el *sí* del plan, y la persona puede cambiarla en esa misma respuesta, sin una segunda pregunta.
 - **Cada movimiento se muestra** en el plan antes de aplicarlo.

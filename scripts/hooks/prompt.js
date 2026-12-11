@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// UserPromptSubmit: marca la sesión como "aps en curso" mientras dura un comando /aps:.
-// Sigue en curso solo si la persona responde a una pregunta del comando (sí, no, detalle…);
-// cualquier otro mensaje la cierra, así que los hooks no actúan fuera de los comandos.
+// UserPromptSubmit: recuerda qué pidió la persona y a qué mensaje respondía, para saber si aprobó un commit o un push.
+// Marca además la sesión como "aps en curso" mientras dura un comando /aps: y la persona responde a sus preguntas.
 
 const { input, loadState, saveState, lastAssistantText } = require("../lib/hook");
 
@@ -15,4 +14,4 @@ let aps = null;
 if (command) aps = command[1];
 else if (previous.aps && !prompt.startsWith("/") && /\?\s*\**\s*$/.test(answered)) aps = previous.aps;
 
-saveState(data.session_id, { aps });
+saveState(data.session_id, { aps, prompt, prevAssistant: answered.slice(-4000) });

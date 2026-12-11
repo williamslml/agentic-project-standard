@@ -70,7 +70,7 @@ Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un READM
 | `skills/` | Los cinco comandos: `init`, `update`, `add`, `audit` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
-| `scripts/` y `hooks/` | Los filtros en JavaScript de los comandos: el validador de cada paso y los hooks de Claude Code |
+| `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init` |
 | `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
 | `tests/` | Las comprobaciones del repositorio y del catálogo, y los casos de evaluación de la skill |

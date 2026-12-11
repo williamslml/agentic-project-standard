@@ -18,6 +18,21 @@ function read(file) {
   }
 }
 
+// true si Git ignora esa ruta del proyecto: un documento ahí no se subiría.
+function ignored(dir, relative) {
+  try {
+    require("node:child_process").execFileSync("git", ["check-ignore", "-q", "--no-index", relative], { cwd: dir, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hasStandard(dir) {
+  const agents = read(path.join(dir, "AGENTS.md"));
+  return Boolean(agents && agents.includes(START));
+}
+
 // Quita los bloques de código y el código en línea, para no confundirlos con texto.
 function prose(text) {
   return text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "");
@@ -193,4 +208,4 @@ function checkAll(dir) {
   return result;
 }
 
-module.exports = { checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+module.exports = { ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };

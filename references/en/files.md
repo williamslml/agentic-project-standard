@@ -89,6 +89,7 @@ If a document exists but is not where the [map](structure.md#repository-map) say
 
 - **Only documents, never code.**
 - **With `git mv`,** to keep its history, and with the standard name of the new location.
+- **To a place Git does not ignore:** before moving or creating a document, `git check-ignore -v <destination>`. If a `.gitignore` line covers it, the plan fixes it (for example, `argoz/` becomes `/argoz/`) and says so in **Avisos**.
 - **The links** that pointed to the old location **are updated** across the whole repository.
 - **What does not fit in the map** (notes, drafts, `TODO.md`, loose documents) is neither moved nor deleted: it is shown in the plan with a proposal (merge it into a standard document, move it to its place or delete it) and the person decides: the proposal is applied with the *yes* to the plan, and the person can change it in that same answer, without a second question.
 - **Each move is shown** in the plan before it is applied.

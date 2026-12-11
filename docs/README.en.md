@@ -72,7 +72,7 @@ For example, [Documents](../references/en/documents.md#readme) says what a READM
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
 | `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
-| `scripts/` and `hooks/` | The commands' JavaScript filters: the per-step validator and the Claude Code hooks |
+| `scripts/` and `hooks/` | The JavaScript filters: the per-step validator and the Claude Code hooks |
 | `examples/` | One project per profile with the standard applied by `/aps:init` |
 | `docs/` | Decisions, lessons, guidelines, roadmap and architecture of this repository |
 | `tests/` | The repository and catalog checks, and the skill's evaluation cases |
