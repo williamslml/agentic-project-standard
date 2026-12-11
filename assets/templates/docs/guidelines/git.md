@@ -6,10 +6,11 @@ Cómo se nombran y se suben los cambios en este proyecto. Las reglas que el asis
 
 - `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
 - El tipo es el mismo que el de los commits. Salen de la rama principal y se borran después del merge.
+- Los cambios pequeños van en la rama abierta, cada uno en su commit, aunque sean de otro tema; solo un cambio grande abre una rama nueva.
 
 ## Commits
 
-- Conventional Commits: `tipo(ámbito): efecto`. El tipo en inglés; el asunto dice qué notará alguien, sin punto final.
+- Conventional Commits: `tipo(ámbito): efecto`. El tipo y el ámbito en inglés; el asunto dice qué notará alguien, sin punto final.
 - Un cambio no trivial lleva cuerpo: qué pasaba, qué cambia, qué no cambia y cómo probarlo.
 
 ## Solicitudes

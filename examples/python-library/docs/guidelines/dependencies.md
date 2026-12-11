@@ -20,5 +20,5 @@ Por definir.
 
 ## Actualizar
 
-- Las actualizaciones se revisan con regularidad (en GitHub las propone Dependabot); las de seguridad se aplican primero.
+- En GitHub, Dependabot propone las actualizaciones cada semana; sin GitHub, se revisan una vez al mes. Las de seguridad se aplican primero.
 - Una actualización con cambios incompatibles va en su propia solicitud de cambios, con su prueba.

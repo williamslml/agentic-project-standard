@@ -95,7 +95,7 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 | `observability.md` | Registros, métricas, alertas y objetivos de servicio | En producción |
 
 - **Se rellenan con lo que el proyecto ya hace.** Lo que no existe queda `Por definir`, nunca inventado.
-- **Mandan sobre las skills.** Si una skill propone otra cosa en estos temas, se sigue la guía.
+- **Mandan sobre las skills,** como dice [catalog.md](catalog.md#quién-manda-en-cada-tema).
 - **La revisión** de una solicitud de cambios comprueba el cambio contra estas guías.
 - **Crecen con el aprendizaje:** una lección que se repite pasa a ser una regla de la guía que corresponda ([process.md](process.md#aprendizaje)).
 

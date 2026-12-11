@@ -86,6 +86,18 @@ test("en un proyecto con el estándar, el commit necesita que la persona lo pida
   assert.equal(bash(id, dir, "gh pr merge 3 --squash"), "deny");
 });
 
+test("un texto que nombra git no es un commit, y un push con opciones -c sí lo es", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "corrige los documentos");
+  assert.equal(bash(id, dir, "python - <<'EOF'\nrep('references/git.md', 'ver [git.md](git.md#commits)')\nEOF"), "allow");
+  assert.equal(bash(id, dir, "python - <<'EOF'\nprint('`<aprobaciones>` son las de [git.md](git.md)')\nopen('x') > NOTAS.md\nEOF"), "allow");
+  assert.equal(bash(id, dir, "cat > NOTAS.md <<'EOF'\nhola\nEOF"), "deny");
+  assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "deny");
+  say(id, dir, "súbelo");
+  assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "allow");
+});
+
 test("en un proyecto con el estándar, los commits siguen git.md", () => {
   const dir = project();
   const id = session();

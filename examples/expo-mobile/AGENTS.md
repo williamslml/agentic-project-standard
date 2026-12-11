@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.0. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (Expo Router). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
+Estándar: agentic-project-standard 0.1.1. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (Expo Router). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
 
 ### Comandos
 
@@ -21,7 +21,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
-- Mapa de módulos: `docs/architecture.md`, regenerado con la skill `archify` en el mismo cambio que añade, quita o cambia las dependencias de un módulo.
+- Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene.
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
 
 ### Reglas

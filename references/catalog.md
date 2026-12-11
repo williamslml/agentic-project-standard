@@ -103,7 +103,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 - **Archivos:** `.github/workflows/release-please.yml`, `release-please-config.json` y `.release-please-manifest.json` (plantillas en `assets/templates/`).
 - **Apartados del CHANGELOG:** los que dice [documents.md](documents.md#changelog) según el tipo de cada commit.
-- **Solo usa el `GITHUB_TOKEN` de Actions.** Puede hacer falta activar en el repositorio *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*. Las solicitudes que abre con ese token no lanzan otros flujos de CI.
+- **Solo usa el `GITHUB_TOKEN` de Actions.** Necesita el ajuste de GitHub que permite a las acciones crear solicitudes ([tools.md](tools.md#instalación)). Las solicitudes que abre con ese token no lanzan otros flujos de CI.
 - **Retirar:** borrar los tres archivos.
 
 ## Dependabot

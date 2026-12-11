@@ -20,7 +20,7 @@ El plugin lleva filtros en JavaScript, sin dependencias:
 ## Alternativas
 
 - Seguir solo con instrucciones: es lo que falló en las pruebas.
-- Hooks sin validador: Codex no los carga y se quedaría sin comprobación.
+- Hooks sin validador: sin aprobarlos con `/hooks`, o sin hooks en el asistente, no habría comprobación de cada paso.
 - Un programa que aplique el estándar entero: lo descartó el ADR 0001.
 
 ## Consecuencias
@@ -28,6 +28,6 @@ El plugin lleva filtros en JavaScript, sin dependencias:
 - Hace falta Node.js 18 o superior, que el README ya pedía.
 - Codex carga los mismos hooks del plugin (`hooks/hooks.json`, con `CLAUDE_PLUGIN_ROOT` por compatibilidad) después de aprobarlos con `/hooks`. Como Codex edita con `apply_patch` y suele escribir desde la terminal, los hooks leen el parche y los archivos que escribe cada comando ([issue #34](https://github.com/williamslml/agentic-project-standard/issues/34)).
 - Las reglas que se comprueban viven en dos sitios: el texto de `references/` y `scripts/lib/`. Un cambio en una regla comprobable cambia los dos, con su prueba en `tests/scripts/`.
-- Los hooks se aplican a toda sesión de Claude Code con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
+- Los hooks se aplican a toda sesión de Claude Code o de Codex con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
 - Si un hook bloquea algo legítimo, su mensaje dice qué regla aplica y dónde está escrita.
 - Un fallo propio de un hook no bloquea: deja seguir y se anota en `aps-hooks/errores.log`, en la carpeta temporal del sistema. Un estado de sesión de más de 12 horas se ignora.

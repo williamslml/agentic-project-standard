@@ -1,10 +1,10 @@
 # Dependencias
 
-Este repositorio no tiene dependencias, y así se queda.
+Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 
 ## Añadir
 
-- Las comprobaciones usan solo Python 3.11 o superior y Node.js 18 o superior, sin paquetes.
+- Las comprobaciones usan solo Python 3.11 o superior y Node.js 18 o superior, sin paquetes. Ruff es solo una herramienta de desarrollo, que la CI ejecuta con `pipx`.
 - Una dependencia nueva necesita un ADR que explique por qué el lenguaje no basta.
 
 ## Herramientas

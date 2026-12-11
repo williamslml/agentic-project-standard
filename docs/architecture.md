@@ -2,7 +2,7 @@
 
 ## Módulos
 
-Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.3.5 (`archify code-analysis prepare . --language ts`): 8 archivos, sin ciclos ni errores. La CI lo repite en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.3.5 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 8 archivos, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
 
 ```mermaid
 flowchart LR
@@ -18,6 +18,9 @@ flowchart LR
     check["tests/check.py"] --> skills
     jstests["tests/scripts/"] --> validate
     jstests --> hookscripts
+    evals["tests/evals/"] --> skills
+    check --> references
+    check --> examples["examples/"]
     check --> assets
     catalog["tests/catalog.py"] --> references
 ```

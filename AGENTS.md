@@ -22,7 +22,7 @@ Estándar: agentic-project-standard 0.1.1 <!-- x-release-please-version -->. Per
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
 - Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, los archivos que se copian al proyecto en `assets/templates/`, y los filtros en JavaScript en `scripts/` (validador y hooks) con su registro en `hooks/hooks.json`.
-- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript y `tests/catalog.py` para el catálogo. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
+- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript, `tests/catalog.py` para el catálogo y `tests/evals/` para los casos de evaluación de la skill. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
@@ -48,7 +48,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 
 - release-please: CHANGELOG, versión y publicación (`.github/workflows/release-please.yml`).
 - Dependabot: mantiene al día las acciones de GitHub (`.github/dependabot.yml`).
-- GitHub CLI: `winget install --id GitHub.cli` o `brew install gh`.
+- GitHub CLI: `winget install --id GitHub.cli --source winget` o `brew install gh`.
 - agent-skills: por persona, `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
 - Ponytail v5.3.3, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia. Viene con el repositorio.
 - Archify v3.3.5, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.

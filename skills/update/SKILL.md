@@ -20,7 +20,7 @@ Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nuev
    |---|---|
    | Archify copiada en `.claude/skills/archify/` y `.agents/skills/archify/` | Se instala por persona y `architecture.yml` la descarga en su versión ([herramientas](../../references/tools.md)): se borran las dos copias del proyecto y el flujo se cambia por el de la plantilla |
    | Insignia de agentic-project-standard en el README | Se quita |
-   | README que no sigue [documents.md](../../references/documents.md#readme) (más de cuatro secciones, `Por definir`, párrafos de más en la cabecera) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
+   | README que no cumple cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
    | Regla de `AGENTS.md` que pide una aprobación por acción | La del bloque actual: una sola pregunta para el commit, el push y la solicitud |
    | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
 
