@@ -97,7 +97,7 @@ This standard does not say how a change is specified or planned, but it does say
 | `observability.md` | Logs, metrics, alerts and service level objectives | In production |
 
 - **They are filled in with what the project already does.** What does not exist stays `Por definir`, never invented.
-- **They take precedence over skills.** If a skill proposes something else on these topics, the guideline is followed.
+- **They take precedence over skills,** as [catalog.md](catalog.md#who-decides-on-each-topic) says.
 - **The review** of a pull request checks the change against these guidelines.
 - **They grow with learning:** a lesson that repeats becomes a rule in the relevant guideline ([process.md](process.md#learning)).
 

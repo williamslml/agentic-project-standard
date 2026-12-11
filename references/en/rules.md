@@ -33,7 +33,7 @@ How the skill is used from start to finish, so the person always knows what is h
 Everything the skill replies (plans, summaries, the audit report, notices and errors) is written for someone who does not know the standard, and well formatted:
 
 - Voice and form, those of [writing.md](../../assets/templates/docs/guidelines/writing.md): plain language, short sentences and paragraphs, lists with one idea per line, files and commands in backticks, and no filler.
-- Blocks with a standard one-word title, in bold and in this order, only those that have something. These titles are the ones of the `/aps:` commands; the assistant, when working on the project, uses those of `writing.md`: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** and **Siguiente** (the titles are written in Spanish, as the skill replies). In the audit report, also the name of each area.
+- Blocks with a standard one-word title, in bold and in this order, only those that have something. The `/aps:` commands use these: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** and **Siguiente** (written in Spanish, as the skill replies). When the assistant works on the project, it uses those of `writing.md`. In the audit report, also the name of each area.
 - Tables only in the *detail* and in the audit report, with one-word column titles.
 
 The plan and the summary also follow this structure:

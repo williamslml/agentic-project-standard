@@ -29,7 +29,7 @@ Las partes son las que crean `/aps:init`, `/aps:update` y `/aps:add` ([archivos]
 | Secretos | Secretos o configuración escritos en el código; `.env` u otros secretos versionados; `.env.example` |
 | Estructura | Perfil reconocible; nombres estándar de carpetas; código nuevo fuera de su ubicación; `.gitignore` y `.editorconfig` |
 | Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md` |
-| Documentos | README que cumple cada punto de [README](#readme); bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses; arquitectura que no coincide con los módulos |
+| Documentos | README que cumple cada punto de [README](#readme); bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses (uno nuevo, con `Verified` en `Nunca`, cumple durante los seis meses que le da el formato del `README.md` de su carpeta); arquitectura que no coincide con los módulos |
 | Aprendizaje | Lecciones con 3 o más apariciones sin convertir en regla; reglas adoptadas sin su lección |
 | Git | Últimas 30 ramas y commits (más que al detectar, para ver la tendencia): formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
 | Comunidad | `LICENSE`; si es público o de equipo, `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` y `CODEOWNERS` en `.github/` |

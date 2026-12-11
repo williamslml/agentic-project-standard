@@ -14,6 +14,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
 - **Before touching any file:** every change starts on its own branch, created from the up-to-date main branch. Nobody works directly on the main branch. If the assistant is on it when asked for a change, it proposes the branch name and creates it before editing.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
+- **One branch per large change:** small changes go in the open branch, each in its own commit, even if they are about another topic; only a large change opens a new branch.
 
 | Bad | Good |
 |---|---|
@@ -31,7 +32,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
   - Good: `feat(signup): reject emails with an invalid format`
 - **A non-trivial change has a body**: what happened before and whom it affected, what changes from the point of view of whoever uses the system, what does not change if someone might assume it does, and how to verify it. In a `fix`, "How to test it" names the test that reproduces the bug. A typo or a rename only needs the subject.
 - **An incompatible change** has `!` after the type (`feat(api)!:`) and a `BREAKING CHANGE:` footer saying what stops working and how to adapt.
-- **One commit, one logical unit.** Specific paths are added, never a blind `git add .`. No secret goes in, not even a "test" one.
+- **One commit, one logical unit.** Specific paths are added, never a blind `git add .`. No secret goes in ([structure.md](structure.md#configuration-and-secrets)).
 - **No AI assistant signatures** (a model's `Co-Authored-By`, "Generated with…"). If the assistant adds one, it is removed before the commit or before opening the pull request. Authorship belongs to whoever makes the commit.
 
 ```text
@@ -102,4 +103,4 @@ What this document asks for is applied in the configuration so it is enforced au
 ## Security
 
 - **Never credentials in the remote URL** (`https://user:token@…`). Use the credential manager or SSH.
-- **`.env` and files with secrets**, in `.gitignore` from the first commit. A secret that reached a commit is considered exposed and is rotated.
+- **`.env` and files with secrets:** as [structure.md](structure.md#configuration-and-secrets) says.

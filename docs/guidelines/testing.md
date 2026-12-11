@@ -7,9 +7,9 @@ Qué se prueba en este repositorio y cómo.
 - `tests/check.py`: enlaces (también los vacíos), la cabecera de cada comando y que solo se ejecute por comando en Claude Code y en Codex, que cada marca de las plantillas esté explicada, que la versión coincida en todos los manifiestos, que en la raíz no haya documentos fuera del mapa, que cada archivo de `references/` tenga su traducción en `references/en/` con los mismos títulos y filas de tabla, y el formato de los textos (sin emojis, sin espacios al final y con títulos de columna de una palabra).
 - `tests/scripts/`: prueba con `node --test "tests/scripts/*.test.js"` el validador y los hooks en proyectos temporales: que en un proyecto con el estándar aplican las reglas de documentos, raíz, Git y secretos, que durante `/aps:` respetan cada paso (plan, aplicar y lectura), que leen las ediciones de Codex (`apply_patch`) y lo que se escribe desde la terminal, que un fallo propio no bloquea, y que en proyectos sin el estándar no hacen nada. También el validador: índices, formatos, enlaces, CHANGELOG, voseo y herramientas.
 - `tests/catalog.py`: cada lunes, la CI comprueba que cada herramienta del catálogo sigue publicada, sin archivar y con la licencia anotada. Si falla, se revisa la herramienta y se actualiza o se retira del catálogo.
-- `tests/check.py` también comprueba que cada ejemplo tiene lo que la skill crea siempre y el mismo `AGENTS.md` que la plantilla, y que cada traducción tiene las mismas marcas, fragmentos de código y enlaces que su original.
+- `tests/check.py` también comprueba que cada ejemplo tiene lo que la skill crea siempre y, en `AGENTS.md`, los mismos apartados y el mismo número de reglas que la plantilla, y que cada traducción tiene las mismas marcas, fragmentos de código y enlaces que su original.
 - `tests/evals/`: casos que ejecutan el asistente con el plugin y comprueban su comportamiento: solo se ejecuta con su comando, `init` pide aprobación antes de escribir, `audit` no cambia nada, `audit` con una parte revisa solo esa parte, `check` no cambia nada y `add` sin documento pregunta cuál. Se ejecutan a mano, porque cuestan dinero y necesitan una cuenta: `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep`. En Windows, `claude plugin eval` no puede aislar la terminal, así que los casos no la usan.
-- `claude plugin validate .`: que Claude Code reconoce el plugin y sus seis comandos.
+- `claude plugin validate .`, a mano: que Claude Code reconoce el plugin y sus seis comandos.
 - Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
 
 ## Tipos
@@ -23,8 +23,8 @@ Qué se prueba en este repositorio y cómo.
 
 ## Reglas
 
-- Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py`.
-- Comando: `python tests/check.py`.
+- Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py` o en `scripts/lib/`, con su prueba en `tests/scripts/`.
+- Comandos: los de Probar y Revisar en `AGENTS.md`, los mismos que ejecuta la CI.
 - `check.py` y `catalog.py` no siguen la convención `test_<modulo>.py` a propósito: son scripts de comprobación que se ejecutan con `python`, no pruebas de pytest.
 
 ## Prueba real

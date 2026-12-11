@@ -1,6 +1,6 @@
 # Decisiones de arquitectura
 
-Una decisión por archivo, `NNNN-titulo.md`, numerado desde `0001` y sin reutilizar números.
+Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001` y sin reutilizar números.
 
 ## Vigentes
 

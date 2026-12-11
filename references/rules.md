@@ -31,7 +31,7 @@ Cómo se usa la skill de principio a fin, para que la persona sepa siempre qué 
 Todo lo que la skill responde (planes, resúmenes, el informe de auditoría, avisos y errores) se escribe para alguien que no conoce el estándar y con buen formato:
 
 - Voz y forma, las de [writing.md](../assets/templates/docs/guidelines/writing.md): lenguaje llano, frases y párrafos cortos, listas de una idea por línea, archivos y comandos entre acentos graves, y nada de relleno.
-- Bloques con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo. Estos títulos son los de los comandos `/aps:`; el asistente, cuando trabaja en el proyecto, usa los de `writing.md`: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. En el informe de auditoría, además, el nombre de cada área.
+- Bloques con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo. Los comandos `/aps:` usan estos: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. Cuando el asistente trabaja en el proyecto, usa los de `writing.md`. En el informe de auditoría, además, el nombre de cada área.
 - Tablas solo en el *detalle* y en el informe de auditoría, con títulos de columna de una palabra.
 
 El plan y el resumen siguen además esta estructura:

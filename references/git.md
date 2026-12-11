@@ -12,6 +12,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
 - **Antes de tocar ningún archivo:** todo cambio empieza en su rama, creada desde la rama principal actualizada. Nunca se trabaja directamente en la rama principal. Si el asistente está en ella cuando le piden un cambio, propone el nombre de la rama y la crea antes de editar.
 - **Cortas:** salen de la rama principal y se borran después del merge.
+- **Una rama por cambio grande:** los cambios pequeños van en la rama abierta, cada uno en su commit, aunque sean de otro tema; solo un cambio grande abre una rama nueva.
 
 | Mal | Bien |
 |---|---|
@@ -29,7 +30,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
   - Bien: `feat(registro): rechazar correos con formato inválido`
 - **Un cambio no trivial lleva cuerpo**: qué pasaba antes y a quién afectaba, qué cambia visto desde quien usa el sistema, lo que no cambia si alguien podría suponerlo, y cómo comprobarlo. En un `fix`, "Cómo probarlo" nombra la prueba que reproduce el error. Una errata o un renombre solo necesitan el asunto.
 - **Un cambio incompatible** lleva `!` tras el tipo (`feat(api)!:`) y un pie `BREAKING CHANGE:` que diga qué deja de funcionar y cómo adaptarse.
-- **Un commit, una unidad lógica.** Se añaden rutas concretas, nunca `git add .` a ciegas. Ningún secreto entra, tampoco "de prueba".
+- **Un commit, una unidad lógica.** Se añaden rutas concretas, nunca `git add .` a ciegas. Ningún secreto entra ([structure.md](structure.md#configuración-y-secretos)).
 - **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). Si el asistente añade una, se quita antes del commit o de abrir la solicitud de cambios. La autoría es de quien hace el commit.
 
 ```text
@@ -100,4 +101,4 @@ Lo que este documento pide se aplica en la configuración para que se cumpla sol
 ## Seguridad
 
 - **Nunca credenciales en la dirección del remoto** (`https://usuario:token@…`). Se usa el gestor de credenciales o SSH.
-- **`.env` y archivos con secretos**, en `.gitignore` desde el primer commit. Un secreto que llegó a un commit se da por expuesto y se cambia.
+- **`.env` y archivos con secretos:** como dice [structure.md](structure.md#configuración-y-secretos).

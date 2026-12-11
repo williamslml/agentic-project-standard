@@ -9,16 +9,19 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, input, loadState, edits, deny } = require("../lib/hook");
+const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
 const { hasStandard, ignored } = require("../lib/standard");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
+// `git` como comando (al principio o tras ; & | ( o un espacio), con sus opciones -c o -C, y después el subcomando.
+// Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
+const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
 const ACTIONS = [
-  { run: /\bgit\b[^\n]*?\bcommit\b/, asked: /\bcommit/i, label: "el commit" },
-  { run: /\bgit\b[^\n]*?\bpush\b/, asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
-  { run: /\bgh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
-  { run: /\bgh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge" },
+  { run: new RegExp(`${GIT}commit\\b`), asked: /\bcommit/i, label: "el commit" },
+  { run: new RegExp(`${GIT}push\\b`), asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
+  { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
+  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge" },
 ];
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
@@ -54,7 +57,7 @@ main(() => {
         : "/aps:audit solo lee: no cambia ningún archivo ni Git; con la aprobación de la persona, solo abre los issues que ofreció.";
     const allowed = (s) => step === "issues" && /^gh\s+(issue\s+create|label\s+create)\b/.test(s);
     if (changed.length) deny(why);
-    if (command && command.split(/&&|\|\||;|\n|\|/).some((s) => CHANGES.test(s.trim()) && !allowed(s.trim()))) deny(why);
+    if (command && withoutHeredocs(command).split(/&&|\|\||;|\n|\|/).some((s) => CHANGES.test(s.trim()) && !allowed(s.trim()))) deny(why);
     return;
   }
 
@@ -89,7 +92,10 @@ main(() => {
   };
 
   if (command) {
-    const segments = command.split(/&&|\|\||;|\n/).map((s) => s.trim());
+    // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
+    const segments = withoutHeredocs(command)
+      .split(/\n/)
+      .map((s) => s.trim());
     if (segments.some((s) => ACTIONS.some((a) => a.run.test(s))) && AI_SIGNATURE.test(command)) {
       deny("Sin firmas de asistentes de IA en commits ni en solicitudes (Co-Authored-By de un modelo, Generated with…). Quítala y vuelve a intentarlo.");
     }
@@ -97,7 +103,7 @@ main(() => {
       if (step === "aplicar" && PROJECT_RUN.test(s)) {
         deny(`Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`);
       }
-      const move = s.match(/\bgit\s+mv\s+(?:-\S+\s+)*("[^"]+"|\S+)\s+("[^"]+"|\S+)\s*$/);
+      const move = s.match(/\bgit\s+mv\s+(?:-\S+\s+)*("[^"]+"|[^\s;&|]+)\s+("[^"]+"|[^\s;&|]+)/);
       if (move) {
         const target = move[2].replace(/"/g, "");
         if (ignored(cwd, target)) deny(`Git ignora ${target}: el documento movido no se subiría. Ajusta antes la línea del .gitignore que lo cubre (git check-ignore -v ${target}).`);

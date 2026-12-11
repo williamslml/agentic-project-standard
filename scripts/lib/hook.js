@@ -101,13 +101,32 @@ function edits(data) {
   return result;
 }
 
+// Quita el contenido de los heredocs (<<'EOF' … EOF) y de los here-strings de PowerShell (@' … '@):
+// son datos que recibe un comando, no comandos, y no deben contar como escrituras ni como git commit.
+function withoutHeredocs(command) {
+  const lines = String(command || "").split("\n");
+  const kept = [];
+  let end = null;
+  for (const line of lines) {
+    if (end) {
+      if (line.trim() === end) end = null;
+      continue;
+    }
+    kept.push(line);
+    const heredoc = line.match(/<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/);
+    if (heredoc) end = heredoc[2];
+    else if (/@['"]\s*$/.test(line)) end = /@'\s*$/.test(line) ? "'@" : '"@';
+  }
+  return kept.join("\n");
+}
+
 // Los archivos que escribe un comando de terminal (bash o PowerShell), lo mejor posible: redirecciones,
 // Set-Content, Out-File, New-Item, tee, touch y el destino de cp, mv, Copy-Item o Move-Item. Así Codex,
 // que suele escribir desde la terminal, pasa por los mismos filtros que una edición.
 function shellWrites(command) {
   const targets = [];
   const clean = (t) => t.replace(/^["']|["']$/g, "");
-  for (const segment of String(command || "").split(/&&|\|\||;|\n/)) {
+  for (const segment of withoutHeredocs(command).split(/&&|\|\||;|\n/)) {
     const s = segment.trim();
     for (const m of s.matchAll(/(?:^|[^2&>])>>?\s*("[^"]+"|'[^']+'|[^\s|;&<>]+)/g)) targets.push(clean(m[1]));
     const ps = s.match(/\b(Set-Content|Add-Content|Out-File|New-Item)\b(.*)$/i);
@@ -142,4 +161,4 @@ function block(reason) {
   process.exit(0);
 }
 
-module.exports = { shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };
+module.exports = { withoutHeredocs, shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };

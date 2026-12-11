@@ -50,7 +50,7 @@ Qué pasó y por qué no era obvio.
 Qué hacer, de forma concreta.
 
 ## Evidencia
-- AAAA-MM-DD: dónde se vio (solicitud de cambios, incidente o commit).
+- AAAA-MM-DD: dónde se vio (solicitud de cambios o incidente).
 ```
 
 `Status`: `Active`, `Adopted` (con el enlace a la regla) u `Obsolete` (con el motivo). `Occurrences`: las veces independientes que ha vuelto a servir.
