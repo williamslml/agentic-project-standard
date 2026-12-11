@@ -43,7 +43,7 @@ Con `/aps:audit readme`, cada punto es una fila del informe. En la auditoría co
 | Cabecera | Centrada, con logotipo o nombre, una frase en negrita de menos de 20 palabras que dice qué es y qué hace, las insignias sin la del estándar, el menú con un enlace por sección y la línea separadora |
 | Secciones | Tres o cuatro, con títulos de una palabra: Instalación, una o dos sobre el proyecto y Desarrollo |
 | Instalación | "Necesitas…" con todos los requisitos en una frase, un bloque de comandos, o uno por asistente o sistema, y si hacen falta, una o dos frases sobre el primer uso y cómo actualizar |
-| Proyecto | Cada sección sobre el proyecto tiene un ejemplo real, una tabla de dos columnas y, como mucho, una frase de cierre |
+| Proyecto | Cada sección sobre el proyecto tiene un ejemplo real, una tabla de dos columnas (o de comandos, con una columna por asistente o sistema) y, como mucho, una frase de cierre |
 | Tablas | Cada celda es una sola frase, sin pasos, de menos de 30 palabras sin contar el código |
 | Desarrollo | Tabla de carpetas; pruebas automáticas con un comentario por comando, o el enlace a `testing.md` si no hay; un enlace a la arquitectura o a lo pendiente; `**Licencia:**` al final |
 | Contenido | Sin `Por definir`, sin secciones de más (actualizar, privacidad, límites o preguntas frecuentes van donde dice [documents.md](../../references/documents.md#readme)) y enlaces que funcionan |

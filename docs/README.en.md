@@ -40,7 +40,7 @@ codex plugin add aps@agentic-project-standard
 
 ## Usage
 
-In your project folder, run:
+In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project.
 
 | Action | Claude | Codex |
 |---|---|---|
@@ -51,9 +51,11 @@ In your project folder, run:
 | Audit one part | `/aps:audit readme` | `$aps:audit readme` |
 | Remove | `/aps:remove` | `$aps:remove` |
 
-They only run when you type the command. Before changing anything they show you the plan and ask once; they never touch your code or commit. They create only what the project needs today; as it grows, the assistant suggests **Update** to add the rest. See the [examples](../examples), one per profile.
+They never touch your code or commit, and they create only what the project needs today; see the [examples](../examples), one per profile.
 
 ## Standard
+
+For example, [Documents](../references/en/documents.md#readme) says what a README looks like: three or four sections, addressing you and with no blanks left to fill.
 
 | Document | Content |
 |---|---|
@@ -78,14 +80,14 @@ They only run when you type the command. Before changing anything they show you 
 Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node.js 18 or later:
 
 ```bash
-python tests/check.py
-ruff check tests
-node --test "tests/scripts/*.test.js"
+python tests/check.py                    # links, commands, templates and format
+ruff check tests                         # style of the checks' code
+node --test "tests/scripts/*.test.js"    # validator and hooks
 ```
 
 The catalog check, `tests/catalog.py`, uses an optional GitHub token: see [.env.example](../.env.example).
 
-How to test the skill on a project: [testing.md](guidelines/testing.md#prueba-real) (Spanish).
+How to test the skill on a project: [testing.md](guidelines/testing.md#prueba-real) (Spanish). To understand how it is built, start with [architecture.md](architecture.md); what is pending is in [roadmap.md](roadmap.md).
 
 To propose a change, read [CONTRIBUTING.md](../.github/CONTRIBUTING.md); for security issues, [SECURITY.md](../.github/SECURITY.md).
 
