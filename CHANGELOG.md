@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/williamslml/agentic-project-standard/compare/v0.1.2...v0.1.3) (2026-12-11)
+
+
+### Added
+
+* **standard:** preferencias, metodología troncal y filtros completos ([b1d5154](https://github.com/williamslml/agentic-project-standard/commit/b1d5154cb7efc4f1e2e2c5db11367eff1a856e9f))
+
 ## [0.1.2](https://github.com/williamslml/agentic-project-standard/compare/v0.1.1...v0.1.2) (2026-12-11)
 
 
