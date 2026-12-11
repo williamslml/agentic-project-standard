@@ -62,5 +62,5 @@ En una sesión normal, no con `claude -p`: es la única forma de ver los permiso
 **Después**
 
 - Lo que falle se registra como issue y, si no era obvio, también en `docs/lessons/`.
-- El resultado se anota en el [issue #20](https://github.com/williamslml/agentic-project-standard/issues/20), que confirma la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md).
+- El resultado se anota en la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md), como evidencia.
 - Para retirar el plugin: `claude plugin uninstall aps@agentic-project-standard`.

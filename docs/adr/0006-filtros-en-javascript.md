@@ -26,7 +26,7 @@ El plugin lleva filtros en JavaScript, sin dependencias:
 ## Consecuencias
 
 - Hace falta Node.js 18 o superior, que el README ya pedía.
-- Codex carga los mismos hooks del plugin (`hooks/hooks.json`, con `CLAUDE_PLUGIN_ROOT` por compatibilidad) después de aprobarlos con `/hooks`. Como Codex edita con `apply_patch` y suele escribir desde la terminal, los hooks leen el parche y los archivos que escribe cada comando ([issue #34](https://github.com/williamslml/agentic-project-standard/issues/34)).
+- Codex carga los mismos hooks del plugin (`hooks/hooks.json`, con `CLAUDE_PLUGIN_ROOT` por compatibilidad) después de aprobarlos con `/hooks`. Como Codex edita con `apply_patch` y suele escribir desde la terminal, los hooks leen el parche y los archivos que escribe cada comando.
 - Las reglas que se comprueban viven en dos sitios: el texto de `references/` y `scripts/lib/`. Un cambio en una regla comprobable cambia los dos, con su prueba en `tests/scripts/`.
 - Los hooks se aplican a toda sesión de Claude Code o de Codex con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
 - Si un hook bloquea algo legítimo, su mensaje dice qué regla aplica y dónde está escrita.
