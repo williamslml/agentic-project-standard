@@ -6,7 +6,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 
 | Plantilla | Cuándo |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
 | `docs/guidelines/dependencies.md` | Código |
 | `CHANGELOG.md` | Fuera de GitHub (en GitHub lo crea release-please) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` y `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
@@ -43,6 +43,8 @@ Además:
 | `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | Los comandos estándar del proyecto. Una fila de la tabla de comandos sin comando se quita. La instalación usa el archivo de bloqueo (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) solo si está en el repositorio; si no, el comando normal (`npm install`, `pnpm install`, `uv sync`), y el resumen propone generarlo y subirlo. En la CI, el paso de revisar solo se incluye si el linter tiene su configuración en el repositorio (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); si no, se quita y el resumen lo propone. Un paso de la CI sin comando se quita entero, con su nombre. Fuera de la tabla, un comando que falta se escribe `Por definir` y un bloque de código sin comandos se quita |
 | `{{COVERAGE_COMMAND}}` | El comando de pruebas con cobertura del lenguaje ([structure.md](structure.md#pruebas)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Donde ya están. Si el código se organiza por funcionalidad en otra carpeta (`src/orders/`), lo nuevo sigue ese patrón; `src/features/` solo en un proyecto vacío |
+| `{{BRANCH_MODE}}` | `troncal` o `con versiones`: el que elija la persona ([git.md](git.md#metodología)) o el de sus [preferencias](process.md#preferencias); sin ninguno, `troncal` |
+| `{{HISTORY_MODE}}` | `por cambio` o `por día`: el que elija la persona ([git.md](git.md#historial)) o, si no dice nada, el de sus [preferencias](process.md#preferencias); sin ninguno, `por cambio`. El plan lo dice en **Avisos** |
 | `{{NAMING_LANGUAGE}}`, `{{CONTENT_LANGUAGE}}` | El idioma de los nombres del código y el de los documentos y commits |
 | `{{SPECS_LOCATION}}` | `docs/specs/<funcionalidad>/` u `openspec/`, según lo que use el proyecto |
 | `{{API_LOCATION}}` | Con API: " Contrato: `docs/api/openapi.json`, generado con `<comando>` en el mismo cambio que modifica la API." Sin API: vacío |

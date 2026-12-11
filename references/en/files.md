@@ -8,7 +8,7 @@ Which templates are created depending on what is detected, and how they are fill
 
 | Template | When |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
 | `docs/guidelines/dependencies.md` | Code |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
@@ -45,6 +45,8 @@ Also:
 | `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | The project's standard commands. A row of the command table without a command is removed. Installation uses the lock file (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) only if it is in the repository; otherwise, the normal command (`npm install`, `pnpm install`, `uv sync`), and the summary proposes generating and committing it. In the CI, the lint step is only included if the linter has its configuration in the repository (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); otherwise, it is removed and the summary proposes it. A CI step without a command is removed entirely, with its name. Outside the table, a missing command is written `Por definir` and a code block without commands is removed |
 | `{{COVERAGE_COMMAND}}` | The language's test-with-coverage command ([structure.md](structure.md#tests)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Where they already are. If the code is organized by feature in another folder (`src/orders/`), new code follows that pattern; `src/features/` only in an empty project |
+| `{{BRANCH_MODE}}` | `troncal` or `con versiones`: the one the person chooses ([git.md](git.md#methodology)) or the one in their [preferences](process.md#preferences); with neither, `troncal` |
+| `{{HISTORY_MODE}}` | `por cambio` or `por día`: the one the person chooses ([git.md](git.md#history)) or, if they say nothing, the one in their [preferences](process.md#preferences); with neither, `por cambio`. The plan says so in **Avisos** |
 | `{{NAMING_LANGUAGE}}`, `{{CONTENT_LANGUAGE}}` | The language of the code names and that of the documents and commits |
 | `{{SPECS_LOCATION}}` | `docs/specs/<funcionalidad>/` or `openspec/`, depending on what the project uses |
 | `{{API_LOCATION}}` | With API: " Contract: `docs/api/openapi.json`, generated with `<comando>` in the same change that modifies the API." Without API: empty |

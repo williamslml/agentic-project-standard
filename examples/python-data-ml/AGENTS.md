@@ -33,6 +33,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Cada cambio, con su prueba. No está terminado hasta que `uv run python -m pytest` pasa.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
+- Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
 - Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.

@@ -28,6 +28,18 @@ function ignored(dir, relative) {
   }
 }
 
+// El modo de ramas del proyecto, de docs/preferences.md: "troncal" (también si no está) o "con versiones".
+function branchMode(dir) {
+  const match = (read(path.join(dir, "docs", "preferences.md")) || "").match(/^- Ramas: (troncal|con versiones)\./m);
+  return match ? match[1] : "troncal";
+}
+
+// El modo de historial del proyecto, de docs/preferences.md: "por cambio" (también si no está) o "por día".
+function historyMode(dir) {
+  const match = (read(path.join(dir, "docs", "preferences.md")) || "").match(/^- Historial: (por cambio|por día)\./m);
+  return match ? match[1] : "por cambio";
+}
+
 function hasStandard(dir) {
   const agents = read(path.join(dir, "AGENTS.md"));
   return Boolean(agents && agents.includes(START));
@@ -238,7 +250,7 @@ function checkFormat(relative, text) {
   return problems;
 }
 
-const REPORT_HEADING = /^#{1,6}\s*(Introducción|Conclusi[oó]n(es)?|Resumen ejecutivo|Antecedentes|Metodología|Objetivo del documento|Alcance del documento|Introduction|Conclusions?|Executive summary|Background)\s*$/im;
+const REPORT_HEADING = /^#{1,6}\s*(Introducción|Conclusi[oó]n(es)?|Resumen ejecutivo|Antecedentes|Objetivo del documento|Alcance del documento|Introduction|Conclusions?|Executive summary|Background)\s*$/im;
 const FILLER = /(es importante (destacar|señalar|mencionar|notar|tener en cuenta)|cabe (señalar|mencionar|destacar)|en este documento (se|vamos)|el presente documento|a continuación se (detalla|describe|presenta|explica)|vale la pena (mencionar|destacar)|en conclusión|como se mencionó anteriormente|it is important to note|in this document we)/i;
 const MAX_PARAGRAPH_WORDS = 80;
 const MAX_SENTENCE_WORDS = 45;
@@ -356,6 +368,8 @@ function checkAgents(text) {
   if (!text.includes(START) || !text.includes(END)) problems.push("faltan las marcas agentic-project-standard:start y :end");
   else if (!/Estándar: agentic-project-standard/.test(text.slice(text.indexOf(START), text.indexOf(END)))) {
     problems.push('el bloque no dice "Estándar: agentic-project-standard <versión>"');
+  } else if (!text.slice(text.indexOf(START), text.indexOf(END)).includes("docs/preferences.md")) {
+    problems.push("falta la regla que manda leer docs/preferences.md");
   }
   return problems.concat(checkPlaceholders(text));
 }
@@ -374,6 +388,12 @@ function checkFile(dir, relative) {
   if (text === null) return [];
   if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
   if (rel === "AGENTS.md") return checkAgents(text).concat(checkVoice(text), checkReadable(text));
+  if (rel === "docs/preferences.md") {
+    const problems = [];
+    if (!/^- Ramas: (troncal|con versiones)\./m.test(text)) problems.push('falta la preferencia de ramas ("- Ramas: troncal." o "- Ramas: con versiones.")');
+    if (!/^- Historial: (por cambio|por día)\./m.test(text)) problems.push('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")');
+    return problems.concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
+  }
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
     if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkVoice(text), ...checkReadable(text));
@@ -397,6 +417,9 @@ function checkAll(dir) {
     if (problems.length) result[rel] = (result[rel] || []).concat(problems);
   };
   add("(raíz)", checkRoot(dir));
+  if (read(path.join(dir, "AGENTS.md"))?.includes(START) && !fs.existsSync(path.join(dir, "docs", "preferences.md"))) {
+    add("docs/preferences.md", ["falta: es donde el proyecto guarda sus preferencias, como el modo de historial (process.md, Preferencias)"]);
+  }
   for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...files(dir, "docs"), ...files(dir, ".github")]) {
     add(rel, checkFile(dir, rel));
     const text = rel.endsWith(".md") && read(path.join(dir, rel));
@@ -407,4 +430,4 @@ function checkAll(dir) {
   return result;
 }
 
-module.exports = { checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+module.exports = { branchMode, historyMode, checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };

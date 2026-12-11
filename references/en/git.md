@@ -2,7 +2,27 @@
 
 > Translation of [git.md](../git.md). The Spanish version is the reference.
 
-This standard defines how branches, commits, pull requests and versions are named and written. It does not install hooks or block anything. If the repository already has its own convention, that one wins.
+This standard defines how to work with branches and how commits, pull requests and versions are named and written. The plugin filters apply these rules in projects with the standard ([rules.md](rules.md#flow)). If the repository already has its own convention, that one wins.
+
+## Methodology
+
+Trunk-based development: a single main branch, always ready to release, and short branches that go back to it with squash.
+
+- **The main branch** is protected and requires the CI to be green. Nobody works directly on it.
+- **Branches** last hours or a few days; how many are opened depends on the [History](#history) mode.
+- **Unfinished work** that has to go in before it is done goes behind a feature flag, not in a long branch.
+- **Releases** are published from the main branch, with a `vX.Y.Z` tag ([Versions and releases](#versions-and-releases)).
+- **No `develop` or `hotfix/*`:** GitFlow duplicates the work of release-please and squash, and adds merges and conflicts between long branches.
+
+The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal` or `Ramas: con versiones`). If they say nothing, trunk-based.
+
+| Mode | Branches | When |
+|---|---|---|
+| Trunk-based | The main branch and short branches | A single released version: almost always |
+| With versions | Also, a `release/X.Y` branch per maintained version | Old versions that someone uses have to be fixed, such as a library with users on 1.x and 2.x |
+
+- **A `release/X.Y` branch** starts from the `vX.Y.0` tag and only receives fixes (`fix`). The fix is made first on the main branch and copied with `git cherry-pick`. It is never merged into the main branch.
+- **Its releases** (`vX.Y.Z`) are published from that branch, with release-please configured for it or with [release.md](../../assets/templates/docs/runbooks/release.md).
 
 ## Branches
 
@@ -14,13 +34,25 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
 - **Before touching any file:** every change starts on its own branch, created from the up-to-date main branch. Nobody works directly on the main branch. If the assistant is on it when asked for a change, it proposes the branch name and creates it before editing.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
-- **One branch per large change:** small changes go in the open branch, each in its own commit, even if they are about another topic; only a large change opens a new branch.
+- **Branches by history mode:** how many branches are opened depends on the project's [History](#history) mode.
 
 | Bad | Good |
 |---|---|
 | `feature/validacion` | `feat/rechazar-correos-invalidos` |
 | `rama-ana-2` | `fix/registro-duplicado` |
 | `feat/Arreglos_Varios` | `fix/totales-mal-redondeados` |
+
+## History
+
+The person chooses how they want the main branch history, and it is recorded in `docs/preferences.md` (`Historial: por cambio` or `Historial: por día`). If they say nothing, per change.
+
+| Mode | Branches | Main |
+|---|---|---|
+| Per change | One branch per large change; small ones go in the open branch, each in its own commit | One commit per pull request, with squash: the trail of each large change remains |
+| Per day | One branch per day (`chore/dia-AAAA-MM-DD`), with one commit per change | At the end of the day, a single pull request with squash: one commit per day |
+
+- **In both modes,** the detail of each commit is kept in its pull request, and the main branch is not rewritten.
+- **Changing mode** means changing that line of `docs/preferences.md`; it applies from the next change.
 
 ## Commits
 
@@ -68,7 +100,7 @@ How to test it:
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
 - **The branch is deleted** after the merge.
-- **Published history** of the main branch is not rewritten.
+- **Published history** of the main branch is not rewritten, unless the person asks for it explicitly. Then the assistant warns about what it implies (tags, releases, branch protection), does it and records it in an ADR.
 
 ## Versions and releases
 

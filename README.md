@@ -83,6 +83,7 @@ Pruebas, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node
 ```bash
 python tests/check.py                    # enlaces, comandos, plantillas y formato
 ruff check tests                         # estilo del código de las comprobaciones
+ruff format --check tests                # formato del código de las comprobaciones
 node --test "tests/scripts/*.test.js"    # validador y hooks
 ```
 

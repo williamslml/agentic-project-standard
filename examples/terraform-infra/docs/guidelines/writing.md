@@ -29,7 +29,7 @@ Un documento del proyecto dice qué se hace aquí, con un ejemplo; no es un info
 Lo que el asistente responde en el chat:
 
 - Una primera línea con lo esencial.
-- Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Riesgos**, **Pendiente** y **Siguiente**.
+- Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**.
 - Si hay que decidir algo, una sola pregunta al final, sola en su línea.
 
 ## Ejemplos
