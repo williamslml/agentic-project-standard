@@ -1,6 +1,6 @@
 ---
 name: add
-description: Añade al proyecto un documento concreto de agentic-project-standard (un runbook, una guía, el roadmap, el modelo de datos…) desde su plantilla. Solo se ejecuta con el comando /aps:add o $aps:add, seguido del documento.
+description: "Añade un documento del estándar, como un runbook, una guía o el roadmap. Ejemplo: /aps:add deploy. Solo con /aps:add o $aps:add."
 disable-model-invocation: true
 argument-hint: [documento]
 ---
