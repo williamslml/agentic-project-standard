@@ -4,9 +4,10 @@ Cómo se nombran y se suben los cambios en este proyecto. Las reglas que el asis
 
 ## Ramas
 
+- Desarrollo troncal: `main` siempre lista para publicar y ramas cortas que vuelven con squash. En modo con versiones, además una rama `release/X.Y` por versión mantenida, solo con arreglos (`docs/preferences.md`).
 - `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
 - El tipo es el mismo que el de los commits. Salen de la rama principal y se borran después del merge.
-- Los cambios pequeños van en la rama abierta, cada uno en su commit, aunque sean de otro tema; solo un cambio grande abre una rama nueva.
+- Cuántas ramas se abren depende del historial de `docs/preferences.md`: por cambio, una por cambio grande y los pequeños en la rama abierta, cada uno en su commit; por día, una rama por día que se fusiona al final del día.
 
 ## Commits
 

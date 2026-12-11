@@ -1,6 +1,26 @@
 # Git: nombres y redacción
 
-Este estándar define cómo se nombran y se redactan las ramas, los commits, las solicitudes de cambios y las versiones. No instala hooks ni bloquea nada. Si el repositorio ya tiene su propia convención, manda la suya.
+Este estándar define cómo se trabaja con las ramas y cómo se nombran y se redactan los commits, las solicitudes de cambios y las versiones. Los filtros del plugin aplican estas reglas en los proyectos con el estándar ([rules.md](rules.md#flujo)). Si el repositorio ya tiene su propia convención, manda la suya.
+
+## Metodología
+
+Desarrollo troncal (*trunk-based*): una sola rama principal, siempre lista para publicar, y ramas cortas que vuelven a ella con squash.
+
+- **La rama principal** está protegida y pide la CI en verde. Nunca se trabaja directamente en ella.
+- **Las ramas** duran horas o pocos días; cuántas se abren depende del modo de [Historial](#historial).
+- **El trabajo a medias** que tenga que entrar antes de terminarse va detrás de un interruptor (*feature flag*), no en una rama larga.
+- **Las versiones** se publican desde la rama principal, con una etiqueta `vX.Y.Z` ([Versiones y publicaciones](#versiones-y-publicaciones)).
+- **Sin `develop` ni `hotfix/*`:** GitFlow duplica el trabajo de release-please y del squash, y añade merges y conflictos entre ramas largas.
+
+La persona elige el modo de ramas, que queda en `docs/preferences.md` (`Ramas: troncal` o `Ramas: con versiones`). Si no dice nada, troncal.
+
+| Modo | Ramas | Cuándo |
+|---|---|---|
+| Troncal | La principal y ramas cortas | Una sola versión publicada: casi siempre |
+| Con versiones | Además, una rama `release/X.Y` por versión que se mantiene | Hay que corregir versiones antiguas que alguien usa, como una librería con usuarios en la 1.x y en la 2.x |
+
+- **Una rama `release/X.Y`** sale de la etiqueta `vX.Y.0` y solo recibe arreglos (`fix`). El arreglo se hace primero en la rama principal y se copia con `git cherry-pick`. Nunca se fusiona con la principal.
+- **Sus versiones** (`vX.Y.Z`) se publican desde esa rama, con release-please configurado para ella o con [release.md](../assets/templates/docs/runbooks/release.md).
 
 ## Ramas
 
@@ -12,13 +32,25 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
 - **Antes de tocar ningún archivo:** todo cambio empieza en su rama, creada desde la rama principal actualizada. Nunca se trabaja directamente en la rama principal. Si el asistente está en ella cuando le piden un cambio, propone el nombre de la rama y la crea antes de editar.
 - **Cortas:** salen de la rama principal y se borran después del merge.
-- **Una rama por cambio grande:** los cambios pequeños van en la rama abierta, cada uno en su commit, aunque sean de otro tema; solo un cambio grande abre una rama nueva.
+- **Ramas según el historial:** cuántas ramas se abren depende del modo de [Historial](#historial) del proyecto.
 
 | Mal | Bien |
 |---|---|
 | `feature/validacion` | `feat/rechazar-correos-invalidos` |
 | `rama-ana-2` | `fix/registro-duplicado` |
 | `feat/Arreglos_Varios` | `fix/totales-mal-redondeados` |
+
+## Historial
+
+La persona elige cómo quiere el historial de la rama principal, y queda anotado en `docs/preferences.md` (`Historial: por cambio` o `Historial: por día`). Si no dice nada, por cambio.
+
+| Modo | Ramas | Principal |
+|---|---|---|
+| Por cambio | Una rama por cambio grande; los pequeños van en la rama abierta, cada uno en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
+| Por día | Una rama por día (`chore/dia-AAAA-MM-DD`), con un commit por cambio | Al final del día, una sola solicitud con squash: un commit por día |
+
+- **En los dos modos,** el detalle de cada commit se conserva en su solicitud de cambios, y la rama principal no se reescribe.
+- **Cambiar de modo** es cambiar esa línea de `docs/preferences.md`; se aplica desde el siguiente cambio.
 
 ## Commits
 
@@ -66,7 +98,7 @@ Cómo probarlo:
 - **Sin el número de la solicitud en el asunto.** GitHub añade `(#42)` al final por defecto; se quita escribiendo el asunto al fusionar (`gh pr merge <número> --squash --subject "<asunto>"`, o editándolo en la web antes de confirmar). La solicitud sigue enlazada desde el commit en GitHub.
 - **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
 - **La rama se borra** después del merge.
-- **No se reescribe la historia publicada** de la rama principal.
+- **No se reescribe la historia publicada** de la rama principal, salvo que la persona lo pida de forma explícita. Entonces el asistente avisa de lo que implica (etiquetas, versiones, protección de la rama), lo hace y lo deja escrito en un ADR.
 
 ## Versiones y publicaciones
 

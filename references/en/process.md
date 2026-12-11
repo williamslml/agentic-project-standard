@@ -37,6 +37,29 @@ flowchart LR
 - **If the same lesson appears in several projects,** it is proposed to move it to the personal instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), also with approval.
 - **Nothing is learned from the chat alone:** what must last is written in the repository.
 
+## Preferences
+
+There are two kinds, and each has its place:
+
+| Kind | Where | Examples |
+|---|---|---|
+| Project | `docs/preferences.md`, shared by the team and which `AGENTS.md` says to read | The branch and history modes ([git.md](git.md#methodology)) |
+| Person | A "Preferencias" section in their personal instructions: `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, with the same text | How the assistant replies to them, how it asks for approval, their history mode for new projects and which account to use |
+
+- **What prevails:** in what belongs to the project, `AGENTS.md`; in how each person works, their preferences.
+- **The skill reads them:** `/aps:init` and `/aps:update` look for the "Preferencias" section of the personal instructions. If it carries a history mode, they propose it for the project instead of "por cambio".
+- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant proposes recording it where it belongs, project or personal, and never writes it without their approval.
+- **Format of the personal section,** one preference per line:
+
+```markdown
+## Preferencias
+
+- Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
+- Aprobación: una sola pregunta para el commit, el push y la solicitud de cambios; el merge, aparte.
+- Historial por defecto: por cambio.
+- Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
+```
+
 ## On-demand documents
 
 At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. The assistant proposes updating when a change brings any of these new elements, and the audit warns if it was forgotten:

@@ -124,6 +124,7 @@ El README dice cómo levantarlo (`docker compose up`).
 |---|---|---|
 | `docs/architecture.md` | Mapa de módulos y dependencias ([documents.md](documents.md#arquitectura)) | Siempre |
 | `docs/glossary.md` | Términos del negocio y su nombre en el código ([documents.md](documents.md#glosario)) | Siempre |
+| `docs/preferences.md` | Las preferencias del proyecto, como el modo de historial ([process.md](process.md#preferencias)) | Siempre |
 | `docs/roadmap.md` | Hacia dónde va el proyecto ([documents.md](documents.md#roadmap)) | Público o de equipo |
 | `docs/adr/` | Decisiones de arquitectura ([documents.md](documents.md#adr)) | Siempre |
 | `docs/lessons/` | Lecciones aprendidas ([documents.md](documents.md#lecciones)) | Siempre |

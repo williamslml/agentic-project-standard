@@ -6,8 +6,11 @@
 // Si no cumple, pide a Claude que lo reescriba una vez.
 
 const { main, input, loadState, lastAssistantText, rememberAnswer, block } = require("../lib/hook");
+const { hasStandard } = require("../lib/standard");
 
 const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades", "Pendiente", "Siguiente"];
+// Los de writing.md, para las respuestas del asistente cuando trabaja en un proyecto con el estándar.
+const WORK_TITLES = ["Cambios", "Pruebas", "Hallazgos", "Avisos", "Riesgos", "Pendiente", "Siguiente", "Recomendación"];
 const AREAS = ["Orden", "Necesidades", "Secretos", "Estructura", "Pruebas", "Documentos", "Aprendizaje", "Git", "Comunidad", "Detalle", "Plan", "Resumen"];
 const EMOJI = /\p{Extended_Pictographic}/u;
 
@@ -16,7 +19,8 @@ main(() => {
   const text = data.last_assistant_message || lastAssistantText(data.transcript_path);
   rememberAnswer(data.session_id, text);
   const state = loadState(data.session_id);
-  if (!state.aps || data.stop_hook_active) return;
+  const working = !state.aps && hasStandard(data.cwd || process.cwd());
+  if ((!state.aps && !working) || data.stop_hook_active) return;
 
   if (!text) return;
 
@@ -35,8 +39,9 @@ main(() => {
     const name = title[1].replace(/:$/, "").trim();
     if (/\d/.test(name) || /cumple/i.test(name)) continue;
     if (/^\s*\d+\./.test(line)) problems.push(`"${line.trim()}": los bloques no van numerados`);
-    if (name.split(/\s+/).length > 1 || ![...TITLES, ...AREAS].includes(name)) {
-      problems.push(`"${name}" no es un título estándar; usa uno de una palabra: ${TITLES.join(", ")}`);
+    const allowed = working ? WORK_TITLES : [...TITLES, ...AREAS];
+    if (name.split(/\s+/).length > 1 || !allowed.includes(name)) {
+      problems.push(`"${name}" no es un título estándar; usa uno de una palabra: ${(working ? WORK_TITLES : TITLES).join(", ")}`);
     }
   }
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
@@ -55,6 +60,7 @@ main(() => {
   }
 
   if (problems.length) {
-    block(`El mensaje no sigue el formato de Mensajes (references/rules.md). Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`);
+    const owner = working ? "Respuestas, en docs/guidelines/writing.md" : "Mensajes, en references/rules.md";
+    block(`El mensaje no sigue el formato de ${owner}. Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`);
   }
 });

@@ -116,6 +116,7 @@ test("en un proyecto con el estándar, los commits siguen git.md", () => {
   assert.equal(bash(id, dir, 'git commit -m "fix: algo" -m "Co-Authored-By: Claude <noreply@anthropic.com>"'), "deny");
   assert.equal(bash(id, dir, "git add ."), "deny");
   assert.equal(bash(id, dir, "git add src/login.js"), "allow");
+  assert.equal(bash(id, dir, "grep -c 'git add . ni git add -A' scripts/hooks/pre-tool.js"), "allow");
   assert.equal(bash(id, dir, 'git commit --no-verify -m "fix: algo"'), "deny");
   const main = project({ branch: "main" });
   say(id, main, "haz el commit");
@@ -359,7 +360,7 @@ test("Codex: las ediciones con apply_patch y el último mensaje pasan por los mi
 });
 
 test("Git: rama, solicitud, merge y secretos siguen git.md y security.md", () => {
-  const dir = project();
+  const dir = project({ branch: "main" });
   const id = session();
   say(id, dir, "crea la rama, haz el commit, sube, abre la solicitud y mergea");
   assert.equal(bash(id, dir, "git switch -c arreglos"), "deny");
@@ -376,7 +377,8 @@ test("Git: rama, solicitud, merge y secretos siguen git.md y security.md", () =>
   assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "## Por qué y ## Qué cambia"'), "allow");
   assert.equal(bash(id, dir, "gh pr merge 3"), "deny");
   assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados (#3)"'), "deny");
-  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados"'), "allow");
+  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados"'), "deny");
+  assert.equal(bash(id, dir, 'gh pr merge 3 --squash --delete-branch --subject "fix(registro): evitar duplicados"'), "allow");
   assert.equal(write(id, dir, "src/config.js"), "allow");
 });
 
@@ -444,5 +446,82 @@ test("el logotipo propio va en la cabecera, con versión oscura si la hay; el ge
   assert.match(checkReadme(withImg, dir).join(), /prefers-color-scheme/);
   const withPicture = base.replace("# App", '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">\n  <img src="docs/images/logo.svg" alt="App" width="300">\n</picture>');
   assert.doesNotMatch(checkReadme(withPicture, dir).join(), /Logotipo/);
+});
+
+test("lo que la persona pide de forma explícita no se bloquea", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  say(id, dir, "haz el commit y súbelo");
+  assert.equal(bash(id, dir, "git push --force origin main"), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+  say(id, dir, "unifica los commits de hoy y súbelo con push --force");
+  assert.equal(bash(id, dir, "git push --force origin main"), "allow");
+  say(id, dir, "haz el commit directamente en main");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "allow");
+  say(id, dir, "crea NOTAS.md en la raíz");
+  assert.equal(write(id, dir, "NOTAS.md"), "allow");
+  say(id, dir, "/aps:init");
+  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+});
+
+test("las preferencias solo cambian con aprobación, y el modo por día pide la rama del día", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Historial: por día.\n");
+  say(id, dir, "arregla el login");
+  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
+  assert.equal(bash(id, dir, "git switch -c chore/dia-2026-12-11"), "allow");
+  say(id, dir, "cambia la preferencia de historial a por cambio");
+  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
+  say(id, dir, "hazlo");
+  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
+  say(id, dir, "Sí, escríbelas", "¿Escribo estas preferencias en docs/preferences.md?");
+  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
+});
+
+test("ramas desde main, dependencias con aprobación y documentos fuera del código", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
+  assert.equal(bash(id, dir, "git switch -c fix/login-roto main"), "allow");
+  assert.equal(bash(id, dir, "npm install left-pad"), "deny");
+  assert.equal(bash(id, dir, "npm install"), "allow");
+  assert.equal(write(id, dir, "src/notas.md"), "deny");
+  assert.equal(write(id, dir, "src/README.md"), "allow");
+  say(id, dir, "instala la dependencia left-pad");
+  assert.equal(bash(id, dir, "npm install left-pad"), "allow");
+});
+
+
+test("metodología troncal: sin develop ni hotfix, y release/X.Y solo con versiones mantenidas y solo con arreglos", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Ramas: troncal.\n- Historial: por cambio.\n");
+  say(id, dir, "prepara el arreglo");
+  assert.equal(bash(id, dir, "git switch -c develop"), "deny");
+  assert.equal(bash(id, dir, "git switch -c hotfix/caida-login"), "deny");
+  assert.equal(bash(id, dir, "git switch -c release/1.2"), "deny");
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Ramas: con versiones.\n- Historial: por cambio.\n");
+  assert.equal(bash(id, dir, "git switch -c release/1.2"), "allow");
+  execFileSync("git", ["switch", "-q", "-c", "release/1.2"], { cwd: dir });
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "feat: algo nuevo"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "fix: corregir el total"'), "allow");
+});
+
+test("al trabajar en un proyecto con el estándar, la respuesta sigue writing.md", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  const bad = transcript(dir, "Listo.\n\n**Lo que hice**\n- algo\n\n¿Sigo?\n\n¿Seguro?");
+  assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: bad })?.decision, "block");
+  const good = transcript(dir, "Arreglé el login.\n\n**Cambios**\n- algo\n\n**Pruebas**\n- pasan\n\n¿Hago el commit?");
+  assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: good }), null);
+  const other = project({ standard: false });
+  assert.equal(run("stop", { session_id: session(), cwd: other, transcript_path: bad }), null);
 });
 

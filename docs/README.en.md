@@ -12,15 +12,13 @@
   <img src="https://img.shields.io/badge/compatibility-Claude_Code_and_Codex-0ea5e9?style=for-the-badge" alt="Compatible with Claude Code and Codex">
 </p>
 
-[Install](#install) · [Usage](#usage) · [Standard](#standard) · [Development](#development) · [Español](../README.md)
+[Installation](#installation) · [Usage](#usage) · [Standard](#standard) · [Development](#development) · [Español](../README.md)
 
 </div>
 
 ---
 
-The standard and its templates are written in Spanish; file, folder and key names follow standard English conventions.
-
-## Install
+## Installation
 
 You need Claude Code or Codex, Git and Node.js.
 
@@ -58,7 +56,7 @@ They never touch your code or commit, and they create only what the project need
 
 ## Standard
 
-For example, [Documents](../references/en/documents.md#readme) says what a README looks like: three or four sections, addressing you and with no blanks left to fill.
+The standard and its templates are written in Spanish; file, folder and key names follow standard English conventions. For example, [Documents](../references/en/documents.md#readme) says what a README looks like: three or four sections, addressing you and with no blanks left to fill.
 
 | Document | Content |
 |---|---|
@@ -85,6 +83,7 @@ Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node
 ```bash
 python tests/check.py                    # links, commands, templates and format
 ruff check tests                         # style of the checks' code
+ruff format --check tests                # format of the checks' code
 node --test "tests/scripts/*.test.js"    # validator and hooks
 ```
 

@@ -12,7 +12,7 @@ El motivo de reiniciarla no quedó escrito en ningún commit, solicitud ni docum
 
 ## Decisión
 
-La historia de `main` empieza en ese commit y en la versión 0.1.0. Desde entonces, la historia publicada no se reescribe: la rama protegida impide subir con `--force` ([git.md](../../references/git.md#merge)).
+La historia de `main` empieza en ese commit y en la versión 0.1.0. Desde entonces, la historia publicada solo se reescribe si la persona lo pide de forma explícita, y queda escrito en un ADR ([git.md](../../references/git.md#merge)).
 
 ## Alternativas
 

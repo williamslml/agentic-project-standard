@@ -126,6 +126,7 @@ The README says how to start it (`docker compose up`).
 |---|---|---|
 | `docs/architecture.md` | Map of modules and dependencies ([documents.md](documents.md#architecture)) | Always |
 | `docs/glossary.md` | Business terms and their name in the code ([documents.md](documents.md#glossary)) | Always |
+| `docs/preferences.md` | The project preferences, such as the history mode ([process.md](process.md#preferences)) | Always |
 | `docs/roadmap.md` | Where the project is going ([documents.md](documents.md#roadmap)) | Public or team |
 | `docs/adr/` | Architecture decisions ([documents.md](documents.md#adr)) | Always |
 | `docs/lessons/` | Lessons learned ([documents.md](documents.md#lessons)) | Always |
