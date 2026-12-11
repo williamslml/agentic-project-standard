@@ -46,6 +46,7 @@ En la carpeta del proyecto, ejecuta:
 | Actualizar | `/aps:update` | `$aps:update` |
 | Añadir | `/aps:add deploy` | `$aps:add deploy` |
 | Auditar | `/aps:audit` | `$aps:audit` |
+| Auditar una parte | `/aps:audit readme` | `$aps:audit readme` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 
 Solo se ejecutan cuando escribes el comando. Antes de cambiar nada te muestra el plan y pregunta una vez; nunca toca tu código ni hace commits. Crea solo lo que el proyecto necesita hoy; cuando crece, el asistente te propone **Actualizar** para añadir el resto. Mira los [ejemplos](examples), uno por perfil.
