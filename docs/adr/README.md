@@ -13,7 +13,8 @@ Una decisión por archivo, `NNNN-titulo.md`, numerado desde `0001` y sin reutili
 | [0003](0003-catalogo-una-herramienta-por-necesidad.md) | Catálogo con una herramienta por necesidad | Accepted |
 | [0004](0004-estructura-del-plugin.md) | Estructura del plugin con nombres estándar: `skills/`, `references/` y `assets/templates/` | Accepted |
 | [0005](0005-archify-por-persona.md) | Archify por persona y descargado en la CI, no copiado en el proyecto | Accepted |
-| [0006](0006-filtros-en-javascript.md) | Filtros en JavaScript: un validador por paso y hooks de Claude Code | Accepted |
+| [0006](0006-filtros-en-javascript.md) | Filtros en JavaScript: un validador por paso y hooks para Claude Code y Codex | Accepted |
+| [0007](0007-historia-reiniciada-en-la-0-1-0.md) | La historia de `main` empieza en la 0.1.0 y ya no se reescribe | Accepted |
 
 ## Reemplazadas
 

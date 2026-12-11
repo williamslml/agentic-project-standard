@@ -1,28 +1,24 @@
 #!/usr/bin/env node
-// PreToolUse: bloquea, antes de que ocurra, lo que rompe una regla del estándar.
-// - En un proyecto con el estándar, siempre: las reglas de Git (git.md) y el mapa de la raíz.
-// - Mientras /aps: lo aplica, además: no se toca el código, no se ejecuta el proyecto y no se sube nada.
+// PreToolUse: bloquea, antes de que ocurra, lo que rompe una regla del estándar. Por pasos:
+// - En un proyecto con el estándar, siempre: las reglas de Git (git.md), el mapa de la raíz y los destinos que Git ignora.
+// - /aps: en el paso plan o lectura: no se cambia nada, ni en el proyecto ni fuera; solo se lee.
+// - /aps:audit en el paso issues: solo se abren los issues aprobados (gh issue create y gh label create).
+// - /aps: en el paso aplicar: no se toca el código, no se ejecuta el proyecto y no se sube nada.
 // En proyectos sin el estándar, y fuera de /aps:, no hace nada.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { input, loadState, deny } = require("../lib/hook");
+const { main, input, loadState, edits, deny } = require("../lib/hook");
 const { hasStandard, ignored } = require("../lib/standard");
-
-const data = input();
-const cwd = data.cwd || process.cwd();
-const state = loadState(data.session_id);
-const aps = Boolean(state.aps);
-if (!aps && !hasStandard(cwd)) process.exit(0);
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
 const ACTIONS = [
-  { run: /\bgit\b[^\n]*?\bcommit\b/, asked: /\bcommit/i, label: "el commit", upload: true },
-  { run: /\bgit\b[^\n]*?\bpush\b/, asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push", upload: true },
-  { run: /\bgh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios", upload: true },
-  { run: /\bgh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge", upload: true },
+  { run: /\bgit\b[^\n]*?\bcommit\b/, asked: /\bcommit/i, label: "el commit" },
+  { run: /\bgit\b[^\n]*?\bpush\b/, asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
+  { run: /\bgh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
+  { run: /\bgh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge" },
 ];
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
@@ -30,88 +26,146 @@ const PROJECT_RUN =
   /\b(npm|pnpm|yarn|bun)\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task)\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
 const CODE_FILE =
   /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|sql|vue|svelte)$|(^|\/)(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|composer\.json|Gemfile|Makefile|Taskfile\.ya?ml|Dockerfile|compose\.ya?ml|docker-compose\.ya?ml)$/;
+// Lo que cambia algo: archivos, Git, herramientas instaladas o ajustes de GitHub. En el paso plan o lectura no se permite.
+const CHANGES =
+  /(^|[^2&])>>?\s*(?!&|\/dev\/null|\$null|nul\b)\S|(?:^|[\s;&|(])(rm|mv|cp|mkdir|rmdir|touch|ln|chmod|tee|sed\s+-i|del|copy|move|ren)(?=\s|$)|\b(New-Item|Remove-Item|Copy-Item|Move-Item|Rename-Item|Set-Content|Add-Content|Out-File|Clear-Content)\b|\bgit\s+(mv|rm|add|commit|push|checkout|switch|restore|reset|stash|clone|merge|rebase|tag\s+(?!-l\b|--list\b|-n\d*\b)\S|branch\s+-[dDmM])|\b(claude|codex)\s+plugin\s+(install|add|update|uninstall|remove|marketplace\s+(add|upgrade|remove))\b|\bgh\s+(api\s+[^\n]*-X\s*(PUT|PATCH|POST|DELETE)|label\s+create|repo\s+edit|issue\s+create|pr\s+(create|merge)|auth\s+switch|config\s+set)\b/i;
+const BRANCH_TYPES = "feat|fix|refactor|docs|test|chore|perf|ci|build";
+const EMPTY_WORDS = /(^|-)(tmp|temp|final|nuevo|nueva|cambios|wip|varios|test\d*)(-|$)/;
+const SECRET_FILE = /(^|\/)(\.env(\.(?!example|sample|template)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
+const SECRET_VALUE =
+  /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|gho_[A-Za-z0-9]{36}|sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----)/;
 
-function approved(action) {
-  const prompt = state.prompt || "";
-  if (action.asked.test(prompt)) return true;
-  return AFFIRM.test(prompt) && action.asked.test(state.prevAssistant || "");
-}
+main(() => {
+  const data = input();
+  const cwd = data.cwd || process.cwd();
+  const state = loadState(data.session_id);
+  const step = state.aps ? state.step || "plan" : null;
+  if (!step && !hasStandard(cwd)) return;
 
-function branch() {
-  try {
-    return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return "";
+  const tool = data.tool_name;
+  const args = data.tool_input || {};
+  const command = tool === "Bash" || tool === "PowerShell" ? String(args.command || "") : null;
+  const changed = edits(data);
+
+  if (step === "plan" || step === "lectura" || step === "issues") {
+    const why =
+      step === "plan"
+        ? "Primero se muestra el plan y se pregunta una vez: hasta que la persona responda que sí, no se cambia nada (Flujo, en rules.md)."
+        : "/aps:audit solo lee: no cambia ningún archivo ni Git; con la aprobación de la persona, solo abre los issues que ofreció.";
+    const allowed = (s) => step === "issues" && /^gh\s+(issue\s+create|label\s+create)\b/.test(s);
+    if (changed.length) deny(why);
+    if (command && command.split(/&&|\|\||;|\n|\|/).some((s) => CHANGES.test(s.trim()) && !allowed(s.trim()))) deny(why);
+    return;
   }
-}
 
-// El texto del mensaje de un commit o de una solicitud: -m, --body o el archivo de -F / --body-file.
-function messageText(segment) {
-  const parts = [];
-  for (const m of segment.matchAll(/(?:-m|--message|--body|--title|--subject)\s+("([^"]*)"|'([^']*)')/g)) parts.push(m[2] ?? m[3]);
-  const file = segment.match(/(?:-F|--file|--body-file)\s+("([^"]+)"|'([^']+)'|(\S+))/);
-  if (file) {
-    const name = file[2] || file[3] || file[4];
-    if (name !== "-") {
+  const approved = (action) => {
+    const prompt = state.prompt || "";
+    if (action.asked.test(prompt)) return true;
+    return AFFIRM.test(prompt) && action.asked.test(state.prevAssistant || "");
+  };
+
+  const branch = () => {
+    try {
+      return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return "";
+    }
+  };
+
+  // El texto del mensaje de un commit o de una solicitud: -m, --body o el archivo de -F / --body-file.
+  const messageText = (segment) => {
+    const parts = [];
+    for (const m of segment.matchAll(/(?:-m|--message|--body|--title|--subject)\s+("([^"]*)"|'([^']*)')/g)) parts.push(m[2] ?? m[3]);
+    const fileArg = segment.match(/(?:-F|--file|--body-file)\s+("([^"]+)"|'([^']+)'|(\S+))/);
+    const name = fileArg && (fileArg[2] || fileArg[3] || fileArg[4]);
+    if (name && name !== "-") {
       try {
         parts.push(fs.readFileSync(path.resolve(cwd, name), "utf8"));
       } catch {
         // Un archivo que no se puede leer no se comprueba.
       }
     }
-  }
-  return parts.join("\n");
-}
+    return parts.join("\n");
+  };
 
-function checkCommand(command) {
-  const segments = command.split(/&&|\|\||;|\n/).map((s) => s.trim());
-  if (segments.some((s) => ACTIONS.some((a) => a.run.test(s))) && AI_SIGNATURE.test(command)) {
-    deny("Sin firmas de asistentes de IA en commits ni en solicitudes (Co-Authored-By de un modelo, Generated with…). Quítala y vuelve a intentarlo.");
-  }
-  for (const s of segments) {
-    if (aps && PROJECT_RUN.test(s)) {
-      deny(`Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`);
+  if (command) {
+    const segments = command.split(/&&|\|\||;|\n/).map((s) => s.trim());
+    if (segments.some((s) => ACTIONS.some((a) => a.run.test(s))) && AI_SIGNATURE.test(command)) {
+      deny("Sin firmas de asistentes de IA en commits ni en solicitudes (Co-Authored-By de un modelo, Generated with…). Quítala y vuelve a intentarlo.");
     }
-    const move = s.match(/\bgit\s+mv\s+(?:-\S+\s+)*("[^"]+"|\S+)\s+("[^"]+"|\S+)\s*$/);
-    if (move) {
-      const target = move[2].replace(/"/g, "");
-      if (ignored(cwd, target)) deny(`Git ignora ${target}: el documento movido no se subiría. Ajusta antes la línea del .gitignore que lo cubre (git check-ignore -v ${target}).`);
-    }
-    if (/\bgit\s+add\s+(\.|-A|--all)(\s|$)/.test(s)) deny("Añade rutas concretas, nunca git add . ni git add -A (git.md, Commits).");
-    const action = ACTIONS.find((a) => a.run.test(s));
-    if (!action) continue;
-    if (aps) deny("Los comandos /aps: no hacen commits, push ni solicitudes de cambios (regla 4). Di en el resumen que revise los cambios con git status.");
-    if (!approved(action)) {
-      deny(`Falta la aprobación de la persona para ${action.label}. Muestra qué cambió y propón en una sola pregunta el commit, el push y la solicitud, nombrando cada uno; el merge, aparte (git.md, Merge).`);
-    }
-    if (/\bpush\b/.test(s) && /(--force\b|--force-with-lease|\s-f\b)/.test(s)) deny("No se reescribe la historia publicada: nada de push --force (git.md, Merge).");
-    if (/--no-verify\b/.test(s)) deny("No se saltan los hooks del repositorio (--no-verify).");
-    const text = messageText(s);
-    if (AI_SIGNATURE.test(text)) deny("El mensaje lleva una firma de asistente de IA. Quítala y vuelve a intentarlo.");
-    if (/\bcommit\b/.test(s) && /\bgit\b/.test(s)) {
-      const current = branch();
-      if (["main", "master"].includes(current)) deny(`Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
-      const subject = text.split("\n").find((l) => l.trim());
-      if (subject && !/^Merge /.test(subject)) {
-        if (!COMMIT_FORMAT.test(subject)) deny(`El asunto "${subject}" no sigue Conventional Commits: <tipo>(<ámbito>): <asunto> (git.md, Commits).`);
-        if (subject.length >= 72) deny(`El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`);
+    for (const s of segments) {
+      if (step === "aplicar" && PROJECT_RUN.test(s)) {
+        deny(`Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`);
+      }
+      const move = s.match(/\bgit\s+mv\s+(?:-\S+\s+)*("[^"]+"|\S+)\s+("[^"]+"|\S+)\s*$/);
+      if (move) {
+        const target = move[2].replace(/"/g, "");
+        if (ignored(cwd, target)) deny(`Git ignora ${target}: el documento movido no se subiría. Ajusta antes la línea del .gitignore que lo cubre (git check-ignore -v ${target}).`);
+      }
+      if (/\bgit\s+add\s+(\.|-A|--all)(\s|$)/.test(s)) deny("Añade rutas concretas, nunca git add . ni git add -A (git.md, Commits).");
+      const added = s.match(/\bgit\s+add\s+(.+)$/);
+      if (added) {
+        const secret = added[1].split(/\s+/).map((f) => f.replace(/^["']|["']$/g, "")).find((f) => SECRET_FILE.test(f.replace(/\\/g, "/")));
+        if (secret) deny(`${secret} tiene o puede tener secretos: no se sube nunca. Añádelo al .gitignore y sube solo su ejemplo (.env.example) sin valores (security.md).`);
+      }
+      const created = s.match(/\bgit\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+("[^"]+"|[^\s-]\S*)/);
+      if (created) {
+        const name = created[1].replace(/"/g, "");
+        const valid = new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || "");
+        if (!valid) deny(`La rama "${name}" no sigue git.md: <tipo>/<efecto-en-2-a-5-palabras>, en minúsculas y con guiones, menos de 50 caracteres y sin palabras vacías (wip, final, cambios). Ejemplo: fix/registro-duplicado.`);
+      }
+      const action = ACTIONS.find((a) => a.run.test(s));
+      if (!action) continue;
+      if (step === "aplicar") deny("Los comandos /aps: no hacen commits, push ni solicitudes de cambios (regla 4). Di en el resumen que revise los cambios con git status.");
+      if (!approved(action)) {
+        deny(`Falta la aprobación de la persona para ${action.label}. Muestra qué cambió y propón en una sola pregunta el commit, el push y la solicitud, nombrando cada uno; el merge, aparte (git.md, Merge).`);
+      }
+      if (/\bpush\b/.test(s) && /(--force\b|--force-with-lease|\s-f\b)/.test(s)) deny("No se reescribe la historia publicada: nada de push --force (git.md, Merge).");
+      if (/--no-verify\b/.test(s)) deny("No se saltan los hooks del repositorio (--no-verify).");
+      const text = messageText(s);
+      if (AI_SIGNATURE.test(text)) deny("El mensaje lleva una firma de asistente de IA. Quítala y vuelve a intentarlo.");
+      if (/\bgh\s+pr\s+create\b/.test(s)) {
+        if (/--fill\b/.test(s)) deny("La solicitud lleva el título en formato de commit y la plantilla del proyecto, no el texto automático (--fill).");
+        const title = (s.match(/--title\s+("([^"]*)"|'([^']*)')/) || [])[2] ?? (s.match(/--title\s+'([^']*)'/) || [])[1];
+        if (!title || !COMMIT_FORMAT.test(title)) deny("El título de la solicitud es el asunto del commit principal: <tipo>(<ámbito>): <asunto> (git.md, Solicitudes de cambios).");
+        const template = path.join(cwd, ".github", "pull_request_template.md");
+        if (fs.existsSync(template)) {
+          const headings = fs.readFileSync(template, "utf8").match(/^## .+$/gm) || [];
+          const missing = headings.filter((h) => !/Riesgos|Qué no cambia/.test(h) && !text.includes(h));
+          if (missing.length) deny(`La descripción sigue la plantilla del proyecto (.github/pull_request_template.md). Faltan: ${missing.join(", ")}.`);
+        }
+      }
+      if (/\bgh\s+pr\s+merge\b/.test(s)) {
+        if (!/--squash\b/.test(s)) deny("Siempre squash: gh pr merge <número> --squash --subject \"<asunto>\" (git.md, Merge).");
+        const subject = (s.match(/--subject\s+("([^"]*)"|'([^']*)')/) || [])[2];
+        if (!subject) deny("Escribe el asunto del squash con --subject, en formato de commit y sin el número de la solicitud (git.md, Merge).");
+        if (/\(#\d+\)\s*$/.test(subject)) deny("El asunto del squash va sin el número de la solicitud al final, (#42) (git.md, Merge).");
+        if (!COMMIT_FORMAT.test(subject)) deny(`El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`);
+      }
+      if (/\bgit\b/.test(s) && /\bcommit\b/.test(s)) {
+        const current = branch();
+        if (["main", "master"].includes(current)) deny(`Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
+        const subject = text.split("\n").find((l) => l.trim());
+        if (subject && !/^Merge /.test(subject)) {
+          if (!COMMIT_FORMAT.test(subject)) deny(`El asunto "${subject}" no sigue Conventional Commits: <tipo>(<ámbito>): <asunto> (git.md, Commits).`);
+          if (subject.length >= 72) deny(`El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`);
+        }
       }
     }
   }
-}
 
-function checkWrite(file) {
-  const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
-  if (rel.startsWith("..") || path.isAbsolute(rel)) return;
-  if (!rel.includes("/") && rel.toLowerCase().endsWith(".md") && !ROOT_DOCS.has(rel) && !fs.existsSync(path.join(cwd, rel))) {
-    deny(`En la raíz solo van README.md, AGENTS.md, CLAUDE.md y CHANGELOG.md. ${rel} va en su sitio del mapa (docs/) o, si es un borrador, en la carpeta temporal del sistema.`);
+  for (const { file, content } of changed) {
+    const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
+    if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
+    if (!rel.includes("/") && rel.toLowerCase().endsWith(".md") && !ROOT_DOCS.has(rel) && !fs.existsSync(path.join(cwd, rel))) {
+      deny(`En la raíz solo van README.md, AGENTS.md, CLAUDE.md y CHANGELOG.md. ${rel} va en su sitio del mapa (docs/) o, si es un borrador, en la carpeta temporal del sistema.`);
+    }
+    const secret = content.match(SECRET_VALUE);
+    if (secret && !ignored(cwd, rel)) {
+      deny(`${rel} llevaría un valor con forma de secreto (${secret[0].slice(0, 8)}…) en un archivo que Git sube. Léelo de una variable de entorno y deja el valor en .env, que no se versiona (security.md).`);
+    }
+    if (step === "aplicar" && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {
+      deny(`Mientras se aplica el estándar no se toca el código ni los archivos que se ejecutan (regla 2): ${rel}. Propón el cambio en el resumen, en Pendiente.`);
+    }
   }
-  if (aps && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {
-    deny(`Mientras se aplica el estándar no se toca el código ni los archivos que se ejecutan (regla 2): ${rel}. Propón el cambio en el resumen, en Pendiente.`);
-  }
-}
-
-const tool = data.tool_name;
-const args = data.tool_input || {};
-if (tool === "Bash" || tool === "PowerShell") checkCommand(String(args.command || ""));
-if (["Write", "Edit", "MultiEdit"].includes(tool) && args.file_path) checkWrite(args.file_path);
+});

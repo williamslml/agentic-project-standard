@@ -67,6 +67,6 @@ Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u o
 
 ## Reglas
 
-- **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
+- **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos ([documents.md](documents.md)).
 - **En nombres, documentos y estructura manda este estándar** sobre cualquier skill ([catalog.md](catalog.md#quién-manda-en-cada-tema)).
-- **El asistente no hace commit, push ni merge** sin que la persona lo pida.
+- **El asistente no sube nada sin aprobación:** commit, push, solicitud y merge, como dice [git.md](git.md#merge).

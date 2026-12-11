@@ -27,4 +27,4 @@ Los habituales tienen nombre fijo: `deploy.md`, `incident-response.md`, `restore
 ## Si algo falla
 ```
 
-`Status`: `Active` o `Needs review` si el sistema cambió y nadie lo ha comprobado. `Verified`: la última vez que se siguió entero.
+`Status`: `Active`, o `Needs review` si es nuevo o el sistema cambió y nadie lo ha comprobado. `Verified`: la última vez que se siguió entero, o `Nunca`. Si pasan seis meses sin seguirlo entero, vuelve a `Needs review`.

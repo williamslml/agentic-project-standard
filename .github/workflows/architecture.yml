@@ -1,0 +1,40 @@
+name: Arquitectura
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Descargar Archify
+        run: git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify.git "$RUNNER_TEMP/archify-src"
+
+      - name: Revisar que el código respete la arquitectura
+        env:
+          ARCHIFY_UPDATE_CHECK_DISABLED: "1"
+        run: |
+          export ARCHIFY="$RUNNER_TEMP/archify-src/archify"
+          node -e '
+            const fs = require("fs");
+            const base = JSON.parse(fs.readFileSync(process.env.ARCHIFY + "/modules/code-analysis/config/defaults.json", "utf8"));
+            base.exclude = [...base.exclude, "**/.agents/**", "**/.claude/**", "**/examples/**", "**/assets/**", "**/tests/**"];
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/archify.json", JSON.stringify(base));
+          '
+          node "$ARCHIFY/bin/archify.mjs" code-analysis check . \
+            --language ts \
+            --config "$RUNNER_TEMP/archify.json" \
+            --out "$RUNNER_TEMP/archify" \
+            --fail-on error \
+            --json

@@ -2,15 +2,22 @@
 
 ## Módulos
 
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.3.5 (`archify code-analysis prepare . --language ts`): 8 archivos, sin ciclos ni errores. La CI lo repite en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+
 ```mermaid
 flowchart LR
-    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, add, audit, remove)"]
+    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, add, audit, check, remove)"]
     skills --> references["references/"]
     skills --> assets["assets/templates/"]
-    skills --> scripts["scripts/ (validate.js y hooks)"]
-    hooks["hooks/hooks.json"] --> scripts
+    skills --> validate["scripts/validate.js"]
+    hooks["hooks/hooks.json"] --> hookscripts["scripts/hooks/ (prompt, pre-tool, post-tool, stop)"]
+    hookscripts --> libhook["scripts/lib/hook.js"]
+    hookscripts --> libstandard["scripts/lib/standard.js"]
+    validate --> libstandard
+    validate --> libtools["scripts/lib/tools.js"]
     check["tests/check.py"] --> skills
-    jstests["tests/scripts/"] --> scripts
+    jstests["tests/scripts/"] --> validate
+    jstests --> hookscripts
     check --> assets
     catalog["tests/catalog.py"] --> references
 ```
@@ -21,8 +28,8 @@ flowchart LR
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
 | `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
-| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code en `scripts/hooks/`, con las reglas comunes en `scripts/lib/` |
-| `hooks/hooks.json` | Registra los hooks en Claude Code: antes de cada herramienta, después de escribir, al recibir un mensaje y al terminar |
+| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code y Codex en `scripts/hooks/`, con las reglas comunes en `scripts/lib/` |
+| `hooks/hooks.json` | Registra los hooks en Claude Code y en Codex: antes de cada herramienta, después de escribir, al recibir un mensaje y al terminar |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |
 | `tests/scripts/` | Prueba el validador y los hooks con proyectos temporales (`node --test`) |

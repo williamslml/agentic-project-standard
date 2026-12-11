@@ -35,7 +35,10 @@ function hasStandard(dir) {
 
 // Quita los bloques de código y el código en línea, para no confundirlos con texto.
 function prose(text) {
-  return text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "");
+  return text
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^```[\s\S]*?^```/gm, "")
+    .replace(/`[^`\n]*`/g, "");
 }
 
 function words(text) {
@@ -67,6 +70,61 @@ function sections(text) {
 function checkPlaceholders(text) {
   const match = prose(text).match(PLACEHOLDER);
   return match ? [`queda la marca ${match[0]} sin sustituir`] : [];
+}
+
+const LOGO_FOLDERS = ["docs/images", "docs/img", "assets", "assets/images", "public", "static", ".github", "images", "img", "."];
+const GENERIC_LOGO = /(^|[-_.])(vite|react|next|vercel|vue|nuxt|angular|svelte|astro|remix|tauri|electron|expo|flutter|logo192|logo512|favicon|apple-touch|placeholder|default|sample|example)([-_.]|$)/i;
+const DARK = /(dark|oscuro|negativo|night|white|blanco)/i;
+
+// Un PNG de menos de 128 px de ancho es un icono, no un logotipo para mostrar. El ancho está en los bytes 16 a 19.
+function wideEnough(file) {
+  if (!/\.png$/i.test(file)) return true;
+  try {
+    const header = Buffer.alloc(24);
+    const fd = fs.openSync(file, "r");
+    fs.readSync(fd, header, 0, 24, 0);
+    fs.closeSync(fd);
+    return header.readUInt32BE(16) >= 128;
+  } catch {
+    return false;
+  }
+}
+
+// Los logotipos propios del proyecto: archivos de imagen con "logo" en el nombre que no son los genéricos del framework.
+function logos(dir) {
+  const found = [];
+  const project = path.basename(path.resolve(dir)).toLowerCase();
+  for (const folder of LOGO_FOLDERS) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(path.join(dir, folder));
+    } catch {
+      continue;
+    }
+    for (const name of entries) {
+      const base = name.toLowerCase().replace(/\.[^.]+$/, "");
+      const named = /logo|brand|marca|isotipo|emblem/.test(base) || (project.length > 2 && base.startsWith(project));
+      const rel = path.posix.join(folder, name).replace(/^\.\//, "");
+      if (named && /\.(svg|png|webp)$/i.test(name) && !GENERIC_LOGO.test(name) && !ignored(dir, rel) && wideEnough(path.join(dir, rel))) found.push(rel);
+    }
+  }
+  return found;
+}
+
+function checkLogo(head, dir) {
+  if (!dir) return [];
+  const problems = [];
+  const own = logos(dir);
+  const used = [...head.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:)?\/\//.test(u));
+  if (used.some((u) => GENERIC_LOGO.test(path.basename(u)))) problems.push("Logotipo: la cabecera usa un logotipo genérico del framework; usa el del proyecto o solo el nombre");
+  if (!own.length) return problems;
+  if (!used.some((u) => own.some((o) => u.endsWith(o) || o.endsWith(u.replace(/^\.\//, ""))))) {
+    problems.push(`Logotipo: el proyecto tiene ${own[0]}; ponlo en la cabecera en lugar del título (documents.md, README)`);
+  }
+  if (own.some((o) => DARK.test(path.basename(o))) && !/prefers-color-scheme:\s*dark/.test(head)) {
+    problems.push("Logotipo: hay versión para fondo oscuro; usa <picture> con <source media=\"(prefers-color-scheme: dark)\">");
+  }
+  return problems;
 }
 
 function checkReadme(text, dir) {
@@ -101,6 +159,7 @@ function checkReadme(text, dir) {
   }
   if (titles.length && !/^(Instalación|Installation)$/.test(titles[0])) problems.push("Secciones: la primera debe ser Instalación");
   if (titles.length && !/^(Desarrollo|Development)$/.test(titles[titles.length - 1])) problems.push("Secciones: la última debe ser Desarrollo");
+  problems.push(...checkLogo(head, dir));
 
   const menu = head.match(/^\[[^\]]+\]\(#[^)]*\)(\s*·\s*\[[^\]]+\]\([^)]*\))*\s*$/m);
   if (!menu) problems.push("Cabecera: falta el menú con un enlace por sección");
@@ -158,6 +217,140 @@ function checkReadme(text, dir) {
   return problems.concat(checkPlaceholders(text));
 }
 
+const VOSEO = /(?<!\p{L})(tenés|podés|querés|sabés|hacés|decís|venís|sos|mirá|fijate|tené|hacé|poné|andá|vení|decí)(?!\p{L})/iu;
+const FORMATS = {
+  adr: { table: /^\|\s*Status\s*\|\s*Date\s*\|/m, sections: 4, name: /^\d{4}-[a-z0-9-]+\.md$/, example: "0001-titulo.md" },
+  lessons: { table: /^\|\s*Status\s*\|\s*Date\s*\|\s*Occurrences\s*\|/m, sections: 4, name: /^[a-z0-9-]+\.md$/, example: "titulo-en-kebab-case.md" },
+  runbooks: { table: /^\|\s*Status\s*\|\s*Verified\s*\|/m, sections: 2, name: /^[a-z0-9-]+\.md$/, example: "deploy.md" },
+  postmortems: { table: null, sections: 3, name: /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/, example: "AAAA-MM-DD-titulo.md" },
+};
+
+// El formato de un documento de las carpetas que se van sumando: nombre, cabecera de estado y apartados.
+function checkFormat(relative, text) {
+  const match = relative.match(/^docs\/(adr|lessons|runbooks|postmortems)\/([^/]+)$/);
+  if (!match || match[2] === "README.md") return [];
+  const format = FORMATS[match[1]];
+  const problems = [];
+  if (!format.name.test(match[2])) problems.push(`el nombre debe ser como ${format.example}`);
+  if (format.table && !format.table.test(text)) problems.push(`falta la tabla de estado del principio (${format.table.source.replace(/\\s\*|\\\||\^/g, " ").replace(/\s+/g, " ").trim()})`);
+  const headings = (prose(text).match(/^## /gm) || []).length;
+  if (headings < format.sections) problems.push(`tiene ${headings} apartados; su formato pide al menos ${format.sections} (ver el README.md de la carpeta)`);
+  return problems;
+}
+
+const REPORT_HEADING = /^#{1,6}\s*(Introducción|Conclusi[oó]n(es)?|Resumen ejecutivo|Antecedentes|Metodología|Objetivo del documento|Alcance del documento|Introduction|Conclusions?|Executive summary|Background)\s*$/im;
+const FILLER = /(es importante (destacar|señalar|mencionar|notar|tener en cuenta)|cabe (señalar|mencionar|destacar)|en este documento (se|vamos)|el presente documento|a continuación se (detalla|describe|presenta|explica)|vale la pena (mencionar|destacar)|en conclusión|como se mencionó anteriormente|it is important to note|in this document we)/i;
+const MAX_PARAGRAPH_WORDS = 80;
+const MAX_SENTENCE_WORDS = 45;
+
+// Formato legible: un documento dice qué se hace, no es un informe. Títulos sin saltos, párrafos y frases cortos,
+// sin títulos ni frases de informe y sin emojis.
+function checkReadable(text) {
+  const problems = [];
+  const body = prose(text);
+  const headings = (body.match(/^#{1,6} .+$/gm) || []).map((h) => h.match(/^#+/)[0].length);
+  if (headings.filter((l) => l === 1).length > 1) problems.push("tiene más de un título principal (#)");
+  for (let i = 1; i < headings.length; i++) {
+    if (headings[i] > headings[i - 1] + 1) {
+      problems.push(`salta del nivel ${headings[i - 1]} al ${headings[i]} de título`);
+      break;
+    }
+  }
+  const report = body.match(REPORT_HEADING);
+  if (report) problems.push(`"${report[0].replace(/^#+\s*/, "")}" es un título de informe: un documento del proyecto dice qué se hace aquí, sin introducción ni conclusión`);
+  const paragraphs = body
+    .split(/\n\s*\n/)
+    .map((p) =>
+      p
+        .split("\n")
+        .filter((l) => !/^\s*(#|\||[-*+] |\d+\. |>|<)/.test(l))
+        .join(" ")
+        .trim(),
+    )
+    .filter(Boolean);
+  for (const paragraph of paragraphs) {
+    const filler = paragraph.match(FILLER);
+    if (filler) problems.push(`"${filler[0]}" es relleno de informe: quítalo y di la idea directamente`);
+    const count = words(paragraph);
+    if (count > MAX_PARAGRAPH_WORDS) problems.push(`un párrafo de ${count} palabras ("${paragraph.slice(0, 40)}…"); pártelo o pásalo a una lista (máximo ${MAX_PARAGRAPH_WORDS})`);
+    for (const sentence of paragraph.split(/(?<=[.!?])\s+/)) {
+      const n = words(sentence);
+      if (n > MAX_SENTENCE_WORDS) problems.push(`una frase de ${n} palabras ("${sentence.slice(0, 40)}…"); pártela (máximo ${MAX_SENTENCE_WORDS})`);
+    }
+  }
+  if (EMOJI.test(body)) problems.push("quita los emojis");
+  return problems;
+}
+
+function checkVoice(text) {
+  const match = prose(text).match(VOSEO);
+  return match ? [`"${match[0]}" es voseo: escribe en español neutro (tienes, puedes)`] : [];
+}
+
+// El ancla que GitHub genera para un encabezado.
+function slug(heading) {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[`*_[\]()]/g, "")
+    .replace(/[^\p{L}\p{N} -]/gu, "")
+    .replace(/ /g, "-");
+}
+
+function anchors(text) {
+  return new Set((prose(text).match(/^#{1,6} .+$/gm) || []).map((h) => slug(h.replace(/^#+ /, ""))));
+}
+
+// Enlaces relativos que apuntan a un archivo o a una sección que no existe.
+function checkLinks(dir, relative, text) {
+  const problems = [];
+  const base = path.dirname(path.join(dir, relative));
+  for (const m of prose(text).matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1];
+    if (/^(https?:|mailto:|tel:)/.test(target)) continue;
+    const [file, anchor] = target.split("#");
+    const destination = file ? path.resolve(base, decodeURI(file)) : path.join(dir, relative);
+    if (file && !fs.existsSync(destination)) {
+      problems.push(`el enlace ${target} apunta a algo que no existe`);
+      continue;
+    }
+    if (anchor && destination.endsWith(".md") && fs.statSync(destination).isFile()) {
+      if (!anchors(read(destination) || "").has(decodeURI(anchor).toLowerCase())) problems.push(`el enlace ${target} apunta a una sección que no existe`);
+    }
+  }
+  return problems;
+}
+
+// Cada carpeta que se va sumando tiene su README.md con todos sus documentos; los ADR, en orden.
+function checkIndexes(dir) {
+  const result = {};
+  for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs"]) {
+    const base = path.join(dir, "docs", folder);
+    if (!fs.existsSync(base)) continue;
+    const entries = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.name !== "README.md" && !e.name.startsWith("."));
+    if (!entries.length) continue;
+    const index = read(path.join(base, "README.md"));
+    const rel = `docs/${folder}/README.md`;
+    if (index === null) {
+      result[rel] = ["falta el índice de la carpeta"];
+      continue;
+    }
+    const problems = entries.filter((e) => !index.includes(`](${e.name}`) && !index.includes(`](${e.name}/`) && !index.includes(`](./${e.name}`)).map((e) => `falta ${e.name} en el índice`);
+    if (folder === "adr") {
+      const numbers = [...index.matchAll(/\]\((\d{4})-/g)].map((m) => m[1]);
+      if (numbers.join() !== [...numbers].sort().join()) problems.push("los ADR del índice no van en orden de número");
+    }
+    if (problems.length) result[rel] = problems;
+  }
+  return result;
+}
+
+function checkChangelog(dir) {
+  const text = read(path.join(dir, "CHANGELOG.md"));
+  if (text === null || fs.existsSync(path.join(dir, "release-please-config.json"))) return [];
+  return /^## \[Unreleased\]/m.test(text) ? [] : ["sin release-please, empieza con ## [Unreleased] y sigue Keep a Changelog (documents.md, CHANGELOG)"];
+}
+
 function checkAgents(text) {
   const problems = [];
   if (!text.includes(START) || !text.includes(END)) problems.push("faltan las marcas agentic-project-standard:start y :end");
@@ -179,10 +372,12 @@ function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
   if (text === null) return [];
-  if (rel === "README.md") return checkReadme(text, dir);
-  if (rel === "AGENTS.md") return checkAgents(text);
+  if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
+  if (rel === "AGENTS.md") return checkAgents(text).concat(checkVoice(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
-    return checkPlaceholders(text);
+    const problems = checkPlaceholders(text);
+    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkVoice(text), ...checkReadable(text));
+    return problems;
   }
   return [];
 }
@@ -204,8 +399,12 @@ function checkAll(dir) {
   add("(raíz)", checkRoot(dir));
   for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...files(dir, "docs"), ...files(dir, ".github")]) {
     add(rel, checkFile(dir, rel));
+    const text = rel.endsWith(".md") && read(path.join(dir, rel));
+    if (text) add(rel, checkLinks(dir, rel, text));
   }
+  for (const [rel, problems] of Object.entries(checkIndexes(dir))) add(rel, problems);
+  add("CHANGELOG.md", checkChangelog(dir));
   return result;
 }
 
-module.exports = { ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+module.exports = { checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };

@@ -44,5 +44,5 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Herramientas del proyecto
 
 Ninguna instalada todavía. Pendientes de `/aps:update` (`$aps:update` en Codex): las skills `ponytail` y `frontend-design` en `.claude/skills/` y `.agents/skills/`, y, por persona, la skill `archify` y los plugins agent-skills y Modern Web Guidance.
-- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
+- aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->

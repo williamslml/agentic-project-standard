@@ -4,7 +4,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 
 ## Cuándo registrar
 
-- Un error no era obvio y puede repetirse, o la persona corrige algo que el asistente debía saber: lección nueva, con 1 aparición.
+- Un error no era obvio y puede repetirse, la persona corrige algo que el asistente debía saber o un incidente deja una enseñanza: lección nueva, con 1 aparición.
 - La lección vuelve a servir en un caso independiente: se suma una aparición con su evidencia.
 - Con 3 apariciones se propone convertirla en regla de la guía que corresponda o de `AGENTS.md`. Nunca se aplica sin aprobación.
 

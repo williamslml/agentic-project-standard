@@ -69,6 +69,6 @@ The standard's automations use GitHub Actions. On GitLab, Bitbucket or another s
 
 ## Rules
 
-- **Documents are updated in the same change** that makes them incorrect, not afterwards.
+- **Documents are updated in the same change** that makes them incorrect ([documents.md](documents.md)).
 - **In names, documents and structure, this standard prevails** over any skill ([catalog.md](catalog.md#who-decides-on-each-topic)).
-- **The assistant does not commit, push or merge** unless the person asks.
+- **The assistant uploads nothing without approval:** commit, push, pull request and merge, as [git.md](git.md#merge) says.

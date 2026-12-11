@@ -2,7 +2,7 @@
 
 Reglas para todos:
 
-- **Para quien no conoce el código.** Primero qué pasa y qué significa; la jerga se explica o se evita. Frases cortas, listas cuando hay varias ideas, sin relleno ni emojis.
+- **Voz y forma:** las de la guía [writing.md](../assets/templates/docs/guidelines/writing.md) de cada proyecto, que es su dueña: de tú, directo, sin informes ni relleno.
 - **Sin referencias que nadie va a seguir:** nada de "ver archivo X" o identificadores de commit en lugar de explicar.
 - **Se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
 - **Nada se borra por antigüedad:** cambia su estado y su lugar en el índice.
@@ -11,18 +11,25 @@ Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `doc
 
 ## README
 
-Como los README de [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) y [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent):
+Como los README de [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) y [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent). Cada punto tiene un nombre, el que usan `/aps:audit readme` y `validate.js readme`:
 
-1. **Cabecera centrada,** y solo con esto: logotipo o un solo nombre; una frase corta en negrita, de 20 palabras o menos, que dice qué es y qué hace (`Una aplicación de escritorio que…`, `Un estándar de organización para…`); las insignias; el menú, con un enlace por sección; y una línea separadora. Una descripción en otro idioma va en la descripción del repositorio, no aquí.
-2. **Instalación:** "Necesitas…" con todos los requisitos en una frase, un bloque con los comandos, o uno por asistente o sistema si cambian, cada uno con una línea que diga para cuál (`bash`, o `powershell` si el proyecto solo funciona en Windows) y, si hacen falta, una o dos frases sobre el primer uso (qué configurar y dónde) y cómo actualizar. Otra forma de instalar, como un botón de despliegue, va en una frase con su botón.
-3. **Una o dos secciones sobre el proyecto,** con el nombre que pida su contenido (Uso, Funcionamiento, Seguridad…): un ejemplo real en una o dos frases (o un bloque corto de código, si es una librería o un comando), una tabla de dos columnas con filas del mismo tipo (pantallas, comandos o documentos; o una de comandos, con una columna por asistente o sistema) y, si aporta, una sola frase de cierre, de menos de 30 palabras. En Seguridad, el cierre son los límites y el enlace a los detalles.
-4. **Desarrollo:** la tabla de carpetas, las pruebas automáticas en un bloque con un comentario por comando (sin ellas, el bloque se quita y se enlaza `testing.md`), un enlace a la arquitectura o a lo pendiente y `**Licencia:**` al final.
+1. **Cabecera:** centrada y solo con esto: el logotipo o un solo nombre; una frase en negrita de 20 palabras o menos que dice qué es y qué hace (`Una aplicación de escritorio que…`); las insignias; el menú, con un enlace por sección; y una línea separadora. Una descripción en otro idioma va en la descripción del repositorio.
+2. **Logotipo:** solo si aplica. Aplica si se cumplen todas estas condiciones; si falla una, no aparece y la cabecera lleva el nombre:
+   - Es del proyecto: está en el repositorio y Git no lo ignora.
+   - No es genérico: ni del framework, ni de la plantilla o el generador, ni un icono de aplicación.
+   - Es una imagen para mostrar: SVG, PNG o WebP, y si es PNG, de 128 px de ancho o más.
 
-**Tablas cortas:** en todas las del README, cada celda es una sola frase, sin pasos, de menos de 30 palabras sin contar el código; los pasos van al primer uso de Instalación y los detalles a `docs/`.
-
-**Nada más:** tres o cuatro secciones `##` en total: Instalación, una o dos sobre el proyecto y Desarrollo. Lo que no aporta a quien llega por primera vez no va en el README: cómo actualizar va al final de Instalación; la privacidad, en Seguridad; los límites, las preguntas frecuentes y los detalles, en su documento de `docs/`, enlazado. Tampoco se escribe `Por definir`: lo que falta se quita del README y el resumen lo dice.
-
-De tú, en presente, con frases cortas y sin adjetivos de venta ni emojis. Títulos de una palabra. En el idioma del proyecto.
+   Cuando aplica, va en la cabecera en lugar del título, con el nombre del proyecto en `alt`:
+   - Con versión para fondo oscuro (`logo-dark`, `logo-oscuro`…), en un `<picture>` con `<source media="(prefers-color-scheme: dark)">`; sin ella, en un `<img>`.
+   - Se busca en `docs/images/`, `assets/`, `public/`, `static/`, `.github/` y la raíz: imágenes con "logo", "brand", "marca" o "isotipo" en el nombre, o que empiezan por el nombre del proyecto.
+   - No cuentan los genéricos del framework o del generador: `vite.svg`, `react.svg`, `next.svg`, `favicon.ico`, `logo192.png` y similares.
+3. **Secciones:** tres o cuatro `##` con títulos estándar de una palabra, en este orden: **Instalación**; una o dos sobre el proyecto, de entre **Uso**, **Funcionamiento**, **Configuración**, **Comandos**, **Ejemplos**, **Documentación** y **Seguridad** (si ninguno encaja con lo que ofrece el proyecto, una palabra que lo nombre, como **Estándar** o **Catálogo**); y **Desarrollo**.
+4. **Instalación:** "Necesitas…" con todos los requisitos en una frase y un bloque con los comandos, o uno por asistente o sistema, cada uno con una línea que diga para cuál (`bash`, o `powershell` si el proyecto solo funciona en Windows). Después, si hacen falta, una o dos frases sobre el primer uso y cómo actualizar. Otra forma de instalar, como un botón de despliegue, va en una frase con su botón.
+5. **Proyecto:** cada sección sobre el proyecto tiene un ejemplo real en una o dos frases (o un bloque corto de código, si es una librería o un comando), una tabla de dos columnas con filas del mismo tipo (o una de comandos, con una columna por asistente o sistema) y, si aporta, una sola frase de cierre de menos de 30 palabras. En Seguridad, el cierre son los límites y el enlace a los detalles.
+6. **Desarrollo:** la tabla de carpetas, las pruebas automáticas en un bloque con un comentario por comando (sin ellas, se enlaza `testing.md`), un enlace a la arquitectura o a lo pendiente y `**Licencia:**` al final. Si hacen falta, frases de una línea que enlazan a otras guías: cómo contribuir, cómo informar de un problema de seguridad o cómo probar algo concreto.
+7. **Tablas:** en todas las del README, cada celda es una sola frase, sin pasos, de menos de 30 palabras sin contar el código.
+8. **Contenido:** nada más. Cómo actualizar va al final de Instalación; la privacidad, en Seguridad; los límites, las preguntas frecuentes y los detalles, en su documento de `docs/`, enlazado. Tampoco se escribe `Por definir`: lo que falta se quita del README y el resumen lo dice.
+9. **Voz:** la de [writing.md](../assets/templates/docs/guidelines/writing.md), en un solo idioma, el del proyecto.
 
 ## CHANGELOG
 
@@ -36,22 +43,15 @@ Versiones [SemVer](https://semver.org/lang/es/) y apartados con los nombres de [
 
 Un ADR (registro de decisión de arquitectura) explica una decisión difícil de revertir: un framework, una base de datos, una estructura, un contrato público.
 
-- Archivo: `docs/adr/NNNN-titulo-en-kebab-case.md`, numerado desde `0001` y sin reutilizar números.
-- Estado: `Proposed`, `Accepted`, `Deprecated` o `Superseded by NNNN`. Un ADR reemplazado no se borra: apunta al que lo reemplaza.
-- Secciones: **Contexto** (qué problema había y qué restricciones), **Decisión** (qué se eligió, en una o dos frases), **Alternativas** (qué más se consideró y por qué no), **Consecuencias** (qué se gana, qué se pierde y qué cambia).
 - Se escribe cuando se toma la decisión, no después. Si nadie se va a preguntar "¿por qué esto es así?", no hace falta un ADR.
-- `docs/adr/README.md` es el índice: una línea por ADR vigente con su enlace, y aparte los reemplazados.
+- El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/adr/README.md)).
 
 ## Lecciones
 
 Una lección registra algo no obvio que costó tiempo y puede repetirse: un error que volvió a aparecer, una trampa de una herramienta, una decisión que se descubrió equivocada.
 
-- Archivo: `docs/lessons/titulo-en-kebab-case.md`.
-- Secciones: **Cuándo aplica**, **Problema**, **Solución**, **Evidencia** (dónde se vio: solicitud de cambios o incidente).
-- Estado: `Active`, `Adopted` (ya es una regla del proyecto, y se dice cuál) o `Obsolete` (con el motivo).
-- `Occurrences`: cuántas veces independientes ha vuelto a servir, con la evidencia de cada una. Con 3 se propone convertirla en regla ([process.md](process.md#aprendizaje)).
-- No se escribe una lección por cada error: solo si alguien la necesitará.
-- `docs/lessons/README.md` es el índice: las vigentes con sus apariciones, y aparte las adoptadas con el enlace a su regla.
+- No se escribe una lección por cada error: solo si alguien la necesitará. Cuándo se registra y cuándo pasa a regla, en [process.md](process.md#aprendizaje).
+- El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/lessons/README.md)).
 
 ## Especificaciones
 
@@ -84,12 +84,14 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 | Guía | Contenido | Cuándo |
 |---|---|---|
 | `coding.md` | Nombres, errores y lo prohibido | Siempre |
-| `security.md` | Secretos, entradas, acceso, dependencias y datos; el modelo de amenazas si hay datos personales o pagos | Siempre |
+| `security.md` | Secretos, entradas, acceso y datos; el modelo de amenazas si hay datos personales o pagos | Siempre |
+| `writing.md` | Voz y forma de los textos: documentos, respuestas del asistente, issues y textos de la interfaz | Siempre |
+| `dependencies.md` | Cuándo se añade una dependencia, cómo se elige, cómo se fijan sus versiones y cómo se actualiza | Código |
 | `testing.md` | Qué se prueba, tipos de prueba y herramientas | Siempre |
 | `git.md` | Ramas, commits, solicitudes, merge y versiones del proyecto ([git.md](git.md) del estándar) | Siempre |
 | `api.md` | Rutas, formato de errores, versiones y paginación | Con API |
 | `frontend.md` | Componentes, estado, estados de carga y error, rendimiento y compatibilidad | Con interfaz |
-| `design.md` | Identidad (tokens), componentes, interacción, textos, accesibilidad y adaptación | Con interfaz |
+| `design.md` | Identidad (tokens), componentes, interacción, accesibilidad y adaptación; los textos, en `writing.md` | Con interfaz |
 | `observability.md` | Registros, métricas, alertas y objetivos de servicio | En producción |
 
 - **Se rellenan con lo que el proyecto ya hace.** Lo que no existe queda `Por definir`, nunca inventado.
@@ -109,10 +111,7 @@ Un runbook es un procedimiento que alguien repite a mano. Los habituales tienen 
 | `rotate-secrets.md` | Usa claves o tokens |
 | `release.md` | Publica versiones a mano (sin release-please) |
 
-- Uno propio lleva su título en `kebab-case` y sigue el formato del `README.md` de la carpeta.
-- Secciones: **Cuándo usarlo**, **Requisitos previos**, **Pasos** (numerados, con los comandos exactos), **Cómo comprobar que salió bien**, **Si algo falla**.
-- Lleva su estado y la fecha `Verified` de la última vez que se siguió entero. Si el sistema cambió y nadie lo ha comprobado, su estado pasa a `Needs review`.
-- `docs/runbooks/README.md` es el índice.
+- El nombre, los apartados, el estado y la fecha `Verified` están en el `README.md` de la carpeta, que es su índice ([plantilla](../assets/templates/docs/runbooks/README.md)).
 
 ## Modelo de datos
 

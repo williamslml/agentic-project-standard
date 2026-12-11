@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El repositorio es a la vez un plugin para Claude Code y Codex y un proyecto que cumple su propio estándar. Los cinco comandos comparten el estándar, sus reglas y las plantillas.
+El repositorio es a la vez un plugin para Claude Code y Codex y un proyecto que cumple su propio estándar. Los comandos comparten el estándar, sus reglas y las plantillas.
 
 ## Decisión
 

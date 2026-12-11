@@ -1,0 +1,120 @@
+// Comprueba que las herramientas del catálogo quedaron instaladas donde dice tools.md, con la versión que anota AGENTS.md.
+// Sin dependencias: Node.js 18 o superior.
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+
+const COPIED = { Ponytail: "ponytail", "frontend-design": "frontend-design" };
+const PERSONAL_SKILLS = { Archify: "archify" };
+const PLUGINS = {
+  "agent-skills": { id: "agent-skills@", install: "claude plugin install agent-skills@addy-agent-skills" },
+  "Modern Web Guidance": { id: "modern-web-guidance@", install: "claude plugin install modern-web-guidance@googlechrome" },
+};
+// Una herramienta anotada como pendiente, o que se instala más tarde con /aps:update, no se exige todavía.
+const PENDING = /pendiente|no incluid|por definir|ninguna instalada|[/$]aps:update/i;
+
+function exists(file) {
+  return fs.existsSync(file);
+}
+
+function hasLicense(folder) {
+  try {
+    return fs.readdirSync(folder).some((name) => /^(LICEN[CS]E|COPYING)/i.test(name));
+  } catch {
+    return false;
+  }
+}
+
+// Las líneas de "Herramientas del proyecto" de AGENTS.md: nombre, versión anotada y si quedó pendiente.
+function declared(dir) {
+  let text;
+  try {
+    text = fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8");
+  } catch {
+    return {};
+  }
+  const start = text.indexOf("### Herramientas del proyecto");
+  if (start < 0) return {};
+  const section = text.slice(start).split(/\n#{2,3} |<!-- agentic-project-standard:end -->/)[0];
+  const result = {};
+  for (const name of [...Object.keys(COPIED), ...Object.keys(PERSONAL_SKILLS), ...Object.keys(PLUGINS)]) {
+    const line = section.split("\n").find((l) => l.startsWith("- ") && l.toLowerCase().includes(name.toLowerCase()));
+    if (!line) continue;
+    const version = line.match(/\bv?(\d+\.\d+\.\d+)\b/);
+    result[name] = { version: version ? version[1] : null, pending: PENDING.test(line) };
+  }
+  return result;
+}
+
+function installedPlugins() {
+  if (process.env.APS_PLUGINS_JSON) return JSON.parse(fs.readFileSync(process.env.APS_PLUGINS_JSON, "utf8"));
+  try {
+    const out = execFileSync("claude", ["plugin", "list", "--json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 20000, shell: process.platform === "win32" });
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+
+function checkTools(dir) {
+  const home = process.env.APS_HOME || os.homedir();
+  const tools = declared(dir);
+  const problems = [];
+
+  for (const [name, folder] of Object.entries(COPIED)) {
+    const places = [".claude/skills", ".agents/skills"].map((base) => path.join(dir, base, folder));
+    const present = places.some(exists);
+    if (!tools[name] && !present) continue;
+    if (tools[name]?.pending) continue;
+    for (const place of places) {
+      const rel = path.relative(dir, place).split(path.sep).join("/");
+      if (!exists(path.join(place, "SKILL.md"))) problems.push(`${name}: falta ${rel}/SKILL.md; cópiala de su última publicación (tools.md)`);
+      else if (!hasLicense(place)) problems.push(`${name}: falta la licencia en ${rel}/`);
+    }
+    if (tools[name] && !tools[name].version && name !== "frontend-design") problems.push(`${name}: anota su versión en "Herramientas del proyecto" de AGENTS.md`);
+  }
+
+  for (const [name, folder] of Object.entries(PERSONAL_SKILLS)) {
+    for (const base of [".claude/skills", ".agents/skills"]) {
+      if (exists(path.join(dir, base, folder))) problems.push(`${name}: no va dentro del proyecto; borra ${base}/${folder}/ e instálala por persona (tools.md)`);
+    }
+    if (!tools[name] || tools[name].pending) continue;
+    for (const base of [".claude/skills", ".agents/skills"]) {
+      const place = path.join(home, base, folder);
+      if (!exists(path.join(place, "SKILL.md"))) {
+        problems.push(`${name}: falta en ~/${base}/${folder}/; cópiala de su publicación ${tools[name].version ? `v${tools[name].version}` : "más reciente"} (tools.md)`);
+        continue;
+      }
+      if (!hasLicense(place)) problems.push(`${name}: falta la licencia en ~/${base}/${folder}/`);
+      let release = null;
+      try {
+        release = JSON.parse(fs.readFileSync(path.join(place, "skill-release.json"), "utf8")).version;
+      } catch {
+        // Sin skill-release.json no se compara la versión.
+      }
+      if (release && tools[name].version && release !== tools[name].version) {
+        problems.push(`${name}: en ~/${base}/${folder}/ está la ${release} y AGENTS.md anota la ${tools[name].version}`);
+      }
+    }
+  }
+
+  const wanted = Object.entries(PLUGINS).filter(([name]) => tools[name] && !tools[name].pending);
+  if (wanted.length) {
+    const plugins = installedPlugins();
+    if (plugins) {
+      for (const [name, plugin] of wanted) {
+        const found = plugins.find((p) => String(p.id || "").startsWith(plugin.id));
+        if (!found) problems.push(`${name}: no está instalada en Claude Code; ${plugin.install}`);
+        else if (tools[name].version && found.version && found.version !== tools[name].version) {
+          problems.push(`${name}: está la ${found.version} y AGENTS.md anota la ${tools[name].version}; actualiza una de las dos`);
+        }
+      }
+    }
+  }
+
+  return problems;
+}
+
+module.exports = { checkTools, declared };

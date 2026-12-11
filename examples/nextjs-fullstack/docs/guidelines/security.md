@@ -19,8 +19,7 @@ No hay autenticación ni permisos: cualquiera que llegue a la API puede listar y
 
 ## Dependencias
 
-- Cómo se mantienen al día: por definir (el proyecto no está en GitHub, así que no hay Dependabot).
-- Una dependencia nueva se justifica en la solicitud de cambios.
+Cómo se eligen y se actualizan, con las de seguridad primero: [dependencies.md](dependencies.md).
 
 ## Datos
 

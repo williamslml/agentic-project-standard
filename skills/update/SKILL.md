@@ -14,4 +14,14 @@ Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nuev
 
 1. **Detectar** el proyecto entero otra vez.
 2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo).
-3. **Mostrar** lo que se añade y lo que se actualiza con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a poner al día <proyecto> así:`), preguntar una vez, aplicar con la comprobación de cada paso ([Flujo](../../references/rules.md#flujo)) y resumir con el mismo formato. Del bloque de `AGENTS.md` solo cambia lo que está entre sus marcas; lo escrito fuera no se toca.
+3. **Migrar** lo que hicieron versiones anteriores del estándar y hoy se hace de otra forma. Cada cambio va en el plan, en **Avisos**:
+
+   | Antes | Ahora |
+   |---|---|
+   | Archify copiada en `.claude/skills/archify/` y `.agents/skills/archify/` | Se instala por persona y `architecture.yml` la descarga en su versión ([herramientas](../../references/tools.md)): se borran las dos copias del proyecto y el flujo se cambia por el de la plantilla |
+   | Insignia de agentic-project-standard en el README | Se quita |
+   | README que no sigue [documents.md](../../references/documents.md#readme) (más de cuatro secciones, `Por definir`, párrafos de más en la cabecera) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
+   | Regla de `AGENTS.md` que pide una aprobación por acción | La del bloque actual: una sola pregunta para el commit, el push y la solicitud |
+   | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
+
+4. **Mostrar** lo que se añade y lo que se actualiza con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a poner al día <proyecto> así:`), preguntar una vez, aplicar con la comprobación de cada paso ([Flujo](../../references/rules.md#flujo)) y resumir con el mismo formato. Del bloque de `AGENTS.md` solo cambia lo que está entre sus marcas; lo escrito fuera no se toca.

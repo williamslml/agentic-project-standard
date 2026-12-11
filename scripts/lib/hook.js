@@ -1,8 +1,27 @@
-// Lo que comparten los hooks: leer la entrada, guardar el estado de la sesión y responder a Claude Code.
+// Lo que comparten los hooks: leer la entrada, guardar el estado de la sesión, responder a Claude Code
+// y no romper nunca la sesión por un fallo propio.
 
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+
+const DIR = path.join(os.tmpdir(), "aps-hooks");
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
+// Ejecuta el hook. Si falla por un error propio, lo anota y deja seguir: un filtro roto no bloquea a nadie.
+function main(fn) {
+  try {
+    fn();
+  } catch (error) {
+    try {
+      fs.mkdirSync(DIR, { recursive: true });
+      fs.appendFileSync(path.join(DIR, "errores.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])}: ${error.stack || error}\n`);
+    } catch {
+      // Ni siquiera se puede anotar: se deja seguir igual.
+    }
+  }
+  process.exit(0);
+}
 
 function input() {
   try {
@@ -13,21 +32,22 @@ function input() {
 }
 
 function stateFile(sessionId) {
-  return path.join(os.tmpdir(), "aps-hooks", `${String(sessionId || "sin-sesion").replace(/[^\w-]/g, "")}.json`);
+  return path.join(DIR, `${String(sessionId || "sin-sesion").replace(/[^\w-]/g, "")}.json`);
 }
 
+// El estado de la sesión; uno de más de 12 horas se ignora, por si quedó de una sesión cortada.
 function loadState(sessionId) {
   try {
-    return JSON.parse(fs.readFileSync(stateFile(sessionId), "utf8"));
+    const state = JSON.parse(fs.readFileSync(stateFile(sessionId), "utf8"));
+    return Date.now() - (state.at || 0) > MAX_AGE_MS ? {} : state;
   } catch {
     return {};
   }
 }
 
 function saveState(sessionId, state) {
-  const file = stateFile(sessionId);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(state));
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(stateFile(sessionId), JSON.stringify({ ...state, at: Date.now() }));
 }
 
 // El texto del último mensaje del asistente en la transcripción, si se puede leer.
@@ -47,21 +67,73 @@ function lastAssistantText(transcriptPath) {
     }
     if (entry.type === "user" && typeof entry.message?.content === "string") return "";
     if (entry.type !== "assistant") continue;
-    const text = (entry.message?.content || [])
-      .filter((c) => c.type === "text")
-      .map((c) => c.text)
-      .join("\n");
+    const content = entry.message?.content;
+    const text = typeof content === "string" ? content : (content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
     if (text.trim()) return text;
   }
   return "";
 }
 
+// Los archivos que toca una edición, en Claude Code (Write, Edit, MultiEdit, NotebookEdit) o en Codex (apply_patch,
+// con el parche en tool_input.command): su ruta y el texto que se escribe.
+function edits(data) {
+  const tool = data.tool_name;
+  const args = data.tool_input || {};
+  if (["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(tool)) {
+    const file = args.file_path || args.notebook_path;
+    const content = [args.content, args.new_string, args.new_source, ...(args.edits || []).map((e) => e.new_string)].filter(Boolean).join("\n");
+    return file ? [{ file, content }] : [];
+  }
+  const patch = typeof args.command === "string" ? args.command : typeof args.patch === "string" ? args.patch : "";
+  if ((tool === "Bash" || tool === "PowerShell") && !/^\*\*\* Begin Patch/m.test(patch)) return shellWrites(patch);
+  if (tool !== "apply_patch" && !/^\*\*\* Begin Patch/m.test(patch)) return [];
+  const result = [];
+  let current = null;
+  for (const line of patch.split(/\r?\n/)) {
+    const header = line.match(/^\*\*\* (Add|Update|Delete) File: (.+)$/) || line.match(/^\*\*\* Move to: (.+)$/);
+    if (header) {
+      current = { file: (header[2] || header[1]).trim(), content: "" };
+      result.push(current);
+    } else if (current && line.startsWith("+") && !line.startsWith("+++")) {
+      current.content += `${line.slice(1)}\n`;
+    }
+  }
+  return result;
+}
+
+// Los archivos que escribe un comando de terminal (bash o PowerShell), lo mejor posible: redirecciones,
+// Set-Content, Out-File, New-Item, tee, touch y el destino de cp, mv, Copy-Item o Move-Item. Así Codex,
+// que suele escribir desde la terminal, pasa por los mismos filtros que una edición.
+function shellWrites(command) {
+  const targets = [];
+  const clean = (t) => t.replace(/^["']|["']$/g, "");
+  for (const segment of String(command || "").split(/&&|\|\||;|\n/)) {
+    const s = segment.trim();
+    for (const m of s.matchAll(/(?:^|[^2&>])>>?\s*("[^"]+"|'[^']+'|[^\s|;&<>]+)/g)) targets.push(clean(m[1]));
+    const ps = s.match(/\b(Set-Content|Add-Content|Out-File|New-Item)\b(.*)$/i);
+    if (ps) {
+      const named = ps[2].match(/-(?:LiteralPath|Path|FilePath)\s+("[^"]+"|'[^']+'|\S+)/i);
+      const positional = ps[2].match(/^\s+("[^"]+"|'[^']+'|[^-\s]\S*)/);
+      const target = named || positional;
+      if (target) targets.push(clean(target[1]));
+    }
+    const tee = s.match(/\b(?:tee|touch)\s+(?:-a\s+)?("[^"]+"|'[^']+'|\S+)/);
+    if (tee) targets.push(clean(tee[1]));
+    const copy = s.match(/\b(?:cp|mv|copy|move|Copy-Item|Move-Item)\b(?:\s+-\S+)*\s+("[^"]+"|'[^']+'|\S+)\s+(?:-Destination\s+)?("[^"]+"|'[^']+'|\S+)\s*$/i);
+    if (copy) targets.push(clean(copy[2]));
+  }
+  return [...new Set(targets)].filter((t) => t && !/^(\/dev\/null|\$null|nul|NUL)$/.test(t) && !t.startsWith("&")).map((file) => ({ file, content: "" }));
+}
+
+// Guarda el último mensaje del asistente, para saber a qué responde la persona aunque la transcripción no se pueda leer (Codex).
+function rememberAnswer(sessionId, text) {
+  if (!text) return;
+  const state = loadState(sessionId);
+  saveState(sessionId, { ...state, lastAssistant: String(text).slice(-4000) });
+}
+
 function deny(reason) {
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
-    }),
-  );
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
   process.exit(0);
 }
 
@@ -70,4 +142,4 @@ function block(reason) {
   process.exit(0);
 }
 
-module.exports = { input, loadState, saveState, lastAssistantText, deny, block };
+module.exports = { shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };

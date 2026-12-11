@@ -52,27 +52,9 @@ Cómo probarlo:
 - **Título:** el asunto del commit principal, con el mismo formato.
 - **Completas:** una funcionalidad o un arreglo entero, con su código, sus pruebas y sus documentos. Dentro de la rama van los commits que hagan falta; no se abre una solicitud por cada paso, porque al fusionar con squash cada solicitud deja un commit en la rama principal y el historial debe leerse como una lista de cosas terminadas.
 - **Revisables de una vez:** si la descripción necesita "y además" para algo que no tiene relación, son dos.
-- **Descripción** con la plantilla del proyecto (`.github/pull_request_template.md`):
+- **Descripción** con la plantilla del proyecto, [`pull_request_template.md`](../assets/templates/.github/pull_request_template.md): por qué, qué cambia, qué no cambia, cómo probarlo y riesgos.
 
-```markdown
-## Por qué
-El problema y a quién afecta, sin jerga.
-
-## Qué cambia
-- Efecto visible, contado desde quien usa el sistema.
-
-## Qué no cambia
-- Lo que alguien podría suponer que sí cambia.
-
-## Cómo probarlo
-1. Comando real del proyecto.
-2. Pasos manuales con el resultado esperado.
-
-## Riesgos
-Bajo, medio o alto, y por qué. Qué vigilar después del merge.
-```
-
-- **Antes del merge:** la CI en verde y al menos una revisión de otra persona, o de otra sesión del asistente si se trabaja en solitario.
+- **Antes del merge:** la CI en verde y una revisión. Con equipo, de otra persona, y la rama protegida pide una aprobación; en solitario, de otra sesión del asistente, y la rama protegida pide cero, porque nadie puede aprobar sus propios cambios.
 
 ## Merge
 
@@ -113,13 +95,7 @@ Si hacen falta más, siguen el mismo estilo: en inglés, en minúsculas y cortas
 
 ## Ajustes del repositorio en GitHub
 
-Lo que este documento pide, aplicado en la configuración para que se cumpla solo:
-
-- **Solo merge con squash** y **borrar la rama al fusionar.**
-- **Rama principal protegida:** solicitud de cambios obligatoria y la CI en verde antes de fusionar.
-- **Protección contra la subida de secretos** (*push protection*), gratuita en repositorios públicos.
-- **Las acciones pueden crear solicitudes de cambios,** para que release-please funcione.
-- **Reporte privado de vulnerabilidades activado,** para que funcione el botón que cita `SECURITY.md`.
+Lo que este documento pide se aplica en la configuración para que se cumpla solo: merge solo con squash, rama protegida, protección contra la subida de secretos, acciones que crean solicitudes y reporte privado de vulnerabilidades. Los comandos de cada ajuste están en [tools.md](tools.md#instalación).
 
 ## Seguridad
 
