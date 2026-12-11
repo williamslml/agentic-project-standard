@@ -62,8 +62,19 @@ function checkReadme(text, dir) {
   if (!/<div align="center">/.test(head)) problems.push("Cabecera: falta el bloque centrado (<div align=\"center\">)");
   const summary = head.match(/^\*\*(.+)\*\*\s*$/m);
   if (!summary) problems.push("Cabecera: falta la frase en negrita que dice qué es y qué hace");
-  else if (words(summary[1]) >= 20) problems.push(`Cabecera: la frase en negrita tiene ${words(summary[1])} palabras; deben ser menos de 20`);
+  else if (words(summary[1]) > 20) problems.push(`Cabecera: la frase en negrita tiene ${words(summary[1])} palabras; deben ser 20 o menos`);
   if (/agentic--project--standard/.test(text)) problems.push("Cabecera: quita la insignia de agentic-project-standard");
+  const title = head.match(/^# (.+)$/m);
+  if (title && /\s[·|–—-]\s/.test(title[1])) problems.push(`Cabecera: el título "${title[1]}" lleva un solo nombre`);
+  let inBadges = false;
+  for (const line of head.split(/\r?\n/)) {
+    const l = line.trim();
+    if (/^<p\b/.test(l)) inBadges = true;
+    const allowed =
+      !l || inBadges || /^<\/?(div|picture|source|img|a)\b/.test(l) || /^# /.test(l) || /^\*\*.+\*\*$/.test(l) || /^\[[^\]]+\]\(#/.test(l) || /^!\[/.test(l);
+    if (!allowed) problems.push(`Cabecera: sobra "${l.slice(0, 50)}…"; la cabecera solo lleva el nombre, la frase en negrita, las insignias y el menú`);
+    if (/<\/p>/.test(l)) inBadges = false;
+  }
 
   const list = sections(text);
   const titles = list.map((s) => s.title);
@@ -100,6 +111,20 @@ function checkReadme(text, dir) {
     for (const cell of line.split("|").slice(1, -1)) {
       const count = words(cell);
       if (count >= 30) problems.push(`Tablas: la celda "${cell.trim().slice(0, 40)}…" tiene ${count} palabras; deben ser menos de 30`);
+    }
+  }
+
+  for (const section of list.slice(1, -1)) {
+    if (/^(Seguridad|Security)$/.test(section.title)) continue;
+    const lines = section.lines;
+    const lastTable = lines.map((l) => /^\|/.test(l)).lastIndexOf(true);
+    if (lastTable < 0) continue;
+    const closing = prose(lines.slice(lastTable + 1).join("\n")).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+    const sentences = (closing.match(/[.!?](\s|$)/g) || []).length;
+    if (closing.split(/\n\s*\n/).length > 1 || sentences > 1) {
+      problems.push(`${section.title}: después de la tabla va, como mucho, una frase de cierre; hay ${sentences}`);
+    } else if (words(closing) >= 30) {
+      problems.push(`${section.title}: la frase de cierre tiene ${words(closing)} palabras; deben ser menos de 30`);
     }
   }
 

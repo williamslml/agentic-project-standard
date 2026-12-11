@@ -116,3 +116,49 @@ test("los README de este repositorio y de los ejemplos cumplen el estándar", ()
     assert.deepEqual(checkReadme(fs.readFileSync(file, "utf8"), path.dirname(file)), [], file);
   }
 });
+
+test("el validador detecta lo que los modelos no hacen", () => {
+  const readme = [
+    '<div align="center">',
+    "",
+    "# Producto · Otro nombre",
+    "",
+    "**Una herramienta que mide tu sitio.**",
+    "",
+    "*An English sales pitch.*",
+    "",
+    "[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)",
+    "",
+    "</div>",
+    "",
+    "---",
+    "",
+    "## Instalación",
+    "",
+    "Necesitas Node.js.",
+    "",
+    "```bash",
+    "npm ci",
+    "```",
+    "",
+    "## Uso",
+    "",
+    "Pones el script y navegas.",
+    "",
+    "| Parte | Contenido |",
+    "|---|---|",
+    "| Panel | Los eventos |",
+    "",
+    "Primera frase del cierre. Segunda frase del cierre.",
+    "",
+    "## Desarrollo",
+    "",
+    "| Carpeta | Contenido |",
+    "|---|---|",
+    "| `src/` | Código |",
+  ].join("\n");
+  const problems = checkReadme(readme, null).join("\n");
+  assert.match(problems, /un solo nombre/);
+  assert.match(problems, /sobra "\*An English/);
+  assert.match(problems, /Uso: después de la tabla/);
+});
