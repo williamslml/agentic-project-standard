@@ -98,6 +98,16 @@ test("un texto que nombra git no es un commit, y un push con opciones -c sí lo 
   assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "allow");
 });
 
+test("un push --dry-run y la palabra commit en un texto no cuentan como subir en main", () => {
+  const dir = project({ branch: "main" });
+  const id = session();
+  say(id, dir, "revisa que todo esté subido");
+  assert.equal(bash(id, dir, 'echo "sin commit: $(git status --short | wc -l)"; git push --tags --dry-run origin'), "allow");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+  say(id, dir, "súbelo");
+  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+});
+
 test("en un proyecto con el estándar, los commits siguen git.md", () => {
   const dir = project();
   const id = session();
