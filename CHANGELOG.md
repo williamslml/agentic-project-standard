@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/williamslml/agentic-project-standard/compare/v0.1.1...v0.1.2) (2026-12-11)
+
+
+### Fixed
+
+* **scripts:** push --dry-run y textos con commit ya no bloquean ([22ca76d](https://github.com/williamslml/agentic-project-standard/commit/22ca76d8d7fe7f5cb7a4f0db1a6ded4fad2edabb))
+
 ## [0.1.1](https://github.com/williamslml/agentic-project-standard/compare/v0.1.0...v0.1.1) (2026-12-11)
 
 
