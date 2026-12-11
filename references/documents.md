@@ -13,7 +13,7 @@ Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `doc
 
 Como los README de [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) y [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent). Cada punto tiene un nombre, el que usan `/aps:audit readme` y `validate.js readme`:
 
-1. **Cabecera:** centrada y solo con esto: el logotipo o un solo nombre; una frase en negrita de 20 palabras o menos que dice qué es y qué hace (`Una aplicación de escritorio que…`); las insignias; el menú, con un enlace por sección; y una línea separadora. Una descripción en otro idioma va en la descripción del repositorio.
+1. **Cabecera:** centrada y solo con esto: el logotipo o un solo nombre; una frase en negrita de 20 palabras o menos que dice qué es y qué hace (`Una aplicación de escritorio que…`); las insignias; el menú, con un enlace por sección y, si el README tiene traducción, uno a ella al final (`English`); y una línea separadora. Una descripción en otro idioma va en la descripción del repositorio, no en la cabecera.
 2. **Logotipo:** solo si aplica. Aplica si se cumplen todas estas condiciones; si falla una, no aparece y la cabecera lleva el nombre:
    - Es del proyecto: está en el repositorio y Git no lo ignora.
    - No es genérico: ni del framework, ni de la plantilla o el generador, ni un icono de aplicación.
