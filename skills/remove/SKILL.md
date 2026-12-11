@@ -1,6 +1,6 @@
 ---
 name: remove
-description: Retira agentic-project-standard de un proyecto sin borrar el contenido que escribió el equipo. Solo se ejecuta con el comando /aps:remove o $aps:remove.
+description: "Retira el estándar del proyecto sin borrar lo que escribió el equipo. Solo con /aps:remove o $aps:remove."
 disable-model-invocation: true
 ---
 

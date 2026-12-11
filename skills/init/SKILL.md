@@ -1,6 +1,6 @@
 ---
 name: init
-description: Aplica el estándar agentic-project-standard a un proyecto: estructura, documentos, guías, convenciones de Git y herramientas del catálogo, según lo que el proyecto necesita hoy. Solo se ejecuta con el comando /aps:init o $aps:init.
+description: "Aplica el estándar al proyecto: documentos, guías, Git y herramientas que necesita hoy. Muestra el plan antes de cambiar nada. Solo con /aps:init o $aps:init."
 disable-model-invocation: true
 ---
 

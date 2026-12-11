@@ -1,6 +1,6 @@
 ---
 name: update
-description: Lleva un proyecto con agentic-project-standard a lo que necesita hoy: añade los documentos y herramientas que ahora le corresponden y pone al día el bloque de AGENTS.md y las versiones. Solo se ejecuta con el comando /aps:update o $aps:update.
+description: "Pone al día un proyecto que ya tiene el estándar: añade lo que ahora necesita y actualiza versiones. Solo con /aps:update o $aps:update."
 disable-model-invocation: true
 ---
 
