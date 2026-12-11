@@ -18,7 +18,7 @@ const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|cla
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
 const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
 const ACTIONS = [
-  { run: new RegExp(`${GIT}commit\\b`), asked: /\bcommit/i, label: "el commit" },
+  { run: new RegExp(`${GIT}commit\\b`), asked: /\bcommit|\b(push|s[uú]bel[oa]s?|sube|subir)\b/i, label: "el commit" },
   { run: new RegExp(`${GIT}push\\b`), asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
   { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
   { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge" },
@@ -120,7 +120,8 @@ main(() => {
         const valid = new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || "");
         if (!valid) deny(`La rama "${name}" no sigue git.md: <tipo>/<efecto-en-2-a-5-palabras>, en minúsculas y con guiones, menos de 50 caracteres y sin palabras vacías (wip, final, cambios). Ejemplo: fix/registro-duplicado.`);
       }
-      const action = ACTIONS.find((a) => a.run.test(s));
+      // --dry-run (o -n en push) solo simula: no sube ni cambia nada, así que no necesita aprobación.
+      const action = ACTIONS.find((a) => a.run.test(s) && !/\s(--dry-run|-n)(\s|$)/.test(s));
       if (!action) continue;
       if (step === "aplicar") deny("Los comandos /aps: no hacen commits, push ni solicitudes de cambios (regla 4). Di en el resumen que revise los cambios con git status.");
       if (!approved(action)) {
@@ -148,7 +149,7 @@ main(() => {
         if (/\(#\d+\)\s*$/.test(subject)) deny("El asunto del squash va sin el número de la solicitud al final, (#42) (git.md, Merge).");
         if (!COMMIT_FORMAT.test(subject)) deny(`El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`);
       }
-      if (/\bgit\b/.test(s) && /\bcommit\b/.test(s)) {
+      if (action === ACTIONS[0]) {
         const current = branch();
         if (["main", "master"].includes(current)) deny(`Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
         const subject = text.split("\n").find((l) => l.trim());
