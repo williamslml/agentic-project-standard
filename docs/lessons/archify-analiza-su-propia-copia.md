@@ -14,7 +14,7 @@ El flujo de arquitectura analizaba todo el repositorio, incluida la copia de Arc
 
 ## Solución
 
-El flujo crea una configuración con la lista de exclusión por defecto de Archify más `.agents/` y `.claude/`. Está en la plantilla `.github/workflows/architecture.yml`. Comprobado en un repositorio de prueba: sin la exclusión fallaba; con ella pasa, y un ciclo de imports en el código del proyecto lo detecta y señala el archivo.
+El flujo crea una configuración con la lista de exclusión por defecto de Archify más `.agents/` y `.claude/`. Está en la plantilla `.github/workflows/architecture.yml`. Comprobado en un repositorio de prueba: sin la exclusión fallaba; con ella pasa, y un ciclo de imports en el código del proyecto lo detecta y señala el archivo. Desde el [ADR 0005](../adr/0005-archify-por-persona.md), la CI descarga Archify fuera del proyecto; la exclusión se mantiene para las demás skills copiadas.
 
 ## Evidencia
 

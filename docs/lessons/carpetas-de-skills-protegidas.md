@@ -6,7 +6,7 @@
 
 ## Cuándo aplica
 
-Al copiar skills (Ponytail, Archify, frontend-design) dentro de un proyecto.
+Al copiar skills (Ponytail, frontend-design) dentro de un proyecto.
 
 ## Problema
 

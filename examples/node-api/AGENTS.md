@@ -46,7 +46,8 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 ### Herramientas del proyecto
 
 - agent-skills: `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
-- Ponytail y Archify: copiados en `.claude/skills/` y `.agents/skills/` con su licencia (no incluidos en este ejemplo, por eso tampoco tiene el flujo de arquitectura).
+- Ponytail: copiado en `.claude/skills/` y `.agents/skills/` con su licencia (no incluido en este ejemplo).
+- Archify: por persona, en `~/.claude/skills/` y `~/.agents/skills/` (este ejemplo no tiene el flujo de arquitectura).
 - release-please, Dependabot y los flujos de `.github/workflows/`: se ejecutan solos en GitHub.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`).
 <!-- agentic-project-standard:end -->

@@ -44,7 +44,7 @@ The plan and the summary also follow this structure:
 
 1. One line: `I am going to organize <project> like this:`.
 2. Up to three numbered blocks, only those that have something, in this order:
-   - **Documents**, with the total in parentheses (`14 new, 2 improved`) and two or three sentences on what is created, what is reordered and what is moved.
+   - **Documents**, with the total in parentheses (`14 new, 2 improved, 1 moved`), which counts everything that appears in the *detail*, moves included, and two or three sentences on what is created, what is reordered and what is moved.
    - **Tools**, one per line: its name, a sentence on what it is for, where it lives (`only on your machine` or `in the project`) and what is done with it (`I install it`, `I update it from v5.2.0 to v5.3.3` or `it is already up to date`).
    - **GitHub**, with what it will do for the person (check each change, publish releases, keep dependencies up to date) and the settings it changes.
 3. **Good to know before starting:** what needs attention, such as secret values in the code, files that are moved or reorganized, or the permissions that will be requested.

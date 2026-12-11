@@ -7,7 +7,6 @@
 <p>
 <img alt="Plataforma: Android | iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-555555?style=for-the-badge">
 <img alt="Expo SDK 53" src="https://img.shields.io/badge/Expo%20SDK-53-000020?style=for-the-badge">
-<a href="https://github.com/williamslml/agentic-project-standard"><img alt="agentic-project-standard 0.1.0" src="https://img.shields.io/badge/agentic--project--standard-0.1.0-2563eb?style=for-the-badge"></a>
 </p>
 
 [Instalación](#instalación) · [Funcionamiento](#funcionamiento) · [Desarrollo](#desarrollo)
@@ -51,5 +50,3 @@ Pruebas:
 ```bash
 npm test  # pruebas unitarias con Jest
 ```
-
-**Licencia:** por definir.

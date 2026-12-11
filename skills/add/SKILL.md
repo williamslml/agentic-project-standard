@@ -9,7 +9,7 @@ argument-hint: [documento]
 
 **Solo con el comando.** Si la persona no escribió `/aps:add` ni `$aps:add`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../references/rules.md) y [archivos](../../references/files.md). Las rutas son relativas a la raíz del plugin.
+Antes de nada, lee [reglas y detección](../../references/rules.md) y [archivos](../../references/files.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, nunca con la terminal: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
 El documento pedido es el texto que sigue al comando (`/aps:add deploy`, `$aps:add guía de diseño`). Si no se indica, se listan los documentos del [mapa](../../references/structure.md#documentos-en-docs) que el proyecto aún no tiene y se pregunta cuál.
 

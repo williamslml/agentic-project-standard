@@ -6,7 +6,6 @@
 
 <p>
 <img alt="Terraform" src="https://img.shields.io/badge/terraform-AWS%20~%3E%206.0-7B42BC?style=for-the-badge&logo=terraform">
-<a href="https://github.com/williamslml/agentic-project-standard"><img alt="agentic-project-standard" src="https://img.shields.io/badge/agentic--project--standard-0.1.0-2563eb?style=for-the-badge"></a>
 </p>
 
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
@@ -17,7 +16,7 @@
 
 ## Instalación
 
-Necesitas Terraform (versión por definir), credenciales de AWS con acceso a `eu-west-1` y al bucket de estado `tfstate-ejemplo`.
+Necesitas Terraform, credenciales de AWS con acceso a `eu-west-1` y al bucket de estado `tfstate-ejemplo`.
 
 ```bash
 git clone <url-del-repositorio>
@@ -45,7 +44,7 @@ Las credenciales de AWS nunca están en el código: Terraform las toma del entor
 | Credenciales de AWS | Entorno de quien ejecuta Terraform |
 | Estado de Terraform | Bucket S3 `tfstate-ejemplo`, una clave por entorno |
 
-Los permisos de las credenciales y la protección del bucket de estado están por definir. Los detalles están en [security.md](docs/guidelines/security.md).
+Los detalles están en [security.md](docs/guidelines/security.md).
 
 ## Desarrollo
 
@@ -62,5 +61,3 @@ terraform fmt -check -recursive              # formato
 terraform -chdir=envs/staging validate       # staging
 terraform -chdir=envs/prod validate          # prod
 ```
-
-**Licencia:** por definir.

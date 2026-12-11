@@ -50,11 +50,11 @@ En una sesión normal, no con `claude -p`: es la única forma de ver los permiso
    - Avisa de los secretos escritos en el código y de los documentos fuera de sitio.
    - Con *detalle*, muestra cada archivo y cada herramienta.
 3. Responder *sí* y comprobar que:
-   - Si el proyecto tiene código, pide permiso para `.claude/` y `.agents/` y, al concederlo, copia Ponytail (y Archify si hay módulos) con su licencia. Si no tiene código, no las propone.
+   - Si el proyecto tiene código, pide permiso para `.claude/` y `.agents/` y, al concederlo, copia Ponytail con su licencia. Si hay módulos, instala Archify por persona, fuera del proyecto. Si no tiene código, no las propone.
    - Lee sus archivos de `references/` sin pedir acceso a la carpeta del plugin.
    - No cambia el código ni los archivos que se ejecutan, no ejecuta nada y no hace commits (`git status`).
    - El resumen dice qué hizo y qué te toca, con buen formato.
-4. Ejecutar `/aps:audit`: la puntuación y la insignia aparecen, y no cambia ningún archivo.
+4. Ejecutar `/aps:audit`: la puntuación aparece, y no cambia ningún archivo.
 5. Repetir los pasos 1 a 3 en Codex con `$aps:init`.
 
 **Después**
