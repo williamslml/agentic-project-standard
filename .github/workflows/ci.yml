@@ -17,6 +17,8 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Comprobar enlaces, skill, plantillas y formato
         run: python3 tests/check.py
+      - name: Probar los filtros en JavaScript
+        run: node --test "tests/scripts/*.test.js"
       - name: Revisar y formatear el código de las comprobaciones
         run: |
           pipx run ruff check tests

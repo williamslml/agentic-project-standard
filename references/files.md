@@ -79,7 +79,7 @@ Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.m
 - **Solo lo que aporta:** lo que no cabe en las secciones del README (límites, preguntas frecuentes, detalles) pasa al documento de `docs/` que ya trate ese tema (la especificación, una guía o un runbook) con un enlace, o se quita si ya está en otro documento. La insignia de agentic-project-standard que dejaron versiones anteriores se quita.
 - **Se enseña completo:** el README nuevo se muestra en la misma confirmación única del plan. Si la persona no lo quiere, el README se queda como estaba.
 
-Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme): cuatro o cinco secciones con títulos de una palabra, sin `Por definir`, y Desarrollo con la tabla de carpetas, las pruebas y `**Licencia:**` al final. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
+Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme): tres o cuatro secciones con títulos de una palabra, sin `Por definir`, y Desarrollo con la tabla de carpetas, las pruebas y `**Licencia:**` al final. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
 
 ## Documentos fuera de lugar
 

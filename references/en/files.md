@@ -81,7 +81,7 @@ If the project already has a README and it does not follow the structure and voi
 - **Only what adds value:** whatever does not fit in the README sections (limits, frequently asked questions, details) moves to the `docs/` document that already covers that topic (the specification, a guide or a runbook) with a link, or is removed if it is already in another document. The agentic-project-standard badge left by earlier versions is removed.
 - **Shown in full:** the new README is shown in the same single plan confirmation. If the person does not want it, the README stays as it was.
 
-A README follows the standard only if it meets every point of [documents.md](documents.md#readme): four or five sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
+A README follows the standard only if it meets every point of [documents.md](documents.md#readme): three or four sections with one-word titles, no `Por definir`, and Development with the folder table, the tests and `**Licencia:**` at the end. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
 
 ## Misplaced documents
 

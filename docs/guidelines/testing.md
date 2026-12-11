@@ -5,6 +5,7 @@ Qué se prueba en este repositorio y cómo.
 ## Qué se prueba
 
 - `tests/check.py`: enlaces (también los vacíos), la cabecera de cada comando y que solo se ejecute por comando en Claude Code y en Codex, que cada marca de las plantillas esté explicada, que la versión coincida en todos los manifiestos, que en la raíz no haya documentos fuera del mapa, que cada archivo de `references/` tenga su traducción en `references/en/` con los mismos títulos y filas de tabla, y el formato de los textos (sin emojis, sin espacios al final y con títulos de columna de una palabra).
+- `tests/scripts/`: prueba con `node --test "tests/scripts/*.test.js"` el validador y los hooks en proyectos temporales: que durante `/aps:` bloquean lo que rompe una regla y piden corregir lo que no cumple, y que fuera de los comandos no hacen nada.
 - `tests/catalog.py`: cada lunes, la CI comprueba que cada herramienta del catálogo sigue publicada, sin archivar y con la licencia anotada. Si falla, se revisa la herramienta y se actualiza o se retira del catálogo.
 - `tests/check.py` también comprueba que cada ejemplo tiene lo que la skill crea siempre y el mismo `AGENTS.md` que la plantilla, y que cada traducción tiene las mismas marcas, fragmentos de código y enlaces que su original.
 - `tests/evals/`: casos que ejecutan el asistente con el plugin y comprueban su comportamiento: solo se ejecuta con su comando, `init` pide aprobación antes de escribir, `audit` no cambia nada y `add` sin documento pregunta cuál. Se ejecutan a mano, porque cuestan dinero y necesitan una cuenta: `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep`. En Windows, `claude plugin eval` no puede aislar la terminal, así que los casos no la usan.
@@ -16,6 +17,7 @@ Qué se prueba en este repositorio y cómo.
 | Tipo | Carpeta | Herramienta |
 |---|---|---|
 | Comprobación estática | `tests/` | Python 3.11 o superior, sin dependencias |
+| Filtros | `tests/scripts/` | Node.js 18 o superior, sin dependencias |
 | Evaluación | `tests/evals/` | `claude plugin eval` |
 | Prueba real | Un proyecto de ejemplo fuera del repositorio | Claude Code y Codex |
 

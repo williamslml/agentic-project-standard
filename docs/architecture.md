@@ -7,7 +7,10 @@ flowchart LR
     plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, add, audit, remove)"]
     skills --> references["references/"]
     skills --> assets["assets/templates/"]
+    skills --> scripts["scripts/ (validate.js y hooks)"]
+    hooks["hooks/hooks.json"] --> scripts
     check["tests/check.py"] --> skills
+    jstests["tests/scripts/"] --> scripts
     check --> assets
     catalog["tests/catalog.py"] --> references
 ```
@@ -18,12 +21,15 @@ flowchart LR
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
 | `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
+| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code en `scripts/hooks/`, con las reglas comunes en `scripts/lib/` |
+| `hooks/hooks.json` | Registra los hooks en Claude Code: antes de cada herramienta, después de escribir, al recibir un mensaje y al terminar |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |
+| `tests/scripts/` | Prueba el validador y los hooks con proyectos temporales (`node --test`) |
 | `tests/evals/` | Casos que ejecutan el asistente con el plugin y comprueban lo que hace (`claude plugin eval`) |
 | `tests/catalog.py` | Cada semana, en la CI, comprueba que las herramientas del catálogo siguen publicadas y con su licencia |
 | `examples/` | Un proyecto por perfil con el estándar aplicado por `/aps:init`, que muestra el resultado |
 
 ## Reglas de dependencia
 
-Los comandos leen `references/` y copian `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Los comandos leen `references/`, copian `assets/templates/` y ejecutan `scripts/validate.js`. Los hooks y el validador comparten `scripts/lib/` y no dependen de nada fuera de Node.js. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.

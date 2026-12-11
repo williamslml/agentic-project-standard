@@ -16,13 +16,13 @@ The templates are in `assets/templates/` of this skill. Each `docs/` folder has 
 Like the READMEs of [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) and [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent):
 
 1. **Centered header:** logo or name; a short sentence in bold, under 20 words, that says what it is and what it does (`A desktop application that…`, `An organization standard for…`); the badges; the menu, with one link per section; and a separator line.
-2. **Installation:** "You need…" with all the requirements in one sentence, a single block with the commands (`bash`, or `powershell` if the project only works on Windows) and, if needed, one or two sentences on first use (what to configure and where) and how to update. Another way to install, such as a deploy button, goes in one sentence with its button.
+2. **Installation:** "You need…" with all the requirements in one sentence, a block with the commands, or one per assistant or system if they differ, each with a line saying which one (`bash`, or `powershell` if the project only works on Windows) and, if needed, one or two sentences on first use (what to configure and where) and how to update. Another way to install, such as a deploy button, goes in one sentence with its button.
 3. **One or two sections about the project,** with the name its content calls for (Usage, How it works, Security…): a real example in one or two sentences (or a short code block, if it is a library or a command), a two-column table and, if it adds something, a closing sentence.
 4. **Development:** table of folders, automated tests in a block with a comment per command (without them, the block is removed and `testing.md` is linked), a link to the architecture or to what is pending, and `**License:**` at the end.
 
-**Short tables:** in every README table, each cell is one sentence under 15 words, not counting code; steps go to first use in Installation and details to `docs/`.
+**Short tables:** in every README table, each cell is a single sentence, without steps, under 30 words not counting code; steps go to first use in Installation and details to `docs/`.
 
-**Nothing else:** four or five sections in total. Whatever does not help someone arriving for the first time does not go in the README: how to update goes at the end of Installation; privacy, in Security; limits, frequently asked questions and details, in their document in `docs/`, linked. `Por definir` is not written either: what is missing is left out of the README and the summary says so.
+**Nothing else:** three or four `##` sections in total: Installation, one or two about the project and Development. Whatever does not help someone arriving for the first time does not go in the README: how to update goes at the end of Installation; privacy, in Security; limits, frequently asked questions and details, in their document in `docs/`, linked. `Por definir` is not written either: what is missing is left out of the README and the summary says so.
 
 Addressing the reader as "you", in the present tense, with short sentences and no sales adjectives or emojis. One-word headings. In the project's language.
 

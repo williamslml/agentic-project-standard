@@ -10,7 +10,7 @@ Estándar: agentic-project-standard 0.1.0 <!-- x-release-please-version -->. Per
 | Acción | Comando |
 |---|---|
 | Ejecutar | `claude --plugin-dir .` |
-| Probar | `python tests/check.py` |
+| Probar | `python tests/check.py` y `node --test "tests/scripts/*.test.js"` |
 | Revisar | `ruff check tests` |
 | Formatear | `ruff format tests` |
 | Catálogo | `python tests/catalog.py` |
@@ -20,8 +20,8 @@ Estándar: agentic-project-standard 0.1.0 <!-- x-release-please-version -->. Per
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, y los archivos que se copian al proyecto en `assets/templates/`.
-- Pruebas: `tests/check.py`, y `tests/catalog.py` para el catálogo. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
+- Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, los archivos que se copian al proyecto en `assets/templates/`, y los filtros en JavaScript en `scripts/` (validador y hooks) con su registro en `hooks/hooks.json`.
+- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript y `tests/catalog.py` para el catálogo. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
@@ -35,7 +35,7 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
 - No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y propones en una sola pregunta el commit, el push y la solicitud, nombrando cada uno. La aprobación vale solo para lo que nombraste; el merge se pregunta aparte.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
-- Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` pasa.
+- Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.

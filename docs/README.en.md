@@ -69,15 +69,17 @@ They only run when you type the command. Before changing anything they show you 
 | `skills/` | The five commands: `init`, `update`, `add`, `audit` and `remove` |
 | `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
+| `scripts/` and `hooks/` | The commands' JavaScript filters: the per-step validator and the Claude Code hooks |
 | `examples/` | One project per profile with the standard applied by `/aps:init` |
 | `docs/` | Decisions, lessons, guidelines, roadmap and architecture of this repository |
 | `tests/` | The repository and catalog checks, and the skill's evaluation cases |
 
-Checks, with Python 3.11 or later and [Ruff](https://docs.astral.sh/ruff/):
+Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node.js 18 or later:
 
 ```bash
 python tests/check.py
 ruff check tests
+node --test "tests/scripts/*.test.js"
 ```
 
 The catalog check, `tests/catalog.py`, uses an optional GitHub token: see [.env.example](../.env.example).
