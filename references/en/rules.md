@@ -24,7 +24,7 @@ How the skill is used from start to finish, so the person always knows what is h
 - **Progress while applying:** one line per block (`Step 2 of 3: tools…`), without listing each file.
 - **Errors that help:** what happened, why and how to fix it, with the command ready to copy. If one part fails, continue with the rest and report it at the end.
 - **It can always be undone:** since no commits are made, the summary reminds that `git status` shows each change and that `/aps:remove` (`$aps:remove` in Codex) removes the standard.
-- **One next step:** the summary ends with a single concrete recommendation, such as reviewing the changes and making the commit, or running `/aps:audit`.
+- **One next step:** the summary ends with the **Siguiente** block, a single concrete recommendation, such as reviewing the changes and making the commit, or running `/aps:audit`.
 - **Running it twice is safe.** If the project already has the standard, `init` says so and proposes `/aps:update` instead of redoing it. If a run was cut off halfway, `update` completes what is missing.
 - **Help when something does not fit.** If the command text is not understood or what it needs is missing, the five commands are shown, each with a sentence and an example, and nothing is done.
 
@@ -33,7 +33,8 @@ How the skill is used from start to finish, so the person always knows what is h
 Everything the skill replies (plans, summaries, the audit report, notices and errors) is written for someone who does not know the standard, and well formatted:
 
 - Plain language, with no unexplained technical terms.
-- Short blocks with a bold title; lists with one idea per line; no paragraph longer than three lines.
+- Short blocks with a standard one-word title, in bold and in this order, only those that have something: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** and **Siguiente** (the titles are written in Spanish, as the skill replies). In the audit report, also the name of each area.
+- Lists with one idea per line; no paragraph longer than three lines.
 - File, folder and command names in backticks (`` `docs/` ``); the commands the person must run, in their own code block.
 - A blank line between blocks and no filler: no greetings and no repeating what was already said.
 - Tables only in the *detail* and in the audit report, with one-word column titles.
@@ -43,17 +44,17 @@ The plan and the summary also follow this structure:
 **Plan:**
 
 1. One line: `I am going to organize <project> like this:`.
-2. Up to three numbered blocks, only those that have something, in this order:
+2. Up to three blocks, only those that have something, in this order:
    - **Documents**, with the total in parentheses (`14 new, 2 improved, 1 moved`), which counts everything that appears in the *detail*, moves included, and two or three sentences on what is created, what is reordered and what is moved.
    - **Tools**, one per line: its name, a sentence on what it is for, where it lives (`only on your machine` or `in the project`) and what is done with it (`I install it`, `I update it from v5.2.0 to v5.3.3` or `it is already up to date`).
    - **GitHub**, with what it will do for the person (check each change, publish releases, keep dependencies up to date) and the settings it changes.
-3. **Good to know before starting:** what needs attention, such as secret values in the code, files that are moved or reorganized, or the permissions that will be requested.
+3. **Avisos**, what needs attention before starting: secret values in the code, files that are moved or reorganized, what was assumed and the permissions that will be requested.
 4. A line with what is not done: `I do not touch your code, I do not run anything and I do not make commits.`
 5. The question: `Shall I apply it? Answer yes, no or what you want to change. If you want to see the full list of files, type detail.`
 
 **Detail:** if the person types *detail*, each file is shown with its action (created, completed, moved, reorganized, already exists) and each tool with its version, license and what it sends out. Then the question is asked again.
 
-**Summary:** with the same blocks, in the past tense (`I created 14 documents…`), plus **Your part:** what failed with its command to retry it, what is missing in the project with its command, the settings the person turns on and what was left `Por definir`. Then, `I made no commits: review the changes with git status, or remove them with /aps:remove.` and, at the end, **Next step:** a single recommendation.
+**Summary:** one line with the result (`I organized <project>.` or what was left half done), the same blocks in the past tense (`I created 14 documents…`) and **Pendiente**: what failed with its command to retry it, what is missing in the project with its command, the settings the person turns on and what was left `Por definir`. Then, `I made no commits: review the changes with git status, or remove them with /aps:remove.` and, at the end, **Siguiente**: a single recommendation.
 
 ## Detection
 

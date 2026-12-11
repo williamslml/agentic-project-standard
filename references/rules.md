@@ -22,7 +22,7 @@ Cómo se usa la skill de principio a fin, para que la persona sepa siempre qué 
 - **Progreso mientras se aplica:** una línea por bloque (`Paso 2 de 3: herramientas…`), sin listar cada archivo.
 - **Errores que ayudan:** qué pasó, por qué y cómo arreglarlo, con el comando listo para copiar. Si una parte falla, se sigue con el resto y se dice al final.
 - **Siempre se puede deshacer:** como no se hacen commits, el resumen recuerda que `git status` muestra cada cambio y que `/aps:remove` (`$aps:remove` en Codex) retira el estándar.
-- **Un siguiente paso:** el resumen termina con una sola recomendación concreta, como revisar los cambios y hacer el commit, o ejecutar `/aps:audit`.
+- **Un siguiente paso:** el resumen termina con el bloque **Siguiente**, una sola recomendación concreta, como revisar los cambios y hacer el commit, o ejecutar `/aps:audit`.
 - **Ejecutarlo dos veces es seguro.** Si el proyecto ya tiene el estándar, `init` lo dice y propone `/aps:update` en lugar de rehacerlo. Si una ejecución se cortó a medias, `update` completa lo que falta.
 - **Ayuda cuando algo no encaja.** Si el texto del comando no se entiende o falta lo que necesita, se muestran los cinco comandos, cada uno con una frase y un ejemplo, y no se hace nada.
 
@@ -31,7 +31,8 @@ Cómo se usa la skill de principio a fin, para que la persona sepa siempre qué 
 Todo lo que la skill responde (planes, resúmenes, el informe de auditoría, avisos y errores) se escribe para alguien que no conoce el estándar y con buen formato:
 
 - Lenguaje llano, sin términos técnicos sin explicar.
-- Bloques cortos con un título en negrita; listas de una idea por línea; ningún párrafo de más de tres líneas.
+- Bloques cortos con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. En el informe de auditoría, además, el nombre de cada área.
+- Listas de una idea por línea; ningún párrafo de más de tres líneas.
 - Nombres de archivos, carpetas y comandos entre acentos graves (`` `docs/` ``); los comandos que la persona debe ejecutar, en su propio bloque de código.
 - Una línea en blanco entre bloques y nada de relleno: ni saludos ni repetir lo que ya se dijo.
 - Tablas solo en el *detalle* y en el informe de auditoría, con títulos de columna de una palabra.
@@ -41,17 +42,17 @@ El plan y el resumen siguen además esta estructura:
 **Plan:**
 
 1. Una línea: `Voy a organizar <proyecto> así:`.
-2. Hasta tres bloques numerados, solo los que tengan algo, en este orden:
+2. Hasta tres bloques, solo los que tengan algo, en este orden:
    - **Documentos**, con el total entre paréntesis (`14 nuevos, 2 mejorados, 1 movido`), que cuenta todo lo que aparece en el *detalle*, movimientos incluidos, y dos o tres frases sobre qué se crea, qué se reordena y qué se mueve.
    - **Herramientas**, una por línea: su nombre, una frase sobre para qué sirve, dónde queda (`solo en tu equipo` o `en el proyecto`) y qué se hace con ella (`la instalo`, `la actualizo de la v5.2.0 a la v5.3.3` o `ya la tienes al día`).
    - **GitHub**, con lo que hará por la persona (comprobar cada cambio, publicar versiones, mantener las dependencias) y los ajustes que cambia.
-3. **Para que lo sepas antes de empezar:** lo que pide atención, como valores secretos en el código, archivos que se mueven o reorganizan, o los permisos que se pedirán.
+3. **Avisos**, lo que pide atención antes de empezar: valores secretos en el código, archivos que se mueven o reorganizan, lo que se dio por supuesto y los permisos que se pedirán.
 4. Una línea con lo que no se hace: `No toco tu código, no ejecuto nada y no hago commits.`
 5. La pregunta: `¿Lo aplico? Responde sí, no o qué quieres cambiar. Si quieres ver la lista completa de archivos, escribe detalle.`
 
 **Detalle:** si la persona escribe *detalle*, se muestra cada archivo con su acción (se crea, se completa, se mueve, se reorganiza, ya existe) y cada herramienta con su versión, licencia y qué envía fuera. Después se vuelve a preguntar.
 
-**Resumen:** con los mismos bloques, en pasado (`Creé 14 documentos…`), más **Lo que te toca:** lo que falló con su comando para reintentarlo, lo que falta en el proyecto con su comando, los ajustes que activa la persona y lo que quedó `Por definir`. Después, `No hice commits: revisa los cambios con git status, o retíralos con /aps:remove.` y, al final, **Siguiente paso:** una sola recomendación.
+**Resumen:** una línea con el resultado (`Organicé <proyecto>.` o qué quedó a medias), los mismos bloques en pasado (`Creé 14 documentos…`) y **Pendiente**: lo que falló con su comando para reintentarlo, lo que falta en el proyecto con su comando, los ajustes que activa la persona y lo que quedó `Por definir`. Después, `No hice commits: revisa los cambios con git status, o retíralos con /aps:remove.` y, al final, **Siguiente**: una sola recomendación.
 
 ## Detectar
 
