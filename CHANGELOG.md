@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/williamslml/agentic-project-standard/compare/v0.1.4...v0.1.5) (2026-12-16)
+
+
+### Added
+
+* **standard:** esperar la CI y avisar antes de preguntar el merge ([2c6f809](https://github.com/williamslml/agentic-project-standard/commit/2c6f8094be5c8c228b9778a607fc8d8a4473b614))
+
 ## [0.1.4](https://github.com/williamslml/agentic-project-standard/compare/v0.1.3...v0.1.4) (2026-12-16)
 
 
