@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:init` ni `$aps:init`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, nunca con la terminal: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
+Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, no con la terminal. Si no tienes esa herramienta (como en Codex), léelos con la terminal, solo para leer. El motivo de preferir la herramienta: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
 1. **Detectar** el proyecto. Si ya tiene el estándar (`AGENTS.md` con sus marcas), decirlo y proponer `/aps:update` sin hacer nada más. Detectar también qué herramientas del catálogo ya están instaladas, por persona y en el proyecto ([herramientas](../../references/tools.md)): las que estén se actualizan, no se reinstalan.
 2. **Mostrar el plan** con el formato de [Mensajes](../../references/rules.md#mensajes) y preguntar una vez.

@@ -29,6 +29,12 @@ const PROJECT_RUN =
   /\b(npm|pnpm|yarn|bun)\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task)\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
 const NEW_DEPENDENCY =
   /\b(npm|pnpm|yarn|bun)\s+(add|install|i)\s+(?!-)[@\w]|\bpip3?\s+install\s+(?!-r\b|-e\b|\.)[\w-]|\b(poetry|uv)\s+add\s+\w|\bcargo\s+add\s+\w|\bgo\s+get\s+\S|\bcomposer\s+require\s+\w|\bdotnet\s+add\s+package\s+\w|\bbundle\s+add\s+\w/;
+// Linters y formateadores de structure.md: al aplicar, se instalan y revisan los que el plan aprobado nombra (regla 2).
+const LINT_TOOLS = /\b(ruff|prettier|biome|eslint|golangci-lint|clippy|rustfmt|spotless|checkstyle|ktlint|php-cs-fixer|phpstan|rubocop)\b/gi;
+const LINT_PACKAGE = /^(ruff|prettier|eslint|@eslint\/[\w-]+|typescript-eslint|globals|@biomejs\/biome|phpstan\/phpstan|friendsofphp\/php-cs-fixer|rubocop)(@[\w.^~-]+)?$/;
+const LINT_INSTALL = /^(?:(?:npm|pnpm|yarn|bun)\s+(?:install|i|add)|(?:uv|poetry)\s+add|pip3?\s+install|composer\s+require|bundle\s+add)\s+(.+)$/;
+const LINT_CHECK = /^(?:(?:npx|bunx)\s+(?:--no-install\s+)?|uv\s+run\s+|poetry\s+run\s+)(ruff|prettier|eslint|biome|@biomejs\/biome)\b/;
+const LINT_CONFIG = { "pyproject.toml": "ruff", "eslint.config": "eslint", "prettier.config": "prettier" };
 const CODE_FILE =
   /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|sql|vue|svelte)$|(^|\/)(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|composer\.json|Gemfile|Makefile|Taskfile\.ya?ml|Dockerfile|compose\.ya?ml|docker-compose\.ya?ml)$/;
 // Lo que cambia algo: archivos, Git, herramientas instaladas o ajustes de GitHub. En el paso plan o lectura no se permite.
@@ -105,6 +111,20 @@ main(() => {
     return parts.join("\n");
   };
 
+  const planned = new Set((`${state.prevAssistant || ""}\n${state.prompt || ""}`.match(LINT_TOOLS) || []).map((t) => t.toLowerCase()));
+  const toolOf = (name) => (/eslint|globals/.test(name) ? "eslint" : /biome/.test(name) ? "biome" : /php-cs-fixer/.test(name) ? "php-cs-fixer" : name.replace(/@[\w.^~-]+$/, "").split("/").pop());
+  const plannedLint = (part) => {
+    const install = part.match(LINT_INSTALL);
+    if (install) {
+      const packages = install[1].split(/\s+/).filter((a) => !a.startsWith("-"));
+      return packages.length > 0 && packages.every((p) => LINT_PACKAGE.test(p) && planned.has(toolOf(p)));
+    }
+    const check = part.match(LINT_CHECK);
+    if (!check || !planned.has(toolOf(check[1]))) return false;
+    // Solo revisar: nada de arreglar ni reformatear el código.
+    return !/--fix\b|--write\b|\s-w\b/.test(part) && (!/\bformat\b/.test(part) || /--(check|diff)\b/.test(part));
+  };
+
   if (command) {
     // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
     const segments = withoutHeredocs(command)
@@ -117,7 +137,7 @@ main(() => {
       if (!step && NEW_DEPENDENCY.test(s)) {
         unless(/dependenc|instal|añad|agreg|paquete|librer/i, `Una dependencia nueva sigue docs/guidelines/dependencies.md: di cuál, para qué y qué alternativas miraste, y espera la aprobación antes de "${s}".`);
       }
-      if (step === "aplicar" && PROJECT_RUN.test(s)) {
+      if (step === "aplicar" && s.split(/&&|\|\||;|\|/).some((p) => PROJECT_RUN.test(p.trim()) && !plannedLint(p.trim()))) {
         deny(`Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`);
       }
       const move = s.match(/(?:^|[\s;&|(])git\s+mv\s+(?:-\S+\s+)*("[^"]+"|[^\s;&|]+)\s+("[^"]+"|[^\s;&|]+)/);
@@ -215,7 +235,8 @@ main(() => {
     if (secret && !ignored(cwd, rel)) {
       unless(rel, `${rel} llevaría un valor con forma de secreto (${secret[0].slice(0, 8)}…) en un archivo que Git sube. Léelo de una variable de entorno y deja el valor en .env, que no se versiona (security.md).`);
     }
-    if (step === "aplicar" && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {
+    const config = Object.entries(LINT_CONFIG).some(([file_, name]) => path.basename(rel).startsWith(file_) && planned.has(name));
+    if (step === "aplicar" && !config && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {
       deny(`Mientras se aplica el estándar no se toca el código ni los archivos que se ejecutan (regla 2): ${rel}. Propón el cambio en el resumen, en Pendiente.`);
     }
   }
