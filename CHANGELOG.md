@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/williamslml/agentic-project-standard/compare/v0.1.3...v0.1.4) (2026-12-16)
+
+
+### Added
+
+* **standard:** instalar linter y preparar la solicitud de versión ([d2f0980](https://github.com/williamslml/agentic-project-standard/commit/d2f09805011a08c86f59708b3984b80c035781f5))
+
 ## [0.1.3](https://github.com/williamslml/agentic-project-standard/compare/v0.1.2...v0.1.3) (2026-12-11)
 
 
