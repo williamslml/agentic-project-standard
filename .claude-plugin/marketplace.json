@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "aps",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "./",
       "description": "Aplica, actualiza, amplía con documentos, comprueba, audita y retira el estándar de organización de un proyecto"
     }
