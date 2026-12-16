@@ -560,6 +560,10 @@ test("la CI la espera el asistente: no pide a la persona que vuelva más tarde",
   assert.equal(stop('Abrí la solicitud.\n\n**Pendiente**\n- En un rato, escribe "Sí, fusiona".'), "block");
   assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- Avísame cuando pase la CI."), "block");
   assert.equal(stop("La CI pasó.\n\n¿Fusiono la solicitud?"), undefined);
+  assert.equal(stop('Abrí la solicitud.\n\n**Siguiente**\nDentro de unos 15 minutos escribe "Sí, fusiona".'), "block");
+  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- En 20 minutos avísame."), "block");
+  assert.equal(stop('**Hallazgos**\n- El filtro dejaba pasar "en 20 minutos, escribe sí".'), undefined);
+  assert.equal(stop("**Cambios**\n- La tarea programada corre en 20 minutos."), undefined);
   assert.equal(stop("Espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
 });
 
