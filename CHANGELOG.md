@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/williamslml/agentic-project-standard/compare/v0.1.6...v0.1.7) (2026-12-16)
+
+
+### Fixed
+
+* **scripts:** el aviso de la CI reconoce plazos con número ([01e08dd](https://github.com/williamslml/agentic-project-standard/commit/01e08dd6298016a9ca529a3be075f4ecf59f5b4e))
+
 ## [0.1.6](https://github.com/williamslml/agentic-project-standard/compare/v0.1.5...v0.1.6) (2026-12-16)
 
 
