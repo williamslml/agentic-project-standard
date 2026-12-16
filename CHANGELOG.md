@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/williamslml/agentic-project-standard/compare/v0.1.5...v0.1.6) (2026-12-16)
+
+
+### Added
+
+* **standard:** guía de uso, imágenes en el README y linter ([2d09d76](https://github.com/williamslml/agentic-project-standard/commit/2d09d76c675116f27315e301482207bdb76814b5))
+
 ## [0.1.5](https://github.com/williamslml/agentic-project-standard/compare/v0.1.4...v0.1.5) (2026-12-16)
 
 
