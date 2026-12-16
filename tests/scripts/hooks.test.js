@@ -540,3 +540,14 @@ test("al aplicar, solo se instala y revisa el linter que el plan aprobado nombra
   assert.equal(write(id, dir, "package.json"), "deny");
   assert.equal(write(id, dir, "src/app.js"), "deny");
 });
+
+test("la CI la espera el asistente: no pide a la persona que vuelva más tarde", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "abre la solicitud");
+  const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
+  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- En un rato, escribe \"Sí, fusiona\"."), "block");
+  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- Avísame cuando pase la CI."), "block");
+  assert.equal(stop("La CI pasó.\n\n¿Fusiono la solicitud?"), undefined);
+  assert.equal(stop("Espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
+});
