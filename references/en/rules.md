@@ -47,7 +47,7 @@ The plan and the summary also follow this structure:
    - **Documents**, with the total in parentheses (`14 new, 2 improved, 1 moved`), which counts everything that appears in the *detail*, moves included, and two or three sentences on what is created, what is reordered and what is moved.
    - **Tools**, one per line: its name, a sentence on what it is for, where it lives (`only on your machine` or `in the project`) and what is done with it (`I install it`, `I update it from v5.2.0 to v5.3.3` or `it is already up to date`).
    - **GitHub**, with what it will do for the person (check each change, publish releases, keep dependencies up to date) and the settings it changes.
-3. **Avisos**, what needs attention before starting: secret values in the code, files that are moved or reorganized, what was assumed (such as the history mode, if the person did not choose it) and the permissions that will be requested (`.claude/`, `.agents/` and the personal skills folder).
+3. **Avisos**, what needs attention before starting: secret values in the code, files that are moved or reorganized, what was assumed (such as the history mode, if the person did not choose it) and the permissions that will be requested (`.claude/`, `.agents/` and the personal skills folder); with an interface, it also offers visual material for the README (a GIF, a carousel or screenshots, or nothing).
 4. A line with what is not done: `I do not touch your code, I do not run anything and I do not make commits.` If the plan installs a linter: `I do not touch your code or make commits; in the project I only run the linter, to see what fails.`
 5. The question: `Shall I apply it? Answer yes, no or what you want to change. If you want to see the full list of files, type detail.`
 

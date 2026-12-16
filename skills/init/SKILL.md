@@ -11,6 +11,6 @@ disable-model-invocation: true
 Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, no con la terminal. Si no tienes esa herramienta (como en Codex), léelos con la terminal, solo para leer. El motivo de preferir la herramienta: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
 1. **Detectar** el proyecto. Si ya tiene el estándar (`AGENTS.md` con sus marcas), decirlo y proponer `/aps:update` sin hacer nada más. Detectar también qué herramientas del catálogo ya están instaladas, por persona y en el proyecto ([herramientas](../../references/tools.md)): las que estén se actualizan, no se reinstalan.
-2. **Mostrar el plan** con el formato de [Mensajes](../../references/rules.md#mensajes) y preguntar una vez.
+2. **Mostrar el plan** con el formato de [Mensajes](../../references/rules.md#mensajes) y preguntar una vez. Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas** ([structure.md](../../references/structure.md#formateador-y-linter)).
 3. **Aplicar** en el orden del plan, con una línea de progreso por bloque y la comprobación de cada paso ([Flujo](../../references/rules.md#flujo)). Si una herramienta falla, seguir con el resto.
 4. **Resumir** con el formato de [Mensajes](../../references/rules.md#mensajes).

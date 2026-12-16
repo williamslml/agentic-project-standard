@@ -65,7 +65,13 @@ main(() => {
         : "/aps:audit solo lee: no cambia ningún archivo ni Git; con la aprobación de la persona, solo abre los issues que ofreció.";
     const allowed = (s) => step === "issues" && /^gh\s+(issue\s+create|label\s+create)\b/.test(s);
     if (changed.length) deny(why);
-    if (command && withoutHeredocs(command).split(/&&|\|\||;|\n|\|/).some((s) => CHANGES.test(s.trim()) && !allowed(s.trim()))) deny(why);
+    if (
+      command &&
+      withoutHeredocs(command)
+        .split(/&&|\|\||;|\n|\|/)
+        .some((s) => CHANGES.test(s.trim()) && !allowed(s.trim()))
+    )
+      deny(why);
     return;
   }
 
@@ -112,7 +118,17 @@ main(() => {
   };
 
   const planned = new Set((`${state.prevAssistant || ""}\n${state.prompt || ""}`.match(LINT_TOOLS) || []).map((t) => t.toLowerCase()));
-  const toolOf = (name) => (/eslint|globals/.test(name) ? "eslint" : /biome/.test(name) ? "biome" : /php-cs-fixer/.test(name) ? "php-cs-fixer" : name.replace(/@[\w.^~-]+$/, "").split("/").pop());
+  const toolOf = (name) =>
+    /eslint|globals/.test(name)
+      ? "eslint"
+      : /biome/.test(name)
+        ? "biome"
+        : /php-cs-fixer/.test(name)
+          ? "php-cs-fixer"
+          : name
+              .replace(/@[\w.^~-]+$/, "")
+              .split("/")
+              .pop();
   const plannedLint = (part) => {
     const install = part.match(LINT_INSTALL);
     if (install) {
@@ -135,7 +151,10 @@ main(() => {
     }
     for (const s of segments) {
       if (!step && NEW_DEPENDENCY.test(s)) {
-        unless(/dependenc|instal|añad|agreg|paquete|librer/i, `Una dependencia nueva sigue docs/guidelines/dependencies.md: di cuál, para qué y qué alternativas miraste, y espera la aprobación antes de "${s}".`);
+        unless(
+          /dependenc|instal|añad|agreg|paquete|librer/i,
+          `Una dependencia nueva sigue docs/guidelines/dependencies.md: di cuál, para qué y qué alternativas miraste, y espera la aprobación antes de "${s}".`,
+        );
       }
       if (step === "aplicar" && s.split(/&&|\|\||;|\|/).some((p) => PROJECT_RUN.test(p.trim()) && !plannedLint(p.trim()))) {
         deny(`Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`);
@@ -145,10 +164,14 @@ main(() => {
         const target = move[2].replace(/"/g, "");
         if (ignored(cwd, target)) unless(target, `Git ignora ${target}: el documento movido no se subiría. Ajusta antes la línea del .gitignore que lo cubre (git check-ignore -v ${target}).`);
       }
-      if (/(?:^|[\s;&|(])git\s+add\s+(\.|-A|--all)(\s|$)/.test(s)) unless(/git add (\.|-A|--all)|todos los (archivos|cambios)/i, "Añade rutas concretas, nunca git add . ni git add -A (git.md, Commits).");
+      if (/(?:^|[\s;&|(])git\s+add\s+(\.|-A|--all)(\s|$)/.test(s))
+        unless(/git add (\.|-A|--all)|todos los (archivos|cambios)/i, "Añade rutas concretas, nunca git add . ni git add -A (git.md, Commits).");
       const added = s.match(/(?:^|[\s;&|(])git\s+add\s+(.+)$/);
       if (added) {
-        const secret = added[1].split(/\s+/).map((f) => f.replace(/^["']|["']$/g, "")).find((f) => SECRET_FILE.test(f.replace(/\\/g, "/")));
+        const secret = added[1]
+          .split(/\s+/)
+          .map((f) => f.replace(/^["']|["']$/g, ""))
+          .find((f) => SECRET_FILE.test(f.replace(/\\/g, "/")));
         if (secret) unless(secret, `${secret} tiene o puede tener secretos: no se sube nunca. Añádelo al .gitignore y sube solo su ejemplo (.env.example) sin valores (security.md).`);
       }
       const created = s.match(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+("[^"]+"|[^\s-]\S*)/);
@@ -161,15 +184,22 @@ main(() => {
         if (/^(develop|hotfix\/)/.test(name)) {
           unless(name, "El estándar usa desarrollo troncal, sin develop ni hotfix/ (git.md, Metodología): un arreglo urgente es una rama fix/ desde main.");
         }
-        const valid = release || new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || "");
-        if (!valid) unless(name, `La rama "${name}" no sigue git.md: <tipo>/<efecto-en-2-a-5-palabras>, en minúsculas y con guiones, menos de 50 caracteres y sin palabras vacías (wip, final, cambios). Ejemplo: fix/registro-duplicado.`);
+        const valid = release || (new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || ""));
+        if (!valid)
+          unless(
+            name,
+            `La rama "${name}" no sigue git.md: <tipo>/<efecto-en-2-a-5-palabras>, en minúsculas y con guiones, menos de 50 caracteres y sin palabras vacías (wip, final, cambios). Ejemplo: fix/registro-duplicado.`,
+          );
         if (historyMode(cwd) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
           const today = new Date().toISOString().slice(0, 10);
           unless(name, `En este proyecto el historial es por día (docs/preferences.md): los cambios van en la rama del día, chore/dia-${today}, cada uno en su commit.`);
         }
         const from = branch();
         if (from && !["main", "master"].includes(from) && !/\s(main|master|origin\/main|origin\/master)\s*$/.test(s)) {
-          unless(/desde (esta|la) rama|sobre (esta|la) rama|a partir de/i, `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si el cambio es pequeño, sigue en ${from}; si es grande, vuelve a main y crea la rama allí.`);
+          unless(
+            /desde (esta|la) rama|sobre (esta|la) rama|a partir de/i,
+            `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si el cambio es pequeño, sigue en ${from}; si es grande, vuelve a main y crea la rama allí.`,
+          );
         }
       }
       // --dry-run (o -n en push) solo simula: no sube ni cambia nada, así que no necesita aprobación.
@@ -177,9 +207,12 @@ main(() => {
       if (!action) continue;
       if (step === "aplicar") deny("Los comandos /aps: no hacen commits, push ni solicitudes de cambios (regla 4). Di en el resumen que revise los cambios con git status.");
       if (!approved(action)) {
-        deny(`Falta la aprobación de la persona para ${action.label}. Muestra qué cambió y propón en una sola pregunta el commit, el push y la solicitud, nombrando cada uno; el merge, aparte (git.md, Merge).`);
+        deny(
+          `Falta la aprobación de la persona para ${action.label}. Muestra qué cambió y propón en una sola pregunta el commit, el push y la solicitud, nombrando cada uno; el merge, aparte (git.md, Merge).`,
+        );
       }
-      if (/\bpush\b/.test(s) && /(--force\b|--force-with-lease|\s-f\b)/.test(s)) unless(/force|forz|reescrib|unific|squash|junta|historia/i, "No se reescribe la historia publicada: nada de push --force (git.md, Merge).");
+      if (/\bpush\b/.test(s) && /(--force\b|--force-with-lease|\s-f\b)/.test(s))
+        unless(/force|forz|reescrib|unific|squash|junta|historia/i, "No se reescribe la historia publicada: nada de push --force (git.md, Merge).");
       if (/--no-verify\b/.test(s)) unless(/no-verify|sin (los )?hooks|salt(a|ar) (los )?hooks/i, "No se saltan los hooks del repositorio (--no-verify).");
       const text = messageText(s);
       if (AI_SIGNATURE.test(text)) unless(/firma|co-authored|generated with/i, "El mensaje lleva una firma de asistente de IA. Quítala y vuelve a intentarlo.");
@@ -196,7 +229,7 @@ main(() => {
       }
       if (/\bgh\s+pr\s+merge\b/.test(s)) {
         if (!/--delete-branch\b|\s-d\b/.test(s)) unless(/sin borrar|conserv\w* la rama|no borres/i, "La rama se borra al fusionar: añade --delete-branch (git.md, Merge).");
-        if (!/--squash\b/.test(s)) unless(/--merge|--rebase|sin squash/i, "Siempre squash: gh pr merge <número> --squash --subject \"<asunto>\" (git.md, Merge).");
+        if (!/--squash\b/.test(s)) unless(/--merge|--rebase|sin squash/i, 'Siempre squash: gh pr merge <número> --squash --subject "<asunto>" (git.md, Merge).');
         const subject = (s.match(/--subject\s+("([^"]*)"|'([^']*)')/) || [])[2];
         if (!subject) unless(/sin asunto|asunto por defecto/i, "Escribe el asunto del squash con --subject, en formato de commit y sin el número de la solicitud (git.md, Merge).");
         if (/\(#\d+\)\s*$/.test(subject)) unless(subject, "El asunto del squash va sin el número de la solicitud al final, (#42) (git.md, Merge).");
@@ -204,7 +237,8 @@ main(() => {
       }
       if (action === ACTIONS[0]) {
         const current = branch();
-        if (["main", "master"].includes(current)) unless(/\b(en|a|sobre|directamente en) (main|master)\b/i, `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
+        if (["main", "master"].includes(current))
+          unless(/\b(en|a|sobre|directamente en) (main|master)\b/i, `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
         const subject = text.split("\n").find((l) => l.trim());
         if (subject && !/^Merge /.test(subject)) {
           if (/^release\//.test(current) && !/^fix(\(|!?:)/.test(subject)) {
@@ -222,7 +256,10 @@ main(() => {
     // Las preferencias, del proyecto o personales, solo cambian con la aprobación de la persona (process.md, Preferencias).
     const personal = /[\\/]\.claude[\\/]CLAUDE\.md$|[\\/]\.codex[\\/]AGENTS\.md$/.test(path.resolve(cwd, file));
     if (personal || (rel === "docs/preferences.md" && fs.existsSync(path.join(cwd, rel)))) {
-      unless(/preferenc|historial|por d[ií]a|por cambio/i, "Las preferencias solo cambian con la aprobación de la persona: propón la preferencia y dónde anotarla (process.md, Preferencias), y espera su sí.");
+      unless(
+        /preferenc|historial|por d[ií]a|por cambio/i,
+        "Las preferencias solo cambian con la aprobación de la persona: propón la preferencia y dónde anotarla (process.md, Preferencias), y espera su sí.",
+      );
     }
     if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
     if (/^(src|app|lib|scripts|tests?)\/.+\.md$/i.test(rel) && !/(^|\/)(README|AGENTS|CLAUDE|CHANGELOG|SKILL)\.md$/i.test(rel) && !fs.existsSync(path.join(cwd, rel))) {
@@ -233,7 +270,10 @@ main(() => {
     }
     const secret = content.match(SECRET_VALUE);
     if (secret && !ignored(cwd, rel)) {
-      unless(rel, `${rel} llevaría un valor con forma de secreto (${secret[0].slice(0, 8)}…) en un archivo que Git sube. Léelo de una variable de entorno y deja el valor en .env, que no se versiona (security.md).`);
+      unless(
+        rel,
+        `${rel} llevaría un valor con forma de secreto (${secret[0].slice(0, 8)}…) en un archivo que Git sube. Léelo de una variable de entorno y deja el valor en .env, que no se versiona (security.md).`,
+      );
     }
     const config = Object.entries(LINT_CONFIG).some(([file_, name]) => path.basename(rel).startsWith(file_) && planned.has(name));
     if (step === "aplicar" && !config && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {

@@ -11,8 +11,8 @@ Estándar: agentic-project-standard 0.1.5 <!-- x-release-please-version -->. Per
 |---|---|
 | Ejecutar | `claude --plugin-dir .` |
 | Probar | `python tests/check.py` y `node --test "tests/scripts/*.test.js"` |
-| Revisar | `ruff check tests` |
-| Formatear | `ruff format tests` |
+| Revisar | `ruff check tests` y `npx eslint .` |
+| Formatear | `ruff format tests` y `npx prettier --write .` |
 | Catálogo | `python tests/catalog.py` |
 | Validar | `node scripts/validate.js todo .` |
 | Evaluar | `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep` |

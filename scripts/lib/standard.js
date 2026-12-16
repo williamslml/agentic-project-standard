@@ -85,7 +85,8 @@ function checkPlaceholders(text) {
 }
 
 const LOGO_FOLDERS = ["docs/images", "docs/img", "assets", "assets/images", "public", "static", ".github", "images", "img", "."];
-const GENERIC_LOGO = /(^|[-_.])(vite|react|next|vercel|vue|nuxt|angular|svelte|astro|remix|tauri|electron|expo|flutter|logo192|logo512|favicon|apple-touch|placeholder|default|sample|example)([-_.]|$)/i;
+const GENERIC_LOGO =
+  /(^|[-_.])(vite|react|next|vercel|vue|nuxt|angular|svelte|astro|remix|tauri|electron|expo|flutter|logo192|logo512|favicon|apple-touch|placeholder|default|sample|example)([-_.]|$)/i;
 const DARK = /(dark|oscuro|negativo|night|white|blanco)/i;
 
 // Un PNG de menos de 128 px de ancho es un icono, no un logotipo para mostrar. El ancho está en los bytes 16 a 19.
@@ -107,7 +108,7 @@ function logos(dir) {
   const found = [];
   const project = path.basename(path.resolve(dir)).toLowerCase();
   for (const folder of LOGO_FOLDERS) {
-    let entries = [];
+    let entries;
     try {
       entries = fs.readdirSync(path.join(dir, folder));
     } catch {
@@ -134,8 +135,38 @@ function checkLogo(head, dir) {
     problems.push(`Logotipo: el proyecto tiene ${own[0]}; ponlo en la cabecera en lugar del título (documents.md, README)`);
   }
   if (own.some((o) => DARK.test(path.basename(o))) && !/prefers-color-scheme:\s*dark/.test(head)) {
-    problems.push("Logotipo: hay versión para fondo oscuro; usa <picture> con <source media=\"(prefers-color-scheme: dark)\">");
+    problems.push('Logotipo: hay versión para fondo oscuro; usa <picture> con <source media="(prefers-color-scheme: dark)">');
   }
+  return problems;
+}
+
+// Material visual del README (documents.md, README): un GIF, un carrusel o hasta tres capturas, en una sección del proyecto.
+function checkMedia(list, dir) {
+  const problems = [];
+  let stills = 0;
+  let animated = 0;
+  list.forEach((section, index) => {
+    const content = prose(section.lines.join("\n"));
+    const images = [
+      ...[...content.matchAll(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g)].map((m) => ({ alt: m[1], src: m[2] })),
+      ...[...content.matchAll(/<img\b[^>]*>/g)].map((m) => ({ alt: (m[0].match(/\balt=(["'])(.*?)\1/) || [])[2] || "", src: (m[0].match(/\bsrc=(["'])(.*?)\1/) || [])[2] || "" })),
+    ].filter((i) => !/shields\.io|badge/i.test(i.src));
+    for (const { alt, src } of images) {
+      if (index === 0 || index === list.length - 1) problems.push(`Imágenes: ${src} va en la sección de uso o de funcionamiento, no en ${section.title}`);
+      if (!alt.trim()) problems.push(`Imágenes: ${src} no tiene texto alternativo que diga qué se ve`);
+      const remote = /^https?:/i.test(src);
+      const file = path.join(dir, remote ? "" : decodeURI(src));
+      // Un WebP solo es animado si lleva el bloque ANIM.
+      const moving = /\.gif$/i.test(src) || (/\.webp$/i.test(src) && !remote && fs.existsSync(file) && fs.readFileSync(file).includes("ANIM"));
+      if (moving) animated += 1;
+      else stills += 1;
+      if (remote) continue;
+      if (!src.replace(/^\.\//, "").startsWith("docs/images/")) problems.push(`Imágenes: ${src} va en docs/images/`);
+      if (!fs.existsSync(file)) problems.push(`Imágenes: ${src} no existe`);
+      else if (fs.statSync(file).size > 5 * 1024 * 1024) problems.push(`Imágenes: ${src} pesa más de 5 MB`);
+    }
+  });
+  if (animated > 1 || stills > 3 || (animated && stills)) problems.push("Imágenes: un GIF o carrusel, o hasta tres capturas; no las dos cosas");
   return problems;
 }
 
@@ -144,7 +175,7 @@ function checkReadme(text, dir) {
   const body = prose(text);
   const head = text.split(/^---\s*$/m)[0];
 
-  if (!/<div align="center">/.test(head)) problems.push("Cabecera: falta el bloque centrado (<div align=\"center\">)");
+  if (!/<div align="center">/.test(head)) problems.push('Cabecera: falta el bloque centrado (<div align="center">)');
   const summary = head.match(/^\*\*(.+)\*\*\s*$/m);
   if (!summary) problems.push("Cabecera: falta la frase en negrita que dice qué es y qué hace");
   else if (words(summary[1]) > 20) problems.push(`Cabecera: la frase en negrita tiene ${words(summary[1])} palabras; deben ser 20 o menos`);
@@ -155,16 +186,18 @@ function checkReadme(text, dir) {
   for (const line of head.split(/\r?\n/)) {
     const l = line.trim();
     if (/^<p\b/.test(l)) inBadges = true;
-    const allowed =
-      !l || inBadges || /^<\/?(div|picture|source|img|a)\b/.test(l) || /^# /.test(l) || /^\*\*.+\*\*$/.test(l) || /^\[[^\]]+\]\(#/.test(l) || /^!\[/.test(l);
+    const allowed = !l || inBadges || /^<\/?(div|picture|source|img|a)\b/.test(l) || /^# /.test(l) || /^\*\*.+\*\*$/.test(l) || /^\[[^\]]+\]\(#/.test(l) || /^!\[/.test(l);
     if (!allowed) problems.push(`Cabecera: sobra "${l.slice(0, 50)}…"; la cabecera solo lleva el nombre, la frase en negrita, las insignias y el menú`);
     if (/<\/p>/.test(l)) inBadges = false;
   }
 
   const list = sections(text);
   const titles = list.map((s) => s.title);
+  problems.push(...checkMedia(list, dir));
   if (list.length < 3 || list.length > 4) {
-    problems.push(`Secciones: hay ${list.length} (${titles.join(", ")}); deben ser 3 o 4: Instalación, una o dos sobre el proyecto y Desarrollo. Cómo actualizar va al final de Instalación, la privacidad en Seguridad, y los límites, las preguntas frecuentes y los detalles en su documento de docs/, enlazado`);
+    problems.push(
+      `Secciones: hay ${list.length} (${titles.join(", ")}); deben ser 3 o 4: Instalación, una o dos sobre el proyecto y Desarrollo. Cómo actualizar va al final de Instalación, la privacidad en Seguridad, y los límites, las preguntas frecuentes y los detalles en su documento de docs/, enlazado`,
+    );
   }
   for (const title of titles) {
     if (title.split(/\s+/).length > 1) problems.push(`Secciones: "${title}" debe tener una sola palabra`);
@@ -205,7 +238,9 @@ function checkReadme(text, dir) {
     const lines = section.lines;
     const lastTable = lines.map((l) => /^\|/.test(l)).lastIndexOf(true);
     if (lastTable < 0) continue;
-    const closing = prose(lines.slice(lastTable + 1).join("\n")).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+    const closing = prose(lines.slice(lastTable + 1).join("\n"))
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .trim();
     const sentences = (closing.match(/[.!?](\s|$)/g) || []).length;
     if (closing.split(/\n\s*\n/).length > 1 || sentences > 1) {
       problems.push(`${section.title}: después de la tabla va, como mucho, una frase de cierre; hay ${sentences}`);
@@ -244,14 +279,22 @@ function checkFormat(relative, text) {
   const format = FORMATS[match[1]];
   const problems = [];
   if (!format.name.test(match[2])) problems.push(`el nombre debe ser como ${format.example}`);
-  if (format.table && !format.table.test(text)) problems.push(`falta la tabla de estado del principio (${format.table.source.replace(/\\s\*|\\\||\^/g, " ").replace(/\s+/g, " ").trim()})`);
+  if (format.table && !format.table.test(text))
+    problems.push(
+      `falta la tabla de estado del principio (${format.table.source
+        .replace(/\\s\*|\\\||\^/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()})`,
+    );
   const headings = (prose(text).match(/^## /gm) || []).length;
   if (headings < format.sections) problems.push(`tiene ${headings} apartados; su formato pide al menos ${format.sections} (ver el README.md de la carpeta)`);
   return problems;
 }
 
-const REPORT_HEADING = /^#{1,6}\s*(Introducción|Conclusi[oó]n(es)?|Resumen ejecutivo|Antecedentes|Objetivo del documento|Alcance del documento|Introduction|Conclusions?|Executive summary|Background)\s*$/im;
-const FILLER = /(es importante (destacar|señalar|mencionar|notar|tener en cuenta)|cabe (señalar|mencionar|destacar)|en este documento (se|vamos)|el presente documento|a continuación se (detalla|describe|presenta|explica)|vale la pena (mencionar|destacar)|en conclusión|como se mencionó anteriormente|it is important to note|in this document we)/i;
+const REPORT_HEADING =
+  /^#{1,6}\s*(Introducción|Conclusi[oó]n(es)?|Resumen ejecutivo|Antecedentes|Objetivo del documento|Alcance del documento|Introduction|Conclusions?|Executive summary|Background)\s*$/im;
+const FILLER =
+  /(es importante (destacar|señalar|mencionar|notar|tener en cuenta)|cabe (señalar|mencionar|destacar)|en este documento (se|vamos)|el presente documento|a continuación se (detalla|describe|presenta|explica)|vale la pena (mencionar|destacar)|en conclusión|como se mencionó anteriormente|it is important to note|in this document we)/i;
 const MAX_PARAGRAPH_WORDS = 80;
 const MAX_SENTENCE_WORDS = 45;
 
@@ -382,6 +425,44 @@ function checkRoot(dir) {
 }
 
 // Qué comprobar en un archivo, según su ruta relativa al proyecto.
+// La guía de uso (documents.md, Guía de uso): para quien usa la web o la aplicación, no para quien la programa.
+const GUIDES = [
+  { sections: ["Antes de empezar", "Tareas", "Problemas frecuentes", "Ayuda"], end: /^Al terminar\b/m, table: "| Aviso | Causa | Solución |" },
+  { sections: ["Before you start", "Tasks", "Troubleshooting", "Help"], end: /^When you finish\b/m, table: "| Message | Cause | Fix |" },
+];
+// Archivos, rutas de código y comandos, con o sin acentos graves. Un botón como "Activar/Desactivar" no es código.
+const CODE_IN_GUIDE =
+  /```|~~~|\b[\w-]+(\/[\w.-]+)*\.(js|jsx|ts|tsx|mjs|py|go|rb|java|json|ya?ml|sh|ps1)\b|\b(npm|pnpm|yarn|npx|pip|python|node|git|docker)\s+(run|start|install|test|build|add|exec|clone|commit|push|compose)\b/;
+
+function checkUserGuide(text, hasInterface) {
+  const problems = [];
+  const titles = [...text.matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
+  const guide = GUIDES.find((g) => g.sections.includes(titles[0])) || GUIDES[0];
+  const [before, tasksTitle, troubles, help] = guide.sections;
+  if (titles.join("|") !== guide.sections.join("|")) problems.push(`sus apartados son, en este orden: ${guide.sections.join(", ")}`);
+  const section = (name) => (text.split(new RegExp(`^## ${name}\\s*$`, "m"))[1] || "").split(/^## /m)[0];
+  const intro = text
+    .split(/^## /m)[0]
+    .replace(/^# .*$/m, "")
+    .trim();
+  if (!intro) problems.push("falta la entrada: para quién es y qué permite hacer");
+  const tasks = section(tasksTitle).split(/^### /m).slice(1);
+  if (!tasks.length) problems.push(`"${tasksTitle}" lleva un "### " por cada tarea que hace la persona`);
+  for (const task of tasks) {
+    const name = task.split("\n")[0].trim();
+    if (task.includes("Por definir")) continue;
+    if (!/^1\. /m.test(task) || !/^2\. /m.test(task)) problems.push(`"${name}" no tiene pasos numerados (al menos dos)`);
+    if (!guide.end.test(task)) problems.push(`"${name}" no dice qué se ve al terminar`);
+  }
+  const table = section(troubles);
+  if (!table.includes(guide.table) && !table.includes("Por definir")) problems.push(`"${troubles}" es una tabla: ${guide.table}`);
+  for (const name of [before, help]) if (!section(name).trim()) problems.push(`"${name}" está vacío`);
+  // En una API, una skill o una librería los comandos y el código son la tarea; en una interfaz, sobran.
+  const prose_ = text.replace(/\]\([^)]*\)/g, "]").replace(/README\.md/g, "");
+  if (hasInterface && CODE_IN_GUIDE.test(prose_)) problems.push("la guía es para quien usa la aplicación: sin comandos, archivos ni rutas de código");
+  return problems;
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
@@ -394,6 +475,8 @@ function checkFile(dir, relative) {
     if (!/^- Historial: (por cambio|por día)\./m.test(text)) problems.push('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")');
     return problems.concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
   }
+  if (rel === "docs/user-guide.md")
+    return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
     if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkVoice(text), ...checkReadable(text));
@@ -408,7 +491,12 @@ function files(dir, folder) {
   return fs
     .readdirSync(base, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile())
-    .map((e) => path.relative(dir, path.join(e.parentPath || e.path, e.name)).split(path.sep).join("/"));
+    .map((e) =>
+      path
+        .relative(dir, path.join(e.parentPath || e.path, e.name))
+        .split(path.sep)
+        .join("/"),
+    );
 }
 
 function checkAll(dir) {
@@ -419,6 +507,9 @@ function checkAll(dir) {
   add("(raíz)", checkRoot(dir));
   if (read(path.join(dir, "AGENTS.md"))?.includes(START) && !fs.existsSync(path.join(dir, "docs", "preferences.md"))) {
     add("docs/preferences.md", ["falta: es donde el proyecto guarda sus preferencias, como el modo de historial (process.md, Preferencias)"]);
+  }
+  if (fs.existsSync(path.join(dir, "docs", "user-guide.md")) && !read(path.join(dir, "README.md"))?.includes("docs/user-guide.md")) {
+    add("README.md", ["no enlaza la guía de uso (docs/user-guide.md)"]);
   }
   for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...files(dir, "docs"), ...files(dir, ".github")]) {
     add(rel, checkFile(dir, rel));

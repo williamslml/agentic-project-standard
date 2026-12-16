@@ -13,7 +13,7 @@ Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](
 Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nueva del estándar como cuando el proyecto creció (nueva API, base de datos, despliegue, paso a producción).
 
 1. **Detectar** el proyecto entero otra vez.
-2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo).
+2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo). Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas**.
 3. **Migrar** lo que hicieron versiones anteriores del estándar y hoy se hace de otra forma. Cada cambio va en el plan, en **Avisos**:
 
    | Antes | Ahora |
