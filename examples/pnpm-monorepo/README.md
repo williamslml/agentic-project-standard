@@ -30,11 +30,7 @@ Completa `.env` a partir de [.env.example](.env.example).
 
 La API responde en `http://localhost:3000/price` con un precio ya formateado (`{"price":"19.99 EUR"}`), y la web muestra ese mismo importe en la página.
 
-| Parte | Contenido |
-|---|---|
-| `apps/api` | API con Fastify; ruta `GET /price` |
-| `apps/web` | Interfaz con Vite |
-| `packages/money` | `format(cents)`: convierte céntimos en un texto con dos decimales y `EUR` |
+Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Desarrollo
 

@@ -84,6 +84,8 @@ Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node
 python tests/check.py                    # links, commands, templates and format
 ruff check tests                         # style of the checks' code
 ruff format --check tests                # format of the checks' code
+npm ci && npx eslint .                   # style of the JavaScript filters
+npx prettier --check .                   # format of the JavaScript filters
 node --test "tests/scripts/*.test.js"    # validator and hooks
 ```
 

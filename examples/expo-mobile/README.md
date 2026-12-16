@@ -32,10 +32,7 @@ npm start
 
 Abres la app y la pantalla de inicio muestra el título de tu próximo evento futuro. Por ahora la lista de eventos está vacía, así que verás «Próximo: nada».
 
-| Parte | Contenido |
-|---|---|
-| `app/index.tsx` | Pantalla de inicio: muestra el próximo evento |
-| `src/features/events/` | Eventos: `nextEvent` elige el evento futuro más cercano |
+Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Desarrollo
 

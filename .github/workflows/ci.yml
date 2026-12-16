@@ -23,3 +23,8 @@ jobs:
         run: |
           pipx run ruff check tests
           pipx run ruff format --check tests
+      - name: Revisar y formatear el código en JavaScript
+        run: |
+          npm ci
+          npx eslint .
+          npx prettier --check .

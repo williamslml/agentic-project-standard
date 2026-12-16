@@ -1,0 +1,9 @@
+# Solo se formatea el código propio en JavaScript.
+*.md
+*.json
+*.yml
+*.yaml
+examples/
+assets/
+.claude/
+.agents/

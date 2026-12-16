@@ -19,7 +19,7 @@ def problem(path, message):
 
 
 def markdown_files():
-    return sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    return sorted(p for p in ROOT.rglob("*.md") if not {".git", "node_modules"} & set(p.parts))
 
 
 def slug(heading):

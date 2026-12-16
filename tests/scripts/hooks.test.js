@@ -12,8 +12,17 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const HOOKS = path.join(ROOT, "scripts", "hooks");
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
 
+// Las carpetas temporales de las pruebas se borran al terminar.
+const temps = [];
+process.on("exit", () => temps.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+function temp(prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  temps.push(dir);
+  return dir;
+}
+
 function project({ standard = true, branch = "feat/prueba" } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-test-"));
+  const dir = temp("aps-test-");
   if (standard) fs.writeFileSync(path.join(dir, "AGENTS.md"), MARK);
   execFileSync("git", ["init", "-q", "-b", branch], { cwd: dir });
   return dir;
@@ -192,7 +201,7 @@ test("paso lectura: /aps:audit no cambia nada; tras el sí, solo abre los issues
   assert.equal(bash(id, dir, "git commit -m x"), "deny");
   assert.equal(bash(id, dir, "git log --oneline -5"), "allow");
   assert.equal(bash(id, dir, "git tag -l"), "allow");
-  assert.equal(bash(id, dir, "grep -ln \"Status\" docs/*.md"), "allow");
+  assert.equal(bash(id, dir, 'grep -ln "Status" docs/*.md'), "allow");
   assert.equal(bash(id, dir, "ls -la && rm -rf docs"), "deny");
   assert.equal(bash(id, dir, "git tag --list v*"), "allow");
   assert.equal(bash(id, dir, "git tag v1.0.0"), "deny");
@@ -314,7 +323,7 @@ test("el validador detecta lo que los modelos no hacen", () => {
 test("validate.js herramientas comprueba lo instalado frente a AGENTS.md", () => {
   const { checkTools } = require("../../scripts/lib/tools");
   const dir = project();
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aps-home-"));
+  const home = temp("aps-home-");
   const plugins = path.join(home, "plugins.json");
   fs.writeFileSync(plugins, JSON.stringify([{ id: "agent-skills@addy-agent-skills", version: "0.6.18" }]));
   fs.appendFileSync(
@@ -402,7 +411,6 @@ test("el validador revisa índices, formatos, enlaces, CHANGELOG y voseo", () =>
   assert.match(all, /Unreleased/);
 });
 
-
 test("lo que se escribe desde la terminal pasa por los mismos filtros", () => {
   const dir = project();
   const id = session();
@@ -434,7 +442,8 @@ test("toda la skill se lee bien: sin estilo de informe, párrafos y frases corto
 
 test("el logotipo propio va en la cabecera, con versión oscura si la hay; el genérico no cuenta", () => {
   const dir = project();
-  const base = '<div align="center">\n\n# App\n\n**Una app que mide tu sitio.**\n\n[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)\n\n</div>\n\n---\n\n## Instalación\n\nNecesitas Node.js.\n\n```bash\nnpm ci\n```\n\n## Uso\n\nPones el script.\n\n| Parte | Contenido |\n|---|---|\n| Panel | Eventos |\n\n## Desarrollo\n\n| Carpeta | Contenido |\n|---|---|\n| `src/` | Código |\n';
+  const base =
+    '<div align="center">\n\n# App\n\n**Una app que mide tu sitio.**\n\n[Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)\n\n</div>\n\n---\n\n## Instalación\n\nNecesitas Node.js.\n\n```bash\nnpm ci\n```\n\n## Uso\n\nPones el script.\n\n| Parte | Contenido |\n|---|---|\n| Panel | Eventos |\n\n## Desarrollo\n\n| Carpeta | Contenido |\n|---|---|\n| `src/` | Código |\n';
   fs.mkdirSync(path.join(dir, "public"), { recursive: true });
   fs.writeFileSync(path.join(dir, "public", "vite.svg"), "<svg/>");
   assert.doesNotMatch(checkReadme(base, dir).join(), /Logotipo/);
@@ -444,7 +453,10 @@ test("el logotipo propio va en la cabecera, con versión oscura si la hay; el ge
   fs.writeFileSync(path.join(dir, "docs", "images", "logo-dark.svg"), "<svg/>");
   const withImg = base.replace("# App", '<img src="docs/images/logo.svg" alt="App" width="300">');
   assert.match(checkReadme(withImg, dir).join(), /prefers-color-scheme/);
-  const withPicture = base.replace("# App", '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">\n  <img src="docs/images/logo.svg" alt="App" width="300">\n</picture>');
+  const withPicture = base.replace(
+    "# App",
+    '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">\n  <img src="docs/images/logo.svg" alt="App" width="300">\n</picture>',
+  );
   assert.doesNotMatch(checkReadme(withPicture, dir).join(), /Logotipo/);
 });
 
@@ -494,7 +506,6 @@ test("ramas desde main, dependencias con aprobación y documentos fuera del cód
   say(id, dir, "instala la dependencia left-pad");
   assert.equal(bash(id, dir, "npm install left-pad"), "allow");
 });
-
 
 test("metodología troncal: sin develop ni hotfix, y release/X.Y solo con versiones mantenidas y solo con arreglos", () => {
   const dir = project({ branch: "main" });
@@ -546,8 +557,76 @@ test("la CI la espera el asistente: no pide a la persona que vuelva más tarde",
   const id = session();
   say(id, dir, "abre la solicitud");
   const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
-  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- En un rato, escribe \"Sí, fusiona\"."), "block");
+  assert.equal(stop('Abrí la solicitud.\n\n**Pendiente**\n- En un rato, escribe "Sí, fusiona".'), "block");
   assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- Avísame cuando pase la CI."), "block");
   assert.equal(stop("La CI pasó.\n\n¿Fusiono la solicitud?"), undefined);
   assert.equal(stop("Espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
+});
+
+test("la guía de uso tiene sus apartados, pasos y resultado, sin código, y el README la enlaza", () => {
+  const dir = project();
+  const { checkFile, checkAll } = require("../../scripts/lib/standard");
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  const guide = path.join(dir, "docs", "user-guide.md");
+  const problems = () => checkFile(dir, "docs/user-guide.md").join();
+  fs.writeFileSync(guide, "# Guía de uso\n\n## Tareas\n\n### Pagar un pedido\n\nAbres `src/pay.js`.\n");
+  assert.match(problems(), /sus apartados/);
+  assert.match(problems(), /falta la entrada/);
+  assert.match(problems(), /pasos numerados/);
+  assert.match(problems(), /al terminar/);
+  assert.doesNotMatch(problems(), /rutas de código/);
+  fs.mkdirSync(path.join(dir, "docs", "guidelines"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "guidelines", "frontend.md"), "# Frontend\n");
+  assert.match(problems(), /rutas de código/);
+  assert.match((checkAll(dir)["README.md"] || []).join(), /guía de uso/);
+  fs.writeFileSync(
+    guide,
+    "# Guía de uso\n\nPaga tus pedidos desde la web.\n\n## Antes de empezar\n\n- Un navegador.\n\n## Tareas\n\n### Pagar un pedido\n\n1. Abre el pedido.\n2. Toca **Pagar**.\n\nAl terminar, ves el recibo.\n\n## Problemas frecuentes\n\n| Aviso | Causa | Solución |\n|---|---|---|\n| «Pago rechazado» | El banco no lo aceptó | Prueba con otra tarjeta |\n\n## Ayuda\n\nEscribe a quien administra tu cuenta.\n",
+  );
+  assert.deepEqual(checkFile(dir, "docs/user-guide.md"), []);
+});
+
+test("el material visual del README es opcional, va en una sección del proyecto, existe y tiene texto alternativo", () => {
+  const dir = project();
+  const { checkReadme } = require("../../scripts/lib/standard");
+  const readme = (install, use) => `# X\n\n---\n\n## Instalación\n\n${install}\n\n## Uso\n\n${use}\n\n## Desarrollo\n\ntexto\n`;
+  const images = (text) =>
+    checkReadme(text, dir)
+      .filter((p) => p.startsWith("Imágenes"))
+      .join();
+  fs.mkdirSync(path.join(dir, "docs", "images"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "images", "demo.gif"), "gif");
+  assert.equal(images(readme("Necesitas Node.", "![Pago de un pedido](docs/images/demo.gif)")), "");
+  assert.match(images(readme("![Demo](docs/images/demo.gif)", "texto")), /no en Instalación/);
+  assert.match(images(readme("Necesitas Node.", "![](docs/images/falta.gif)")), /texto alternativo.*no existe/);
+  assert.match(images(readme("Necesitas Node.", '<img src="docs/images/demo.gif" alt="a">\n<img src="docs/images/demo.gif" alt="b">')), /un GIF o carrusel/);
+});
+
+test("la guía vale en inglés, y el filtro de código no confunde un botón con una ruta", () => {
+  const dir = project();
+  const { checkFile } = require("../../scripts/lib/standard");
+  fs.mkdirSync(path.join(dir, "docs", "guidelines"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "guidelines", "frontend.md"), "# Frontend\n");
+  const guide = path.join(dir, "docs", "user-guide.md");
+  const write_ = (step) =>
+    fs.writeFileSync(
+      guide,
+      `# User guide\n\nPay your orders.\n\n## Before you start\n\n- A browser.\n\n## Tasks\n\n### Pay\n\n1. Open the order.\n2. ${step}\n\nWhen you finish, you see the receipt.\n\n## Troubleshooting\n\n| Message | Cause | Fix |\n|---|---|---|\n| Declined | The bank | Use another card |\n\n## Help\n\nAsk your admin.\n`,
+    );
+  write_("Tap `On` and/or `Activar/Desactivar`.");
+  assert.deepEqual(checkFile(dir, "docs/user-guide.md"), []);
+  for (const step of ["Run npm run dev.", "Open src/pay.js.", "Type `npm start`."]) {
+    write_(step);
+    assert.match(checkFile(dir, "docs/user-guide.md").join(), /rutas de código/, step);
+  }
+});
+
+test("el plan de init nombra el linter que le falta al proyecto", () => {
+  const dir = project({ standard: false });
+  fs.writeFileSync(path.join(dir, "package.json"), '{ "name": "x" }\n');
+  const id = session();
+  say(id, dir, "/aps:init");
+  const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
+  assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), "block");
+  assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
 });

@@ -68,7 +68,13 @@ function lastAssistantText(transcriptPath) {
     if (entry.type === "user" && typeof entry.message?.content === "string") return "";
     if (entry.type !== "assistant") continue;
     const content = entry.message?.content;
-    const text = typeof content === "string" ? content : (content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+    const text =
+      typeof content === "string"
+        ? content
+        : (content || [])
+            .filter((c) => c.type === "text")
+            .map((c) => c.text)
+            .join("\n");
     if (text.trim()) return text;
   }
   return "";
