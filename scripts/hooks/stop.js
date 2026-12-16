@@ -15,7 +15,7 @@ const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades",
 const WORK_TITLES = ["Cambios", "Pruebas", "Hallazgos", "Avisos", "Riesgos", "Pendiente", "Siguiente", "Recomendación"];
 const AREAS = ["Orden", "Necesidades", "Secretos", "Estructura", "Pruebas", "Documentos", "Aprendizaje", "Git", "Comunidad", "Detalle", "Plan", "Resumen"];
 // La CI la espera el asistente (git.md, Solicitudes de cambios): no se le pide a la persona que vuelva más tarde.
-const LATER = String.raw`(en un rato|m[aá]s tarde|en unos minutos|dentro de (un rato|unos minutos)|cuando (pase|termine|acabe) la CI)`;
+const LATER = String.raw`(en un rato|m[aá]s tarde|en unos minutos|dentro de (un rato|unos minutos)|(en|dentro de) (unos |unas )?\d+ (minutos?|horas?)|cuando (pase|termine|acabe) la CI)`;
 const ASK = String.raw`(?<![\wáéíóú])(escribe|escr[ií]beme|av[ií]same|dime|vuelve|revisa la CI|mira la CI)(?![\wáéíóú])`;
 const COME_BACK = new RegExp(`${LATER}[^.\\n]{0,60}${ASK}|${ASK}[^.\\n]{0,60}${LATER}`, "i");
 // El linter que le falta al proyecto (structure.md, Formateador y linter): el plan de init y update tiene que nombrarlo.
@@ -69,7 +69,8 @@ main(() => {
   }
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
   if (questions.length > 1) problems.push(`hay ${questions.length} preguntas; deja una sola, al final`);
-  if (working && COME_BACK.test(prose)) problems.push("no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces");
+  if (working && COME_BACK.test(prose.replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`/g, "")))
+    problems.push("no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces");
   if (EMOJI.test(text)) problems.push("quita los emojis");
   if (/^#{1,6}\s/m.test(prose)) problems.push("usa títulos en negrita, no encabezados con #");
 
