@@ -89,6 +89,7 @@ How to test it:
 - **Reviewable in one go:** if the description needs "and also" for something unrelated, they are two.
 - **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 
+- **The assistant waits for CI and tells the person.** After opening the pull request it waits for the result itself (`gh pr checks <number> --watch`, in the background if the assistant can, or whatever the app offers). If it passes, it tells the person and asks about the merge; if it fails, it says what failed and proposes the fix. It never asks them to come back later or to watch CI.
 - **Before the merge:** the CI green and a review. With a team, by another person, and the protected branch asks for one approval; working alone, by another assistant session, and the protected branch asks for zero, because nobody can approve their own changes.
 
 ## Merge

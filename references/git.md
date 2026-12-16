@@ -87,6 +87,7 @@ Cómo probarlo:
 - **Revisables de una vez:** si la descripción necesita "y además" para algo que no tiene relación, son dos.
 - **Descripción** con la plantilla del proyecto, [`pull_request_template.md`](../assets/templates/.github/pull_request_template.md): por qué, qué cambia, qué no cambia, cómo probarlo y riesgos.
 
+- **El asistente espera la CI y avisa.** Después de abrir la solicitud espera el resultado él (`gh pr checks <número> --watch`, en segundo plano si el asistente puede, o lo que ofrezca la app). Si pasa, avisa a la persona y pregunta por el merge; si falla, dice qué falló y propone el arreglo. Nunca le pide que vuelva en un rato ni que mire la CI.
 - **Antes del merge:** la CI en verde y una revisión. Con equipo, de otra persona, y la rama protegida pide una aprobación; en solitario, de otra sesión del asistente, y la rama protegida pide cero, porque nadie puede aprobar sus propios cambios.
 
 ## Merge
