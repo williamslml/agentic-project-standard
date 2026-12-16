@@ -103,7 +103,7 @@ Cada proyecto declara uno de cada, configurado en su archivo del repositorio, y 
 | PHP | PHP-CS-Fixer | PHPStan |
 | Ruby | RuboCop | RuboCop |
 
-Si el proyecto ya tiene otro, se respeta.
+Si el proyecto ya tiene otro, se respeta. Si no tiene, el plan lo propone por su nombre y se instala al aprobarlo (regla 2 de [rules.md](rules.md#reglas)).
 
 ## Contenedores y entorno de desarrollo
 

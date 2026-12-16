@@ -105,7 +105,7 @@ Each project declares one of each, configured in its file in the repository, and
 | PHP | PHP-CS-Fixer | PHPStan |
 | Ruby | RuboCop | RuboCop |
 
-If the project already has another one, it is respected.
+If the project already has another one, it is respected. If it has none, the plan proposes it by name and it is installed once approved (rule 2 of [rules.md](rules.md#rules)).
 
 ## Containers and development environment
 

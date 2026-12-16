@@ -525,3 +525,18 @@ test("al trabajar en un proyecto con el estándar, la respuesta sigue writing.md
   assert.equal(run("stop", { session_id: session(), cwd: other, transcript_path: bad }), null);
 });
 
+test("al aplicar, solo se instala y revisa el linter que el plan aprobado nombra, sin reformatear", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí", "Herramientas: instalo ESLint en el proyecto. ¿Lo aplico?");
+  assert.equal(bash(id, dir, "npm install --save-dev eslint @eslint/js globals"), "allow");
+  assert.equal(bash(id, dir, "npx eslint ."), "allow");
+  assert.equal(write(id, dir, "eslint.config.js"), "allow");
+  assert.equal(bash(id, dir, "npx eslint . --fix"), "deny");
+  assert.equal(bash(id, dir, "npm install --save-dev prettier"), "deny");
+  assert.equal(bash(id, dir, "npm install --save-dev eslint left-pad"), "deny");
+  assert.equal(bash(id, dir, "npm install --save-dev eslint && npm test"), "deny");
+  assert.equal(write(id, dir, "package.json"), "deny");
+  assert.equal(write(id, dir, "src/app.js"), "deny");
+});

@@ -73,6 +73,9 @@ def check_skills():
         description = description.strip('"')
         if not 50 <= len(description) <= 1024:
             problem(skill_md, "description debe tener entre 50 y 1024 caracteres")
+        body = skill_md.read_text(encoding="utf-8")
+        if "herramienta de lectura" in body and "léelos con la terminal, solo para leer" not in body:
+            problem(skill_md, "falta leer con la terminal si no hay herramienta de lectura (Codex no la tiene)")
         if fields.get("disable-model-invocation") != "true":
             problem(skill_md, "falta disable-model-invocation: true (solo por comando en Claude Code)")
         policy = folder / "agents" / "openai.yaml"
