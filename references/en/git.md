@@ -89,6 +89,7 @@ How to test it:
 - **Reviewable in one go:** if the description needs "and also" for something unrelated, they are two.
 - **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 
+- **The assistant waits for CI and tells the person.** After opening the pull request it waits for the result itself (`gh pr checks <number> --watch`, in the background if the assistant can, or whatever the app offers). If it passes, it tells the person and asks about the merge; if it fails, it says what failed and proposes the fix. It never asks them to come back later or to watch CI.
 - **Before the merge:** the CI green and a review. With a team, by another person, and the protected branch asks for one approval; working alone, by another assistant session, and the protected branch asks for zero, because nobody can approve their own changes.
 
 ## Merge
@@ -105,7 +106,7 @@ How to test it:
 ## Versions and releases
 
 - **[SemVer](https://semver.org/):** `MAJOR` if something stops being compatible, `MINOR` if something compatible is added, `PATCH` if it only fixes.
-- **On GitHub, [release-please](catalog.md#release-please) makes the release:** when its pull request is merged it creates the `vX.Y.Z` tag, the release with that title and its notes from the CHANGELOG. The version comes from the commits: `fix` bumps `PATCH`, `feat` bumps `MINOR` and `!` bumps `MAJOR`. GitHub does not run CI on pull requests opened by the Actions token, so the release-please one is left without checks: whoever maintains the project closes and reopens it (`gh pr close <number>` and `gh pr reopen <number>`), which triggers CI with their account, and updates it with the main branch if needed. It is never merged by bypassing branch protection.
+- **On GitHub, [release-please](catalog.md#release-please) makes the release:** when its pull request is merged it creates the `vX.Y.Z` tag, the release with that title and its notes from the CHANGELOG. The version comes from the commits: `fix` bumps `PATCH`, `feat` bumps `MINOR` and `!` bumps `MAJOR`. GitHub does not run CI on pull requests opened by the Actions token, so the release-please one is left without checks. Before asking about its merge, the assistant prepares it: it closes and reopens it (`gh pr close <number>` and `gh pr reopen <number>`), which triggers CI with the person's account, updates it with the main branch if needed and waits for the result. Preparing publishes nothing; the merge is asked separately. It is never merged by bypassing branch protection.
 - **Outside GitHub:** annotated tag `vX.Y.Z` (`git tag -a`) and notes copied from that version's section of the CHANGELOG.
 - **Before `1.0.0`**, any version may break compatibility, and the notes say so.
 - **A release is made when there is something to deliver,** not on every merge. The release-please version pull request is left open accumulating changes and is merged when the set brings something to whoever uses the project: a finished feature, a fix someone is waiting for or the end of a stage. Never in the middle of a piece of work.

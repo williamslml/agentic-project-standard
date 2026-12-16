@@ -8,12 +8,12 @@ disable-model-invocation: true
 
 **Solo con el comando.** Si la persona no escribió `/aps:update` ni `$aps:update`, no hagas nada de esto: dile que se ejecuta con ese comando y sigue con lo que pidió.
 
-Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, nunca con la terminal: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
+Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, no con la terminal. Si no tienes esa herramienta (como en Codex), léelos con la terminal, solo para leer. El motivo de preferir la herramienta: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
 Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nueva del estándar como cuando el proyecto creció (nueva API, base de datos, despliegue, paso a producción).
 
 1. **Detectar** el proyecto entero otra vez.
-2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo).
+2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo). Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas**.
 3. **Migrar** lo que hicieron versiones anteriores del estándar y hoy se hace de otra forma. Cada cambio va en el plan, en **Avisos**:
 
    | Antes | Ahora |

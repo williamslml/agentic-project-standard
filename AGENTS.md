@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.3 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.1.7 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
@@ -11,8 +11,8 @@ Estándar: agentic-project-standard 0.1.3 <!-- x-release-please-version -->. Per
 |---|---|
 | Ejecutar | `claude --plugin-dir .` |
 | Probar | `python tests/check.py` y `node --test "tests/scripts/*.test.js"` |
-| Revisar | `ruff check tests` |
-| Formatear | `ruff format tests` |
+| Revisar | `ruff check tests` y `npx eslint .` |
+| Formatear | `ruff format tests` y `npx prettier --write .` |
 | Catálogo | `python tests/catalog.py` |
 | Validar | `node scripts/validate.js todo .` |
 | Evaluar | `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep` |

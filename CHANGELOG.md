@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.7](https://github.com/williamslml/agentic-project-standard/compare/v0.1.6...v0.1.7) (2026-12-16)
+
+
+### Fixed
+
+* **scripts:** el aviso de la CI reconoce plazos con número ([01e08dd](https://github.com/williamslml/agentic-project-standard/commit/01e08dd6298016a9ca529a3be075f4ecf59f5b4e))
+
+## [0.1.6](https://github.com/williamslml/agentic-project-standard/compare/v0.1.5...v0.1.6) (2026-12-16)
+
+
+### Added
+
+* **standard:** guía de uso, imágenes en el README y linter ([2d09d76](https://github.com/williamslml/agentic-project-standard/commit/2d09d76c675116f27315e301482207bdb76814b5))
+
+## [0.1.5](https://github.com/williamslml/agentic-project-standard/compare/v0.1.4...v0.1.5) (2026-12-16)
+
+
+### Added
+
+* **standard:** esperar la CI y avisar antes de preguntar el merge ([2c6f809](https://github.com/williamslml/agentic-project-standard/commit/2c6f8094be5c8c228b9778a607fc8d8a4473b614))
+
+## [0.1.4](https://github.com/williamslml/agentic-project-standard/compare/v0.1.3...v0.1.4) (2026-12-16)
+
+
+### Added
+
+* **standard:** instalar linter y preparar la solicitud de versión ([d2f0980](https://github.com/williamslml/agentic-project-standard/commit/d2f09805011a08c86f59708b3984b80c035781f5))
+
 ## [0.1.3](https://github.com/williamslml/agentic-project-standard/compare/v0.1.2...v0.1.3) (2026-12-11)
 
 

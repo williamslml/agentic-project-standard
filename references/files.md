@@ -13,6 +13,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `.github/workflows/architecture.yml` | GitHub y Módulos |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (los dos últimos, en GitHub) |
 | `docs/guidelines/frontend.md` y `design.md` | Interfaz |
+| `docs/user-guide.md` | Interfaz; API que usan otros; o skill, CLI o librería que no cabe en el README |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Base |
 | `docs/runbooks/deploy.md` | Despliegue |
 | `.env.example`, `docs/runbooks/rotate-secrets.md` | Secretos |
@@ -40,7 +41,10 @@ Además:
 | `{{STANDARD_VERSION}}` | El contenido de `VERSION`, en la raíz del plugin |
 | `{{ACTION:<dueño/repositorio>}}` | La acción fijada al commit de su última publicación, con la etiqueta en un comentario (`actions/checkout@<commit> # <etiqueta>`): `gh api repos/<dueño/repositorio>/releases/latest` y `gh api repos/<dueño/repositorio>/git/ref/tags/<etiqueta>` |
 | `{{PROFILE}}`, `{{PROFILE_RULE}}` | El perfil, y sus columnas Inicio y Dependencias en dos frases |
-| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | Los comandos estándar del proyecto. Una fila de la tabla de comandos sin comando se quita. La instalación usa el archivo de bloqueo (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) solo si está en el repositorio; si no, el comando normal (`npm install`, `pnpm install`, `uv sync`), y el resumen propone generarlo y subirlo. En la CI, el paso de revisar solo se incluye si el linter tiene su configuración en el repositorio (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); si no, se quita y el resumen lo propone. Un paso de la CI sin comando se quita entero, con su nombre. Fuera de la tabla, un comando que falta se escribe `Por definir` y un bloque de código sin comandos se quita |
+| `{{GUIDE_INTRO}}`, `{{GUIDE_NEEDS}}`, `{{GUIDE_HELP}}` | En la guía de uso: para quién es y qué permite hacer, en una o dos frases; lo que la persona necesita (dispositivo, navegador, cuenta, permisos), en una lista; y a quién acudir. Lo que no se sepa, `Por definir` |
+| `{{PROBLEM_SEEN}}`, `{{PROBLEM_CAUSE}}`, `{{PROBLEM_FIX}}` | En la guía de uso, una fila por cada mensaje de error o estado vacío que el código muestra: el texto tal cual, su causa y qué hace la persona. Si no hay ninguno, una fila con `Por definir` |
+| `{{USER_TASK}}`, `{{TASK_STEPS}}`, `{{TASK_RESULT}}` | En la guía de uso, una sección por tarea que la persona hace en la interfaz: su nombre, los pasos numerados y lo que ve al terminar. Solo lo que se ve en el código; lo que no, `Por definir` |
+| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | Los comandos estándar del proyecto. Una fila de la tabla de comandos sin comando se quita. La instalación usa el archivo de bloqueo (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) solo si está en el repositorio; si no, el comando normal (`npm install`, `pnpm install`, `uv sync`), y el resumen propone generarlo y subirlo. En la CI, el paso de revisar solo se incluye si el linter tiene su configuración en el repositorio (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…) y, si se acaba de instalar, el código lo pasa; si no, se quita y el resumen lo propone. Un paso de la CI sin comando se quita entero, con su nombre. Fuera de la tabla, un comando que falta se escribe `Por definir` y un bloque de código sin comandos se quita |
 | `{{COVERAGE_COMMAND}}` | El comando de pruebas con cobertura del lenguaje ([structure.md](structure.md#pruebas)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Donde ya están. Si el código se organiza por funcionalidad en otra carpeta (`src/orders/`), lo nuevo sigue ese patrón; `src/features/` solo en un proyecto vacío |
 | `{{BRANCH_MODE}}` | `troncal` o `con versiones`: el que elija la persona ([git.md](git.md#metodología)) o el de sus [preferencias](process.md#preferencias); sin ninguno, `troncal` |
@@ -63,7 +67,7 @@ Además:
 | `{{REQUIREMENTS}}` | Todos los requisitos en una frase: sistema, lenguaje y versión, servicios y cuentas |
 | `{{SETUP_COMMANDS}}` | Todos los comandos, en orden, para dejarlo funcionando desde cero: clonar, instalar, configurar y ejecutar |
 | `{{USAGE_EXAMPLE}}` | Un ejemplo real de uso en una o dos frases, y qué pasa después |
-| `{{PARTS}}` | Las filas de la tabla Parte y Contenido: pantallas, comandos, módulos o rutas, según el proyecto |
+| `{{PARTS}}` | Las filas de la tabla Parte y Contenido: pantallas, comandos, módulos o rutas, según el proyecto. Con guía de uso, la tabla se cambia por la frase que la enlaza |
 | `{{SECURITY_PRINCIPLE}}`, `{{SECURITY_DATA}}`, `{{SECURITY_LIMITS}}` | El principio de seguridad en un párrafo, las filas de la tabla Dato y Lugar, y lo que el proyecto **no** hace |
 | `{{TEST_COMMANDS}}` | Los comandos de pruebas, uno por línea, cada uno con su comentario (`npm test  # servidor`) |
 | `{{LICENSE}}` | La licencia con su enlace (`[MIT](LICENSE)`); sin licencia, la línea y su insignia se quitan |

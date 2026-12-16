@@ -15,6 +15,7 @@ Which templates are created depending on what is detected, and how they are fill
 | `.github/workflows/architecture.yml` | GitHub and Modules |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (the last two, on GitHub) |
 | `docs/guidelines/frontend.md` and `design.md` | Interface |
+| `docs/user-guide.md` | Interface; an API others use; or a skill, CLI or library that does not fit in the README |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Database |
 | `docs/runbooks/deploy.md` | Deployment |
 | `.env.example`, `docs/runbooks/rotate-secrets.md` | Secrets |
@@ -42,7 +43,10 @@ Also:
 | `{{STANDARD_VERSION}}` | The contents of `VERSION`, at the plugin root |
 | `{{ACTION:<dueño/repositorio>}}` | The action pinned to the commit of its latest release, with the tag in a comment (`actions/checkout@<commit> # <etiqueta>`): `gh api repos/<dueño/repositorio>/releases/latest` and `gh api repos/<dueño/repositorio>/git/ref/tags/<etiqueta>` |
 | `{{PROFILE}}`, `{{PROFILE_RULE}}` | The profile, and its Start and Dependencies columns in two sentences |
-| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | The project's standard commands. A row of the command table without a command is removed. Installation uses the lock file (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) only if it is in the repository; otherwise, the normal command (`npm install`, `pnpm install`, `uv sync`), and the summary proposes generating and committing it. In the CI, the lint step is only included if the linter has its configuration in the repository (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…); otherwise, it is removed and the summary proposes it. A CI step without a command is removed entirely, with its name. Outside the table, a missing command is written `Por definir` and a code block without commands is removed |
+| `{{GUIDE_INTRO}}`, `{{GUIDE_NEEDS}}`, `{{GUIDE_HELP}}` | In the user guide: who it is for and what it lets them do, in one or two sentences; what the person needs (device, browser, account, permissions), as a list; and who to turn to. What is unknown, `Por definir` |
+| `{{PROBLEM_SEEN}}`, `{{PROBLEM_CAUSE}}`, `{{PROBLEM_FIX}}` | In the user guide, one row per error message or empty state the code shows: the exact text, its cause and what the person does. If there is none, one row with `Por definir` |
+| `{{USER_TASK}}`, `{{TASK_STEPS}}`, `{{TASK_RESULT}}` | In the user guide, one section per task the person does in the interface: its name, the numbered steps and what they see at the end. Only what can be seen in the code; the rest, `Por definir` |
+| `{{INSTALL_COMMAND}}`, `{{RUN_COMMAND}}`, `{{TEST_COMMAND}}`, `{{LINT_COMMAND}}`, `{{FORMAT_COMMAND}}`, `{{BUILD_COMMAND}}` | The project's standard commands. A row of the command table without a command is removed. Installation uses the lock file (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`) only if it is in the repository; otherwise, the normal command (`npm install`, `pnpm install`, `uv sync`), and the summary proposes generating and committing it. In the CI, the lint step is only included if the linter has its configuration in the repository (`eslint.config.js`, `[tool.ruff]`, `.golangci.yml`…) and, if it was just installed, the code passes it; otherwise, it is removed and the summary proposes it. A CI step without a command is removed entirely, with its name. Outside the table, a missing command is written `Por definir` and a code block without commands is removed |
 | `{{COVERAGE_COMMAND}}` | The language's test-with-coverage command ([structure.md](structure.md#tests)) |
 | `{{CODE_LOCATION}}`, `{{TEST_LOCATION}}` | Where they already are. If the code is organized by feature in another folder (`src/orders/`), new code follows that pattern; `src/features/` only in an empty project |
 | `{{BRANCH_MODE}}` | `troncal` or `con versiones`: the one the person chooses ([git.md](git.md#methodology)) or the one in their [preferences](process.md#preferences); with neither, `troncal` |
@@ -65,7 +69,7 @@ Also:
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |
 | `{{SETUP_COMMANDS}}` | All the commands, in order, to get it working from scratch: clone, install, configure and run |
 | `{{USAGE_EXAMPLE}}` | A real usage example in one or two sentences, and what happens next |
-| `{{PARTS}}` | The rows of the Part and Content table: screens, commands, modules or routes, depending on the project |
+| `{{PARTS}}` | The rows of the Part and Content table: screens, commands, modules or routes, depending on the project. With a user guide, the table is replaced by the sentence that links it |
 | `{{SECURITY_PRINCIPLE}}`, `{{SECURITY_DATA}}`, `{{SECURITY_LIMITS}}` | The security principle in one paragraph, the rows of the Data and Location table, and what the project does **not** do |
 | `{{TEST_COMMANDS}}` | The test commands, one per line, each with its comment (`npm test  # servidor`) |
 | `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`); without a license, the line and its badge are removed |

@@ -16,3 +16,6 @@ CLAUDE.local.md
 
 # Resultados de claude plugin eval
 tests/evals/results/
+
+# Dependencias de desarrollo (ESLint y Prettier)
+node_modules/

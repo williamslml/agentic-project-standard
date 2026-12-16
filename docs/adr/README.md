@@ -16,6 +16,8 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0006](0006-filtros-en-javascript.md) | Filtros en JavaScript: un validador por paso y hooks para Claude Code y Codex | Accepted |
 | [0007](0007-historia-reiniciada-en-la-0-1-0.md) | La historia de `main` empieza en la 0.1.0 y ya no se reescribe | Accepted |
 | [0008](0008-commits-del-2026-12-11-unificados.md) | Los commits del 2026-12-11 se unifican en uno, a petición de la persona | Accepted |
+| [0009](0009-eslint-y-prettier.md) | ESLint y Prettier como herramientas de desarrollo para los filtros | Accepted |
+| [0010](0010-commits-de-las-versiones-0-1-4-a-0-1-7-unificados.md) | Los commits de las versiones 0.1.4 a 0.1.7 se unifican en uno, a petición de la persona | Accepted |
 
 ## Reemplazadas
 

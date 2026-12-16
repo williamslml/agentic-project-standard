@@ -31,11 +31,7 @@ Completa `.env` a partir de [.env.example](.env.example).
 
 Abre la dirección que muestra `npm run dev`. La página pide `GET <VITE_API_URL>/orders` y lista cada pedido como `cliente: total EUR`.
 
-| Parte | Contenido |
-|---|---|
-| Pedidos | Página `OrdersPage`: lista de pedidos con su cliente y su total |
-| API de pedidos | `fetchOrders()` en `src/features/orders/api.js` |
-| Total | `total()` en `src/features/orders/total.js`: suma los totales de una lista de pedidos |
+Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Seguridad
 

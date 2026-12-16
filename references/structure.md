@@ -103,7 +103,7 @@ Cada proyecto declara uno de cada, configurado en su archivo del repositorio, y 
 | PHP | PHP-CS-Fixer | PHPStan |
 | Ruby | RuboCop | RuboCop |
 
-Si el proyecto ya tiene otro, se respeta.
+Si el proyecto ya tiene otro, se respeta. Si no tiene, el plan lo propone por su nombre y se instala al aprobarlo (regla 2 de [rules.md](rules.md#reglas)).
 
 ## Contenedores y entorno de desarrollo
 
@@ -125,6 +125,7 @@ El README dice cómo levantarlo (`docker compose up`).
 | `docs/architecture.md` | Mapa de módulos y dependencias ([documents.md](documents.md#arquitectura)) | Siempre |
 | `docs/glossary.md` | Términos del negocio y su nombre en el código ([documents.md](documents.md#glosario)) | Siempre |
 | `docs/preferences.md` | Las preferencias del proyecto, como el modo de historial ([process.md](process.md#preferencias)) | Siempre |
+| `docs/user-guide.md` | Cómo usar el proyecto, tarea por tarea ([documents.md](documents.md#guía-de-uso)) | Ver [documents.md](documents.md#guía-de-uso) |
 | `docs/roadmap.md` | Hacia dónde va el proyecto ([documents.md](documents.md#roadmap)) | Público o de equipo |
 | `docs/adr/` | Decisiones de arquitectura ([documents.md](documents.md#adr)) | Siempre |
 | `docs/lessons/` | Lecciones aprendidas ([documents.md](documents.md#lecciones)) | Siempre |

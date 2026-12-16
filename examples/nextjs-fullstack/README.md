@@ -32,12 +32,7 @@ Completa `.env` a partir de [.env.example](.env.example).
 
 Abre `http://localhost:3000` y ves la lista de reservas, ordenadas por fecha. Para crear una, envía un `POST` a `/api/bookings` con `guest` y `date`; la respuesta devuelve la reserva creada.
 
-| Parte | Contenido |
-|---|---|
-| `/` | Lista de reservas, con el nombre de cada huésped |
-| `GET /api/bookings` | Todas las reservas, ordenadas por fecha |
-| `POST /api/bookings` | Crea una reserva; `guest` y `date` son obligatorios (si faltan, responde 400) |
-| `src/features/bookings/` | Lógica y acceso a datos de las reservas |
+Sin `guest` o `date`, responde 400. Para consultarlas paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Seguridad
 

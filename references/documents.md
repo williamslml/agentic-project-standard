@@ -25,7 +25,14 @@ Como los README de [agentic-project-standard](https://github.com/williamslml/age
    - No cuentan los genéricos del framework o del generador: `vite.svg`, `react.svg`, `next.svg`, `favicon.ico`, `logo192.png` y similares.
 3. **Secciones:** tres o cuatro `##` con títulos estándar de una palabra, en este orden: **Instalación**; una o dos sobre el proyecto, de entre **Uso**, **Funcionamiento**, **Configuración**, **Comandos**, **Ejemplos**, **Documentación** y **Seguridad** (si ninguno encaja con lo que ofrece el proyecto, una palabra que lo nombre, como **Estándar** o **Catálogo**); y **Desarrollo**.
 4. **Instalación:** "Necesitas…" con todos los requisitos en una frase y un bloque con los comandos, o uno por asistente o sistema, cada uno con una línea que diga para cuál (`bash`, o `powershell` si el proyecto solo funciona en Windows). Después, si hacen falta, una o dos frases sobre el primer uso y cómo actualizar. Otra forma de instalar, como un botón de despliegue, va en una frase con su botón.
-5. **Proyecto:** cada sección sobre el proyecto tiene un ejemplo real en una o dos frases (o un bloque corto de código, si es una librería o un comando), una tabla de dos columnas con filas del mismo tipo (o una de comandos, con una columna por asistente o sistema) y, si aporta, una sola frase de cierre de menos de 30 palabras. En Seguridad, el cierre son los límites y el enlace a los detalles.
+5. **Proyecto:** cada sección sobre el proyecto tiene un ejemplo real en una o dos frases (o un bloque corto de código, si es una librería o un comando), una tabla de dos columnas con filas del mismo tipo (o una de comandos, con una columna por asistente o sistema) y, si aporta, una sola frase de cierre de menos de 30 palabras. En Seguridad, el cierre son los límites y el enlace a los detalles. La sección que enlaza la guía de uso no lleva tabla.
+
+   **Material visual, opcional.** Solo con interfaz y si la persona lo quiere. Va en la sección de uso o de funcionamiento, después de su frase de ejemplo, y es una de estas tres:
+   - **GIF:** una tarea de principio a fin, de unos 15 segundos.
+   - **Carrusel:** una imagen animada (GIF o WebP) que pasa varias capturas. GitHub no ejecuta scripts, así que no hay carrusel con botones.
+   - **Capturas:** hasta tres, una al lado de otra.
+
+   Los archivos van en `docs/images/`, pesan 5 MB o menos y llevan un texto alternativo que dice qué se ve. Los da la persona: la skill no ejecuta el proyecto ni inventa pantallas. Sin archivos, no se pone nada.
 6. **Desarrollo:** la tabla de carpetas, las pruebas automáticas en un bloque con un comentario por comando (sin ellas, se enlaza `testing.md`), un enlace a la arquitectura o a lo pendiente y `**Licencia:**` al final. Si hacen falta, frases de una línea que enlazan a otras guías: cómo contribuir, cómo informar de un problema de seguridad o cómo probar algo concreto.
 7. **Tablas:** en todas las del README, cada celda es una sola frase, sin pasos, de menos de 30 palabras sin contar el código.
 8. **Contenido:** nada más. Cómo actualizar va al final de Instalación; la privacidad, en Seguridad; los límites, las preguntas frecuentes y los detalles, en su documento de `docs/`, enlazado. Tampoco se escribe `Por definir`: lo que falta se quita del README y el resumen lo dice.
@@ -98,6 +105,47 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 - **Mandan sobre las skills,** como dice [catalog.md](catalog.md#quién-manda-en-cada-tema).
 - **La revisión** de una solicitud de cambios comprueba el cambio contra estas guías.
 - **Crecen con el aprendizaje:** una lección que se repite pasa a ser una regla de la guía que corresponda ([process.md](process.md#aprendizaje)).
+
+## Guía de uso
+
+`docs/user-guide.md` explica cómo hacer tareas a quien usa el proyecto desde fuera. Cuándo se crea:
+
+| Proyecto | Guía | Tareas |
+|---|---|---|
+| Web o aplicación | Siempre | Pasos en pantalla, sin código |
+| API | Si la usan otros | Cómo obtener acceso, la primera llamada y las tareas comunes |
+| Skill, plugin o CLI | Si no cabe en el README | El comando o la frase que se escribe |
+| Librería | Si no cabe en el README | Un ejemplo de código |
+| Infraestructura o uso interno | No | Lo cubren los runbooks |
+
+Cada tema tiene un solo dueño, y la guía no repite lo de otro documento: lo enlaza.
+
+| Tema | Dueño |
+|---|---|
+| Instalar y ejecutar el proyecto | `README.md` |
+| Cómo hacer una tarea y resolver sus problemas | `docs/user-guide.md` |
+| Rutas, parámetros y errores de una API | `docs/api/openapi.json` |
+| Opciones de los comandos | La tabla del README |
+| Desplegar, restaurar y otros trabajos de operación | `docs/runbooks/` |
+| Cómo contribuir y las reglas del código | `.github/CONTRIBUTING.md` y `docs/guidelines/` |
+| Términos del negocio | `docs/glossary.md` |
+
+Sus apartados, en este orden:
+
+| Apartado | Contenido |
+|---|---|
+| Entrada | Para quién es y qué permite hacer, en una o dos frases |
+| Antes de empezar | Dispositivo, navegador, cuenta y permisos que hacen falta |
+| Tareas | Un `###` por tarea ("Crear una cuenta"), con pasos numerados, desde dos pasos, y lo que se ve al terminar |
+| Problemas frecuentes | Tabla (Aviso, Causa, Solución) con los mensajes reales de la aplicación |
+| Ayuda | A quién acudir o dónde reportar un fallo |
+
+- **En proyectos en inglés** los apartados son `Before you start`, `Tasks`, `Troubleshooting` y `Help`; cada tarea termina con "When you finish, …", y la tabla es `Message | Cause | Fix`.
+- **Escrita para quien usa:** se le habla de tú. En webs y aplicaciones, los botones y campos van en negrita con su nombre exacto, y no aparecen archivos, rutas de código ni comandos.
+- **Sin solapes:** el README dice cómo instalar y ejecutar, y enlaza la guía; la guía dice cómo usar. El enlace es una frase en la sección de uso o de funcionamiento, después del ejemplo y del material visual. Con guía, esa sección no lleva tabla: `Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).`
+- **Nada inventado:** solo las pantallas y los pasos que se ven en el código. Las capturas son opcionales.
+- **Al día:** un cambio que modifica lo que la persona ve actualiza la guía en el mismo cambio.
+- **Si crece mucho,** pasa a `docs/user-guide/`, con un archivo por tema y su índice en `README.md`.
 
 ## Runbooks
 

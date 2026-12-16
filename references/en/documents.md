@@ -27,7 +27,14 @@ Like the READMEs of [agentic-project-standard](https://github.com/williamslml/ag
    - Generic ones from the framework or generator do not count: `vite.svg`, `react.svg`, `next.svg`, `favicon.ico`, `logo192.png` and similar.
 3. **Sections:** three or four `##` with standard one-word titles, in this order: **Installation**; one or two about the project, from **Usage**, **Operation**, **Configuration**, **Commands**, **Examples**, **Documentation** and **Security** (if none fits what the project offers, one word that names it, such as **Standard** or **Catalog**); and **Development**. In Spanish: Instalación, Uso, Funcionamiento, Configuración, Comandos, Ejemplos, Documentación, Seguridad and Desarrollo.
 4. **Installation:** "You need…" with all the requirements in one sentence and a block with the commands, or one per assistant or system, each with a line saying which one (`bash`, or `powershell` if the project only works on Windows). Then, if needed, one or two sentences on first use and how to update. Another way to install, such as a deploy button, goes in one sentence with its button.
-5. **Project:** each section about the project has a real example in one or two sentences (or a short code block, if it is a library or a command), a two-column table whose rows are of the same kind (or a commands table, with one column per assistant or system) and, if it adds something, a single closing sentence under 30 words. In Security, the closing is the limits and the link to the details.
+5. **Project:** each section about the project has a real example in one or two sentences (or a short code block, if it is a library or a command), a two-column table whose rows are of the same kind (or a commands table, with one column per assistant or system) and, if it adds something, a single closing sentence under 30 words. In Security, the closing is the limits and the link to the details. The section that links the user guide has no table.
+
+   **Visual material, optional.** Only with an interface and if the person wants it. It goes in the usage or how-it-works section, after its example sentence, and is one of these three:
+   - **GIF:** one task from start to finish, about 15 seconds.
+   - **Carousel:** an animated image (GIF or WebP) that cycles through several screenshots. GitHub runs no scripts, so there is no carousel with buttons.
+   - **Screenshots:** up to three, side by side.
+
+   The files go in `docs/images/`, weigh 5 MB or less and carry alternative text saying what is shown. The person provides them: the skill does not run the project or invent screens. With no files, nothing is added.
 6. **Development:** the folder table, automated tests in a block with a comment per command (without them, `testing.md` is linked), a link to the architecture or to what is pending, and `**License:**` at the end. If needed, one-line sentences that link to other guides: how to contribute, how to report a security problem or how to test something specific.
 7. **Tables:** in every README table, each cell is a single sentence, without steps, under 30 words not counting code.
 8. **Content:** nothing else. How to update goes at the end of Installation; privacy, in Security; limits, frequently asked questions and details, in their document in `docs/`, linked. `Por definir` is not written either: what is missing is left out of the README and the summary says so.
@@ -100,6 +107,47 @@ This standard does not say how a change is specified or planned, but it does say
 - **They take precedence over skills,** as [catalog.md](catalog.md#who-decides-on-each-topic) says.
 - **The review** of a pull request checks the change against these guidelines.
 - **They grow with learning:** a lesson that repeats becomes a rule in the relevant guideline ([process.md](process.md#learning)).
+
+## User guide
+
+`docs/user-guide.md` explains to whoever uses the project from outside how to do tasks. When it is created:
+
+| Project | Guide | Tasks |
+|---|---|---|
+| Web or app | Always | On-screen steps, no code |
+| API | If others use it | How to get access, the first call and the common tasks |
+| Skill, plugin or CLI | If it does not fit in the README | The command or phrase that is typed |
+| Library | If it does not fit in the README | A code example |
+| Infrastructure or internal use | No | The runbooks cover it |
+
+Each topic has a single owner, and the guide does not repeat another document: it links it.
+
+| Topic | Owner |
+|---|---|
+| Installing and running the project | `README.md` |
+| How to do a task and solve its problems | `docs/user-guide.md` |
+| An API's routes, parameters and errors | `docs/api/openapi.json` |
+| Command options | The README table |
+| Deploying, restoring and other operation work | `docs/runbooks/` |
+| How to contribute and the code rules | `.github/CONTRIBUTING.md` and `docs/guidelines/` |
+| Business terms | `docs/glossary.md` |
+
+Its sections, in this order:
+
+| Section | Content |
+|---|---|
+| Opening | Who it is for and what it lets them do, in one or two sentences |
+| Antes de empezar | The device, browser, account and permissions needed |
+| Tareas | One `###` per task ("Create an account"), with numbered steps, at least two, and what is seen at the end |
+| Problemas frecuentes | Table (Aviso, Causa, Solución) with the app's real messages |
+| Ayuda | Who to turn to or where to report a failure |
+
+- **In English projects** the sections are `Before you start`, `Tasks`, `Troubleshooting` and `Help`; each task ends with "When you finish, …", and the table is `Message | Cause | Fix`.
+- **Written for the user:** they are addressed directly. In webs and apps, buttons and fields are bold with their exact name, and there are no files, code paths or commands.
+- **No overlaps:** the README says how to install and run, and links the guide; the guide says how to use. The link is one sentence in the usage or how-it-works section, after the example and the visual material. With a guide, that section has no table: `Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).`
+- **Nothing made up:** only the screens and steps that can be seen in the code. Screenshots are optional.
+- **Up to date:** a change that modifies what the person sees updates the guide in the same change.
+- **If it grows large,** it becomes `docs/user-guide/`, with one file per topic and its index in `README.md`.
 
 ## Runbooks
 

@@ -5,6 +5,8 @@
 //   lectura  → el informe empieza con la puntuación.
 // Si no cumple, pide a Claude que lo reescriba una vez.
 
+const fs = require("node:fs");
+const path = require("node:path");
 const { main, input, loadState, lastAssistantText, rememberAnswer, block } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
 
@@ -12,6 +14,27 @@ const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades",
 // Los de writing.md, para las respuestas del asistente cuando trabaja en un proyecto con el estándar.
 const WORK_TITLES = ["Cambios", "Pruebas", "Hallazgos", "Avisos", "Riesgos", "Pendiente", "Siguiente", "Recomendación"];
 const AREAS = ["Orden", "Necesidades", "Secretos", "Estructura", "Pruebas", "Documentos", "Aprendizaje", "Git", "Comunidad", "Detalle", "Plan", "Resumen"];
+// La CI la espera el asistente (git.md, Solicitudes de cambios): no se le pide a la persona que vuelva más tarde.
+const LATER = String.raw`(en un rato|m[aá]s tarde|en unos minutos|dentro de (un rato|unos minutos)|(en|dentro de) (unos |unas )?\d+ (minutos?|horas?)|cuando (pase|termine|acabe) la CI)`;
+const ASK = String.raw`(?<![\wáéíóú])(escribe|escr[ií]beme|av[ií]same|dime|vuelve|revisa la CI|mira la CI)(?![\wáéíóú])`;
+const COME_BACK = new RegExp(`${LATER}[^.\\n]{0,60}${ASK}|${ASK}[^.\\n]{0,60}${LATER}`, "i");
+// El linter que le falta al proyecto (structure.md, Formateador y linter): el plan de init y update tiene que nombrarlo.
+function missingLinter(cwd) {
+  const read = (name) => {
+    try {
+      return fs.readFileSync(path.join(cwd, name), "utf8");
+    } catch {
+      return null;
+    }
+  };
+  const has = (names) => names.some((name) => fs.existsSync(path.join(cwd, name)));
+  const pkg = read("package.json");
+  if (pkg !== null && !/"(eslint|@biomejs\/biome)"/.test(pkg) && !has(["eslint.config.js", "eslint.config.mjs", "biome.json"])) return /eslint|biome/i;
+  const py = read("pyproject.toml");
+  if (py !== null && !/\bruff\b/.test(py) && !has(["ruff.toml", ".ruff.toml", ".flake8"])) return /ruff/i;
+  return null;
+}
+
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 main(() => {
@@ -46,11 +69,17 @@ main(() => {
   }
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
   if (questions.length > 1) problems.push(`hay ${questions.length} preguntas; deja una sola, al final`);
+  if (working && COME_BACK.test(prose.replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`/g, "")))
+    problems.push("no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces");
   if (EMOJI.test(text)) problems.push("quita los emojis");
   if (/^#{1,6}\s/m.test(prose)) problems.push("usa títulos en negrita, no encabezados con #");
 
   const last = lines.filter((l) => l.trim()).pop() || "";
   if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim())) problems.push("la pregunta va al final del plan, sola en su línea");
+  if (state.step === "plan" && ["init", "update"].includes(state.aps) && /¿Lo aplico\?/.test(prose)) {
+    const linter = missingLinter(data.cwd || process.cwd());
+    if (linter && !linter.test(prose)) problems.push(`el proyecto tiene código sin linter: nómbralo (${linter.source.replace("|", " o ")}) y el formateador en Herramientas (regla 2)`);
+  }
   if (state.step === "aplicar" && ["init", "update", "remove"].includes(state.aps)) {
     if (!/No hice commits/i.test(prose)) problems.push('falta la línea "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove."');
     if (!/\*\*Siguiente\*\*/.test(prose)) problems.push("el resumen termina con el bloque **Siguiente** y una sola recomendación");
