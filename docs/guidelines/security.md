@@ -15,6 +15,22 @@ Las reglas de seguridad de este repositorio.
 
 - Las instrucciones nunca llevan al asistente a borrar, sobrescribir, publicar ni ejecutar código del proyecto sin confirmación.
 
+## Modelo de amenazas de los hooks
+
+Los hooks son una barandilla para que el asistente no se salte las reglas por descuido, no un límite de seguridad: el asistente puede escribir en la carpeta temporal y en el propio proyecto. Dicho eso, esto es lo que protegen y de qué.
+
+| Amenaza | Efecto | Defensa |
+|---|---|---|
+| Un `AGENTS.md`, un README o un commit ajeno con instrucciones para el asistente | El texto intenta que el asistente suba, borre o ejecute algo | Los hooks no obedecen archivos: solo leen datos fijos (las marcas de `AGENTS.md`, los modos de `docs/preferences.md`, los títulos de la plantilla de solicitudes) y nunca ejecutan lo que leen |
+| Un `AGENTS.md` ajeno con las marcas del estándar | Activa los hooks en un proyecto que no es tuyo | Solo añade restricciones, nunca permisos: lo peor es un bloqueo de más, que la persona levanta diciendo la excepción |
+| El asistente escribe en la carpeta temporal | Podría falsificar el estado de la sesión y fingir una aprobación | No se evita, porque es el límite de una barandilla: la aprobación real sigue siendo la de la persona en Git y en GitHub |
+| Un comando escrito para esquivar el filtro | Un alias, una variable o un script que llama a `git` sin que se vea | El filtro lee el texto del comando, no su efecto: la rama protegida y la CI son la segunda barrera |
+| Un secreto en el comando o en un archivo | El valor llegaría al registro o a Git | Se bloquea la escritura y el registro de bloqueos guarda la razón, nunca el comando ni el comienzo del valor |
+| Un hook lento o roto | Congela o rompe la sesión | Cada hook tiene 10 segundos, un fallo propio deja seguir y se anota, y una prueba fija un presupuesto de 3 segundos |
+
+- **Registros locales,** en la carpeta temporal del sistema y sin enviar nada: `aps-hooks/errores.log` (fallos propios, que `/aps:check` muestra) y `aps-hooks/bloqueos.log` (cada bloqueo, para buscar falsos positivos).
+- **Lo que no cubren:** herramientas que el asistente use fuera de las vigiladas (un servidor MCP que edita archivos) y comandos que no pasan por la terminal.
+
 ## Dependencias
 
 Cómo se eligen y se actualizan, con las de seguridad primero: [dependencies.md](dependencies.md).

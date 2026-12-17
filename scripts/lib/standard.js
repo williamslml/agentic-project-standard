@@ -463,6 +463,18 @@ function checkUserGuide(text, hasInterface) {
   return problems;
 }
 
+// Los errores propios de los hooks de las últimas 24 horas (hook.js los anota en aps-hooks/errores.log): un filtro roto
+// deja seguir en silencio, así que /aps:check los muestra.
+function checkHookErrors() {
+  const file = path.join(require("node:os").tmpdir(), "aps-hooks", "errores.log");
+  const text = read(file);
+  if (!text) return [];
+  const since = Date.now() - 24 * 60 * 60 * 1000;
+  const recent = text.split(/\r?\n/).filter((line) => /^\d{4}-\d\d-\d\dT/.test(line) && Date.parse(line.slice(0, 24)) >= since);
+  if (!recent.length) return [];
+  return [...recent.slice(-5).map((line) => `un hook falló por un error propio: ${line.slice(25)}`), `${recent.length} error(es) en las últimas 24 horas; el detalle está en ${file}`];
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
@@ -521,4 +533,21 @@ function checkAll(dir) {
   return result;
 }
 
-module.exports = { branchMode, historyMode, checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+module.exports = {
+  checkHookErrors,
+  branchMode,
+  historyMode,
+  checkReadable,
+  checkVoice,
+  ignored,
+  hasStandard,
+  checkReadme,
+  checkAgents,
+  checkPlaceholders,
+  checkRoot,
+  checkFile,
+  checkAll,
+  read,
+  words,
+  START,
+};
