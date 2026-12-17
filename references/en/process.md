@@ -60,6 +60,10 @@ There are two kinds, and each has its place:
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
 
+## Test receipt (RDD)
+
+Verifying belongs to TDD; proving it was verified belongs to RDD: a commit with code carries the receipt of the tests run with that code. The rule and its limits are in [rules.md](rules.md#test-receipt). The audit does not measure it, because the receipt lives in the temporary folder and not in the repository.
+
 ## On-demand documents
 
 At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. The assistant proposes updating when a change brings any of these new elements, and the audit warns if it was forgotten:

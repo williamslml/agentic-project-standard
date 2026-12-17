@@ -58,6 +58,10 @@ Hay dos tipos, y cada uno tiene su sitio:
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
 
+## Recibo de pruebas (RDD)
+
+Verificar es de TDD; probar que se verificó es de RDD: un commit con código lleva el recibo de las pruebas ejecutadas con ese código. La regla y sus límites están en [rules.md](rules.md#recibo-de-pruebas). La auditoría no lo mide, porque el recibo vive en la carpeta temporal y no en el repositorio.
+
 ## Documentos bajo demanda
 
 Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. El asistente propone actualizar cuando un cambio trae alguna de estas novedades, y la auditoría avisa si se olvidó:

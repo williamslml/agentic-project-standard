@@ -11,6 +11,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
 const { hasStandard, ignored, historyMode, branchMode } = require("../lib/standard");
+const receipt = require("../lib/receipt");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
@@ -236,6 +237,16 @@ main(() => {
         if (!COMMIT_FORMAT.test(subject)) unless(subject, `El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`);
       }
       if (action === ACTIONS[0]) {
+        // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
+        if (receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
+          const pending = receipt.missing(cwd);
+          if (pending.length) {
+            unless(
+              /sin (el )?recibo|sin (ejecutar |correr )?(las )?pruebas/i,
+              `Faltan las pruebas con este código: ejecuta ${pending.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas). Si no se pueden ejecutar, la persona dice "sin recibo".`,
+            );
+          }
+        }
         const current = branch();
         if (["main", "master"].includes(current))
           unless(/\b(en|a|sobre|directamente en) (main|master)\b/i, `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);

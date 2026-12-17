@@ -59,6 +59,16 @@ El plan y el resumen siguen además esta estructura:
 4. La línea `No hice commits: revisa los cambios con git status, o retíralos con /aps:remove.`
 5. **Siguiente**: una sola recomendación.
 
+## Recibo de pruebas
+
+Un commit con código se sube con la prueba de que las pruebas se ejecutaron con ese mismo código (RDD, *Receipt-Driven Development*).
+
+- **El recibo:** al terminar bien un comando de la fila **Probar** de la tabla de comandos de `AGENTS.md`, el filtro guarda en la carpeta temporal del sistema (`aps-hooks/recibos/`) el hash SHA-256 del código del proyecto y qué comandos pasaron. El hash cubre los archivos de código y los manifiestos, con los saltos de línea normalizados, y da lo mismo en Windows, macOS y Linux.
+- **La exigencia:** antes de un commit con algún archivo de código, el filtro comprueba que cada comando de **Probar** tiene recibo con el hash de ahora. Si falta, bloquea y dice cuáles ejecutar. Un commit solo de documentos no lo pide, sea cual sea su nivel de ODD, y sin una fila **Probar** con comando no se exige nada.
+- **Cómo se sabe que terminó bien:** en Claude Code, `PostToolUse` solo se dispara si el comando terminó bien; un fallo llega como `PostToolUseFailure` con `Exit code N` y no deja recibo. En Codex, `PostToolUse` también se dispara con una salida distinta de cero y su documentación no fija un código de salida: el filtro lo lee si viene (un campo numérico o el texto `Exit code N`) y, si no, acepta el recibo. Allí el recibo prueba que las pruebas se ejecutaron, no que pasaron.
+- **La excepción:** la persona dice "sin recibo" o "sin pruebas", por ejemplo con las dependencias sin instalar o con pruebas que no se pueden ejecutar en esa máquina.
+- **Límites:** detecta un olvido o un cambio accidental, no un engaño deliberado, porque el asistente puede escribir en la carpeta temporal. El recibo vale 12 horas mientras el código no cambie, así que unas pruebas lentas se ejecutan una vez por cambio.
+
 ## Detectar
 
 Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), la estructura de carpetas, los documentos existentes, el remoto (`git remote -v`), la rama principal y los últimos 20 commits.

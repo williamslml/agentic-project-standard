@@ -61,6 +61,16 @@ The plan and the summary also follow this structure:
 4. The line `I made no commits: review the changes with git status, or remove them with /aps:remove.`
 5. **Siguiente**: a single recommendation.
 
+## Test receipt
+
+A commit with code is pushed with proof that the tests ran with that same code (RDD, *Receipt-Driven Development*).
+
+- **The receipt:** when a command in the **Probar** row of the command table in `AGENTS.md` finishes successfully, the filter saves in the system temporary folder (`aps-hooks/recibos/`) the SHA-256 hash of the project's code and which commands passed. The hash covers code files and manifests, with line endings normalized, and is the same on Windows, macOS and Linux.
+- **The requirement:** before a commit with any code file, the filter checks that each **Probar** command has a receipt with the current hash. If one is missing, it blocks and says which to run. A documents-only commit does not ask for it, whatever its ODD level, and without a **Probar** row that has a command nothing is required.
+- **How success is known:** in Claude Code, `PostToolUse` only fires if the command finished successfully; a failure arrives as `PostToolUseFailure` with `Exit code N` and leaves no receipt. In Codex, `PostToolUse` also fires on a non-zero exit and its documentation does not fix an exit code: the filter reads it if present (a numeric field or the text `Exit code N`) and otherwise accepts the receipt. There the receipt proves the tests ran, not that they passed.
+- **The exception:** the person says "sin recibo" or "sin pruebas", for example with dependencies not installed or tests that cannot run on that machine.
+- **Limits:** it detects an oversight or an accidental change, not deliberate cheating, because the assistant can write to the temporary folder. The receipt is valid for 12 hours while the code does not change, so slow tests run once per change.
+
 ## Detection
 
 Read, without running anything: the manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), the folder structure, the existing documents, the remote (`git remote -v`), the main branch and the last 20 commits.
