@@ -99,6 +99,10 @@ Hay dos tipos, y cada uno tiene su sitio:
 - **Qué manda:** en lo que es del proyecto, `AGENTS.md`; en cómo trabaja cada persona, sus preferencias.
 - **La skill las lee:** `/aps:init` y `/aps:update` buscan el apartado "Preferencias" de las instrucciones personales. Si trae un modo de historial, lo proponen para el proyecto en lugar de "por cambio".
 - **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), el asistente propone anotarla donde corresponde, del proyecto o personal, y nunca la escribe sin su aprobación.
+- **Preferencias de respuesta:** un conjunto cerrado, para que un filtro pueda comprobarlo; nada de "lo que quiera la persona". `Detalle`: breve, normal o detallado (normal por defecto). `Idioma`: español o inglés (el de la persona por defecto). Lo personal va en el apartado "Preferencias" (`- Detalle: breve.`); en `docs/preferences.md` solo lo que el equipo decida compartir, y `validate.js` revisa sus valores.
+- **Breve** es la primera línea con el resultado y solo los bloques que cambian lo que la persona hace (**Avisos**, **Riesgos**, **Pendiente** y **Siguiente**), con **Cambios** y **Pruebas** a una línea cada uno. **Detallado** añade el porqué de cada cambio y la evidencia de las pruebas. Con "breve" no hace falta instalar herramientas de respuestas cortas ([catálogo](catalog.md#revisadas-y-fuera)).
+- **Breve nunca recorta** el plan de `init`, `update` y `remove`, las advertencias de seguridad (secretos, borrados) ni las preguntas de aprobación: esos mensajes se escriben para quien no conoce el estándar ([Mensajes](rules.md#mensajes)). Los títulos estándar, la sola pregunta al final y el bloque **Siguiente** del resumen valen en los tres niveles, y el filtro de formato los comprueba igual.
+- **Sin pregunta nueva:** si falta el apartado personal, el plan de `init` y `update` lo dice en **Avisos** y solo lo escribe con la aprobación del plan, como el resto.
 - **Formato del apartado personal,** una preferencia por línea:
 
 ```markdown

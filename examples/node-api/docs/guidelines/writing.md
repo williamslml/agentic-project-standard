@@ -31,6 +31,7 @@ Lo que el asistente responde en el chat:
 - Una primera línea con lo esencial.
 - Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**.
 - Si hay que decidir algo, una sola pregunta al final, sola en su línea.
+- El nivel de detalle (breve, normal o detallado) y el idioma de las respuestas los elige la persona en sus preferencias. Breve nunca recorta el plan de un comando `/aps:`, las advertencias de seguridad ni las preguntas de aprobación.
 
 ## Ejemplos
 
