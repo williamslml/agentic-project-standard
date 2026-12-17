@@ -8,12 +8,64 @@ El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y 
 | Cambian los módulos o sus dependencias | `docs/architecture.md`, por el asistente | Archify, si el proyecto tiene módulos; en la CI, su análisis avisa de desvíos |
 | Cambia la API | `docs/api/openapi.json`, regenerado en el mismo cambio; la CI comprueba que coincide | Spectral y oasdiff |
 | Cambia cómo se instala, se usa o se prueba | `README.md` y el bloque de `AGENTS.md` | — |
-| Aparece un problema que no se resuelve en este cambio | Un issue con su etiqueta; si se decide resolverlo, una línea en `docs/roadmap.md` que enlaza el issue | GitHub CLI |
+| Aparece un problema, una idea o una herramienta que no se resuelve en este cambio | Se evalúa antes de descartarlo o aplazarlo; queda en un issue con su etiqueta y su campo Evaluación y, si se decide resolverlo, en una línea de `docs/roadmap.md` que enlaza el issue | GitHub CLI |
 | Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
 | Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |
 | Se prepara la solicitud de cambios | La descripción con la plantilla; el asunto del commit, que será la línea del CHANGELOG | GitHub CLI |
 | Se publica una versión | CHANGELOG, versión, tag y publicación | release-please |
 | Una dependencia tiene versión nueva | La solicitud que abre Dependabot | Dependabot |
+
+## Metodología
+
+Esta sección es la metodología completa del estándar. `AGENTS.md` y las guías solo apuntan a ella, para que cada idea tenga un único dueño. Cada idea fija una cosa y, cuando se puede comprobar, un filtro del plugin la hace cumplir.
+
+| Idea | Fija | Dueño | Comprobación |
+|---|---|---|---|
+| ODD | Cuánta ceremonia exige cada cambio | Este estándar | Filtro de commit y auditoría |
+| TDD | Qué se verifica | `test-driven-development`, de [agent-skills](catalog.md#agent-skills) | Filtro de commit y auditoría |
+| GDD | Qué meta se persigue y cómo se comprueba | Este estándar | Auditoría |
+| RDD | Que lo verificado se ejecutó con este código | Este estándar | Filtro de commit |
+
+### ODD: ceremonia según el riesgo
+
+*Organic Driven Development.* La ceremonia es proporcional al riesgo: un cambio de alto riesgo recibe todas las reglas; uno de bajo riesgo, solo las que protegen a la persona.
+
+- **Dos niveles.** El **completo** es el de las reglas de `AGENTS.md`: rama propia desde la principal, prueba escrita antes y vista fallar, y solicitud con su plantilla. El **orgánico** es la excepción: un cambio cuyos archivos son todos documentos o textos va en la rama abierta y no pide prueba nueva.
+- **La lista de alto riesgo es cerrada** y está en la guía de pruebas de cada proyecto ([testing.md](../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). Lo que no figura es de bajo riesgo; ante la duda, el nivel es completo.
+- **Nunca se relaja:** la aprobación del commit, el push, la solicitud y el merge, la protección de secretos y la CI en verde. Tampoco se trabaja en la rama principal.
+- **Con los modos de historial** de [git.md](git.md#historial): por cambio, uno orgánico entra en la rama abierta y uno completo abre la suya si es grande; por día, todo va en la rama del día y el nivel solo decide si hace falta la prueba.
+- **Lo hace cumplir** el filtro de commit: un `feat` o un `fix` que cambia código sin ninguna prueba se bloquea, salvo que la persona diga "sin prueba". Mira los archivos preparados, los que añade el mismo comando y, con `-a`, los modificados.
+
+### TDD: qué se verifica
+
+El ciclo de rojo, verde y refactor es de `test-driven-development`; el estándar no lo reescribe. Añade tres cosas:
+
+- **Cuándo se exige,** según el nivel de ODD: en el completo la prueba va escrita antes; en el orgánico no hace falta.
+- **Un `fix` con código lleva la prueba que reproduce el error,** en el mismo commit. Lo bloquea el filtro y lo mide la auditoría en los últimos 30 commits.
+- **Los comandos de un plugin tienen su caso** en `tests/evals/`, para comprobar lo que hacen con un asistente de verdad.
+
+### GDD: la meta antes del cambio
+
+Un cambio nuevo declara su meta medible: qué número o qué comportamiento cambia y cómo se comprueba. Basta un campo, **Meta medible**, en el issue de mejora y una línea en el "Por qué" de la solicitud. No es una especificación y no la reemplaza: especificar es de agent-skills. Si la meta no se puede medir, se dice así y se anota qué se observará. Límite: una meta mal medida da falsa confianza y no sustituye la revisión.
+
+### Evaluar antes de descartar
+
+Ninguna idea, herramienta ni problema se descarta ni se aplaza sin evaluarlo antes. La evaluación tiene cinco puntos (alcance, esfuerzo, riesgo, encaje con el estándar y motivo) y una clasificación: regla del estándar, herramienta con dueño, hook o fuera ([quién manda en cada tema](catalog.md#quién-manda-en-cada-tema)). Su resultado es uno de tres:
+
+- **Hacerlo ahora:** entra en el cambio actual.
+- **Pendiente:** un issue con su etiqueta y el campo **Evaluación** completo. Si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- **Fuera:** se cierra con el motivo y la fecha. Una herramienta va a [Revisadas y fuera](catalog.md#revisadas-y-fuera); una decisión de rumbo, a Descartado en `docs/roadmap.md`.
+
+## Lectura
+
+Lo que el asistente lee al empezar cuesta contexto, así que se lee lo mínimo y se sabe dónde está el resto.
+
+- **El mapa de lectura:** `AGENTS.md` trae una tabla "Qué leer según la tarea": si vas a X, lee Y y nada más. `/aps:init` y `/aps:update` la generan con las guías que el proyecto tiene ([files.md](files.md)), y `/aps:audit` comprueba que sigue vigente: cada archivo que nombra existe y cada guía aparece en alguna fila.
+- **No se explora fuera del mapa sin avisar:** una carpeta que el mapa no nombra, `node_modules`, un lockfile, `dist/`, `examples/` o un archivo enorme se anuncian antes de abrirlos.
+- **Un índice de una línea por archivo** en `docs/guidelines/` y en `docs/lessons/`, con el patrón de la columna Aplica: se lee el índice y se abre solo el archivo que hace falta.
+- **Escala con ODD:** un cambio orgánico lee su fila y el documento que cambia; uno de alto riesgo, además, la guía de pruebas y la de seguridad. Leer menos no cambia lo que se verifica: la prueba (TDD), la meta (GDD) y el recibo (RDD) se piden igual.
+- **Topes de tamaño,** que `validate.js` comprueba en el proyecto de cada persona y los hooks al escribir: `AGENTS.md`, 8 KB, y cada guía de `docs/guidelines/`, 6 KB. Salen de las guías actuales (mediana de 1 KB, la mayor de un proyecto de 2,7 KB); lo largo se enlaza a su documento ([ADR 0013](../docs/adr/0013-lectura-minima-al-empezar.md)).
+- **Quién manda:** en `AGENTS.md` y su estructura, este estándar; `context-engineering` de agent-skills queda como apoyo ([catálogo](catalog.md#quién-manda-en-cada-tema)).
 
 ## Aprendizaje
 
@@ -57,6 +109,10 @@ Hay dos tipos, y cada uno tiene su sitio:
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
+
+## Recibo de pruebas (RDD)
+
+Verificar es de TDD; probar que se verificó es de RDD: un commit con código lleva el recibo de las pruebas ejecutadas con ese código. La regla y sus límites están en [rules.md](rules.md#recibo-de-pruebas). La auditoría no lo mide, porque el recibo vive en la carpeta temporal y no en el repositorio.
 
 ## Documentos bajo demanda
 
