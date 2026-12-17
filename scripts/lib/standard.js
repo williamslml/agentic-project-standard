@@ -463,6 +463,18 @@ function checkUserGuide(text, hasInterface) {
   return problems;
 }
 
+// Las preferencias de respuesta son un conjunto cerrado, para que un filtro pueda comprobarlas (process.md, Preferencias).
+const RESPONSE_PREFERENCES = { Detalle: ["breve", "normal", "detallado"], Idioma: ["español", "inglés"] };
+function checkPreferences(text) {
+  const problems = [];
+  for (const [name, values] of Object.entries(RESPONSE_PREFERENCES)) {
+    const lines = [...text.matchAll(new RegExp(`^- ${name}: (.*?)\\.?\\s*$`, "gm"))];
+    if (lines.length > 1) problems.push(`la preferencia ${name} está dos veces; deja una sola`);
+    if (lines[0] && !values.includes(lines[0][1])) problems.push(`${name}: "${lines[0][1]}" no es un valor válido; usa ${values.slice(0, -1).join(", ")} o ${values.at(-1)}`);
+  }
+  return problems;
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
@@ -470,7 +482,7 @@ function checkFile(dir, relative) {
   if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
   if (rel === "AGENTS.md") return checkAgents(text).concat(checkVoice(text), checkReadable(text));
   if (rel === "docs/preferences.md") {
-    const problems = [];
+    const problems = checkPreferences(text);
     if (!/^- Ramas: (troncal|con versiones)\./m.test(text)) problems.push('falta la preferencia de ramas ("- Ramas: troncal." o "- Ramas: con versiones.")');
     if (!/^- Historial: (por cambio|por día)\./m.test(text)) problems.push('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")');
     return problems.concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
@@ -521,4 +533,21 @@ function checkAll(dir) {
   return result;
 }
 
-module.exports = { branchMode, historyMode, checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+module.exports = {
+  checkPreferences,
+  branchMode,
+  historyMode,
+  checkReadable,
+  checkVoice,
+  ignored,
+  hasStandard,
+  checkReadme,
+  checkAgents,
+  checkPlaceholders,
+  checkRoot,
+  checkFile,
+  checkAll,
+  read,
+  words,
+  START,
+};

@@ -49,6 +49,10 @@ There are two kinds, and each has its place:
 - **What prevails:** in what belongs to the project, `AGENTS.md`; in how each person works, their preferences.
 - **The skill reads them:** `/aps:init` and `/aps:update` look for the "Preferencias" section of the personal instructions. If it carries a history mode, they propose it for the project instead of "por cambio".
 - **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant proposes recording it where it belongs, project or personal, and never writes it without their approval.
+- **Response preferences:** a closed set, so that a filter can check it; nothing like "whatever the person wants". `Detalle`: breve, normal or detallado (normal by default). `Idioma`: español or inglés (the person's own by default). Personal ones go in the "Preferencias" section (`- Detalle: breve.`); in `docs/preferences.md` only what the team decides to share, and `validate.js` checks its values.
+- **Breve** is the first line with the result and only the blocks that change what the person does (**Avisos**, **Riesgos**, **Pendiente** and **Siguiente**), with **Cambios** and **Pruebas** on one line each. **Detallado** adds the why of each change and the evidence of the tests. With "breve" there is no need to install short-answer tools ([catalog](catalog.md#reviewed-and-excluded)).
+- **Breve never trims** the plan of `init`, `update` and `remove`, the security warnings (secrets, deletions) or the approval questions: those messages are written for someone who does not know the standard ([Messages](rules.md#messages)). The standard titles, the single question at the end and the **Siguiente** block of the summary hold at all three levels, and the format filter checks them the same.
+- **No new question:** if the personal section is missing, the plan of `init` and `update` says so in **Avisos** and only writes it with the plan's approval, like everything else.
 - **Format of the personal section,** one preference per line:
 
 ```markdown
