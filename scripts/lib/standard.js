@@ -379,7 +379,7 @@ function checkLinks(dir, relative, text) {
 // Cada carpeta que se va sumando tiene su README.md con todos sus documentos; los ADR, en orden.
 function checkIndexes(dir) {
   const result = {};
-  for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs"]) {
+  for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs", "guidelines"]) {
     const base = path.join(dir, "docs", folder);
     if (!fs.existsSync(base)) continue;
     const entries = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.name !== "README.md" && !e.name.startsWith("."));
@@ -463,6 +463,55 @@ function checkUserGuide(text, hasInterface) {
   return problems;
 }
 
+// Lo que el asistente lee al empezar tiene tope (process.md, Lectura): salen de las guías actuales, con la mediana en 1 KB.
+const MAX_AGENTS_BYTES = 8 * 1024;
+const MAX_GUIDE_BYTES = 6 * 1024;
+function checkSize(rel, text) {
+  const size = Buffer.byteLength(text);
+  const kb = (size / 1024).toFixed(1);
+  if (rel === "AGENTS.md" && size > MAX_AGENTS_BYTES) return [`pesa ${kb} KB y el tope es 8 KB: es lo primero que lee el asistente; enlaza lo largo a su documento (process.md, Lectura)`];
+  if (/^docs\/guidelines\/(?!README\.md)[^/]+\.md$/.test(rel) && size > MAX_GUIDE_BYTES)
+    return [`pesa ${kb} KB y el tope es 6 KB: divídela por tema o enlaza lo largo a su documento (process.md, Lectura)`];
+  return [];
+}
+
+// El mapa de lectura de AGENTS.md: existe, nombra solo archivos que existen y no deja ninguna guía fuera.
+function checkReadingMap(dir, text) {
+  if (!text.includes(START)) return [];
+  const match = text.match(/^### Qué leer según la tarea\r?\n([\s\S]*?)(?=^### |<!-- agentic-project-standard:end -->)/m);
+  if (!match) return ['falta el apartado "Qué leer según la tarea": /aps:update lo añade con las guías que el proyecto tiene'];
+  const problems = [];
+  const named = [
+    ...match[1]
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith("|"))
+      .join("\n")
+      .matchAll(/`([^`]+)`/g),
+  ]
+    .map((m) => m[1])
+    .filter((t) => /\.(md|json)$|\/$/.test(t) && !/[<{*]/.test(t));
+  for (const file of new Set(named)) if (!fs.existsSync(path.join(dir, file))) problems.push(`el mapa de lectura nombra ${file}, que no existe`);
+  const guides = path.join(dir, "docs", "guidelines");
+  if (fs.existsSync(guides)) {
+    for (const name of fs.readdirSync(guides)) {
+      if (name.endsWith(".md") && name !== "README.md" && !match[1].includes(`docs/guidelines/${name}`)) problems.push(`docs/guidelines/${name} no está en el mapa de lectura`);
+    }
+  }
+  return problems;
+}
+
+// Las preferencias de respuesta son un conjunto cerrado, para que un filtro pueda comprobarlas (process.md, Preferencias).
+const RESPONSE_PREFERENCES = { Detalle: ["breve", "normal", "detallado"], Idioma: ["español", "inglés"] };
+function checkPreferences(text) {
+  const problems = [];
+  for (const [name, values] of Object.entries(RESPONSE_PREFERENCES)) {
+    const lines = [...text.matchAll(new RegExp(`^- ${name}: (.*?)\\.?\\s*$`, "gm"))];
+    if (lines.length > 1) problems.push(`la preferencia ${name} está dos veces; deja una sola`);
+    if (lines[0] && !values.includes(lines[0][1])) problems.push(`${name}: "${lines[0][1]}" no es un valor válido; usa ${values.slice(0, -1).join(", ")} o ${values.at(-1)}`);
+  }
+  return problems;
+}
+
 // Los errores propios de los hooks de las últimas 24 horas (hook.js los anota en aps-hooks/errores.log): un filtro roto
 // deja seguir en silencio, así que /aps:check los muestra.
 function checkHookErrors() {
@@ -480,9 +529,9 @@ function checkFile(dir, relative) {
   const text = read(path.join(dir, rel));
   if (text === null) return [];
   if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
-  if (rel === "AGENTS.md") return checkAgents(text).concat(checkVoice(text), checkReadable(text));
+  if (rel === "AGENTS.md") return checkAgents(text).concat(checkSize(rel, text), checkReadingMap(dir, text), checkVoice(text), checkReadable(text));
   if (rel === "docs/preferences.md") {
-    const problems = [];
+    const problems = checkPreferences(text);
     if (!/^- Ramas: (troncal|con versiones)\./m.test(text)) problems.push('falta la preferencia de ramas ("- Ramas: troncal." o "- Ramas: con versiones.")');
     if (!/^- Historial: (por cambio|por día)\./m.test(text)) problems.push('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")');
     return problems.concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
@@ -491,7 +540,7 @@ function checkFile(dir, relative) {
     return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
-    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkVoice(text), ...checkReadable(text));
+    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkSize(rel, text), ...checkVoice(text), ...checkReadable(text));
     return problems;
   }
   return [];
@@ -533,8 +582,112 @@ function checkAll(dir) {
   return result;
 }
 
+// El .gitignore: ignora secretos y archivos personales de los asistentes, no oculta ninguna ruta que rige el estándar y
+// no deja subido nada que ahora se ignora. Solo avisa: nunca borra ni toca el historial.
+const SECRET_SAMPLES = [".env", ".env.production", ".dev.vars", "clave.pem", "clave.key", "id_rsa", "credentials.json", "secrets.json"];
+const PERSONAL_SAMPLES = [".claude/settings.local.json", "CLAUDE.local.md"];
+const MAP_SAMPLES = [
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "CHANGELOG.md",
+  ".env.example",
+  ".mcp.json",
+  "docs/glossary.md",
+  "docs/adr/0001-titulo.md",
+  "docs/api/openapi.json",
+  "docs/images/logo.png",
+  "docs/runbooks/deploy.md",
+  "docs/specs/funcion/spec.md",
+  ".github/workflows/ci.yml",
+  ".github/pull_request_template.md",
+  ".github/CODEOWNERS",
+  ".claude/skills/ponytail/SKILL.md",
+  ".agents/skills/ponytail/SKILL.md",
+  ".claude/settings.json",
+  ".codex/config.toml",
+];
+const SECRET_TRACKED = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
+
+function checkGitignore(dir) {
+  const git = (args) => require("node:child_process").execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    git(["rev-parse", "--git-dir"]);
+  } catch {
+    return [];
+  }
+  const problems = [];
+  if (!fs.existsSync(path.join(dir, ".gitignore")))
+    problems.push("falta el .gitignore: ignora dependencias, compilados, cachés, secretos y archivos personales de los asistentes (files.md, .gitignore)");
+  for (const file of SECRET_SAMPLES) if (!ignored(dir, file)) problems.push(`${file} no está ignorado: un secreto puede subirse; añade su línea al .gitignore (security.md)`);
+  for (const file of PERSONAL_SAMPLES) if (!ignored(dir, file)) problems.push(`${file} no está ignorado: es personal de cada persona; añade su línea al .gitignore`);
+  if (ignored(dir, ".env.example")) problems.push(".env.example está ignorado: es el ejemplo sin valores y se sube; añade !.env.example después de .env.*");
+  for (const file of MAP_SAMPLES)
+    if (file !== ".env.example" && ignored(dir, file)) problems.push(`${file} queda oculto: una línea del .gitignore ignora una ruta que rige el estándar; búscala con git check-ignore -v ${file}`);
+  let tracked = [];
+  let tracked_ignored = [];
+  try {
+    tracked = git(["ls-files"]).split("\n").filter(Boolean);
+    tracked_ignored = git(["ls-files", "-ci", "--exclude-standard"]).split("\n").filter(Boolean);
+  } catch {
+    // Sin lista de archivos no se comprueba.
+  }
+  for (const file of tracked.filter((f) => SECRET_TRACKED.test(f)))
+    problems.push(`${file} está subido y puede llevar secretos: sácalo del índice (git rm --cached ${file}), rota sus claves y añade su línea al .gitignore`);
+  for (const file of tracked_ignored.filter((f) => !SECRET_TRACKED.test(f)))
+    problems.push(`${file} está subido y el .gitignore ya lo ignora: git rm --cached ${file} lo saca del índice sin borrar el archivo ni el historial`);
+  return problems;
+}
+
+// ODD: la lista cerrada de lo que es de alto riesgo (la misma que la guía de pruebas, "Alto riesgo"). Todo lo demás son
+// documentos y textos: nivel orgánico. Una ruta devuelve su categoría o null.
+const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|vue|svelte)$/;
+const RISK = [
+  [
+    "dependencias",
+    /(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|pyproject\.toml|uv\.lock|poetry\.lock|requirements[\w.-]*\.txt|go\.(mod|sum)|Cargo\.(toml|lock)|pom\.xml|build\.gradle(\.kts)?|composer\.(json|lock)|Gemfile(\.lock)?)$/,
+  ],
+  ["secretos", /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i],
+  ["automatización", /^\.github\/(workflows\/|dependabot\.yml$)|(^|\/)(release-please-config\.json|\.release-please-manifest\.json)$/],
+  ["asistentes", /^(hooks\/|\.codex\/|\.claude\/(settings\.json|hooks\/)|\.mcp\.json$)/],
+  ["despliegue", /(^|\/)(Dockerfile|compose\.ya?ml|docker-compose\.ya?ml|Makefile|Taskfile\.ya?ml)$|^(infra|k8s|helm)\/|\.tf$/],
+  ["base de datos", /(^|\/)migrations\/|\.sql$|(^|\/)schema\.prisma$/],
+  ["contrato", /^docs\/api\/openapi\.json$/],
+  ["reglas", /^(AGENTS|CLAUDE)\.md$|^docs\/guidelines\/|^\.github\/(CODEOWNERS|SECURITY\.md)$/],
+];
+const THIRD_PARTY = /^\.(claude|agents)\/skills\//;
+const TEST_FILE = /(^|\/)(tests?|spec|__tests__|e2e)\/|[._-](test|spec)\.\w+$|_test\.go$|Tests?\.(java|cs|kt)$|(^|\/)test_[^/]+\.py$/i;
+
+function isTest(relative) {
+  return TEST_FILE.test(relative);
+}
+
+function classify(relative) {
+  const file = relative.replace(/\\/g, "/");
+  if (THIRD_PARTY.test(file)) return null;
+  const found = RISK.find(([, pattern]) => pattern.test(file));
+  if (found) return found[0];
+  return CODE.test(file) ? "código" : null;
+}
+
+// El nivel de un cambio: orgánico si todos sus archivos son documentos o textos; completo si no. Con `code`, el
+// código que no es una prueba, y con `tests`, las pruebas.
+function riskOf(files) {
+  const list = files.map((f) => f.replace(/\\/g, "/"));
+  return {
+    level: list.some((f) => classify(f)) ? "completo" : "orgánico",
+    code: list.filter((f) => classify(f) === "código" && !isTest(f)),
+    tests: list.filter((f) => isTest(f)),
+  };
+}
+
 module.exports = {
   checkHookErrors,
+  checkPreferences,
+  classify,
+  riskOf,
+  isTest,
+  checkGitignore,
   branchMode,
   historyMode,
   checkReadable,

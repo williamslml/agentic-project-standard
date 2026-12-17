@@ -20,7 +20,19 @@ body:
       required: true
 
   - type: textarea
+    id: goal
+    attributes:
+      label: Meta medible
+      description: Qué número o qué comportamiento cambia y cómo se comprueba. Si no se puede medir, dilo y escribe qué se observará.
+
+  - type: textarea
     id: alternatives
     attributes:
       label: Alternativas que consideraste
       description: Otras formas de resolverlo, o lo que haces hoy.
+
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Evaluación
+      description: Si no se resuelve ahora, alcance, esfuerzo, riesgo, encaje con el estándar y motivo, en una o dos frases cada uno.

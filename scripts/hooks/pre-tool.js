@@ -10,10 +10,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
-const { hasStandard, ignored, historyMode, branchMode } = require("../lib/standard");
+const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
+const receipt = require("../lib/receipt");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
+const NEGATION_BEFORE = /(^|[^\wáéíóú])(no|nunca|jam[aá]s|ni|sin|tampoco|evita|evitar)(?![\wáéíóú])/i;
+const NEGATION_AFTER = /^\s*(todav[ií]a\s+|a[uú]n\s+|por ahora\s+)?no(?![\wáéíóú])/i;
 // `git` como comando (al principio o tras ; & | ( o un espacio), con sus opciones -c o -C, y después el subcomando.
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
 const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
@@ -87,10 +90,23 @@ main(() => {
     if (!asked(wanted)) deny(reason);
   };
 
+  // Nombrar la acción solo aprueba si no se niega ("no hagas commit", "sin push", "el commit no"): la negación se mira
+  // dentro de la misma cláusula, antes o justo después de la palabra.
+  const affirms = (text, wanted) => {
+    const found = new RegExp(wanted.source, wanted.flags.replace("g", "") + "g");
+    for (const m of String(text).matchAll(found)) {
+      const clauses = text.slice(0, m.index).split(/[.;!?,\n]/);
+      const before = clauses[clauses.length - 1];
+      const after = text.slice(m.index + m[0].length).split(/[.;!?,\n]/)[0];
+      if (!NEGATION_BEFORE.test(before) && !NEGATION_AFTER.test(after)) return true;
+    }
+    return false;
+  };
+
   const approved = (action) => {
     const prompt = state.prompt || "";
-    if (action.asked.test(prompt)) return true;
-    return AFFIRM.test(prompt) && action.asked.test(state.prevAssistant || "");
+    if (affirms(prompt, action.asked)) return true;
+    return AFFIRM.test(prompt) && affirms(state.prevAssistant || "", action.asked);
   };
 
   const branch = () => {
@@ -236,6 +252,16 @@ main(() => {
         if (!COMMIT_FORMAT.test(subject)) unless(subject, `El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`);
       }
       if (action === ACTIONS[0]) {
+        // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
+        if (receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
+          const pending = receipt.missing(cwd);
+          if (pending.length) {
+            unless(
+              /sin (el )?recibo|sin (ejecutar |correr )?(las )?pruebas/i,
+              `Faltan las pruebas con este código: ejecuta ${pending.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas). Si no se pueden ejecutar, la persona dice "sin recibo".`,
+            );
+          }
+        }
         const current = branch();
         if (["main", "master"].includes(current))
           unless(/\b(en|a|sobre|directamente en) (main|master)\b/i, `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
@@ -246,6 +272,16 @@ main(() => {
           }
           if (!COMMIT_FORMAT.test(subject)) unless(subject, `El asunto "${subject}" no sigue Conventional Commits: <tipo>(<ámbito>): <asunto> (git.md, Commits).`);
           if (subject.length >= 72) unless(subject, `El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`);
+          // TDD y ODD: un feat o un fix con código lleva su prueba en el mismo commit; un cambio solo de documentos no.
+          if (/^(feat|fix)(\(|!?:)/.test(subject)) {
+            const risk = riskOf(receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
+            if (risk.code.length && !risk.tests.length) {
+              unless(
+                /sin pruebas?\b/i,
+                `El commit cambia código (${risk.code.slice(0, 3).join(", ")}) sin ninguna prueba. Un cambio, con su prueba, escrita antes (testing.md, Ceremonia según el riesgo). Añádela, o la persona dice "sin prueba".`,
+              );
+            }
+          }
         }
       }
     }

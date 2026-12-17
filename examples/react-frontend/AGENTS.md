@@ -20,11 +20,28 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Código nuevo: `src/features/<funcionalidad>/`, siguiendo el patrón de `src/features/orders/`.
 - Pruebas: junto al código, `<modulo>.test.js` (como `src/features/orders/total.test.js`).
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
-- Reglas del proyecto: `docs/guidelines/` (código, seguridad, pruebas y Git, entre otras). Léelas antes de escribir código; mandan sobre cualquier skill.
+- Reglas del proyecto: `docs/guidelines/`, con su índice en `README.md`. Lee solo las que nombra tu fila de «Qué leer según la tarea»; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
 - Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene.
 - En la raíz, solo `README.md`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md` y `LICENSE`, además de la configuración de las herramientas. El roadmap va en `docs/roadmap.md`, y los documentos de la comunidad en `.github/`.
+
+### Qué leer según la tarea
+
+Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas leer algo que esta tabla no nombra (otra carpeta, `node_modules`, un lockfile, `dist/`, `examples/` o un archivo enorme), dilo antes de abrirlo.
+
+| Tarea | Lee |
+|---|---|
+| Cualquier cambio | `docs/preferences.md` y `docs/lessons/README.md` |
+| Código nuevo o cambiado | `docs/guidelines/coding.md` y `docs/guidelines/testing.md` |
+| Una dependencia nueva | `docs/guidelines/dependencies.md` |
+| Git, ramas, commits o solicitudes | `docs/guidelines/git.md` |
+| Un documento o una respuesta | `docs/guidelines/writing.md` |
+| Secretos, permisos o datos personales | `docs/guidelines/security.md` |
+| La interfaz | `docs/guidelines/frontend.md` y `docs/guidelines/design.md` |
+| Producción, despliegue o incidentes | `docs/runbooks/README.md` |
+| Un cambio solo de documentos (nivel orgánico) | `docs/guidelines/writing.md` y el documento que cambia |
+| Un cambio de alto riesgo (lista de testing.md) | `docs/guidelines/testing.md` y `docs/guidelines/security.md` |
 
 ### Reglas
 
@@ -36,8 +53,9 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
-- Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
-- Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- Antes de empezar, consulta el índice de `docs/lessons/` (su `README.md`) y abre solo las lecciones que aplican; cuándo registrar una lección está ahí.
+- Un problema, una idea o una herramienta que no se resuelve en el cambio actual se evalúa antes de descartarla o aplazarla: alcance, esfuerzo, riesgo, encaje y motivo. El resultado va en un issue, en su campo Evaluación; si se descarta, el issue se cierra con el motivo, y si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- La ceremonia sigue el riesgo del cambio (ODD): uno de alto riesgo va en su rama y con la prueba escrita antes; uno solo de documentos no pide prueba nueva ni rama propia. La aprobación nunca se relaja. La lista y los niveles: `docs/guidelines/testing.md`.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
 - Si un cambio añade una base de datos, una API, una interfaz, un despliegue, un secreto o el paso a producción, propón ejecutar `/aps:update` (en Codex, `$aps:update`).
 
