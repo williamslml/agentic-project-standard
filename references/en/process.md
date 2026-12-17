@@ -10,12 +10,64 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
 | How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
-| A problem appears that is not solved in this change | An issue with its label; if it is decided to solve it, a line in `docs/roadmap.md` that links the issue | GitHub CLI |
+| A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed; it is kept in an issue with its label and its Evaluación field and, if it is decided to solve it, in a line of `docs/roadmap.md` that links the issue | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
 | The pull request is prepared | The description with the template; the commit subject, which will be the CHANGELOG line | GitHub CLI |
 | A version is released | CHANGELOG, version, tag and release | release-please |
 | A dependency has a new version | The pull request Dependabot opens | Dependabot |
+
+## Methodology
+
+This section is the standard's complete methodology. `AGENTS.md` and the guides only point to it, so that each idea has a single owner. Each idea fixes one thing and, when it can be checked, a plugin filter enforces it.
+
+| Idea | Fixes | Owner | Check |
+|---|---|---|---|
+| ODD | How much ceremony each change requires | This standard | Commit filter and audit |
+| TDD | What is verified | `test-driven-development`, from [agent-skills](catalog.md#agent-skills) | Commit filter and audit |
+| GDD | Which goal is pursued and how it is checked | This standard | Audit |
+| RDD | That what was verified ran with this code | This standard | Commit filter |
+
+### ODD: ceremony according to risk
+
+*Organic Driven Development.* Ceremony is proportional to risk: a high-risk change gets every rule; a low-risk one, only the rules that protect the person.
+
+- **Two levels.** The **full** one is that of the `AGENTS.md` rules: its own branch from the main one, a test written first and seen failing, and a pull request with its template. The **organic** one is the exception: a change whose files are all documents or text goes on the open branch and needs no new test.
+- **The high-risk list is closed** and lives in each project's testing guide ([testing.md](../../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). What is not listed is low risk; when in doubt, the level is full.
+- **Never relaxed:** approval of the commit, the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
+- **With the history modes** of [git.md](git.md#history): per change, an organic one goes on the open branch and a full one opens its own if it is large; per day, everything goes on the day's branch and the level only decides whether the test is needed.
+- **The commit filter enforces it:** a `feat` or a `fix` that changes code with no test at all is blocked, unless the person says "sin prueba". It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
+
+### TDD: what is verified
+
+The red, green and refactor cycle belongs to `test-driven-development`; the standard does not rewrite it. It adds three things:
+
+- **When it is required,** according to the ODD level: in the full one the test is written first; in the organic one it is not needed.
+- **A `fix` with code carries the test that reproduces the error,** in the same commit. The filter blocks it and the audit measures it over the last 30 commits.
+- **A plugin's commands have their case** in `tests/evals/`, to check what they do with a real assistant.
+
+### GDD: the goal before the change
+
+A new change declares its measurable goal: which number or behavior changes and how it is checked. One field, **Meta medible**, in the improvement issue and one line in the pull request's "Why" are enough. It is not a specification and does not replace one: specifying belongs to agent-skills. If the goal cannot be measured, it says so and notes what will be observed. Limit: a badly measured goal gives false confidence and does not replace review.
+
+### Evaluate before dropping
+
+No idea, tool or problem is dropped or postponed without evaluating it first. The evaluation has five points (scope, effort, risk, fit with the standard and reason) and a classification: standard rule, tool with an owner, hook or out ([who decides on each topic](catalog.md#who-decides-on-each-topic)). Its result is one of three:
+
+- **Do it now:** it goes into the current change.
+- **Pending:** an issue with its label and the **Evaluación** field filled in. If it is decided to solve it, it goes into `docs/roadmap.md` linking its issue.
+- **Out:** it is closed with the reason and the date. A tool goes to [Reviewed and excluded](catalog.md#reviewed-and-excluded); a decision about direction, to Discarded in `docs/roadmap.md`.
+
+## Reading
+
+What the assistant reads at the start costs context, so it reads the minimum and knows where the rest is.
+
+- **The reading map:** `AGENTS.md` carries a "Qué leer según la tarea" table: if you are going to do X, read Y and nothing else. `/aps:init` and `/aps:update` generate it with the guides the project has ([files.md](files.md)), and `/aps:audit` checks that it is still current: every file it names exists and every guide appears in some row.
+- **Nothing outside the map is explored without warning:** a folder the map does not name, `node_modules`, a lockfile, `dist/`, `examples/` or a huge file is announced before opening.
+- **A one-line index per file** in `docs/guidelines/` and in `docs/lessons/`, following the pattern of the Applies column: the index is read and only the needed file is opened.
+- **It scales with ODD:** an organic change reads its row and the document it changes; a high-risk one also reads the testing and security guides. Reading less does not change what is verified: the test (TDD), the goal (GDD) and the receipt (RDD) are required all the same.
+- **Size caps,** which `validate.js` checks in each person's project and the hooks check on writing: `AGENTS.md`, 8 KB, and each guide in `docs/guidelines/`, 6 KB. They come from the current guides (median 1 KB, the largest in a project 2.7 KB); what is long is linked to its document ([ADR 0013](../../docs/adr/0013-lectura-minima-al-empezar.md)).
+- **Who rules:** `AGENTS.md` and its structure belong to this standard; `context-engineering` from agent-skills stays as support ([catalog](catalog.md#who-decides-on-each-topic)).
 
 ## Learning
 
@@ -63,6 +115,10 @@ There are two kinds, and each has its place:
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
+
+## Test receipt (RDD)
+
+Verifying belongs to TDD; proving it was verified belongs to RDD: a commit with code carries the receipt of the tests run with that code. The rule and its limits are in [rules.md](rules.md#test-receipt). The audit does not measure it, because the receipt lives in the temporary folder and not in the repository.
 
 ## On-demand documents
 

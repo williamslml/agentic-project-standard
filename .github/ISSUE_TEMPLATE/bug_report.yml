@@ -43,3 +43,9 @@ body:
     attributes:
       label: Entorno
       description: Sistema operativo, navegador o versión del lenguaje, si importa.
+
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Evaluación
+      description: Si no se resuelve ahora, alcance, esfuerzo, riesgo, encaje con el estándar y motivo, en una o dos frases cada uno.

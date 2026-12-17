@@ -85,7 +85,7 @@ main(() => {
     if (!/\*\*Siguiente\*\*/.test(prose)) problems.push("el resumen termina con el bloque **Siguiente** y una sola recomendación");
   }
   if (state.step === "lectura" && state.aps === "audit" && !/cumple \d+ de \d+ puntos/i.test(prose) && !/\?\s*\**\s*$/.test(last.trim())) {
-    problems.push('el informe empieza con la puntuación ("Cumple 22 de 27 puntos: 81 %")');
+    problems.push('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")');
   }
 
   if (problems.length) {

@@ -4,6 +4,7 @@ Las operaciones que alguien hace a mano, paso a paso.
 
 | Procedimiento | Uso | Comprobado |
 |---|---|---|
+| [prueba-real](prueba-real.md) | Probar la skill en un proyecto de ejemplo con Claude Code y con Codex | Nunca |
 | [rotate-secrets](rotate-secrets.md) | Cambiar el token de GitHub de `tests/catalog.py` | Nunca |
 
 ## Formato

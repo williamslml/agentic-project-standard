@@ -33,6 +33,17 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 - **Writing only what is necessary while coding:** Ponytail. **Simplifying afterwards:** agent-skills' `code-simplification`.
 - **CHANGELOG, version and tag:** release-please, from the commits.
 
+## Skills in the project
+
+A skill is committed to the project, in `.claude/skills/` and `.agents/skills/`, only if it meets all four conditions; otherwise it goes per person (like Archify).
+
+- **Text only:** Markdown, JSON or YAML and its license; no file that runs.
+- **Small:** under 100 KB for the whole folder.
+- **With its license,** copied next to it.
+- **With its version noted** in "Herramientas del proyecto" of `AGENTS.md`, or its date if the repository does not publish versions.
+
+`/aps:update` compares that version with the latest published one and proposes replacing the whole folder. `/aps:audit` measures it with `scripts/validate.js herramientas`: version, license, that it does not run code or weigh too much, and whether the same skill is also installed as a plugin (the duplicate copy is flagged, and allowed).
+
 ## agent-skills
 
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) · MIT. Skills for each stage of development: define, plan, build, verify, review and ship.
@@ -128,7 +139,9 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 
 | Tool | Reason |
 |---|---|
-| RTK, Caveman, Serena, Context7 | They optimize the assistant on each person's machine, not the project |
+| RTK, Serena, Context7 | They optimize the assistant on each person's machine, not the project |
+| Caveman | The short-answers part is requested as an answer preference ([process.md](process.md#preferences)), with nothing to install; the rest (local proxy, usage statistics by default, an account for its automatic mode) breaks [ADR 0003](../../docs/adr/0003-catalogo-una-herramienta-por-necesidad.md). Reviewed on 2026-12-17; it is re-evaluated on 2027-06-17 |
+| BMAD-METHOD, AWS AI-DLC | Complete workflows that duplicate agent-skills and write their own folders outside the map (`_bmad/`, `aidlc/`). Reviewed on 2026-12-17 in their official repositories; if a team uses them, it is per person and the standard still rules branches, commits and documents |
 | Ponytail plugin | Installs Node hooks and writes to the home folder; only its skill is used |
 | skill-creator | Depends on features exclusive to Claude Code; Codex ships its own |
 | Ralph loop | Claude Code only, with no iteration limit by default; Codex has `/goal` |
