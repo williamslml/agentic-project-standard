@@ -57,6 +57,17 @@ No idea, tool or problem is dropped or postponed without evaluating it first. Th
 - **Pending:** an issue with its label and the **Evaluación** field filled in. If it is decided to solve it, it goes into `docs/roadmap.md` linking its issue.
 - **Out:** it is closed with the reason and the date. A tool goes to [Reviewed and excluded](catalog.md#reviewed-and-excluded); a decision about direction, to Discarded in `docs/roadmap.md`.
 
+## Reading
+
+What the assistant reads at the start costs context, so it reads the minimum and knows where the rest is.
+
+- **The reading map:** `AGENTS.md` carries a "Qué leer según la tarea" table: if you are going to do X, read Y and nothing else. `/aps:init` and `/aps:update` generate it with the guides the project has ([files.md](files.md)), and `/aps:audit` checks that it is still current: every file it names exists and every guide appears in some row.
+- **Nothing outside the map is explored without warning:** a folder the map does not name, `node_modules`, a lockfile, `dist/`, `examples/` or a huge file is announced before opening.
+- **A one-line index per file** in `docs/guidelines/` and in `docs/lessons/`, following the pattern of the Applies column: the index is read and only the needed file is opened.
+- **It scales with ODD:** an organic change reads its row and the document it changes; a high-risk one also reads the testing and security guides. Reading less does not change what is verified: the test (TDD), the goal (GDD) and the receipt (RDD) are required all the same.
+- **Size caps,** which `validate.js` checks in each person's project and the hooks check on writing: `AGENTS.md`, 8 KB, and each guide in `docs/guidelines/`, 6 KB. They come from the current guides (median 1 KB, the largest in a project 2.7 KB); what is long is linked to its document ([ADR 0013](../../docs/adr/0013-lectura-minima-al-empezar.md)).
+- **Who rules:** `AGENTS.md` and its structure belong to this standard; `context-engineering` from agent-skills stays as support ([catalog](catalog.md#who-decides-on-each-topic)).
+
 ## Learning
 
 The project learns from its mistakes: what cost time once should not cost it twice.

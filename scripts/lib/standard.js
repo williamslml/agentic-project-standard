@@ -379,7 +379,7 @@ function checkLinks(dir, relative, text) {
 // Cada carpeta que se va sumando tiene su README.md con todos sus documentos; los ADR, en orden.
 function checkIndexes(dir) {
   const result = {};
-  for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs"]) {
+  for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs", "guidelines"]) {
     const base = path.join(dir, "docs", folder);
     if (!fs.existsSync(base)) continue;
     const entries = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.name !== "README.md" && !e.name.startsWith("."));
@@ -463,12 +463,49 @@ function checkUserGuide(text, hasInterface) {
   return problems;
 }
 
+// Lo que el asistente lee al empezar tiene tope (process.md, Lectura): salen de las guías actuales, con la mediana en 1 KB.
+const MAX_AGENTS_BYTES = 8 * 1024;
+const MAX_GUIDE_BYTES = 6 * 1024;
+function checkSize(rel, text) {
+  const size = Buffer.byteLength(text);
+  const kb = (size / 1024).toFixed(1);
+  if (rel === "AGENTS.md" && size > MAX_AGENTS_BYTES) return [`pesa ${kb} KB y el tope es 8 KB: es lo primero que lee el asistente; enlaza lo largo a su documento (process.md, Lectura)`];
+  if (/^docs\/guidelines\/(?!README\.md)[^/]+\.md$/.test(rel) && size > MAX_GUIDE_BYTES)
+    return [`pesa ${kb} KB y el tope es 6 KB: divídela por tema o enlaza lo largo a su documento (process.md, Lectura)`];
+  return [];
+}
+
+// El mapa de lectura de AGENTS.md: existe, nombra solo archivos que existen y no deja ninguna guía fuera.
+function checkReadingMap(dir, text) {
+  if (!text.includes(START)) return [];
+  const match = text.match(/^### Qué leer según la tarea\r?\n([\s\S]*?)(?=^### |<!-- agentic-project-standard:end -->)/m);
+  if (!match) return ['falta el apartado "Qué leer según la tarea": /aps:update lo añade con las guías que el proyecto tiene'];
+  const problems = [];
+  const named = [
+    ...match[1]
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith("|"))
+      .join("\n")
+      .matchAll(/`([^`]+)`/g),
+  ]
+    .map((m) => m[1])
+    .filter((t) => /\.(md|json)$|\/$/.test(t) && !/[<{*]/.test(t));
+  for (const file of new Set(named)) if (!fs.existsSync(path.join(dir, file))) problems.push(`el mapa de lectura nombra ${file}, que no existe`);
+  const guides = path.join(dir, "docs", "guidelines");
+  if (fs.existsSync(guides)) {
+    for (const name of fs.readdirSync(guides)) {
+      if (name.endsWith(".md") && name !== "README.md" && !match[1].includes(`docs/guidelines/${name}`)) problems.push(`docs/guidelines/${name} no está en el mapa de lectura`);
+    }
+  }
+  return problems;
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
   if (text === null) return [];
   if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
-  if (rel === "AGENTS.md") return checkAgents(text).concat(checkVoice(text), checkReadable(text));
+  if (rel === "AGENTS.md") return checkAgents(text).concat(checkSize(rel, text), checkReadingMap(dir, text), checkVoice(text), checkReadable(text));
   if (rel === "docs/preferences.md") {
     const problems = [];
     if (!/^- Ramas: (troncal|con versiones)\./m.test(text)) problems.push('falta la preferencia de ramas ("- Ramas: troncal." o "- Ramas: con versiones.")');
@@ -479,7 +516,7 @@ function checkFile(dir, relative) {
     return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
-    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkVoice(text), ...checkReadable(text));
+    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkSize(rel, text), ...checkVoice(text), ...checkReadable(text));
     return problems;
   }
   return [];
