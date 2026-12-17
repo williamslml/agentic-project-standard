@@ -19,6 +19,28 @@ function exists(file) {
   return fs.existsSync(file);
 }
 
+// Criterio de skills versionadas (catalog.md): solo texto y menos de 100 KB; una con código o pesada va por persona.
+const MAX_SKILL_BYTES = 100 * 1024;
+const TEXT_FILE = /\.(md|txt|json|ya?ml)$|(^|\/)(LICEN[CS]E|COPYING|NOTICE)[\w.-]*$/i;
+function skillProblems(folder) {
+  let total = 0;
+  const code = [];
+  try {
+    for (const entry of fs.readdirSync(folder, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const file = path.join(entry.parentPath || entry.path, entry.name);
+      total += fs.statSync(file).size;
+      if (!TEXT_FILE.test(entry.name)) code.push(path.relative(folder, file).split(path.sep).join("/"));
+    }
+  } catch {
+    return [];
+  }
+  const problems = [];
+  if (code.length) problems.push(`ejecuta código (${code.slice(0, 2).join(", ")})`);
+  if (total > MAX_SKILL_BYTES) problems.push(`pesa ${Math.round(total / 1024)} KB, más de 100 KB`);
+  return problems;
+}
+
 function hasLicense(folder) {
   try {
     return fs.readdirSync(folder).some((name) => /^(LICEN[CS]E|COPYING)/i.test(name));
@@ -72,6 +94,7 @@ function checkTools(dir) {
       const rel = path.relative(dir, place).split(path.sep).join("/");
       if (!exists(path.join(place, "SKILL.md"))) problems.push(`${name}: falta ${rel}/SKILL.md; cópiala de su última publicación (tools.md)`);
       else if (!hasLicense(place)) problems.push(`${name}: falta la licencia en ${rel}/`);
+      for (const why of skillProblems(place)) problems.push(`${name}: ${rel}/ ${why}; no cumple el criterio de skills versionadas, va por persona (catalog.md)`);
     }
     if (tools[name] && !tools[name].version && name !== "frontend-design") problems.push(`${name}: anota su versión en "Herramientas del proyecto" de AGENTS.md`);
   }
