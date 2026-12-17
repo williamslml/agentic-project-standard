@@ -9,6 +9,7 @@ Qué se prueba en este repositorio y cómo.
 - `tests/catalog.py`: cada lunes, la CI comprueba que cada herramienta del catálogo sigue publicada, sin archivar y con la licencia anotada. Si falla, se revisa la herramienta y se actualiza o se retira del catálogo.
 - `tests/check.py` también comprueba que cada ejemplo tiene lo que la skill crea siempre y, en `AGENTS.md`, los mismos apartados y el mismo número de reglas que la plantilla, y que cada traducción tiene las mismas marcas, fragmentos de código y enlaces que su original.
 - `tests/evals/`: casos que ejecutan el asistente con el plugin y comprueban su comportamiento: solo se ejecuta con su comando, `init` pide aprobación antes de escribir, `audit` no cambia nada, `audit` con una parte revisa solo esa parte, `check` no cambia nada y `add` sin documento pregunta cuál. Se ejecutan a mano, porque cuestan dinero y necesitan una cuenta: `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep`. En Windows, `claude plugin eval` no puede aislar la terminal, así que los casos no la usan.
+- **Compatibilidad en la CI:** las pruebas de `tests/scripts/` corren en Windows, macOS y Linux con Node 18 y 24 ([Compatibilidad](#compatibilidad)).
 - `claude plugin validate .`, a mano: que Claude Code reconoce el plugin y sus seis comandos.
 - Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
 
@@ -26,6 +27,20 @@ Qué se prueba en este repositorio y cómo.
 - Cada regla nueva del estándar que se pueda comprobar automáticamente, se comprueba en `tests/check.py` o en `scripts/lib/`, con su prueba en `tests/scripts/`.
 - Comandos: los de Probar y Revisar en `AGENTS.md`, los mismos que ejecuta la CI.
 - `check.py` y `catalog.py` no siguen la convención `test_<modulo>.py` a propósito: son scripts de comprobación que se ejecutan con `python`, no pruebas de pytest.
+
+## Compatibilidad
+
+| Componente | Versión | Comprobado |
+|---|---|---|
+| Node.js | 18 o superior | La CI, en 18 y en 24 |
+| Sistema | Windows, macOS y Linux | La CI, en los tres |
+| Claude Code | 2.1 o superior | A mano, con la 2.1.332 |
+| Codex | 0.175 o superior, para los hooks del plugin | Sin comprobar: sus payloads no están capturados |
+| Python | 3.11 o superior, solo para las comprobaciones | La CI, en Linux |
+
+- **El trabajo Comprobaciones** sigue siendo el que pide la rama protegida; **Compatibilidad** corre las pruebas de los filtros en cada sistema y versión de Node, y no la bloquea.
+- **Lo no soportado** (Node anterior a 18, Codex anterior a 0.175) sigue funcionando sin filtros: los comandos leen `references/`, pero nada hace cumplir las reglas.
+- **Subir el mínimo** de Node cuando una versión deja de tener soporte es un cambio con su ADR y su cambio en la matriz.
 
 ## Prueba real
 
