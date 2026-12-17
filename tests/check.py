@@ -224,6 +224,27 @@ def check_examples():
                     problem(path, "tiene marcas {{...}} sin sustituir")
 
 
+def check_reading():
+    """Lo que el asistente lee al empezar: el mapa de lectura, el índice de las guías y los topes de tamaño."""
+    agents = TEMPLATES / "AGENTS.md"
+    text = agents.read_text(encoding="utf-8")
+    if "### Qué leer según la tarea" not in text or "{{READING_MAP}}" not in text:
+        problem(agents, "falta el apartado 'Qué leer según la tarea' con su marca {{READING_MAP}}")
+    if len(text.encode()) > 8 * 1024:
+        problem(agents, "pesa más de 8 KB, el tope de AGENTS.md")
+    index = TEMPLATES / "docs" / "guidelines" / "README.md"
+    if not index.exists() or "{{GUIDES_INDEX}}" not in index.read_text(encoding="utf-8"):
+        problem(index, "falta el índice de las guías con su marca {{GUIDES_INDEX}}")
+    for guide in sorted((TEMPLATES / "docs" / "guidelines").glob("*.md")):
+        if guide.name != "README.md" and guide.stat().st_size > 6 * 1024:
+            problem(guide, "pesa más de 6 KB, el tope de una guía")
+    for example in sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir()):
+        listed = (example / "docs" / "guidelines" / "README.md").read_text(encoding="utf-8")
+        for guide in sorted((example / "docs" / "guidelines").glob("*.md")):
+            if guide.name != "README.md" and f"]({guide.name})" not in listed:
+                problem(guide, "falta en el índice de las guías")
+
+
 def main():
     check_links()
     check_skills()
@@ -232,6 +253,7 @@ def main():
     check_text()
     check_translations()
     check_examples()
+    check_reading()
     for line in problems:
         print(line)
     print(f"{len(problems)} problemas" if problems else "Todo correcto.")

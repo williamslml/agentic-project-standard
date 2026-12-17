@@ -28,10 +28,10 @@ Las partes son las que crean `/aps:init`, `/aps:update` y `/aps:add` ([archivos]
 | Necesidades | Documentos y herramientas que el proyecto ya necesita y no tiene (hay `Dockerfile` y falta `deploy.md`; hay rutas HTTP y falta el contrato) |
 | Secretos | Secretos o configuración escritos en el código; `.env` u otros secretos versionados; `.env.example` |
 | Estructura | Perfil reconocible; nombres estándar de carpetas; código nuevo fuera de su ubicación; `.gitignore` y `.editorconfig` |
-| Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md` |
-| Documentos | README que cumple cada punto de [README](#readme); bloque de `AGENTS.md`; índices al día; guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses (uno nuevo, con `Verified` en `Nunca`, cumple durante los seis meses que le da el formato del `README.md` de su carpeta); arquitectura que no coincide con los módulos |
+| Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md`; de los últimos 30 commits, cada `fix` que cambia código lleva su prueba (TDD); los cambios de alto riesgo de la lista de `docs/guidelines/testing.md` llegaron con prueba (ODD) |
+| Documentos | README que cumple cada punto de [README](#readme); bloque de `AGENTS.md`, con su mapa de lectura al día y sin pasar de 8 KB; índices al día, también el de las guías, y ninguna guía de más de 6 KB (`validate.js`); guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses (uno nuevo, con `Verified` en `Nunca`, cumple durante los seis meses que le da el formato del `README.md` de su carpeta); arquitectura que no coincide con los módulos |
 | Aprendizaje | Lecciones con 3 o más apariciones sin convertir en regla; reglas adoptadas sin su lección |
-| Git | Últimas 30 ramas y commits (más que al detectar, para ver la tendencia): formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas |
+| Git | Últimas 30 ramas y commits (más que al detectar, para ver la tendencia): formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas; los issues abiertos por pendientes llevan el campo Evaluación completo y los de mejora, su Meta medible (GDD) |
 | Comunidad | `LICENSE`; si es público o de equipo, `docs/roadmap.md`; si es público, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` y `CODEOWNERS` en `.github/` |
 
 ## README
@@ -42,7 +42,7 @@ Con `/aps:audit readme`, cada punto de [documents.md](../../references/documents
 
 El informe, con el formato de [Mensajes](../../references/rules.md#mensajes):
 
-1. Una línea con la puntuación: `Cumple 22 de 27 puntos: 81 %`, o `README: cumple 6 de 8 puntos: 75 %` con el nombre de la parte, si se revisó una.
+1. Una línea con la puntuación: `Cumple 25 de 31 puntos: 81 %`, o `README: cumple 6 de 8 puntos: 75 %` con el nombre de la parte, si se revisó una.
 2. Una tabla por área revisada con las columnas `Punto`, `Estado` y `Acción`. En Estado, **Cumple**, **No cumple** o **No aplica**; en cada "No cumple", dónde y qué hacer.
 3. **Prioridades**, con las tres correcciones con más impacto (o menos, si fallan menos).
 4. **Siguiente**, con la oferta de ejecutar `/aps:update` para lo que se arregla solo. Para el resto de los "No cumple", la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).
