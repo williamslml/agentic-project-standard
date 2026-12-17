@@ -117,6 +117,34 @@ test("un push --dry-run y la palabra commit en un texto no cuentan como subir en
   assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
 });
 
+test("una negación no es una aprobación: no hagas commit, sin push, aún no la solicitud", () => {
+  const dir = project();
+  const id = session();
+  const commit = 'git commit -m "fix(login): aceptar correos con +"';
+  const push = "git push -u origin feat/prueba";
+  const pr = 'gh pr create --title "fix(login): aceptar correos con +" --body "Por qué\\n\\n## Qué cambia"';
+  for (const message of ["no hagas commit", "No hagas el commit todavía", "sin commit, solo revisa", "nunca hagas commit sin avisar", "el commit no, déjalo en local"]) {
+    say(id, dir, message);
+    assert.equal(bash(id, dir, commit), "deny", message);
+  }
+  for (const message of ["no hagas push", "sin push por ahora", "no subas nada", "todavía no la subas", "aún no hagas push"]) {
+    say(id, dir, message);
+    assert.equal(bash(id, dir, push), "deny", message);
+  }
+  say(id, dir, "no abras la solicitud de cambios");
+  assert.equal(bash(id, dir, pr), "deny");
+  // Una negación de otra acción no quita la aprobación de la que sí se pidió.
+  say(id, dir, "haz el commit pero no hagas push");
+  assert.equal(bash(id, dir, commit), "allow");
+  assert.equal(bash(id, dir, push), "deny");
+  say(id, dir, "no, haz el commit");
+  assert.equal(bash(id, dir, commit), "allow");
+  // Responder "sí" a una pregunta que niega la acción tampoco la aprueba.
+  say(id, dir, "sí", "Dejo los cambios en local, sin commit ni push. ¿Sigo con las pruebas?");
+  assert.equal(bash(id, dir, commit), "deny");
+  assert.equal(bash(id, dir, push), "deny");
+});
+
 test("en un proyecto con el estándar, los commits siguen git.md", () => {
   const dir = project();
   const id = session();

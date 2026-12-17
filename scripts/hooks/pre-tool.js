@@ -14,6 +14,8 @@ const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../li
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
+const NEGATION_BEFORE = /(^|[^\wáéíóú])(no|nunca|jam[aá]s|ni|sin|tampoco|evita|evitar)(?![\wáéíóú])/i;
+const NEGATION_AFTER = /^\s*(todav[ií]a\s+|a[uú]n\s+|por ahora\s+)?no(?![\wáéíóú])/i;
 // `git` como comando (al principio o tras ; & | ( o un espacio), con sus opciones -c o -C, y después el subcomando.
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
 const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
@@ -87,10 +89,23 @@ main(() => {
     if (!asked(wanted)) deny(reason);
   };
 
+  // Nombrar la acción solo aprueba si no se niega ("no hagas commit", "sin push", "el commit no"): la negación se mira
+  // dentro de la misma cláusula, antes o justo después de la palabra.
+  const affirms = (text, wanted) => {
+    const found = new RegExp(wanted.source, wanted.flags.replace("g", "") + "g");
+    for (const m of String(text).matchAll(found)) {
+      const clauses = text.slice(0, m.index).split(/[.;!?,\n]/);
+      const before = clauses[clauses.length - 1];
+      const after = text.slice(m.index + m[0].length).split(/[.;!?,\n]/)[0];
+      if (!NEGATION_BEFORE.test(before) && !NEGATION_AFTER.test(after)) return true;
+    }
+    return false;
+  };
+
   const approved = (action) => {
     const prompt = state.prompt || "";
-    if (action.asked.test(prompt)) return true;
-    return AFFIRM.test(prompt) && action.asked.test(state.prevAssistant || "");
+    if (affirms(prompt, action.asked)) return true;
+    return AFFIRM.test(prompt) && affirms(state.prevAssistant || "", action.asked);
   };
 
   const branch = () => {
