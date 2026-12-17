@@ -24,6 +24,7 @@ Esta sección es la metodología completa del estándar. `AGENTS.md` y las guía
 | ODD | Cuánta ceremonia exige cada cambio | Este estándar | Filtro de commit y auditoría |
 | TDD | Qué se verifica | `test-driven-development`, de [agent-skills](catalog.md#agent-skills) | Filtro de commit y auditoría |
 | GDD | Qué meta se persigue y cómo se comprueba | Este estándar | Auditoría |
+| RDD | Que lo verificado se ejecutó con este código | Este estándar | Filtro de commit |
 
 ### ODD: ceremonia según el riesgo
 
@@ -108,6 +109,10 @@ Hay dos tipos, y cada uno tiene su sitio:
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
+
+## Recibo de pruebas (RDD)
+
+Verificar es de TDD; probar que se verificó es de RDD: un commit con código lleva el recibo de las pruebas ejecutadas con ese código. La regla y sus límites están en [rules.md](rules.md#recibo-de-pruebas). La auditoría no lo mide, porque el recibo vive en la carpeta temporal y no en el repositorio.
 
 ## Documentos bajo demanda
 

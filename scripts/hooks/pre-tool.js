@@ -11,6 +11,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
 const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
+const receipt = require("../lib/receipt");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
@@ -114,24 +115,6 @@ main(() => {
     } catch {
       return "";
     }
-  };
-
-  // Los archivos de un commit: los preparados, los modificados si lleva -a, y las rutas que añade el mismo comando.
-  const commitFiles = (segment, all) => {
-    const run = (args) => {
-      try {
-        return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-          .split("\n")
-          .filter(Boolean);
-      } catch {
-        return [];
-      }
-    };
-    const files = new Set([...run(["diff", "--cached", "--name-only"]), ...(all ? run(["diff", "--name-only"]) : [])]);
-    for (const m of command.matchAll(/(?:^|[\s;&|(])git\s+add\s+([^;&|\n]+)/g)) {
-      for (const f of m[1].split(/\s+/)) if (f && !f.startsWith("-")) files.add(f.replace(/^["']|["']$/g, ""));
-    }
-    return [...files];
   };
 
   // El texto del mensaje de un commit o de una solicitud: -m, --body o el archivo de -F / --body-file.
@@ -269,6 +252,16 @@ main(() => {
         if (!COMMIT_FORMAT.test(subject)) unless(subject, `El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`);
       }
       if (action === ACTIONS[0]) {
+        // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
+        if (receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
+          const pending = receipt.missing(cwd);
+          if (pending.length) {
+            unless(
+              /sin (el )?recibo|sin (ejecutar |correr )?(las )?pruebas/i,
+              `Faltan las pruebas con este código: ejecuta ${pending.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas). Si no se pueden ejecutar, la persona dice "sin recibo".`,
+            );
+          }
+        }
         const current = branch();
         if (["main", "master"].includes(current))
           unless(/\b(en|a|sobre|directamente en) (main|master)\b/i, `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`);
@@ -281,7 +274,7 @@ main(() => {
           if (subject.length >= 72) unless(subject, `El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`);
           // TDD y ODD: un feat o un fix con código lleva su prueba en el mismo commit; un cambio solo de documentos no.
           if (/^(feat|fix)(\(|!?:)/.test(subject)) {
-            const risk = riskOf(commitFiles(s, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
+            const risk = riskOf(receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
             if (risk.code.length && !risk.tests.length) {
               unless(
                 /sin pruebas?\b/i,

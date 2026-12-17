@@ -19,6 +19,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0009](0009-eslint-y-prettier.md) | ESLint y Prettier como herramientas de desarrollo para los filtros | Accepted |
 | [0010](0010-commits-de-las-versiones-0-1-4-a-0-1-7-unificados.md) | Los commits de las versiones 0.1.4 a 0.1.7 se unifican en uno, a petición de la persona | Accepted |
 | [0011](0011-ceremonia-segun-el-riesgo-y-evaluar-antes-de-descartar.md) | Ceremonia según el riesgo (ODD) y evaluar antes de descartar | Accepted |
+| [0012](0012-recibo-de-las-pruebas-antes-de-subir-codigo.md) | Recibo de las pruebas antes de subir código (RDD) | Accepted |
 | [0013](0013-lectura-minima-al-empezar.md) | Lectura mínima al empezar: mapa de lectura, índices y topes de tamaño | Accepted |
 
 ## Reemplazadas

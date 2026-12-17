@@ -26,6 +26,7 @@ This section is the standard's complete methodology. `AGENTS.md` and the guides 
 | ODD | How much ceremony each change requires | This standard | Commit filter and audit |
 | TDD | What is verified | `test-driven-development`, from [agent-skills](catalog.md#agent-skills) | Commit filter and audit |
 | GDD | Which goal is pursued and how it is checked | This standard | Audit |
+| RDD | That what was verified ran with this code | This standard | Commit filter |
 
 ### ODD: ceremony according to risk
 
@@ -110,6 +111,10 @@ There are two kinds, and each has its place:
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
+
+## Test receipt (RDD)
+
+Verifying belongs to TDD; proving it was verified belongs to RDD: a commit with code carries the receipt of the tests run with that code. The rule and its limits are in [rules.md](rules.md#test-receipt). The audit does not measure it, because the receipt lives in the temporary folder and not in the repository.
 
 ## On-demand documents
 

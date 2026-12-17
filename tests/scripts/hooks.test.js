@@ -663,6 +663,85 @@ test("el plan de init nombra el linter que le falta al proyecto", () => {
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
 });
 
+// RDD: el recibo de que las pruebas se ejecutaron con este código.
+const PROBAR = `${MARK.replace("\n<!-- agentic-project-standard:end -->\n", "")}\n| Acción | Comando |\n|---|---|\n| Probar | \`npm test\` |\n<!-- agentic-project-standard:end -->\n`;
+
+function receiptProject({ tests = true } = {}) {
+  const dir = project();
+  if (tests) fs.writeFileSync(path.join(dir, "AGENTS.md"), PROBAR);
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 1;\n");
+  execFileSync("git", ["add", "src/login.js"], { cwd: dir });
+  return dir;
+}
+
+function ran(sessionId, dir, command, response = { stdout: "ok", stderr: "", interrupted: false }) {
+  run("post-tool", { session_id: sessionId, cwd: dir, tool_name: "Bash", tool_input: { command }, tool_response: response });
+}
+
+test("RDD: un commit con código pide el recibo de las pruebas con ese mismo código", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm run lint");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test");
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 2;\n");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "cd . && npm test -- --silent");
+  assert.equal(bash(id, dir, commit), "allow");
+  // Un cambio de saltos de línea no invalida el recibo: el mismo código da el mismo hash en Windows, macOS y Linux.
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 2;\r\n");
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
+test("RDD: una ejecución fallida no da recibo, y un cambio de documentos no lo pide", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  ran(id, dir, "npm test", { exit_code: 1, stdout: "1 failing" });
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test", "Exit code 2\nfailing");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test", { stdout: "", stderr: "", interrupted: true });
+  assert.equal(bash(id, dir, commit), "deny");
+  say(id, dir, "haz el commit, sin recibo de pruebas");
+  assert.equal(bash(id, dir, commit), "allow");
+  say(id, dir, "haz el commit");
+  execFileSync("git", ["reset", "-q"], { cwd: dir });
+  fs.writeFileSync(path.join(dir, "notas.md"), "# Notas\n");
+  execFileSync("git", ["add", "notas.md"], { cwd: dir });
+  assert.equal(bash(id, dir, 'git commit -m "docs: anotar el paso 3"'), "allow");
+});
+
+test("RDD: sin comando de pruebas en AGENTS.md, el recibo no se pide", () => {
+  const dir = receiptProject({ tests: false });
+  const id = session();
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
+});
+
+test("contrato: los payloads reales de Claude Code se leen como recibo o como fallo", () => {
+  const fixture = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8"));
+  const dir = receiptProject();
+  const id = session();
+  const ok = fixture("claude-code-posttooluse-bash.json");
+  assert.equal(ok.hook_event_name, "PostToolUse");
+  assert.equal(typeof ok.tool_response.stdout, "string");
+  assert.equal(ok.tool_response.exit_code, undefined, "Claude Code no entrega un código de salida en PostToolUse");
+  const failure = fixture("claude-code-posttoolusefailure-bash.json");
+  assert.equal(failure.hook_event_name, "PostToolUseFailure");
+  assert.match(failure.error, /^Exit code \d+/);
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  run("post-tool", { ...ok, session_id: id, cwd: dir, tool_input: { command: "npm test" } });
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
 test("ODD: la lista de alto riesgo es cerrada y coincide con la de la guía de pruebas", () => {
   const guide = fs.readFileSync(path.join(ROOT, "assets", "templates", "docs", "guidelines", "testing.md"), "utf8");
   const list = guide.split("### Alto riesgo")[1].split(/^##/m)[0];
