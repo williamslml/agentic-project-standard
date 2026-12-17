@@ -8,7 +8,7 @@ Which templates are created depending on what is detected, and how they are fill
 
 | Template | When |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
 | `docs/guidelines/dependencies.md` | Code |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
@@ -64,6 +64,8 @@ Also:
 | `{{ARCHIFY_LANGUAGE}}` | `ts` (also for JavaScript), `py`, `java`, `go`, `rust`, `c` or `cpp` |
 | `{{ARCHIFY_VERSION}}` | The latest Archify tag (`gh release view --repo tt-a1i/archify --json tagName`), the same one recorded in `{{TOOLS}}` |
 | `{{CI_SETUP}}` | The language's `actions/setup-*` steps, complete (`- name:`, `uses:` and `with:`), pinned as `{{ACTION:...}}` and with the indentation of the other steps (six spaces); if they are not needed, the placeholder and its blank line are removed |
+| `{{READING_MAP}}` | The rows of "Qué leer según la tarea" in `AGENTS.md`, `\| Tarea \| Lee \|`, with the guides the project has: any change (`docs/preferences.md` and the index of `docs/lessons/`), code, new dependency, Git, a document or an answer, secrets, API, interface, production, a documents-only change (organic level) and a high-risk change. A row without guides is removed, and every guide of the project appears in some row |
+| `{{GUIDES_INDEX}}` | One row per guide of `docs/guidelines/README.md`: `\| [coding](coding.md) \| When writing or changing code \|`, following the pattern of the Applies column of `docs/lessons/README.md` |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | The name and a sentence on what it is and what it is for, without sales adjectives |
 | `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">` |
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |

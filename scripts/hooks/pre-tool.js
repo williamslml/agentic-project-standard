@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
-const { hasStandard, ignored, historyMode, branchMode } = require("../lib/standard");
+const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
@@ -114,6 +114,24 @@ main(() => {
     } catch {
       return "";
     }
+  };
+
+  // Los archivos de un commit: los preparados, los modificados si lleva -a, y las rutas que añade el mismo comando.
+  const commitFiles = (segment, all) => {
+    const run = (args) => {
+      try {
+        return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+          .split("\n")
+          .filter(Boolean);
+      } catch {
+        return [];
+      }
+    };
+    const files = new Set([...run(["diff", "--cached", "--name-only"]), ...(all ? run(["diff", "--name-only"]) : [])]);
+    for (const m of command.matchAll(/(?:^|[\s;&|(])git\s+add\s+([^;&|\n]+)/g)) {
+      for (const f of m[1].split(/\s+/)) if (f && !f.startsWith("-")) files.add(f.replace(/^["']|["']$/g, ""));
+    }
+    return [...files];
   };
 
   // El texto del mensaje de un commit o de una solicitud: -m, --body o el archivo de -F / --body-file.
@@ -261,6 +279,16 @@ main(() => {
           }
           if (!COMMIT_FORMAT.test(subject)) unless(subject, `El asunto "${subject}" no sigue Conventional Commits: <tipo>(<ámbito>): <asunto> (git.md, Commits).`);
           if (subject.length >= 72) unless(subject, `El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`);
+          // TDD y ODD: un feat o un fix con código lleva su prueba en el mismo commit; un cambio solo de documentos no.
+          if (/^(feat|fix)(\(|!?:)/.test(subject)) {
+            const risk = riskOf(commitFiles(s, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
+            if (risk.code.length && !risk.tests.length) {
+              unless(
+                /sin pruebas?\b/i,
+                `El commit cambia código (${risk.code.slice(0, 3).join(", ")}) sin ninguna prueba. Un cambio, con su prueba, escrita antes (testing.md, Ceremonia según el riesgo). Añádela, o la persona dice "sin prueba".`,
+              );
+            }
+          }
         }
       }
     }
