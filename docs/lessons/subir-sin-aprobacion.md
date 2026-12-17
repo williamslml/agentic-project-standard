@@ -2,7 +2,7 @@
 
 | Status | Date | Occurrences |
 |---|---|---|
-| Adopted | 2026-12-10 | 1 |
+| Adopted | 2026-12-10 | 2 |
 
 ## Cuándo aplica
 
@@ -19,3 +19,4 @@ Pedir un cambio no autoriza a subirlo: el asistente lo hace en local, muestra qu
 ## Evidencia
 
 - 2026-12-10: corrección de la persona al ver que se subían todos los cambios de este repositorio.
+- 2026-12-17: el filtro tomaba "no hagas commit" o "sin push" como aprobación, porque solo buscaba la palabra. Ahora una negación en la misma cláusula no cuenta (prueba en `tests/scripts/hooks.test.js`).
