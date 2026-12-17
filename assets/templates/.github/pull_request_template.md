@@ -1,6 +1,6 @@
 ## Por qué
 
-<!-- El problema y a quién afecta, sin jerga. -->
+<!-- El problema y a quién afecta, sin jerga. Y la meta medible: qué número o comportamiento cambia y cómo se comprueba. -->
 
 ## Qué cambia
 

@@ -521,4 +521,65 @@ function checkAll(dir) {
   return result;
 }
 
-module.exports = { branchMode, historyMode, checkReadable, checkVoice, ignored, hasStandard, checkReadme, checkAgents, checkPlaceholders, checkRoot, checkFile, checkAll, read, words, START };
+// ODD: la lista cerrada de lo que es de alto riesgo (la misma que la guía de pruebas, "Alto riesgo"). Todo lo demás son
+// documentos y textos: nivel orgánico. Una ruta devuelve su categoría o null.
+const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|vue|svelte)$/;
+const RISK = [
+  [
+    "dependencias",
+    /(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|pyproject\.toml|uv\.lock|poetry\.lock|requirements[\w.-]*\.txt|go\.(mod|sum)|Cargo\.(toml|lock)|pom\.xml|build\.gradle(\.kts)?|composer\.(json|lock)|Gemfile(\.lock)?)$/,
+  ],
+  ["secretos", /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i],
+  ["automatización", /^\.github\/(workflows\/|dependabot\.yml$)|(^|\/)(release-please-config\.json|\.release-please-manifest\.json)$/],
+  ["asistentes", /^(hooks\/|\.codex\/|\.claude\/(settings\.json|hooks\/)|\.mcp\.json$)/],
+  ["despliegue", /(^|\/)(Dockerfile|compose\.ya?ml|docker-compose\.ya?ml|Makefile|Taskfile\.ya?ml)$|^(infra|k8s|helm)\/|\.tf$/],
+  ["base de datos", /(^|\/)migrations\/|\.sql$|(^|\/)schema\.prisma$/],
+  ["contrato", /^docs\/api\/openapi\.json$/],
+  ["reglas", /^(AGENTS|CLAUDE)\.md$|^docs\/guidelines\/|^\.github\/(CODEOWNERS|SECURITY\.md)$/],
+];
+const THIRD_PARTY = /^\.(claude|agents)\/skills\//;
+const TEST_FILE = /(^|\/)(tests?|spec|__tests__|e2e)\/|[._-](test|spec)\.\w+$|_test\.go$|Tests?\.(java|cs|kt)$|(^|\/)test_[^/]+\.py$/i;
+
+function isTest(relative) {
+  return TEST_FILE.test(relative);
+}
+
+function classify(relative) {
+  const file = relative.replace(/\\/g, "/");
+  if (THIRD_PARTY.test(file)) return null;
+  const found = RISK.find(([, pattern]) => pattern.test(file));
+  if (found) return found[0];
+  return CODE.test(file) ? "código" : null;
+}
+
+// El nivel de un cambio: orgánico si todos sus archivos son documentos o textos; completo si no. Con `code`, el
+// código que no es una prueba, y con `tests`, las pruebas.
+function riskOf(files) {
+  const list = files.map((f) => f.replace(/\\/g, "/"));
+  return {
+    level: list.some((f) => classify(f)) ? "completo" : "orgánico",
+    code: list.filter((f) => classify(f) === "código" && !isTest(f)),
+    tests: list.filter((f) => isTest(f)),
+  };
+}
+
+module.exports = {
+  classify,
+  riskOf,
+  isTest,
+  branchMode,
+  historyMode,
+  checkReadable,
+  checkVoice,
+  ignored,
+  hasStandard,
+  checkReadme,
+  checkAgents,
+  checkPlaceholders,
+  checkRoot,
+  checkFile,
+  checkAll,
+  read,
+  words,
+  START,
+};

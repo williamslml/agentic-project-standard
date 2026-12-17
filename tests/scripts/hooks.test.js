@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync, execFileSync } = require("node:child_process");
-const { checkReadme } = require("../../scripts/lib/standard");
+const { checkReadme, classify, riskOf } = require("../../scripts/lib/standard");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const HOOKS = path.join(ROOT, "scripts", "hooks");
@@ -633,4 +633,53 @@ test("el plan de init nombra el linter que le falta al proyecto", () => {
   const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), "block");
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
+});
+
+test("ODD: la lista de alto riesgo es cerrada y coincide con la de la guía de pruebas", () => {
+  const guide = fs.readFileSync(path.join(ROOT, "assets", "templates", "docs", "guidelines", "testing.md"), "utf8");
+  const list = guide.split("### Alto riesgo")[1].split(/^##/m)[0];
+  const examples = [...list.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((e) => !e.includes("*") && !e.includes("!") && e !== ".env.example");
+  assert.ok(examples.length >= 15, "la guía lista ejemplos de cada categoría");
+  for (const example of examples) {
+    const file = example.endsWith("/") ? `${example}x` : example;
+    assert.ok(classify(file), `${example} figura en la lista de alto riesgo y el filtro no lo clasifica`);
+  }
+  for (const doc of ["README.md", "docs/glossary.md", "docs/adr/0001-algo.md", "docs/images/logo.png", ".env.example", "docs/roadmap.md", "src/leeme.md"]) {
+    assert.equal(classify(doc), null, `${doc} es bajo riesgo`);
+  }
+  assert.equal(riskOf(["README.md", "docs/glossary.md"]).level, "orgánico");
+  assert.equal(riskOf(["README.md", "src/a.js"]).level, "completo");
+  assert.deepEqual(riskOf(["src/a.js", "tests/a.test.js"]).code, ["src/a.js"]);
+  assert.deepEqual(riskOf(["src/a.js", "tests/a.test.js"]).tests, ["tests/a.test.js"]);
+});
+
+test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () => {
+  const dir = project();
+  const id = session();
+  const git = (...args) => execFileSync("git", args, { cwd: dir });
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.mkdirSync(path.join(dir, "tests"));
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 1;\n");
+  fs.writeFileSync(path.join(dir, "tests", "login.test.js"), "// prueba\n");
+  fs.writeFileSync(path.join(dir, "NOTAS-DEL-EQUIPO.txt"), "texto\n");
+  git("add", "src/login.js");
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "feat(login): recordar la sesión"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
+  say(id, dir, "haz el commit, sin prueba nueva");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  say(id, dir, "haz el commit");
+  git("add", "tests/login.test.js");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  // Un commit que encadena git add: se miran también las rutas que añade el mismo comando.
+  git("reset", "-q");
+  assert.equal(bash(id, dir, 'git add src/login.js && git commit -m "fix(login): aceptar correos con +"'), "deny");
+  assert.equal(bash(id, dir, 'git add src/login.js tests/login.test.js && git commit -m "fix(login): aceptar correos con +"'), "allow");
+  // Un cambio solo de documentos (nivel orgánico) no pide prueba.
+  git("reset", "-q");
+  fs.mkdirSync(path.join(dir, "docs"));
+  fs.writeFileSync(path.join(dir, "docs", "guia.md"), "# Guía\n");
+  git("add", "docs/guia.md");
+  assert.equal(bash(id, dir, 'git commit -m "fix(docs): corregir el paso 3 de la guía"'), "allow");
 });

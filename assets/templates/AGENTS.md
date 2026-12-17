@@ -38,7 +38,8 @@ Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aqu
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta `docs/lessons/`; cuándo registrar una lección está en su `README.md`.
-- Un problema que no se resuelve en el cambio actual va a un issue; si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- Un problema, una idea o una herramienta que no se resuelve en el cambio actual se evalúa antes de descartarla o aplazarla: alcance, esfuerzo, riesgo, encaje y motivo. El resultado va en un issue, en su campo Evaluación; si se descarta, el issue se cierra con el motivo, y si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
+- La ceremonia sigue el riesgo del cambio (ODD): uno de alto riesgo va en su rama y con la prueba escrita antes; uno solo de documentos no pide prueba nueva ni rama propia. La aprobación nunca se relaja. La lista y los niveles: `docs/guidelines/testing.md`.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
 - Si un cambio añade una base de datos, una API, una interfaz, un despliegue, un secreto o el paso a producción, propón ejecutar `/aps:update` (en Codex, `$aps:update`).
 

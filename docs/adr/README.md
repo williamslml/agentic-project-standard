@@ -18,6 +18,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0008](0008-commits-del-2026-12-11-unificados.md) | Los commits del 2026-12-11 se unifican en uno, a petición de la persona | Accepted |
 | [0009](0009-eslint-y-prettier.md) | ESLint y Prettier como herramientas de desarrollo para los filtros | Accepted |
 | [0010](0010-commits-de-las-versiones-0-1-4-a-0-1-7-unificados.md) | Los commits de las versiones 0.1.4 a 0.1.7 se unifican en uno, a petición de la persona | Accepted |
+| [0011](0011-ceremonia-segun-el-riesgo-y-evaluar-antes-de-descartar.md) | Ceremonia según el riesgo (ODD) y evaluar antes de descartar | Accepted |
 
 ## Reemplazadas
 

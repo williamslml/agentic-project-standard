@@ -126,7 +126,9 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 
 | Herramienta | Motivo |
 |---|---|
-| RTK, Caveman, Serena, Context7 | Optimizan al asistente en la máquina de cada persona, no el proyecto |
+| RTK, Serena, Context7 | Optimizan al asistente en la máquina de cada persona, no el proyecto |
+| Caveman | La parte de respuestas cortas se pide como preferencia de respuestas ([process.md](process.md#preferencias)), sin instalar nada; el resto (proxy local, estadísticas de uso por defecto, cuenta para su modo automático) rompe el [ADR 0003](../docs/adr/0003-catalogo-una-herramienta-por-necesidad.md). Revisada el 2026-12-17; se reevalúa el 2027-06-17 |
+| BMAD-METHOD, AWS AI-DLC | Flujos completos que duplican a agent-skills y escriben carpetas propias fuera del mapa (`_bmad/`, `aidlc/`). Revisadas el 2026-12-17 en sus repositorios oficiales; si un equipo las usa, es por persona y el estándar sigue mandando en ramas, commits y documentos |
 | Plugin de Ponytail | Instala hooks de Node y escribe en la carpeta personal; se usa solo su skill |
 | skill-creator | Depende de funciones exclusivas de Claude Code; Codex trae el suyo |
 | Ralph loop | Solo Claude Code, sin límite de vueltas por defecto; Codex tiene `/goal` |
