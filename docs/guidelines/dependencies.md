@@ -16,3 +16,17 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 ## Actualizar
 
 - Dependabot mantiene al día las acciones de GitHub y las herramientas de desarrollo; las de seguridad se aplican primero.
+
+## Compatibilidad
+
+| Componente | Versión | Comprobado |
+|---|---|---|
+| Node.js | 18 o superior | La CI, en 18 y en 24 |
+| Sistema | Windows, macOS y Linux | La CI, en los tres |
+| Claude Code | 2.1 o superior | A mano, con la 2.1.332 |
+| Codex | 0.175 o superior, para los hooks del plugin | Sin comprobar: sus payloads no están capturados |
+| Python | 3.11 o superior, solo para las comprobaciones | La CI, en Linux |
+
+- **El trabajo Comprobaciones** sigue siendo el que pide la rama protegida; **Compatibilidad** (`.github/workflows/ci.yml`) corre las pruebas de los filtros en cada sistema y versión de Node, y no la bloquea.
+- **Lo no soportado** (Node anterior a 18, Codex anterior a 0.175) sigue funcionando sin filtros: los comandos leen `references/`, pero nada hace cumplir las reglas.
+- **Subir el mínimo** de Node cuando una versión deja de tener soporte es un cambio con su ADR y su cambio en la matriz.

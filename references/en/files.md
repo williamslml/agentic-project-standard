@@ -8,7 +8,7 @@ Which templates are created depending on what is detected, and how they are fill
 
 | Template | When |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
 | `docs/guidelines/dependencies.md` | Code |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
@@ -28,7 +28,7 @@ Which templates are created depending on what is detected, and how they are fill
 
 Also:
 
-- **A `.gitignore`** for the language, with `.env`, build output, system files and the assistant files that are not committed ([structure.md](structure.md#assistant-files)).
+- **A `.gitignore`** with the common block and the language lines ([.gitignore](#gitignore)); the assistant files that are not committed are in [structure.md](structure.md#assistant-files).
 - **The missing standard commands** ([structure.md](structure.md#standard-commands)) are not created: they are proposed in the summary with their command (rule 2 of [rules.md](rules.md)).
 - **A `LICENSE`** if it is missing in a project that is shared, chosen by the person in the same confirmation.
 
@@ -64,6 +64,8 @@ Also:
 | `{{ARCHIFY_LANGUAGE}}` | `ts` (also for JavaScript), `py`, `java`, `go`, `rust`, `c` or `cpp` |
 | `{{ARCHIFY_VERSION}}` | The latest Archify tag (`gh release view --repo tt-a1i/archify --json tagName`), the same one recorded in `{{TOOLS}}` |
 | `{{CI_SETUP}}` | The language's `actions/setup-*` steps, complete (`- name:`, `uses:` and `with:`), pinned as `{{ACTION:...}}` and with the indentation of the other steps (six spaces); if they are not needed, the placeholder and its blank line are removed |
+| `{{READING_MAP}}` | The rows of "Qué leer según la tarea" in `AGENTS.md`, `\| Tarea \| Lee \|`, with the guides the project has: any change (`docs/preferences.md` and the index of `docs/lessons/`), code, new dependency, Git, a document or an answer, secrets, API, interface, production, a documents-only change (organic level) and a high-risk change. A row without guides is removed, and every guide of the project appears in some row |
+| `{{GUIDES_INDEX}}` | One row per guide of `docs/guidelines/README.md`: `\| [coding](coding.md) \| When writing or changing code \|`, following the pattern of the Applies column of `docs/lessons/README.md` |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | The name and a sentence on what it is and what it is for, without sales adjectives |
 | `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">` |
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |
@@ -90,6 +92,33 @@ When filling in:
 - **The Usage section** can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way.
 - **The logo**, if the project has its own, replaces the header title as [documents.md](documents.md#readme) says.
 - **`docs/architecture.md`** is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
+
+## .gitignore
+
+A single `.gitignore` at the root, with the common block of [the template](../../assets/templates/.gitignore) and, below it, the language or profile lines.
+
+- **The common block** ignores system files, secrets and environment variables (`.env` and its variants, keys and certificates; the example `.env.example` is committed), the assistants' personal settings and coverage. It is the same list the filters treat as secrets.
+- **Committed** are the team's skills and settings (`.claude/skills/`, `.agents/skills/` and `.claude/settings.json`), and no path on the [map](structure.md#repository-map) is ever ignored: `docs/`, `.github/` and the root documents.
+- **The language or profile lines** are added according to what was detected:
+
+| Language | Lines |
+|---|---|
+| JavaScript and TypeScript | `node_modules/` `dist/` `build/` `.next/` `.turbo/` `.eslintcache` |
+| Python | `__pycache__/` `.venv/` `venv/` `.pytest_cache/` `.ruff_cache/` `.mypy_cache/` `*.egg-info/` `dist/` `build/` |
+| Go | `bin/` `*.test` `*.out` |
+| Rust | `target/` |
+| Java and Kotlin | `target/` `build/` `.gradle/` `out/` `*.class` |
+| C# | `bin/` `obj/` `TestResults/` `*.user` |
+| PHP | `vendor/` `.phpunit.cache/` |
+| Ruby | `.bundle/` `vendor/bundle/` |
+| Infrastructure | `.terraform/` `*.tfstate` `*.tfstate.*` |
+| Mobile | `.expo/` `Pods/` `.gradle/` `build/` `*.apk` |
+| Data and ML | `.ipynb_checkpoints/` `mlruns/` `.venv/` |
+| Monorepo | `node_modules/` `.turbo/` `.nx/` |
+
+- **An existing `.gitignore`** only receives the lines it is missing, the ones Git does not already apply, without duplicating or reordering what it has (rule 1 of [rules.md](rules.md#rules)).
+- **What is already committed and now ignored** is flagged in the plan with its command (`git rm --cached <path>`), without deleting it from the history.
+- **It is checked** with `node <plugin root>/scripts/validate.js gitignore .`: secrets and personal files ignored, no map path hidden, and nothing committed that is now ignored.
 
 ## Existing README
 

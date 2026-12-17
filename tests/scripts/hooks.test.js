@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync, execFileSync } = require("node:child_process");
-const { checkReadme } = require("../../scripts/lib/standard");
+const { checkReadme, classify, riskOf } = require("../../scripts/lib/standard");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const HOOKS = path.join(ROOT, "scripts", "hooks");
@@ -115,6 +115,34 @@ test("un push --dry-run y la palabra commit en un texto no cuentan como subir en
   assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
   say(id, dir, "súbelo");
   assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
+});
+
+test("una negación no es una aprobación: no hagas commit, sin push, aún no la solicitud", () => {
+  const dir = project();
+  const id = session();
+  const commit = 'git commit -m "fix(login): aceptar correos con +"';
+  const push = "git push -u origin feat/prueba";
+  const pr = 'gh pr create --title "fix(login): aceptar correos con +" --body "Por qué\\n\\n## Qué cambia"';
+  for (const message of ["no hagas commit", "No hagas el commit todavía", "sin commit, solo revisa", "nunca hagas commit sin avisar", "el commit no, déjalo en local"]) {
+    say(id, dir, message);
+    assert.equal(bash(id, dir, commit), "deny", message);
+  }
+  for (const message of ["no hagas push", "sin push por ahora", "no subas nada", "todavía no la subas", "aún no hagas push"]) {
+    say(id, dir, message);
+    assert.equal(bash(id, dir, push), "deny", message);
+  }
+  say(id, dir, "no abras la solicitud de cambios");
+  assert.equal(bash(id, dir, pr), "deny");
+  // Una negación de otra acción no quita la aprobación de la que sí se pidió.
+  say(id, dir, "haz el commit pero no hagas push");
+  assert.equal(bash(id, dir, commit), "allow");
+  assert.equal(bash(id, dir, push), "deny");
+  say(id, dir, "no, haz el commit");
+  assert.equal(bash(id, dir, commit), "allow");
+  // Responder "sí" a una pregunta que niega la acción tampoco la aprueba.
+  say(id, dir, "sí", "Dejo los cambios en local, sin commit ni push. ¿Sigo con las pruebas?");
+  assert.equal(bash(id, dir, commit), "deny");
+  assert.equal(bash(id, dir, push), "deny");
 });
 
 test("en un proyecto con el estándar, los commits siguen git.md", () => {
@@ -633,4 +661,132 @@ test("el plan de init nombra el linter que le falta al proyecto", () => {
   const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), "block");
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
+});
+
+// RDD: el recibo de que las pruebas se ejecutaron con este código.
+const PROBAR = `${MARK.replace("\n<!-- agentic-project-standard:end -->\n", "")}\n| Acción | Comando |\n|---|---|\n| Probar | \`npm test\` |\n<!-- agentic-project-standard:end -->\n`;
+
+function receiptProject({ tests = true } = {}) {
+  const dir = project();
+  if (tests) fs.writeFileSync(path.join(dir, "AGENTS.md"), PROBAR);
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 1;\n");
+  execFileSync("git", ["add", "src/login.js"], { cwd: dir });
+  return dir;
+}
+
+function ran(sessionId, dir, command, response = { stdout: "ok", stderr: "", interrupted: false }) {
+  run("post-tool", { session_id: sessionId, cwd: dir, tool_name: "Bash", tool_input: { command }, tool_response: response });
+}
+
+test("RDD: un commit con código pide el recibo de las pruebas con ese mismo código", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm run lint");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test");
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 2;\n");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "cd . && npm test -- --silent");
+  assert.equal(bash(id, dir, commit), "allow");
+  // Un cambio de saltos de línea no invalida el recibo: el mismo código da el mismo hash en Windows, macOS y Linux.
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 2;\r\n");
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
+test("RDD: una ejecución fallida no da recibo, y un cambio de documentos no lo pide", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  ran(id, dir, "npm test", { exit_code: 1, stdout: "1 failing" });
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test", "Exit code 2\nfailing");
+  assert.equal(bash(id, dir, commit), "deny");
+  ran(id, dir, "npm test", { stdout: "", stderr: "", interrupted: true });
+  assert.equal(bash(id, dir, commit), "deny");
+  say(id, dir, "haz el commit, sin recibo de pruebas");
+  assert.equal(bash(id, dir, commit), "allow");
+  say(id, dir, "haz el commit");
+  execFileSync("git", ["reset", "-q"], { cwd: dir });
+  fs.writeFileSync(path.join(dir, "notas.md"), "# Notas\n");
+  execFileSync("git", ["add", "notas.md"], { cwd: dir });
+  assert.equal(bash(id, dir, 'git commit -m "docs: anotar el paso 3"'), "allow");
+});
+
+test("RDD: sin comando de pruebas en AGENTS.md, el recibo no se pide", () => {
+  const dir = receiptProject({ tests: false });
+  const id = session();
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
+});
+
+test("contrato: los payloads reales de Claude Code se leen como recibo o como fallo", () => {
+  const fixture = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8"));
+  const dir = receiptProject();
+  const id = session();
+  const ok = fixture("claude-code-posttooluse-bash.json");
+  assert.equal(ok.hook_event_name, "PostToolUse");
+  assert.equal(typeof ok.tool_response.stdout, "string");
+  assert.equal(ok.tool_response.exit_code, undefined, "Claude Code no entrega un código de salida en PostToolUse");
+  const failure = fixture("claude-code-posttoolusefailure-bash.json");
+  assert.equal(failure.hook_event_name, "PostToolUseFailure");
+  assert.match(failure.error, /^Exit code \d+/);
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  run("post-tool", { ...ok, session_id: id, cwd: dir, tool_input: { command: "npm test" } });
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
+test("ODD: la lista de alto riesgo es cerrada y coincide con la de la guía de pruebas", () => {
+  const guide = fs.readFileSync(path.join(ROOT, "assets", "templates", "docs", "guidelines", "testing.md"), "utf8");
+  const list = guide.split("### Alto riesgo")[1].split(/^##/m)[0];
+  const examples = [...list.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((e) => !e.includes("*") && !e.includes("!") && e !== ".env.example");
+  assert.ok(examples.length >= 15, "la guía lista ejemplos de cada categoría");
+  for (const example of examples) {
+    const file = example.endsWith("/") ? `${example}x` : example;
+    assert.ok(classify(file), `${example} figura en la lista de alto riesgo y el filtro no lo clasifica`);
+  }
+  for (const doc of ["README.md", "docs/glossary.md", "docs/adr/0001-algo.md", "docs/images/logo.png", ".env.example", "docs/roadmap.md", "src/leeme.md"]) {
+    assert.equal(classify(doc), null, `${doc} es bajo riesgo`);
+  }
+  assert.equal(riskOf(["README.md", "docs/glossary.md"]).level, "orgánico");
+  assert.equal(riskOf(["README.md", "src/a.js"]).level, "completo");
+  assert.deepEqual(riskOf(["src/a.js", "tests/a.test.js"]).code, ["src/a.js"]);
+  assert.deepEqual(riskOf(["src/a.js", "tests/a.test.js"]).tests, ["tests/a.test.js"]);
+});
+
+test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () => {
+  const dir = project();
+  const id = session();
+  const git = (...args) => execFileSync("git", args, { cwd: dir });
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.mkdirSync(path.join(dir, "tests"));
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 1;\n");
+  fs.writeFileSync(path.join(dir, "tests", "login.test.js"), "// prueba\n");
+  fs.writeFileSync(path.join(dir, "NOTAS-DEL-EQUIPO.txt"), "texto\n");
+  git("add", "src/login.js");
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "feat(login): recordar la sesión"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
+  say(id, dir, "haz el commit, sin prueba nueva");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  say(id, dir, "haz el commit");
+  git("add", "tests/login.test.js");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  // Un commit que encadena git add: se miran también las rutas que añade el mismo comando.
+  git("reset", "-q");
+  assert.equal(bash(id, dir, 'git add src/login.js && git commit -m "fix(login): aceptar correos con +"'), "deny");
+  assert.equal(bash(id, dir, 'git add src/login.js tests/login.test.js && git commit -m "fix(login): aceptar correos con +"'), "allow");
+  // Un cambio solo de documentos (nivel orgánico) no pide prueba.
+  git("reset", "-q");
+  fs.mkdirSync(path.join(dir, "docs"));
+  fs.writeFileSync(path.join(dir, "docs", "guia.md"), "# Guía\n");
+  git("add", "docs/guia.md");
+  assert.equal(bash(id, dir, 'git commit -m "fix(docs): corregir el paso 3 de la guía"'), "allow");
 });

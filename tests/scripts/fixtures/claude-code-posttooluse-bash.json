@@ -1,0 +1,23 @@
+{
+  "session_id": "<session_id>",
+  "transcript_path": "<transcript_path>",
+  "cwd": "<cwd>",
+  "scratchpad_dir": "<scratchpad_dir>",
+  "prompt_id": "<prompt_id>",
+  "permission_mode": "bypassPermissions",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "echo hola",
+    "description": "Print hola"
+  },
+  "tool_response": {
+    "stdout": "hola",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false,
+    "noOutputExpected": false
+  },
+  "tool_use_id": "<tool_use_id>",
+  "duration_ms": 1221
+}
