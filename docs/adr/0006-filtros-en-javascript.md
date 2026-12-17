@@ -30,4 +30,4 @@ El plugin lleva filtros en JavaScript, sin dependencias:
 - Las reglas que se comprueban viven en dos sitios: el texto de `references/` y `scripts/lib/`. Un cambio en una regla comprobable cambia los dos, con su prueba en `tests/scripts/`.
 - Los hooks se aplican a toda sesión de Claude Code o de Codex con el plugin instalado en un proyecto con el estándar, pero solo a lo que el estándar rige: documentos, raíz y Git. El código y el resto del trabajo siguen libres.
 - Si un hook bloquea algo legítimo, su mensaje dice qué regla aplica y dónde está escrita.
-- Un fallo propio de un hook no bloquea: deja seguir y se anota en `aps-hooks/errores.log`, en la carpeta temporal del sistema. Un estado de sesión de más de 12 horas se ignora.
+- Un fallo propio de un hook no bloquea: deja seguir y se anota en `aps-hooks/errores.log`, en la carpeta temporal del sistema, y `/aps:check` lo muestra. Cada bloqueo se anota en `aps-hooks/bloqueos.log`, solo en esa máquina, para buscar falsos positivos. Un estado de sesión de más de 12 horas se ignora.

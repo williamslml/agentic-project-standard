@@ -157,14 +157,31 @@ function rememberAnswer(sessionId, text) {
   saveState(sessionId, { ...state, lastAssistant: String(text).slice(-4000) });
 }
 
+// Anota cada bloqueo en la carpeta temporal (aps-hooks/bloqueos.log), solo en esta máquina, para revisar los falsos
+// positivos. Guarda la razón, no el comando, y oculta el comienzo de un posible secreto.
+function logBlock(kind, reason) {
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    const text = String(reason)
+      .replace(/\([^()\s]{4,12}…\)/g, "(…)")
+      .replace(/\s+/g, " ")
+      .slice(0, 160);
+    fs.appendFileSync(path.join(DIR, "bloqueos.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])} ${kind}: ${text}\n`);
+  } catch {
+    // Anotar es opcional: un fallo aquí no cambia la respuesta.
+  }
+}
+
 function deny(reason) {
+  logBlock("deny", reason);
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
   process.exit(0);
 }
 
 function block(reason) {
+  logBlock("block", reason);
   process.stdout.write(JSON.stringify({ decision: "block", reason }));
   process.exit(0);
 }
 
-module.exports = { withoutHeredocs, shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };
+module.exports = { DIR, withoutHeredocs, shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };
