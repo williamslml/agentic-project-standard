@@ -31,6 +31,17 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 - **Escribir solo lo necesario mientras se programa:** Ponytail. **Simplificar después:** `code-simplification` de agent-skills.
 - **CHANGELOG, versión y tag:** release-please, a partir de los commits.
 
+## Skills en el proyecto
+
+Una skill se versiona en el proyecto, en `.claude/skills/` y `.agents/skills/`, solo si cumple las cuatro condiciones; si no, va por persona (como Archify).
+
+- **Solo texto:** Markdown, JSON o YAML y su licencia; ningún archivo que se ejecute.
+- **Pequeña:** menos de 100 KB la carpeta entera.
+- **Con su licencia,** copiada junto a ella.
+- **Con su versión anotada** en "Herramientas del proyecto" de `AGENTS.md`, o su fecha si el repositorio no publica versiones.
+
+`/aps:update` compara esa versión con la última publicada y propone sustituir la carpeta entera. `/aps:audit` la mide con `scripts/validate.js herramientas`: versión, licencia, que no ejecute código ni pese de más, y si la misma skill también está instalada como plugin (se avisa de la copia duplicada, que se permite).
+
 ## agent-skills
 
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) · MIT. Skills para cada etapa del desarrollo: definir, planificar, construir, verificar, revisar y entregar.

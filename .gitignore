@@ -8,8 +8,29 @@ desktop.ini
 # Python (comprobaciones de la CI)
 __pycache__/
 
-# Secretos y ajustes personales de los asistentes
+# Secretos y variables de entorno (el ejemplo sin valores, .env.example, sí se sube)
 .env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ecdsa
+credentials.json
+secret.json
+secret.yml
+secret.yaml
+secret.toml
+secrets.json
+secrets.yml
+secrets.yaml
+secrets.toml
+
+# Ajustes personales de los asistentes (las skills y .claude/settings.json del equipo sí se suben)
 .claude/settings.local.json
 .claude/*.local.*
 CLAUDE.local.md

@@ -26,7 +26,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 
 Además:
 
-- **Un `.gitignore`** para el lenguaje, con `.env`, compilados, archivos del sistema y los de los asistentes que no se suben ([structure.md](structure.md#archivos-de-los-asistentes)).
+- **Un `.gitignore`** con el bloque común y las líneas del lenguaje ([.gitignore](#gitignore)); los archivos de los asistentes que no se suben están en [structure.md](structure.md#archivos-de-los-asistentes).
 - **Los comandos estándar que falten** ([structure.md](structure.md#comandos-estándar)) no se crean: se proponen en el resumen con su comando (regla 2 de [rules.md](rules.md)).
 - **Una `LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
 
@@ -90,6 +90,33 @@ Al rellenar:
 - **La sección Uso** puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra y con su enlace del menú cambiado igual.
 - **El logotipo**, si el proyecto tiene uno propio, sustituye al título de la cabecera como dice [documents.md](documents.md#readme).
 - **`docs/architecture.md`** se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
+
+## .gitignore
+
+Un solo `.gitignore` en la raíz, con el bloque común de [la plantilla](../assets/templates/.gitignore) y, debajo, las líneas del lenguaje o del perfil.
+
+- **El bloque común** ignora los archivos del sistema, los secretos y las variables de entorno (`.env` y sus variantes, claves y certificados; el ejemplo `.env.example` sí se sube), los ajustes personales de los asistentes y la cobertura. Es la misma lista que los filtros tratan como secretos.
+- **Se suben** las skills y los ajustes del equipo (`.claude/skills/`, `.agents/skills/` y `.claude/settings.json`), y nunca se ignora una ruta del [mapa](structure.md#mapa-del-repositorio): `docs/`, `.github/` y los documentos de la raíz.
+- **Las líneas del lenguaje o del perfil** se añaden según lo detectado:
+
+| Lenguaje | Líneas |
+|---|---|
+| JavaScript y TypeScript | `node_modules/` `dist/` `build/` `.next/` `.turbo/` `.eslintcache` |
+| Python | `__pycache__/` `.venv/` `venv/` `.pytest_cache/` `.ruff_cache/` `.mypy_cache/` `*.egg-info/` `dist/` `build/` |
+| Go | `bin/` `*.test` `*.out` |
+| Rust | `target/` |
+| Java y Kotlin | `target/` `build/` `.gradle/` `out/` `*.class` |
+| C# | `bin/` `obj/` `TestResults/` `*.user` |
+| PHP | `vendor/` `.phpunit.cache/` |
+| Ruby | `.bundle/` `vendor/bundle/` |
+| Infraestructura | `.terraform/` `*.tfstate` `*.tfstate.*` |
+| Móvil | `.expo/` `Pods/` `.gradle/` `build/` `*.apk` |
+| Datos y ML | `.ipynb_checkpoints/` `mlruns/` `.venv/` |
+| Monorepo | `node_modules/` `.turbo/` `.nx/` |
+
+- **Un `.gitignore` que ya existe** solo recibe las líneas que le faltan, las que Git no aplica ya, sin duplicar ni reordenar lo que tiene (regla 1 de [rules.md](rules.md#reglas)).
+- **Lo ya subido que ahora se ignora** se avisa en el plan con su comando (`git rm --cached <ruta>`), sin borrarlo del historial.
+- **Se comprueba** con `node <raíz del plugin>/scripts/validate.js gitignore .`: secretos y archivos personales ignorados, ninguna ruta del mapa oculta, y nada subido que ahora se ignora.
 
 ## README existente
 
