@@ -24,7 +24,7 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 | Node.js | 18 o superior | La CI, en 18 y en 24 |
 | Sistema | Windows, macOS y Linux | La CI, en los tres |
 | Claude Code | 2.1 o superior | A mano, con la 2.1.332 |
-| Codex | 0.175 o superior, para los hooks del plugin | Sin comprobar: sus payloads no están capturados |
+| Codex | 0.175 o superior, para los hooks del plugin | Hooks medidos a mano con la 0.172.0 (payloads en `tests/scripts/fixtures/`); la skill, sin probar con el código actual |
 | Python | 3.11 o superior, solo para las comprobaciones | La CI, en Linux |
 
 - **El trabajo Comprobaciones** sigue siendo el que pide la rama protegida; **Compatibilidad** (`.github/workflows/ci.yml`) corre las pruebas de los filtros en cada sistema y versión de Node, y no la bloquea.
