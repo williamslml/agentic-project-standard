@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.8](https://github.com/williamslml/agentic-project-standard/compare/v0.1.7...v0.1.8) (2026-12-18)
+
+
+### Added
+
+* **hooks:** avisar de las lecturas costosas que el mapa de lectura no nombra ([3d8957d](https://github.com/williamslml/agentic-project-standard/commit/3d8957d95adeb19b09ebe1cff4ae20ba055f7bb6))
+* **hooks:** corpus de comandos, registros locales y modelo de amenazas ([ca1daec](https://github.com/williamslml/agentic-project-standard/commit/ca1daec61ce51d1ad1da398d61f5a50976d16dd6))
+* **hooks:** pedir el recibo de las pruebas antes de un commit con código ([3447c8d](https://github.com/williamslml/agentic-project-standard/commit/3447c8d2b28ff14bdf676d8809ab131b68dcb21a))
+* **standard:** ceremonia según el riesgo, prueba con cada cambio y evaluar antes de descartar ([a129d57](https://github.com/williamslml/agentic-project-standard/commit/a129d57f0433a63ac99097dc46c13b1970f5f1f2))
+* **standard:** preferencias de respuesta de conjunto cerrado: detalle e idioma ([9d95b17](https://github.com/williamslml/agentic-project-standard/commit/9d95b175551289958f592bdd46422f144a993d35))
+* **structure:** .gitignore por lenguaje con su comprobación y criterio de skills versionadas ([e2e5f40](https://github.com/williamslml/agentic-project-standard/commit/e2e5f40c1ba51d149134e7441ab17493b77b616b))
+
+
+### Fixed
+
+* **examples:** completar el .gitignore de los ejemplos con el bloque común ([c3be19d](https://github.com/williamslml/agentic-project-standard/commit/c3be19d51cdac356d8506a6235391564a083d999))
+* **hooks:** no tomar una negación como aprobación del commit o del push ([895dabc](https://github.com/williamslml/agentic-project-standard/commit/895dabcb3c6b29f2e4653d8155005328cf49f997))
+
 ## [0.1.7](https://github.com/williamslml/agentic-project-standard/compare/v0.1.6...v0.1.7) (2026-12-16)
 
 
