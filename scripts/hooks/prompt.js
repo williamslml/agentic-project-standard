@@ -10,9 +10,16 @@ const { main, input, loadState, saveState, lastAssistantText } = require("../lib
 
 const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|apl[ií]calo|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
 
+// Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
+// lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
+const NOTICE_HEADER = /^\[SYSTEM NOTIFICATION - NOT USER INPUT\][\s\S]*?(?=<(task-notification|ci-monitor-event)\b)/;
+const NOTICE = /<(task-notification|ci-monitor-event)\b[^>]*>[\s\S]*?<\/\1>/g;
+
 main(() => {
   const data = input();
-  const prompt = String(data.prompt || "").trim();
+  const message = String(data.prompt || "").trim();
+  const prompt = message.replace(NOTICE_HEADER, "").replace(NOTICE, "").trim();
+  if (message && !prompt) return;
   const previous = loadState(data.session_id);
   const answered = (lastAssistantText(data.transcript_path) || previous.lastAssistant || "").trim();
   const command = prompt.match(/^[/$]aps:(\w+)(.*)$/s);
