@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/williamslml/agentic-project-standard/compare/v0.1.8...v0.1.9) (2026-12-18)
+
+
+### Fixed
+
+* **hooks:** que un aviso de la aplicación no apruebe nada ni borre la aprobación ([6afa49c](https://github.com/williamslml/agentic-project-standard/commit/6afa49c52c902c6f1f5da33e629c79be6e14b45e))
+
 ## [0.1.8](https://github.com/williamslml/agentic-project-standard/compare/v0.1.7...v0.1.8) (2026-12-18)
 
 
