@@ -2,7 +2,7 @@
 
 | Status | Date | Occurrences |
 |---|---|---|
-| Adopted | 2026-12-10 | 2 |
+| Adopted | 2026-12-10 | 3 |
 
 ## Cuándo aplica
 
@@ -20,3 +20,4 @@ Pedir un cambio no autoriza a subirlo: el asistente lo hace en local, muestra qu
 
 - 2026-12-10: corrección de la persona al ver que se subían todos los cambios de este repositorio.
 - 2026-12-17: el filtro tomaba "no hagas commit" o "sin push" como aprobación, porque solo buscaba la palabra. Ahora una negación en la misma cláusula no cuenta (prueba en `tests/scripts/hooks.test.js`).
+- 2026-12-18: un aviso de tarea en segundo plano con la palabra "merge" aprobaba el merge, y cualquier aviso borraba la aprobación de la persona; además "fusiónala" no contaba. Ahora los avisos no cuentan como mensajes y el merge se reconoce con tilde (pruebas en `tests/scripts/approval.test.js`).

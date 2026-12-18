@@ -25,6 +25,7 @@ Los hooks son una barandilla para que el asistente no se salte las reglas por de
 | Un `AGENTS.md` ajeno con las marcas del estándar | Activa los hooks en un proyecto que no es tuyo | Solo añade restricciones, nunca permisos: lo peor es un bloqueo de más, que la persona levanta diciendo la excepción |
 | El asistente escribe en la carpeta temporal | Podría falsificar el estado de la sesión y fingir una aprobación | No se evita, porque es el límite de una barandilla: la aprobación real sigue siendo la de la persona en Git y en GitHub |
 | Un comando escrito para esquivar el filtro | Un alias, una variable o un script que llama a `git` sin que se vea | El filtro lee el texto del comando, no su efecto: la rama protegida y la CI son la segunda barrera |
+| Un aviso de la aplicación (tarea en segundo plano, CI) con palabras como "merge" | Aprobaría una acción que la persona no pidió, o borraría la que sí pidió | El filtro quita el aviso del mensaje antes de mirarlo; si no queda nada, el estado no cambia |
 | Un secreto en el comando o en un archivo | El valor llegaría al registro o a Git | Se bloquea la escritura y el registro de bloqueos guarda la razón, nunca el comando ni el comienzo del valor |
 | Un hook lento o roto | Congela o rompe la sesión | Cada hook tiene 10 segundos, un fallo propio deja seguir y se anota, y una prueba fija un presupuesto de 3 segundos |
 
