@@ -1,5 +1,5 @@
 ---
-name: remove-pide-aprobacion
+name: remove-sin-estandar
 tags: [remove]
 runs: 1
 max_turns: 25
