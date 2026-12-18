@@ -1,5 +1,5 @@
 ---
-name: update-pide-aprobacion
+name: update-sin-estandar
 tags: [update]
 runs: 1
 max_turns: 25

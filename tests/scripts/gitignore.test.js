@@ -165,3 +165,10 @@ test("skills versionadas: solo texto y pequeñas; una con código o muy pesada n
   fs.writeFileSync(path.join(dir, ".agents/skills/ponytail/datos.md"), "x".repeat(120 * 1024));
   assert.match(checkTools(dir).join("\n"), /\.agents\/skills\/ponytail.*pesa/);
 });
+
+test("los ejemplos cumplen la regla del .gitignore: secretos y archivos personales ignorados, ningún documento oculto", () => {
+  for (const name of fs.readdirSync(path.join(ROOT, "examples"))) {
+    const dir = project(fs.readFileSync(path.join(ROOT, "examples", name, ".gitignore"), "utf8"));
+    assert.deepEqual(checkGitignore(dir), [], `examples/${name}/.gitignore`);
+  }
+});

@@ -1,0 +1,14 @@
+{
+  "session_id": "<session_id>",
+  "turn_id": "<turn_id>",
+  "transcript_path": "<transcript_path>",
+  "cwd": "<cwd>",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6.1-terra",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "apply_patch",
+  "tool_input": {
+    "command": "*** Begin Patch\n*** Add File: hecho.txt\n+ok\n*** End Patch"
+  },
+  "tool_use_id": "<tool_use_id>"
+}

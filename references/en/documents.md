@@ -77,7 +77,8 @@ This standard does not say how a change is specified or planned, but it does say
 
 - **Sections:** Vision, Now, Next, Later and Discarded (with the reason).
 - **No dates,** only priority order. If a date is needed, it goes in the GitHub milestone and is linked.
-- **Problems go to issues first.** Every problem that is not solved in the current change (a bug, an audit point that is not met, a pending test, an idea) is evaluated and recorded as an issue with its label and its Evaluación field. If it is decided to solve it, it goes into Now, Next or Later with a link to its issue; if it is dropped, the issue is closed with the reason and, if it is a decision about direction, it is noted under Discarded.
+- **Problems go to issues first.** Every problem that is not solved in the current change (a bug, an audit point that is not met, a missing testing capability, an idea) is evaluated and recorded as an issue with its label and its Evaluación field. If it is decided to solve it, it goes into Now, Next or Later with a link to its issue; if it is dropped, the issue is closed with the reason and, if it is a decision about direction, it is noted under Discarded.
+- **Testing is not a roadmap item.** Testing a change is part of making it, and a check that was skipped stays in its pull request, as a risk. Only a new testing capability goes in, such as an evaluation suite or a CI matrix.
 - **Every item** links to its issue, and to its milestone or its specification if it has them. Outside GitHub, to the server's issue tracker.
 - **What is finished is removed** in the same change that closes it; it remains recorded in the CHANGELOG.
 - Loose tasks, sprints and estimates do not go here: they belong to the issues or to the team's tool.

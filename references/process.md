@@ -61,7 +61,7 @@ Ninguna idea, herramienta ni problema se descarta ni se aplaza sin evaluarlo ant
 Lo que el asistente lee al empezar cuesta contexto, así que se lee lo mínimo y se sabe dónde está el resto.
 
 - **El mapa de lectura:** `AGENTS.md` trae una tabla "Qué leer según la tarea": si vas a X, lee Y y nada más. `/aps:init` y `/aps:update` la generan con las guías que el proyecto tiene ([files.md](files.md)), y `/aps:audit` comprueba que sigue vigente: cada archivo que nombra existe y cada guía aparece en alguna fila.
-- **No se explora fuera del mapa sin avisar:** una carpeta que el mapa no nombra, `node_modules`, un lockfile, `dist/`, `examples/` o un archivo enorme se anuncian antes de abrirlos.
+- **No se explora fuera del mapa sin avisar:** una carpeta que el mapa no nombra, `node_modules`, un lockfile, `dist/`, `examples/` o un archivo enorme se anuncian antes de abrirlos, y en Claude Code un filtro de lectura (`read.js`) avisa sin bloquear.
 - **Un índice de una línea por archivo** en `docs/guidelines/` y en `docs/lessons/`, con el patrón de la columna Aplica: se lee el índice y se abre solo el archivo que hace falta.
 - **Escala con ODD:** un cambio orgánico lee su fila y el documento que cambia; uno de alto riesgo, además, la guía de pruebas y la de seguridad. Leer menos no cambia lo que se verifica: la prueba (TDD), la meta (GDD) y el recibo (RDD) se piden igual.
 - **Topes de tamaño,** que `validate.js` comprueba en el proyecto de cada persona y los hooks al escribir: `AGENTS.md`, 8 KB, y cada guía de `docs/guidelines/`, 6 KB. Salen de las guías actuales (mediana de 1 KB, la mayor de un proyecto de 2,7 KB); lo largo se enlaza a su documento ([ADR 0013](../docs/adr/0013-lectura-minima-al-empezar.md)).

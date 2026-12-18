@@ -24,7 +24,7 @@ const ACTIONS = [
   { run: new RegExp(`${GIT}commit\\b`), asked: /\bcommit|\b(push|s[uú]bel[oa]s?|sube|subir)\b/i, label: "el commit" },
   { run: new RegExp(`${GIT}push\\b`), asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
   { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
-  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusiona\w*)/i, label: "el merge" },
+  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusi[oó]n[aeo]\w*)/i, label: "el merge" },
 ];
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;

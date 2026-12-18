@@ -1,0 +1,15 @@
+{
+  "session_id": "<session_id>",
+  "turn_id": "<turn_id>",
+  "transcript_path": "<transcript_path>",
+  "cwd": "<cwd>",
+  "hook_event_name": "PostToolUse",
+  "model": "gpt-6.1-terra",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "echo hola"
+  },
+  "tool_response": "hola\r\n",
+  "tool_use_id": "<tool_use_id>"
+}
