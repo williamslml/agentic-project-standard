@@ -21,7 +21,7 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 
 | Componente | Versión | Comprobado |
 |---|---|---|
-| Node.js | 18 o superior | La CI, en 18 y en 24 |
+| Node.js | 18 o superior | La CI, en 18 y en 24; en macOS, solo en 24 |
 | Sistema | Windows, macOS y Linux | La CI, en los tres |
 | Claude Code | 2.1 o superior | A mano, con la 2.1.332 |
 | Codex | 0.175 o superior, para los hooks del plugin | Hooks medidos a mano con la 0.172.0 (payloads en `tests/scripts/fixtures/`); la skill, sin probar con el código actual |
