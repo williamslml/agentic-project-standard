@@ -14,7 +14,7 @@ Al empezar una sesión o un cambio, el asistente lee casi todo: `AGENTS.md`, las
 - **Un índice de una línea por archivo** en `docs/guidelines/` y en `references/`, con el patrón de la columna Aplica de las lecciones.
 - **Topes que comprueba `validate.js`** (en el proyecto de cada persona) y los hooks al escribir: `AGENTS.md`, 8 KB, y cada guía, 6 KB. Los datos: 76 guías de plantillas, ejemplos y este repositorio, con mediana de 1 018 B, percentil 90 de 2 533 B y máximo de proyecto de 2 698 B; `AGENTS.md` de 4,3 a 5,2 KB sin el mapa. Cada tope es algo más del doble de lo normal, para frenar el crecimiento sin romper un proyecto sano.
 - **Fuera, evaluado:** Serena, Context7 y RTK (optimizan al asistente en la máquina de cada persona, ADR 0003) y el campo Estado de `docs/specs/README.md`, que ya existe en el índice y en el plan y duplicaría el estado de tareas de `planning-and-task-breakdown`.
-- **Pendiente, evaluado:** el aviso de lecturas costosas (`node_modules`, lockfiles, `dist/`, `examples/` y archivos enormes), que se deja para una segunda entrega con su issue.
+- **Aviso de lecturas costosas** (`node_modules`, lockfiles, `dist/`, `examples/` y archivos enormes): un hook de `PreToolUse` de Read, Glob y Grep que avisa sin bloquear, solo si el proyecto tiene el mapa. Se comprobó el 2026-12-18 con Claude Code 2.1.332 que el asistente ve el `additionalContext` y la lectura sigue. Codex no tiene esas herramientas: allí no actúa.
 
 ## Alternativas
 

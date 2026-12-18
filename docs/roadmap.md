@@ -16,7 +16,7 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 
 ## Later
 
-- Avisar de lecturas costosas fuera del mapa de lectura, la segunda entrega de la lectura mínima ([#65](https://github.com/williamslml/agentic-project-standard/issues/65)).
+- Por definir.
 
 ## Descartado
 

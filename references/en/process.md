@@ -63,7 +63,7 @@ No idea, tool or problem is dropped or postponed without evaluating it first. Th
 What the assistant reads at the start costs context, so it reads the minimum and knows where the rest is.
 
 - **The reading map:** `AGENTS.md` carries a "Qué leer según la tarea" table: if you are going to do X, read Y and nothing else. `/aps:init` and `/aps:update` generate it with the guides the project has ([files.md](files.md)), and `/aps:audit` checks that it is still current: every file it names exists and every guide appears in some row.
-- **Nothing outside the map is explored without warning:** a folder the map does not name, `node_modules`, a lockfile, `dist/`, `examples/` or a huge file is announced before opening.
+- **Nothing outside the map is explored without warning:** a folder the map does not name, `node_modules`, a lockfile, `dist/`, `examples/` or a huge file is announced before opening, and in Claude Code a read filter (`read.js`) warns without blocking.
 - **A one-line index per file** in `docs/guidelines/` and in `docs/lessons/`, following the pattern of the Applies column: the index is read and only the needed file is opened.
 - **It scales with ODD:** an organic change reads its row and the document it changes; a high-risk one also reads the testing and security guides. Reading less does not change what is verified: the test (TDD), the goal (GDD) and the receipt (RDD) are required all the same.
 - **Size caps,** which `validate.js` checks in each person's project and the hooks check on writing: `AGENTS.md`, 8 KB, and each guide in `docs/guidelines/`, 6 KB. They come from the current guides (median 1 KB, the largest in a project 2.7 KB); what is long is linked to its document ([ADR 0013](../../docs/adr/0013-lectura-minima-al-empezar.md)).

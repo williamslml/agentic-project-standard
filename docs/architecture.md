@@ -10,7 +10,7 @@ flowchart LR
     skills --> references["references/"]
     skills --> assets["assets/templates/"]
     skills --> validate["scripts/validate.js"]
-    hooks["hooks/hooks.json"] --> hookscripts["scripts/hooks/ (prompt, pre-tool, post-tool, stop)"]
+    hooks["hooks/hooks.json"] --> hookscripts["scripts/hooks/ (prompt, pre-tool, read, post-tool, stop)"]
     hookscripts --> libhook["scripts/lib/hook.js"]
     hookscripts --> libstandard["scripts/lib/standard.js"]
     hookscripts --> libreceipt["scripts/lib/receipt.js"]
