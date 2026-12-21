@@ -16,6 +16,10 @@ Cada asistente protege su propia carpeta: Claude Code no escribe en `.claude/` s
 
 El plan avisa de que el asistente pedirá permiso para esas carpetas, y el resumen dice qué copia faltó si no se concedió. Quedó como regla en [references/tools.md](../../references/tools.md). Falta confirmar en una sesión normal que el asistente pide el permiso; el resultado se anota aquí, en Evidencia.
 
+## Prueba
+
+No se puede probar: el permiso lo pide el asistente en una sesión real; se revisa a mano con la prueba real.
+
 ## Evidencia
 
 - 2026-12-09: API Node, librería Python y monorepo con Claude Code (sin `.claude/skills/`).

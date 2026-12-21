@@ -524,6 +524,17 @@ function checkHookErrors() {
   return [...recent.slice(-5).map((line) => `un hook falló por un error propio: ${line.slice(25)}`), `${recent.length} error(es) en las últimas 24 horas; el detalle está en ${file}`];
 }
 
+// Cada lección enlaza la prueba o el eval que impide que el error vuelva, o dice por qué no se puede probar.
+function checkLessonProof(dir, rel, text) {
+  if (!/^docs\/lessons\/(?!README\.md)[^/]+\.md$/.test(rel) || /^\|\s*Obsolete\s*\|/m.test(text)) return [];
+  const section = text.split(/\r?\n## /).find((part) => /^(Prueba|Test)\s*(\r?\n|$)/.test(part));
+  if (section === undefined) return ['falta el apartado "## Prueba": la prueba o el eval que impide que el error vuelva, o "No se puede probar:" y el motivo'];
+  if (/^(No se puede probar|Cannot be tested):[ \t]*\S/m.test(section)) return [];
+  const files = [...section.matchAll(/`([^`]+\/[^`]+)`/g)].map((m) => m[1]);
+  if (!files.length) return ['en "## Prueba", enlaza la prueba con su ruta entre acentos graves o escribe "No se puede probar:" y el motivo'];
+  return files.filter((file) => !fs.existsSync(path.join(dir, file))).map((file) => `la prueba nombra ${file}, que no existe`);
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
@@ -540,7 +551,7 @@ function checkFile(dir, relative) {
     return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
-    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkSize(rel, text), ...checkVoice(text), ...checkReadable(text));
+    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkLessonProof(dir, rel, text), ...checkSize(rel, text), ...checkVoice(text), ...checkReadable(text));
     return problems;
   }
   return [];

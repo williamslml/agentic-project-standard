@@ -16,6 +16,10 @@ Al ejecutar `/aps:init`, lo primero que hizo el asistente fue `cd <carpeta del p
 
 Cada `SKILL.md` dice que las referencias se leen con la herramienta de lectura de archivos y, si el asistente no tiene una, como Codex, con la terminal y solo para leer. Es la regla de la cabecera de cada comando, en `skills/`.
 
+## Prueba
+
+`tests/check.py` avisa si un comando no dice cómo leer las referencias sin herramienta de lectura.
+
 ## Evidencia
 
 - 2026-12-11: `/aps:init` sobre argoz con `claude -p`; la segunda ejecución, con la regla, ya no usó la terminal.
