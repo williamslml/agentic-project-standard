@@ -40,6 +40,9 @@ Qué pasó y por qué no era obvio.
 ## Solución
 Qué hacer, de forma concreta.
 
+## Prueba
+La prueba o el eval que impide que vuelva, con su ruta: `tests/unit/registro.test.js`. Si no se puede probar, `No se puede probar:` y el motivo.
+
 ## Evidencia
 - AAAA-MM-DD: dónde se vio (solicitud de cambios, incidente o commit).
 ```

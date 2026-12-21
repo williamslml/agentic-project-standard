@@ -51,6 +51,7 @@ Versiones [SemVer](https://semver.org/lang/es/) y apartados con los nombres de [
 Un ADR (registro de decisión de arquitectura) explica una decisión difícil de revertir: un framework, una base de datos, una estructura, un contrato público.
 
 - Se escribe cuando se toma la decisión, no después. Si nadie se va a preguntar "¿por qué esto es así?", no hace falta un ADR.
+- **Cada lección enlaza la prueba o el eval que impide que vuelva** (apartado Prueba); si no se puede probar, dice `No se puede probar:` y el motivo. `validate.js` avisa si falta o si la ruta no existe.
 - El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/adr/README.md)).
 
 ## Lecciones

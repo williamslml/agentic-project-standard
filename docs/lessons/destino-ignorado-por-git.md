@@ -16,6 +16,10 @@ En argoz, `/aps:init` movió `BLUEPRINT.md` a `docs/specs/argoz/spec.md`. La lí
 
 Antes de mover o crear un documento, `git check-ignore -v <destino>`; si una línea lo cubre, el plan la corrige (`argoz/` pasa a `/argoz/`). Está en [references/files.md](../../references/files.md#documentos-fuera-de-lugar), y los hooks bloquean un `git mv` a una ruta ignorada y avisan al escribir un documento que Git ignoraría.
 
+## Prueba
+
+`tests/scripts/hooks.test.js`, la prueba "un documento no va a un sitio que Git ignora".
+
 ## Evidencia
 
 - 2026-12-11: `/aps:init` sobre argoz; corregido en su solicitud de cambios del README.

@@ -23,6 +23,7 @@ Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nuev
    | README que no cumple cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
    | Regla de `AGENTS.md` que pide una aprobación por acción | La del bloque actual: una sola pregunta para el commit, el push y la solicitud |
    | `AGENTS.md` sin el apartado "Qué leer según la tarea", o guías sin índice | Se añade el apartado, generado con las guías que hay, y `docs/guidelines/README.md` ([archivos](../../references/files.md)) |
+   | Lecciones sin el apartado Prueba | Se propone añadirlo en cada una, con la prueba que ya exista o el motivo por el que no se puede probar |
    | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
 
 4. **Mostrar** lo que se añade y lo que se actualiza con el formato de [Mensajes](../../references/rules.md#mensajes) (`Voy a poner al día <proyecto> así:`), preguntar una vez, aplicar con la comprobación de cada paso ([Flujo](../../references/rules.md#flujo)) y resumir con el mismo formato. Del bloque de `AGENTS.md` solo cambia lo que está entre sus marcas; lo escrito fuera no se toca.

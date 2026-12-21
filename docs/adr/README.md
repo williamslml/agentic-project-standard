@@ -21,6 +21,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0011](0011-ceremonia-segun-el-riesgo-y-evaluar-antes-de-descartar.md) | Ceremonia según el riesgo (ODD) y evaluar antes de descartar | Accepted |
 | [0012](0012-recibo-de-las-pruebas-antes-de-subir-codigo.md) | Recibo de las pruebas antes de subir código (RDD) | Accepted |
 | [0013](0013-lectura-minima-al-empezar.md) | Lectura mínima al empezar: mapa de lectura, índices y topes de tamaño | Accepted |
+| [0014](0014-cada-leccion-con-su-prueba.md) | Cada lección con la prueba que impide que el error vuelva | Accepted |
 
 ## Reemplazadas
 
