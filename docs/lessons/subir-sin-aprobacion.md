@@ -16,6 +16,10 @@ La regla decía "no hagas commit, push ni merge sin que la persona lo pida". El 
 
 Pedir un cambio no autoriza a subirlo: el asistente lo hace en local, muestra qué cambió y espera la aprobación. Desde 2026-12-11, una sola pregunta propone el commit, el push y la solicitud, nombrando cada uno, y la aprobación vale solo para lo nombrado; el merge se pregunta aparte. Quedó como regla en [git.md](../../references/git.md#merge) y en la plantilla de `AGENTS.md`.
 
+## Prueba
+
+`tests/scripts/approval.test.js` y `tests/scripts/hooks.test.js`: el filtro no aprueba una negación ni un aviso de la aplicación, y pide el sí antes del commit, el push y el merge.
+
 ## Evidencia
 
 - 2026-12-10: corrección de la persona al ver que se subían todos los cambios de este repositorio.
