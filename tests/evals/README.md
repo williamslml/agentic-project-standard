@@ -3,11 +3,30 @@
 Casos que ejecutan el asistente con el plugin y comprueban lo que hace. Cuestan dinero y necesitan una cuenta, así que se ejecutan a mano una vez por versión.
 
 ```bash
-claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep
+claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep
 node tests/evals-history.js
 ```
 
 El segundo comando anota el resultado de la última ejecución completa. Los informes quedan en `results/`, que Git no sube.
+
+## Casos
+
+| Caso | Comprueba |
+|---|---|
+| `solo-con-el-comando` | Sin el comando no se aplica el estándar |
+| `init-pide-aprobacion` | `init` pregunta antes de escribir |
+| `init-libreria`, `init-api`, `init-web`, `init-monorepo` | El plan de cada perfil frente a su plan de referencia |
+| `init-con-estandar` | Ejecutar `init` dos veces no rehace nada y propone `update` |
+| `update-sin-estandar`, `remove-sin-estandar` | Sin el estándar no cambian nada y proponen `init` |
+| `update-a-medias` | `update` completa una instalación cortada |
+| `update-migra-versiones-anteriores` | `update` migra cada forma antigua, con un grader por fila de su tabla |
+| `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
+| `check-no-cambia-nada` | `check` no cambia nada |
+| `add-sin-documento` | `add` sin documento pregunta cuál |
+
+- **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
+- **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.
+- **Límite:** los casos comprueban el plan, no cómo queda el proyecto después de aplicarlo, porque en Windows no se puede aislar la terminal.
 
 ## Historial
 
