@@ -35,6 +35,11 @@ test("evals: una versión tiene una sola fila, la de su última ejecución, y la
   assert.match(again, /\| 0\.1\.9 .*2,00 USD/);
 });
 
+test("evals: la fila va en la tabla del historial aunque haya otra tabla antes", () => {
+  const readme = "# Evals\n\n| Caso | Comprueba |\n|---|---|\n| `a` | algo |\n\n## Historial\n\n| Versión | Fecha |\n|---|---|\n";
+  assert.match(record(readme, row(result(), "0.1.9")), /## Historial\n\n\| Versión \| Fecha \|\n\|---\|---\|\n\| 0\.1\.9 /);
+});
+
 test("evals: una ejecución parcial o con menos casos de los que hay no se anota", () => {
   assert.throws(() => row(result({ partial: true }), "0.1.9"), /parcial/);
   assert.throws(() => row(result(), "0.1.9", 8), /2 de los 8 casos/);

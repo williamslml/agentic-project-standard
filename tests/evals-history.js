@@ -17,11 +17,12 @@ function row(result, version, expected = 0) {
   return `| ${version} | ${result.startedAt.slice(0, 10)} | ${casesPassed} de ${casesTotal} | ${number(overallScore)} | ${number(result.costUsd)} USD | ${failed.join(", ") || "ninguno"} |`;
 }
 
-// Pone la fila arriba de la tabla y quita la anterior de la misma versión.
+// Pone la fila arriba de la tabla del historial y quita la anterior de la misma versión.
 function record(markdown, line) {
   const version = line.split("|")[1];
   const lines = markdown.split(/\r?\n/).filter((l) => l.split("|")[1] !== version);
-  const separator = lines.findIndex((l) => /^\|(\s*-+\s*\|)+$/.test(l));
+  const history = lines.indexOf("## Historial");
+  const separator = lines.findIndex((l, i) => i > history && /^\|(\s*-+\s*\|)+$/.test(l));
   lines.splice(separator + 1, 0, line);
   return lines.join("\n");
 }
