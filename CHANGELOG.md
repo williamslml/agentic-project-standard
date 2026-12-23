@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/williamslml/agentic-project-standard/compare/v0.1.10...v0.1.11) (2026-12-23)
+
+
+### Fixed
+
+* **hooks:** aceptar los casos de eval en tests/evals ([6c2b276](https://github.com/williamslml/agentic-project-standard/commit/6c2b2761abe3936927d16794ea7800913fddb2c9))
+
 ## [0.1.10](https://github.com/williamslml/agentic-project-standard/compare/v0.1.9...v0.1.10) (2026-12-23)
 
 
