@@ -531,6 +531,11 @@ test("ramas desde main, dependencias con aprobación y documentos fuera del cód
   assert.equal(bash(id, dir, "npm install"), "allow");
   assert.equal(write(id, dir, "src/notas.md"), "deny");
   assert.equal(write(id, dir, "src/README.md"), "allow");
+  // claude plugin eval pide que cada caso sea un .md en tests/evals/.
+  assert.equal(write(id, dir, "tests/evals/init-api/prompt.md"), "allow");
+  assert.equal(write(id, dir, "tests/evals/init-api/graders/no-edita.md"), "allow");
+  assert.equal(write(id, dir, "tests/evals/notas.md"), "deny");
+  assert.equal(write(id, dir, "tests/notas.md"), "deny");
   say(id, dir, "instala la dependencia left-pad");
   assert.equal(bash(id, dir, "npm install left-pad"), "allow");
 });
