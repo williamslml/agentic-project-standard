@@ -20,6 +20,8 @@ flowchart LR
     jstests["tests/scripts/"] --> validate
     jstests --> hookscripts
     evals["tests/evals/"] --> skills
+    evals --> examples
+    jstests --> evals
     check --> references
     check --> examples["examples/"]
     check --> assets

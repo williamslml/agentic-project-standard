@@ -298,7 +298,9 @@ main(() => {
       );
     }
     if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
-    if (/^(src|app|lib|scripts|tests?)\/.+\.md$/i.test(rel) && !/(^|\/)(README|AGENTS|CLAUDE|CHANGELOG|SKILL)\.md$/i.test(rel) && !fs.existsSync(path.join(cwd, rel))) {
+    // Los casos de eval no son documentación: claude plugin eval los lee como .md.
+    const evalCase = /^tests?\/evals\/.+\/(prompt|graders\/[^/]+)\.md$/i.test(rel);
+    if (/^(src|app|lib|scripts|tests?)\/.+\.md$/i.test(rel) && !evalCase && !/(^|\/)(README|AGENTS|CLAUDE|CHANGELOG|SKILL)\.md$/i.test(rel) && !fs.existsSync(path.join(cwd, rel))) {
       unless(rel, `La documentación va en docs/, no dentro del código: ${rel}. Busca su sitio en el mapa de AGENTS.md (Dónde va cada cosa).`);
     }
     if (!rel.includes("/") && rel.toLowerCase().endsWith(".md") && !ROOT_DOCS.has(rel) && !fs.existsSync(path.join(cwd, rel))) {

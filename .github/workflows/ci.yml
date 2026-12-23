@@ -35,9 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Los ejecutores de macOS tardan en asignarse y los trabajos se cancelan en cola (issue 75): corre solo en main, con la versión nueva.
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
         node: ["18", "24"]
-        # Los ejecutores de macOS tardan en asignarse y los trabajos se cancelan en cola (issue 75): allí solo la versión nueva.
         exclude:
           - os: macos-latest
             node: "18"

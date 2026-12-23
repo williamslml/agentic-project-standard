@@ -32,6 +32,10 @@ Los hooks son una barandilla para que el asistente no se salte las reglas por de
 - **Registros locales,** en la carpeta temporal del sistema y sin enviar nada: `aps-hooks/errores.log` (fallos propios, que `/aps:check` muestra) y `aps-hooks/bloqueos.log` (cada bloqueo, para buscar falsos positivos).
 - **Lo que no cubren:** herramientas que el asistente use fuera de las vigiladas (un servidor MCP que edita archivos) y comandos que no pasan por la terminal.
 
+## Publicación
+
+Cada versión adjunta su paquete con una atestación de procedencia; cómo comprobarla y por qué las etiquetas no van firmadas: [ADR 0015](../adr/0015-procedencia-de-cada-version.md).
+
 ## Dependencias
 
 Cómo se eligen y se actualizan, con las de seguridad primero: [dependencies.md](dependencies.md).

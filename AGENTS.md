@@ -15,7 +15,7 @@ Estándar: agentic-project-standard 0.1.10 <!-- x-release-please-version -->. Pe
 | Formatear | `ruff format tests` y `npx prettier --write .` |
 | Catálogo | `python tests/catalog.py` |
 | Validar | `node scripts/validate.js todo .` |
-| Evaluar | `claude plugin eval . --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep` |
+| Evaluar | `claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep` |
 
 ### Dónde va cada cosa
 
