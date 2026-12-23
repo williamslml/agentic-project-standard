@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/williamslml/agentic-project-standard/compare/v0.1.9...v0.1.10) (2026-12-23)
+
+
+### Added
+
+* **standard:** cada lección enlaza la prueba que impide que el error vuelva ([aa8a81d](https://github.com/williamslml/agentic-project-standard/commit/aa8a81d865e5d1accd9a39c23d7653b809616fc0))
+
 ## [0.1.9](https://github.com/williamslml/agentic-project-standard/compare/v0.1.8...v0.1.9) (2026-12-18)
 
 
