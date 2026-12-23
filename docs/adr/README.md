@@ -22,6 +22,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0012](0012-recibo-de-las-pruebas-antes-de-subir-codigo.md) | Recibo de las pruebas antes de subir código (RDD) | Accepted |
 | [0013](0013-lectura-minima-al-empezar.md) | Lectura mínima al empezar: mapa de lectura, índices y topes de tamaño | Accepted |
 | [0014](0014-cada-leccion-con-su-prueba.md) | Cada lección con la prueba que impide que el error vuelva | Accepted |
+| [0015](0015-procedencia-de-cada-version.md) | Procedencia de cada versión publicada, sin claves guardadas y sin firmar etiquetas | Accepted |
 
 ## Reemplazadas
 
