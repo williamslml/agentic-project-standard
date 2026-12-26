@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.14 <!-- x-release-please-version -->. Perfil: **Infraestructura**. Una carpeta por entorno (`envs/staging/`, `envs/prod/`) que usa módulos de `modules/`. Un entorno nunca usa el estado de otro; lo compartido vive en `modules/`.
+Estándar: agentic-project-standard 0.1.15 <!-- x-release-please-version -->. Perfil: **Infraestructura**. Una carpeta por entorno (`envs/staging/`, `envs/prod/`) que usa módulos de `modules/`. Un entorno nunca usa el estado de otro; lo compartido vive en `modules/`.
 
 ### Comandos
 
