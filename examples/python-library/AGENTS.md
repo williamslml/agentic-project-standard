@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.1. Perfil: **Librería / SDK**. Todo el código vive en `src/slugkit/` con un único punto de entrada público, `src/slugkit/__init__.py`; el resto es interno. Solo ese punto de entrada es contrato público: romperlo es un cambio incompatible y exige ADR y versión mayor.
+Estándar: agentic-project-standard 0.1.11 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Todo el código vive en `src/slugkit/` con un único punto de entrada público, `src/slugkit/__init__.py`; el resto es interno. Solo ese punto de entrada es contrato público: romperlo es un cambio incompatible y exige ADR y versión mayor.
 
 ### Comandos
 

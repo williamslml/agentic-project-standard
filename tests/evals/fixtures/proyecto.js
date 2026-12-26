@@ -36,7 +36,7 @@ function old(dir) {
     "README.md",
     '# tienda-api\n\n<img src="https://img.shields.io/badge/agentic--project--standard-0.1.0-blue" alt="agentic-project-standard">\n\nBienvenidos!! API de pedidos y usuarios.\n\nnpm install y luego npm run dev.\n',
   );
-  edit(dir, "AGENTS.md", /agentic-project-standard \d+\.\d+\.\d+\. Perfil/, "agentic-project-standard 0.1.0. Perfil");
+  edit(dir, "AGENTS.md", /agentic-project-standard \d+\.\d+\.\d+ <!-- x-release-please-version -->/, "agentic-project-standard 0.1.0");
   edit(dir, "AGENTS.md", /^- No hagas commit, push.*$/m, "- Pide una aprobación para cada commit, otra para cada push y otra para cada solicitud de cambios.");
   edit(dir, "AGENTS.md", /### Qué leer según la tarea\n[\s\S]*?(?=### Reglas)/, "");
   fs.rmSync(path.join(dir, "docs/guidelines/README.md"));

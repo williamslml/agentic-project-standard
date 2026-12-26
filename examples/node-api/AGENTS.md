@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.1. Perfil: **API / backend**. Una carpeta por recurso con sus rutas, lógica y datos juntos; `src/shared/` solo para autenticación, configuración y errores. Una funcionalidad no importa a otra: lo compartido pasa por `shared/`.
+Estándar: agentic-project-standard 0.1.11 <!-- x-release-please-version -->. Perfil: **API / backend**. Una carpeta por recurso con sus rutas, lógica y datos juntos; `src/shared/` solo para autenticación, configuración y errores. Una funcionalidad no importa a otra: lo compartido pasa por `shared/`.
 
 ### Comandos
 

@@ -70,8 +70,8 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 - Dependabot: mantiene al día las acciones de GitHub (`.github/dependabot.yml`).
 - GitHub CLI: `winget install --id GitHub.cli --source winget` o `brew install gh`.
 - agent-skills: por persona, `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
-- Ponytail v5.3.3, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia. Viene con el repositorio.
-- Archify v3.3.5, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.
+- Ponytail v5.4.0, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia. Viene con el repositorio.
+- Archify v3.4.0, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->
 
