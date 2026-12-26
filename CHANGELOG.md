@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/williamslml/agentic-project-standard/compare/v0.1.11...v0.1.12) (2026-12-26)
+
+
+### Fixed
+
+* **hooks:** arrancar los hooks sin depender de que la terminal expanda la ruta ([47dae80](https://github.com/williamslml/agentic-project-standard/commit/47dae80c1f44c4e980fb5f023475cac074e012ef))
+
 ## [0.1.11](https://github.com/williamslml/agentic-project-standard/compare/v0.1.10...v0.1.11) (2026-12-23)
 
 

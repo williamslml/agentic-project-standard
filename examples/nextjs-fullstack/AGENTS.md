@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.11 <!-- x-release-please-version -->. Perfil: **Fullstack**. Una carpeta por funcionalidad que cruza interfaz, lógica y datos, respetando las rutas del framework (`src/app/` de Next.js). La interfaz no accede a la base de datos: pasa por la API de su funcionalidad.
+Estándar: agentic-project-standard 0.1.12 <!-- x-release-please-version -->. Perfil: **Fullstack**. Una carpeta por funcionalidad que cruza interfaz, lógica y datos, respetando las rutas del framework (`src/app/` de Next.js). La interfaz no accede a la base de datos: pasa por la API de su funcionalidad.
 
 ### Comandos
 
