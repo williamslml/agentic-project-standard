@@ -7,8 +7,7 @@
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
 
 const { main, input, loadState, saveState, lastAssistantText } = require("../lib/hook");
-
-const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|apl[ií]calo|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
+const { agrees } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
@@ -35,8 +34,8 @@ main(() => {
   } else if (previous.aps && !prompt.startsWith("/") && /\?\s*\**\s*$/.test(answered)) {
     aps = previous.aps;
     step = previous.step;
-    if (AFFIRM.test(prompt) && previous.step === "plan") step = "aplicar";
-    if (AFFIRM.test(prompt) && previous.step === "lectura") step = "issues";
+    if (agrees(prompt) && previous.step === "plan") step = "aplicar";
+    if (agrees(prompt) && previous.step === "lectura") step = "issues";
     if (aps === "add" && previous.step === "plan") step = "aplicar";
   }
 

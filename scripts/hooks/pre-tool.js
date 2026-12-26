@@ -10,21 +10,20 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
+const { agrees, question, approves } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
-const AFFIRM = /^\s*(s[ií]|ok|okay|dale|de acuerdo|adelante|hazlo|hazl[oa]s|claro|perfecto|va|listo|yes|y|go)(?=[\s,.!;:]|$)/i;
-const NEGATION_BEFORE = /(^|[^\wáéíóú])(no|nunca|jam[aá]s|ni|sin|tampoco|evita|evitar)(?![\wáéíóú])/i;
-const NEGATION_AFTER = /^\s*(todav[ií]a\s+|a[uú]n\s+|por ahora\s+)?no(?![\wáéíóú])/i;
 // `git` como comando (al principio o tras ; & | ( o un espacio), con sus opciones -c o -C, y después el subcomando.
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
 const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
+// Cómo se pide cada acción, y cómo se dice que sí o que no, está en language.js, por idioma.
 const ACTIONS = [
-  { run: new RegExp(`${GIT}commit\\b`), asked: /\bcommit|\b(push|s[uú]bel[oa]s?|sube|subir)\b/i, label: "el commit" },
-  { run: new RegExp(`${GIT}push\\b`), asked: /\b(push|sub[eoi]r?|s[uú]bel[oa]s?|sube)\b/i, label: "el push" },
-  { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, asked: /(solicitud|pull request|\bpr\b)/i, label: "abrir la solicitud de cambios" },
-  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, asked: /\b(merge|mergea\w*|fusi[oó]n[aeo]\w*)/i, label: "el merge" },
+  { run: new RegExp(`${GIT}commit\\b`), name: "commit", label: "el commit" },
+  { run: new RegExp(`${GIT}push\\b`), name: "push", label: "el push" },
+  { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, name: "pr", label: "abrir la solicitud de cambios" },
+  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, name: "merge", label: "el merge" },
 ];
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
@@ -84,30 +83,13 @@ main(() => {
   const asked = (wanted) => {
     const says = (text) => (wanted instanceof RegExp ? wanted.test(text) : Boolean(wanted) && text.toLowerCase().includes(String(wanted).toLowerCase()));
     const prompt = state.prompt || "";
-    return says(prompt) || (AFFIRM.test(prompt) && says(state.prevAssistant || ""));
+    return says(prompt) || (agrees(prompt) && says(question(state.prevAssistant || "")));
   };
   const unless = (wanted, reason) => {
     if (!asked(wanted)) deny(reason);
   };
 
-  // Nombrar la acción solo aprueba si no se niega ("no hagas commit", "sin push", "el commit no"): la negación se mira
-  // dentro de la misma cláusula, antes o justo después de la palabra.
-  const affirms = (text, wanted) => {
-    const found = new RegExp(wanted.source, wanted.flags.replace("g", "") + "g");
-    for (const m of String(text).matchAll(found)) {
-      const clauses = text.slice(0, m.index).split(/[.;!?,\n]/);
-      const before = clauses[clauses.length - 1];
-      const after = text.slice(m.index + m[0].length).split(/[.;!?,\n]/)[0];
-      if (!NEGATION_BEFORE.test(before) && !NEGATION_AFTER.test(after)) return true;
-    }
-    return false;
-  };
-
-  const approved = (action) => {
-    const prompt = state.prompt || "";
-    if (affirms(prompt, action.asked)) return true;
-    return AFFIRM.test(prompt) && affirms(state.prevAssistant || "", action.asked);
-  };
+  const approved = (action) => approves(action.name, state.prompt || "", state.prevAssistant || "");
 
   const branch = () => {
     try {
