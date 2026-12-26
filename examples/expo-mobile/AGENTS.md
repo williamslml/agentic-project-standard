@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.1. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (Expo Router). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
+Estándar: agentic-project-standard 0.1.11 <!-- x-release-please-version -->. Perfil: **Móvil**. Una carpeta por funcionalidad o pantalla, con la convención del framework (Expo Router). Una pantalla no importa otra; la navegación y los datos compartidos pasan por `core/`.
 
 ### Comandos
 

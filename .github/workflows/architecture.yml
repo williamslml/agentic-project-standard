@@ -19,7 +19,7 @@ jobs:
           node-version: lts/*
 
       - name: Descargar Archify
-        run: git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify.git "$RUNNER_TEMP/archify-src"
+        run: git clone --depth 1 --branch v3.4.0 https://github.com/tt-a1i/archify.git "$RUNNER_TEMP/archify-src"
 
       - name: Revisar que el código respete la arquitectura
         env:
