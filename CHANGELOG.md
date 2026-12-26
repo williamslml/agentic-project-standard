@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.13](https://github.com/williamslml/agentic-project-standard/compare/v0.1.12...v0.1.13) (2026-12-26)
+
+
+### Fixed
+
+* **hooks:** decidir al momento con mensajes enormes y recuperar formas de pedir ([3f25c53](https://github.com/williamslml/agentic-project-standard/commit/3f25c53e01a99ebed3f4ce39052d03c22b648930))
+* **hooks:** entender cómo se pide y se aprueba sin aprobar de más ([a20b925](https://github.com/williamslml/agentic-project-standard/commit/a20b92574400788c815c92e4b0a24eb43cce8ace))
+
 ## [0.1.12](https://github.com/williamslml/agentic-project-standard/compare/v0.1.11...v0.1.12) (2026-12-26)
 
 
