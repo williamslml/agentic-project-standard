@@ -23,8 +23,8 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 |---|---|---|
 | Node.js | 18 o superior | La CI, en 18 y en 24; en macOS, solo en 24 |
 | Sistema | Windows, macOS y Linux | La CI: Windows y Linux en cada solicitud; macOS solo en `main` |
-| Claude Code | 2.1 o superior | A mano, con la 2.1.332 |
-| Codex | 0.172 o superior | Con la 0.172.0 en Windows, `$aps:init` muestra el plan y los payloads de `tests/scripts/fixtures/` son de esa versión. Los hooks arrancan como los lanza Codex (prueba en la CI), pero dentro de Codex están sin comprobar, y hay que aprobarlos otra vez tras cada actualización ([lección](../lessons/codex-en-windows-no-ejecuta-los-hooks-del-plugin.md)) |
+| Claude Code | 2.1 o superior | A mano, con la 2.1.332, y los evals, con la 2.1.358 |
+| Codex | 0.172 o superior | Con la 0.172.0 en Windows, `$aps:init` muestra el plan y los payloads de `tests/scripts/fixtures/` son de esa versión. Los hooks de antes de una orden bloquean y dejan pasar dentro de Codex, probados con un modelo simulado; faltan la aprobación con `/hooks`, el aviso de lecturas y el recibo de las pruebas. Hay que aprobarlos otra vez tras cada actualización ([lección](../lessons/codex-en-windows-no-ejecuta-los-hooks-del-plugin.md)) |
 | Python | 3.11 o superior, solo para las comprobaciones | La CI, en Linux |
 
 - **El trabajo Comprobaciones** sigue siendo el que pide la rama protegida; **Compatibilidad** (`.github/workflows/ci.yml`) corre las pruebas de los filtros en cada sistema y versión de Node, y no la bloquea.

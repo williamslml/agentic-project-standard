@@ -6,12 +6,15 @@ Cualquier persona puede proponer cambios. Los acepta quien mantiene el proyecto,
 
 1. Haz un *fork* del repositorio y crea una rama `tipo/efecto-corto`, por ejemplo `docs/perfil-de-monorepo`.
 2. Haz el cambio. Cada comando está en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/` y las plantillas en `assets/templates/`.
-3. Ejecuta las comprobaciones, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 18 o superior:
+3. Ejecuta las comprobaciones, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 20.19 o superior, que es lo que piden ESLint y Prettier:
 
    ```bash
    python tests/check.py
    ruff check tests
    ruff format --check tests
+   npm ci
+   npx eslint .
+   npx prettier --check .
    node --test "tests/scripts/*.test.js"
    ```
 

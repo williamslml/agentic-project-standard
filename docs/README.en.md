@@ -78,7 +78,7 @@ The standard and its templates are written in Spanish; file, folder and key name
 | `docs/` | Decisions, lessons, guidelines, roadmap and architecture of this repository |
 | `tests/` | The repository and catalog checks, and the skill's evaluation cases |
 
-Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node.js 18 or later:
+Checks, with Python 3.11 or later, [Ruff](https://docs.astral.sh/ruff/) and Node.js 20.19 or later:
 
 ```bash
 python tests/check.py                    # links, commands, templates and format

@@ -17,6 +17,9 @@ flowchart LR
     hookscripts --> liblanguage["scripts/lib/language.js"]
     validate --> libstandard
     validate --> libtools["scripts/lib/tools.js"]
+    validate --> liblanguage
+    libstandard --> liblanguage
+    libtools --> liblanguage
     check["tests/check.py"] --> skills
     jstests["tests/scripts/"] --> validate
     jstests --> hookscripts

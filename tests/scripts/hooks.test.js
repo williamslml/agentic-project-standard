@@ -221,6 +221,11 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
     'powershell -ExecutionPolicy Bypass -Command "npm install"',
     'bash -euo pipefail -c "npm test"',
     'cmd /d /s /c "npm test"',
+    'iex "npm test"',
+    "pytest -q",
+    "python -m pytest",
+    "node --test",
+    "npm --prefix app test",
     '"C:/Program Files/Git/bin/bash.exe" -c "npm test"',
     'cd "C:\\my dir\\" && npm test && echo "all done"',
   ])
@@ -281,6 +286,69 @@ test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las
   assert.equal(write(id, dir, "src/index.js"), "deny");
   const summary = "Organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
+});
+
+test("el mensaje de un commit se revisa igual en un heredoc, en un archivo y al fusionar", () => {
+  const dir = project();
+  const id = session();
+  spawnSync("git", ["switch", "-q", "-c", "docs/guia-de-uso"], { cwd: dir });
+  say(id, dir, "haz el commit, el push, la solicitud y el merge");
+  const good = "docs(guia): explicar cómo se usa";
+  const long = `docs(guia): ${"a".repeat(61)}`;
+  const forms = {
+    "-m": (text) => `git commit -m "${text}"`,
+    "-am": (text) => `git commit -am "${text}"`,
+    "-m con heredoc": (text) => `git commit -m "$(cat <<'EOF'\n${text}\nEOF\n)"`,
+    "-F -": (text) => `git add docs && git commit -q -F - <<'EOF'\n${text}\nEOF\ngit log -1`,
+    "archivo de la misma orden": (text) => `cat > mensaje.txt <<'EOF'\n${text}\nEOF\ngit commit -F mensaje.txt`,
+    PowerShell: (text) => `git commit -m @'\n${text}\n'@`,
+  };
+  for (const [name, form] of Object.entries(forms)) {
+    assert.equal(bash(id, dir, form(`${good}\n\nCuerpo.`)), "allow", name);
+    assert.equal(bash(id, dir, form(long)), "deny", `${name}: asunto largo`);
+    assert.equal(bash(id, dir, form("cambios varios")), "deny", `${name}: sin formato`);
+    assert.equal(bash(id, dir, form(`${good}\n\nCo-Authored-By: Claude <noreply@anthropic.com>`)), "deny", `${name}: firma`);
+  }
+  // Un heredoc de otra orden no es el mensaje.
+  assert.equal(bash(id, dir, `cat > notas.txt <<'EOF'\n${"a".repeat(90)}\nEOF\ngit commit -m "${good}"`), "allow");
+  const merge = (quote, subject) => `gh pr merge 3 --squash --delete-branch --subject ${quote}${subject}${quote}`;
+  assert.equal(bash(id, dir, merge('"', good)), "allow");
+  assert.equal(bash(id, dir, merge("'", good)), "allow");
+  assert.equal(bash(id, dir, merge('"', long)), "deny");
+  const body = "## Por qué\n\nx\n\n## Qué cambia\n\n- x\n\n## Cómo probarlo\n\n1. x";
+  fs.mkdirSync(path.join(dir, ".github"), { recursive: true });
+  fs.writeFileSync(path.join(dir, ".github", "pull_request_template.md"), `${body}\n\n## Riesgos\n`);
+  const create = (title) => `gh pr create --title "${title}" --body "$(cat <<'EOF'\n${body}\nEOF\n)"`;
+  assert.equal(bash(id, dir, create(good)), "allow");
+  assert.equal(bash(id, dir, create(long)), "deny");
+  assert.equal(bash(id, dir, `cat > cuerpo.txt <<'EOF'\n${body}\nEOF\ngh pr create --title "${good}" --body-file cuerpo.txt`), "allow");
+});
+
+test("cada orden de una línea se aprueba por separado, y solo un ensayo pasa sin aprobación", () => {
+  const dir = project();
+  const id = session();
+  const good = 'git commit -m "docs: aclarar el uso"';
+  say(id, dir, "haz el commit y no hagas push");
+  assert.equal(bash(id, dir, good), "allow");
+  assert.equal(bash(id, dir, 'git commit -m "docs: explicar git push y git add ."'), "allow", "nombrarlo en el mensaje no es hacerlo");
+  assert.equal(bash(id, dir, 'git commit -m "docs: \\"git push\\" y \\`git push\\`"'), "allow");
+  for (const more of ["git push", "bash -c 'git push'", "(git push)", "sleep 1; git push"]) assert.equal(bash(id, dir, `${good} && ${more}`), "deny", more);
+  assert.equal(bash(id, dir, `${good} # don't\ngit push\necho 'x'`), "deny", "un apóstrofo en un comentario no esconde la orden");
+  assert.equal(bash(id, dir, 'cd "C:\\\\app\\" && git push && echo "listo"'), "deny");
+  assert.equal(bash(id, dir, 'git commit -n -m "docs: aclarar el uso"'), "deny", "-n en un commit salta los hooks");
+  say(id, dir, "revisa el estado");
+  for (const run of ["git push 2>&1 | tail -n 3", "gh pr merge 72 | head -n 2", "git push; ls -n", "git commit -n -m 'docs: x'"]) assert.equal(bash(id, dir, run), "deny", run);
+  for (const run of ["git push --dry-run", "git push -n origin main | tail -n 3", "git status | head -n 2"]) assert.equal(bash(id, dir, run), "allow", run);
+});
+
+test("una rama nueva sale de main si la misma orden vuelve antes a main", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el registro");
+  assert.equal(bash(id, dir, "git switch main && git pull && git switch -c fix/registro-duplicado"), "allow");
+  assert.equal(bash(id, dir, "git pull && git switch -c fix/registro-duplicado"), "deny");
+  say(id, dir, "haz el commit");
+  assert.equal(bash(id, dir, 'git switch main && git commit -m "docs: aclarar el uso"'), "deny");
 });
 
 test("listar las ramas no es crear una, aunque la orden siga", () => {

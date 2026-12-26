@@ -9,36 +9,107 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, input, loadState, edits, deny, withoutHeredocs } = require("../lib/hook");
+const { main, input, loadState, edits, deny, heredocs, withoutHeredocs } = require("../lib/hook");
 const { agrees, question, approves, exception, dependency, useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
-// `git` como comando (al principio o tras ; & | ( o un espacio), con sus opciones -c o -C, y después el subcomando.
+// Una terminal que ejecuta lo que lleva detrás entre comillas: bash -c "git push".
+const SHELL = "(?:(?:ba|z|da|k|fi)?sh|pwsh|powershell|cmd)";
+const RUNS = String.raw`(?:\b${SHELL}(?:\.exe)?["']?\s+(?:[-/]\S+\s+(?:[^\s"'-]\S*\s+)?){0,5}?(?:-\w*c|-[cC]ommand|/[cC])|\beval|\biex|\b[iI]nvoke-[eE]xpression|\b${SHELL}\s+<<<|\b(?:ssh|su|watch|trap|wsl)\s[^;&|\n"']{0,200}?)\s*\(?["']`;
+// Lo que se escribe en una terminal también se ejecuta: echo "git push" | bash.
+const PIPED = new RegExp(`\\|\\s*(?:sudo\\s+)?${SHELL}\\b`);
+// Un programa como comando (al principio, tras ; & | ( { o un espacio, o dentro de bash -c "…"), con su ruta o su .exe.
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje.
-const GIT = String.raw`(?:^|[\s;&|(])git(?:\s+-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+)*\s+`;
+const program = (name) => String.raw`(?:^|[\s;&|({]|${RUNS})(?:"(?:[^"]{0,200}[\\/])?${name}(?:\.exe)?"|'(?:[^']{0,200}[\\/])?${name}(?:\.exe)?'|(?:[\w.:~\\/-]*[\\/])?${name}(?:\.exe)?)`;
+// Con sus opciones globales delante del subcomando: git -C otra push, git --no-pager push, gh -R a/b pr merge.
+const GIT = String.raw`${program("git")}(?:\s+(?:-[cC]\s+(?:[^\s'"]|'[^']*'|"[^"]*")+|(?!-[cC]\s)--?[a-zA-Z][\w-]*(?:=[^\s'"]*)?))*\s+`;
+const GH = String.raw`${program("gh")}(?:\s+(?:-R|--repo)(?:\s+|=)\S+)*\s+`;
 // Cómo se pide cada acción, y cómo se dice que sí o que no, está en language.js, por idioma.
 const ACTIONS = [
-  { run: new RegExp(`${GIT}commit\\b`), name: "commit", label: ["el commit", "the commit"] },
-  { run: new RegExp(`${GIT}push\\b`), name: "push", label: ["el push", "the push"] },
-  { run: /(?:^|[\s;&|(])gh\s+pr\s+create\b/, name: "pr", label: ["abrir la solicitud de cambios", "opening the pull request"] },
-  { run: /(?:^|[\s;&|(])gh\s+pr\s+merge\b/, name: "merge", label: ["el merge", "the merge"] },
+  { trial: /\s--dry-run(\s|$)/, run: new RegExp(`${GIT}commit\\b`), name: "commit", label: ["el commit", "the commit"] },
+  { trial: /\s(--dry-run|-n|--help)(\s|$)/, run: new RegExp(`${GIT}push\\b`), name: "push", label: ["el push", "the push"] },
+  { trial: /\s(--dry-run|--help)(\s|$)/, run: new RegExp(`${GH}pr\\s+(?:create|new)\\b`), name: "pr", label: ["abrir la solicitud de cambios", "opening the pull request"] },
+  {
+    trial: /\s--help(\s|$)/,
+    run: new RegExp(`${GH}(?:pr\\s+merge\\b|api\\b(?=[^\\n;|]{0,300}(?:-X|--method)[\\s=]*PUT)[^\\n;|]{0,300}/merge(?![\\w/-]))`),
+    name: "merge",
+    label: ["el merge", "the merge"],
+  },
 ];
+// Las acciones de una línea que se hacen de verdad. Un ensayo (--dry-run, o -n en push) no sube ni cambia nada; pero en un
+// commit, -n es --no-verify, y la opción de otra orden ("git push | tail -n 3") no cuenta.
+const actionsOf = (text) => {
+  const line = PIPED.test(text) ? text.replace(/["']/g, " ") : text;
+  return ACTIONS.filter(({ run, trial }) => {
+    for (const m of line.matchAll(new RegExp(run.source, "g"))) if (!trial.test(line.slice(m.index + m[0].length).split(/[;&|]/, 1)[0])) return true;
+    return false;
+  });
+};
+// Vacía el texto de los mensajes (-m "…", --body "…"), que se escribe y no se ejecuta, y conserva sus líneas. Todo lo demás se
+// mira entero: ante la duda, una orden entre comillas cuenta. También si lleva otra dentro o no se sabe dónde acaba el texto.
+const WITH_MESSAGE = new RegExp(`${GIT}commit\\b|${GH}(?:pr|issue)\\s+\\w+`, "g");
+const MESSAGE_OPTION = /^(?:-[a-zA-Z]*m|-b|-t|--(?:message|body|title|subject)=?)$/;
+// En PowerShell, "C:\app\" acaba ahí: lo que parece seguir dentro de las comillas puede ser otra orden.
+const hidesAction = (quoted) => {
+  const from = quoted.indexOf('\\"');
+  const next = from < 0 ? -1 : quoted.slice(from).search(/[;&|\n]/);
+  return next >= 0 && ACTIONS.some((a) => a.run.test(quoted.slice(from + next)));
+};
+function withoutMessages(text) {
+  let out = "";
+  let at = 0;
+  for (const m of text.matchAll(WITH_MESSAGE)) {
+    if (m.index < at) continue;
+    const start = m.index + m[0].length;
+    const token = /[^\S\n]+|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|[^\s"';&|()<>]+/y;
+    out += text.slice(at, start);
+    at = start;
+    // Dentro de otras comillas (bash -c "git commit -m '…'") no se vacía nada.
+    if (
+      /["']/.test(
+        text
+          .slice(Math.max(0, m.index - 300), m.index + 1)
+          .split(/[;&|\n]/)
+          .pop(),
+      )
+    )
+      continue;
+    let option = "";
+    for (token.lastIndex = at; ; at = token.lastIndex) {
+      const [found] = token.exec(text) || [];
+      if (!found) break;
+      const written = /^["']/.test(found) && MESSAGE_OPTION.test(option) && !(found[0] === '"' && (/(?<!\\)(?:\$\(|`)/.test(found) || hidesAction(found)));
+      out += written ? found[0] + found.replace(/[^\n]/g, "") + found[0] : MESSAGE_OPTION.test(option) ? found.replace(/(?<!\\)`/g, "(") : found;
+      if (/\S/.test(found)) option = found;
+    }
+  }
+  return out + text.slice(at);
+}
+const isMain = (name) => ["main", "master"].includes(name);
+// La rama a la que cambia la orden antes de un punto: "git switch main && git pull && git switch -c fix/x". `sure`, si para
+// llegar hasta ahí el cambio tuvo que salir bien (todo unido con &&).
+function movedTo(before) {
+  const [move] = [
+    ...before.matchAll(/(?:^|[\s;&|(])git\s+(?:switch|checkout)\s+(?:(?:-q|--quiet)\s+)?(-[cCbB]\s+|--create\s+)?["']?([\w./-]+)["']?(?:\s+(?:origin\/)?(?:main|master))?\s*(?=$|[;&|\n])/g),
+  ].reverse();
+  if (!move || !(move[1] || isMain(move[2]))) return null;
+  return { to: move[2], sure: !/[;|\n]|(?<!&)&(?!&)/.test(before.slice(move.index + move[0].length)) };
+}
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
 const PROJECT_RUN =
-  /\b(npm|pnpm|yarn|bun)\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task)\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
+  /\b(npm|pnpm|yarn|bun)(?:\s+-[\w-]+(?:=\S+|\s+[^\s-]\S*)?){0,9}\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task|(?:pytest|jest|vitest|mocha|tox)(?!\s+--(?:version|help)))\b|\bpython3?\s+-m\s+(pytest|unittest)\b|\bnode\s+--test\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
 // Un texto entre comillas, con espacios, que la orden escribe y no ejecuta: sed 's/{{TEST_COMMAND}}/npm test/'. No bash -c "npm test".
 // Ante la duda no se quita: si hay una terminal delante, una orden dentro o unas comillas escapadas o sin cerrar.
-const SHELL = "(?:(?:ba|z|da|k)?sh|pwsh|powershell|cmd)";
-const EXECUTES = new RegExp(`(?:^|[\\s/\\\\"'])(?:${SHELL}(?:\\.exe)?["']?|eval)\\s`, "i");
+const EXECUTES = new RegExp(`(?:^|[\\s/\\\\"'])(?:${SHELL}(?:\\.exe)?["']?|eval|iex|invoke-expression)[\\s(]`, "i");
 const withoutWritten = (line) =>
   line.replace(/"(?:\\[\s\S]?|[^"\\])*(?:"|$)|'[^']*(?:'|$)/g, (text, at) => {
     const written = /\s/.test(text) && text.length > 1 && text.endsWith(text[0]) && !(text[0] === '"' && /\$\(|`|\\"/.test(text));
     const before = line
       .slice(Math.max(0, at - 300), at)
-      .split(/[;&|\n(]/)
+      .split(/[;&|\n]|(?<!iex|invoke-expression)\(/i)
       .pop();
     return written && !EXECUTES.test(before) ? " " : text;
   });
@@ -218,28 +289,57 @@ main(() => {
 
   const approved = (action) => approves(action.name, state.prompt || "", state.prevAssistant || "");
 
-  const branch = () => {
+  // Git se consulta una vez por orden, aunque la orden traiga muchos commits.
+  const once = (ask) => {
+    const known = new Map();
+    return (key) => (known.has(key) ? known : known.set(key, ask(key))).get(key);
+  };
+  const branch = once(() => {
     try {
       return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
     } catch {
       return "";
     }
-  };
+  });
 
-  // El texto del mensaje de un commit o de una solicitud: -m, --body o el archivo de -F / --body-file.
-  const messageText = (segment) => {
+  // Una orden partida con \\ o con ` al final de la línea es una sola.
+  const joined = (text) => text.replace(/[\\`]\r?\n/g, " ");
+  const committed = once((all) => receipt.commitFiles(cwd, command, all));
+  const missing = once(() => receipt.missing(cwd));
+  // El texto del mensaje de un commit o de una solicitud: -m o --body, aunque ocupe varias líneas, un heredoc, o el archivo
+  // de -F o --body-file, también si lo crea la misma orden. Llega desde la acción hasta la siguiente.
+  const messageText = (segment, next) => {
+    const whole = command.includes(segment) ? command : joined(command);
+    const start = whole.indexOf(segment);
+    const stop = next ? whole.indexOf(next, start + segment.length) : -1;
+    const { rest, found } = heredocs(start < 0 ? segment : whole.slice(start, stop < 0 ? undefined : stop));
     const parts = [];
-    for (const m of segment.matchAll(/(?:-m|--message|--body|--title|--subject)\s+("([^"]*)"|'([^']*)')/g)) parts.push(m[2] ?? m[3]);
+    for (const m of rest.matchAll(/(?:\s-[a-zA-Z]{0,8}m\s*|(?:--message|--body|--title|--subject)(?:\s+|=))(?:"((?:\\[\s\S]|[^"\\])*)"|\$?'([^']*)')/g)) {
+      if (!/^\$\(cat\s*<</.test(m[1] || "")) parts.push(m[2] ?? m[1].replace(/\\(["$`\\])/g, "$1"));
+    }
+    for (const { line, body } of found) if (!/(?<!<)>/.test(line)) parts.push(body);
+    const own = segment.slice(Math.max(0, segment.search(ACTIONS[0].run))).split(/[;&|]/, 1)[0];
+    const bare = own.match(/\s-[a-zA-Z]{0,8}m\s*([^\s"'@$%(-]\S*)/);
+    if (bare && !parts.length) parts.push(bare[1]);
     const fileArg = segment.match(/(?:-F|--file|--body-file)\s+("([^"]+)"|'([^']+)'|(\S+))/);
     const name = fileArg && (fileArg[2] || fileArg[3] || fileArg[4]);
     if (name && name !== "-") {
+      const created = heredocs(command).found.find(({ line }) => new RegExp(`>\\s*["']?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?(?:\\s|$)`).test(line));
       try {
-        parts.push(fs.readFileSync(path.resolve(cwd, name), "utf8"));
+        parts.push(created ? created.body : fs.readFileSync(path.resolve(cwd, name), "utf8"));
       } catch {
         // Un archivo que no se puede leer no se comprueba.
       }
     }
     return parts.join("\n");
+  };
+  // El asunto de un commit, también el del squash y el título de la solicitud, que acaban siendo uno.
+  const checkLength = (subject) => {
+    if (subject && subject.length >= 72)
+      unless(
+        subject,
+        say(`El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`, `The subject has ${subject.length} characters; it must be under 72 (git.md, Commits).`),
+      );
   };
 
   const planned = new Set((`${state.prevAssistant || ""}\n${state.prompt || ""}`.match(LINT_TOOLS) || []).map((t) => t.toLowerCase()));
@@ -254,7 +354,9 @@ main(() => {
               .replace(/@[\w.^~-]+$/, "")
               .split("/")
               .pop();
-  const plannedLint = (part) => {
+  const plannedLint = (whole) => {
+    // Sin su redirección: npm install -D prettier 2>&1
+    const part = whole.replace(/\s\d*>>?\s*(?:&\d|[^\s&]+)/g, "");
     const install = part.match(LINT_INSTALL);
     if (install) {
       const packages = install[1].split(/\s+/).filter((a) => !a.startsWith("-"));
@@ -268,12 +370,15 @@ main(() => {
 
   if (command) {
     // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
-    // Una orden partida con \\ o con ` al final de la línea es una sola.
-    const segments = withoutHeredocs(command)
-      .replace(/[\\`]\r?\n/g, " ")
-      .split(/\n/)
-      .map((s) => s.trim());
-    if (segments.some((s) => ACTIONS.some((a) => a.run.test(s))) && AI_SIGNATURE.test(command)) {
+    // Un heredoc que lee una terminal sí se ejecuta: bash <<'EOF' … EOF.
+    const read = heredocs(command);
+    const run = read.found.filter(({ line }) => new RegExp(`(?:^|[\\s;&|(/])${SHELL}(?:\\.exe)?(?:\\s+-\\S+)*\\s*(?:<<|$)|\\|\\s*${SHELL}\\b`).test(line)).map(({ body }) => `\n${body}`);
+    const whole = joined(read.rest + run.join(""));
+    const segments = whole.split(/\n/).map((s) => s.trim());
+    // Las mismas líneas, sin el texto de los mensajes: lo que se ejecuta.
+    const lines = withoutMessages(whole).split(/\n/);
+    const before = (index, text, at) => [...lines.slice(Math.max(0, index - 50), index), text.slice(0, at)].join("\n");
+    if (lines.some((s) => ACTIONS.some((a) => a.run.test(s))) && AI_SIGNATURE.test(command)) {
       unless(
         exception("signature"),
         say(
@@ -282,7 +387,8 @@ main(() => {
         ),
       );
     }
-    for (const s of segments) {
+    for (const [index, s] of segments.entries()) {
+      const code = lines[index].trim();
       const packages = step ? [] : packagesOf(s);
       if (packages.length) {
         unless(
@@ -335,7 +441,7 @@ main(() => {
             ),
           );
       }
-      const created = s.match(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+(?!\d*[|&;<>()#])("[^"]+"|[^\s-][^\s|&;<>()]*)/);
+      const created = code.match(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+(?!\d*[|&;<>()#])("[^"]+"|[^\s-][^\s|&;<>()]*)/);
       if (created) {
         const name = created[1].replace(/"/g, "");
         const release = /^release\/\d+\.\d+$/.test(name);
@@ -376,8 +482,9 @@ main(() => {
             ),
           );
         }
-        const from = branch();
-        if (from && !["main", "master"].includes(from) && !/\s(main|master|origin\/main|origin\/master)\s*$/.test(s)) {
+        const move = movedTo(before(index, code, code.indexOf(created[0]) + 1));
+        const from = move?.sure ? move.to : branch();
+        if (from && !["main", "master"].includes(from) && !/\s(main|master|origin\/main|origin\/master)\s*$/.test(code)) {
           unless(
             exception("fromBranch"),
             say(
@@ -387,9 +494,9 @@ main(() => {
           );
         }
       }
-      // --dry-run (o -n en push) solo simula: no sube ni cambia nada, así que no necesita aprobación.
-      const action = ACTIONS.find((a) => a.run.test(s) && !/\s(--dry-run|-n)(\s|$)/.test(s));
-      if (!action) continue;
+      const actions = actionsOf(code);
+      if (!actions.length) continue;
+      const has = (name) => actions.some((a) => a.name === name);
       if (step === "aplicar")
         deny(
           say(
@@ -397,7 +504,7 @@ main(() => {
             "The /aps: commands do not make commits, pushes or pull requests (rule 4). Say in the summary to review the changes with git status.",
           ),
         );
-      if (!approved(action)) {
+      for (const action of actions.filter((a) => !approved(a))) {
         deny(
           say(
             `Falta la aprobación de la persona para ${say(...action.label)}. Muestra qué cambió y propón en una sola pregunta el commit, el push y la solicitud, nombrando cada uno; el merge, aparte (git.md, Merge).`,
@@ -405,13 +512,17 @@ main(() => {
           ),
         );
       }
-      if (/\bpush\b/.test(s) && /(--force\b|--force-with-lease|\s-f\b)/.test(s))
+      if (code.split(/[;&|]/).some((c) => ACTIONS[1].run.test(c) && /(--force\b|--force-with-lease|\s-[a-zA-Z]{0,5}f[a-zA-Z]{0,5}\b|\s\+[\w/])/.test(c)))
         unless(exception("force"), say("No se reescribe la historia publicada: nada de push --force (git.md, Merge).", "Published history is not rewritten: no push --force (git.md, Merge)."));
-      if (/--no-verify\b/.test(s)) unless(exception("noVerify"), say("No se saltan los hooks del repositorio (--no-verify).", "The repository hooks are not skipped (--no-verify)."));
-      const text = messageText(s);
+      if (/--no-verify\b/.test(code) || code.split(/[;&|]/).some((c) => ACTIONS[0].run.test(c) && /\s-(?!u)[a-zA-Z]{0,8}n[a-zA-Z]{0,8}(\s|$)/.test(c)))
+        unless(exception("noVerify"), say("No se saltan los hooks del repositorio (--no-verify).", "The repository hooks are not skipped (--no-verify)."));
+      const text = messageText(
+        s,
+        segments.slice(index + 1).find((other, i) => ACTIONS.some((a) => a.run.test(lines[index + 1 + i]))),
+      );
       if (AI_SIGNATURE.test(text))
         unless(exception("signature"), say("El mensaje lleva una firma de asistente de IA. Quítala y vuelve a intentarlo.", "The message carries an AI assistant signature. Remove it and try again."));
-      if (/\bgh\s+pr\s+create\b/.test(s)) {
+      if (has("pr")) {
         if (/--fill\b/.test(s))
           unless(
             exception("fill"),
@@ -429,6 +540,7 @@ main(() => {
               "The pull request title is the subject of the main commit: <type>(<scope>): <subject> (git.md, Solicitudes de cambios).",
             ),
           );
+        checkLength(title);
         const template = path.join(cwd, ".github", "pull_request_template.md");
         if (fs.existsSync(template)) {
           const headings = fs.readFileSync(template, "utf8").match(/^## .+$/gm) || [];
@@ -443,7 +555,7 @@ main(() => {
             );
         }
       }
-      if (/\bgh\s+pr\s+merge\b/.test(s)) {
+      if (has("merge")) {
         if (!/--delete-branch\b|\s-d\b/.test(s))
           unless(exception("keepBranch"), say("La rama se borra al fusionar: añade --delete-branch (git.md, Merge).", "The branch is deleted on merge: add --delete-branch (git.md, Merge)."));
         if (!/--squash\b/.test(s))
@@ -451,7 +563,8 @@ main(() => {
             exception("noSquash"),
             say('Siempre squash: gh pr merge <número> --squash --subject "<asunto>" (git.md, Merge).', 'Always squash: gh pr merge <number> --squash --subject "<subject>" (git.md, Merge).'),
           );
-        const subject = (s.match(/--subject\s+("([^"]*)"|'([^']*)')/) || [])[2];
+        const quoted = s.match(/--subject\s+(?:"([^"]*)"|'([^']*)')/) || [];
+        const subject = quoted[1] ?? quoted[2];
         if (!subject)
           unless(
             exception("noSubject"),
@@ -460,6 +573,7 @@ main(() => {
               "Write the squash subject with --subject, in commit format and without the pull request number (git.md, Merge).",
             ),
           );
+        checkLength(subject);
         if (/\(#\d+\)\s*$/.test(subject))
           unless(
             subject,
@@ -468,10 +582,10 @@ main(() => {
         if (!COMMIT_FORMAT.test(subject))
           unless(subject, say(`El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`, `The subject "${subject}" does not follow Conventional Commits (git.md, Commits).`));
       }
-      if (action === ACTIONS[0]) {
+      if (has("commit")) {
         // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
-        if (receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
-          const pending = receipt.missing(cwd);
+        if (committed(/\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
+          const pending = missing();
           if (pending.length) {
             unless(
               exception("noReceipt"),
@@ -482,8 +596,9 @@ main(() => {
             );
           }
         }
-        const current = branch();
-        if (["main", "master"].includes(current))
+        const move = movedTo(before(index, code, code.search(ACTIONS[0].run) + 1));
+        const current = move && (move.sure || isMain(move.to)) ? move.to : branch();
+        if (isMain(current))
           unless(
             exception("onMain"),
             say(
@@ -510,14 +625,10 @@ main(() => {
                 `The subject "${subject}" does not follow Conventional Commits: <type>(<scope>): <subject> (git.md, Commits).`,
               ),
             );
-          if (subject.length >= 72)
-            unless(
-              subject,
-              say(`El asunto tiene ${subject.length} caracteres; deben ser menos de 72 (git.md, Commits).`, `The subject has ${subject.length} characters; it must be under 72 (git.md, Commits).`),
-            );
+          checkLength(subject);
           // TDD y ODD: un feat o un fix con código lleva su prueba en el mismo commit; un cambio solo de documentos no.
           if (/^(feat|fix)(\(|!?:)/.test(subject)) {
-            const risk = riskOf(receipt.commitFiles(cwd, command, /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
+            const risk = riskOf(committed(/\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)));
             if (risk.code.length && !risk.tests.length) {
               unless(
                 exception("noTest"),
