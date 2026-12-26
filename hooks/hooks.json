@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/prompt.js\"",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" prompt.js",
             "timeout": 10
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-tool.js\"",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" pre-tool.js",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/read.js\"",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" read.js",
             "timeout": 10
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/post-tool.js\"",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" post-tool.js",
             "timeout": 10
           }
         ]
@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/stop.js\"",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" stop.js",
             "timeout": 10
           }
         ]

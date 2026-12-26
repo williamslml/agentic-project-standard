@@ -15,6 +15,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 | Lección | Aplica | Apariciones |
 |---|---|---|
 | [Codex ignora la invocación explícita](codex-ignora-la-invocacion-explicita.md) | Al publicar una skill que solo debe ejecutarse con su comando | 1 |
+| [Codex en Windows no ejecuta los hooks del plugin](codex-en-windows-no-ejecuta-los-hooks-del-plugin.md) | Al actualizar el plugin en Codex, o al cambiar el comando de un hook | 1 |
 
 ## Adoptadas
 

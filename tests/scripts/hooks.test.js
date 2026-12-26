@@ -795,3 +795,21 @@ test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () 
   git("add", "docs/guia.md");
   assert.equal(bash(id, dir, 'git commit -m "fix(docs): corregir el paso 3 de la guía"'), "allow");
 });
+
+test("cada hook arranca en cualquier terminal, sin depender de que expanda variables", () => {
+  const groups = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks).flat();
+  const commands = groups.flatMap((group) => group.hooks.map((hook) => hook.command));
+  assert.equal(commands.length, 5);
+  // Codex pasa CLAUDE_PLUGIN_ROOT como variable y lanza el comando tal cual: cmd.exe /C "<comando>" en Windows y sh -lc en el resto
+  // (codex-rs/hooks/src/engine/command_runner.rs, 0.172.0). Ni cmd ni PowerShell expanden ${VARIABLE}.
+  const launches =
+    process.platform === "win32" ? [(command) => ["cmd.exe", ["/C", `"${command}"`]], (command) => ["powershell.exe", ["-NoProfile", "-Command", command]]] : [(command) => ["sh", ["-lc", command]]];
+  for (const command of commands) {
+    assert.doesNotMatch(command, /[$%`]/, command);
+    for (const launch of launches) {
+      const [program, args] = launch(command);
+      const run = spawnSync(program, args, { input: "{}", encoding: "utf8", env: { ...process.env, CLAUDE_PLUGIN_ROOT: ROOT }, windowsVerbatimArguments: program === "cmd.exe" });
+      assert.equal(run.status, 0, `${program}: ${command}\n${run.stderr}`);
+    }
+  }
+});
