@@ -29,6 +29,8 @@ const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|C
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
 const PROJECT_RUN =
   /\b(npm|pnpm|yarn|bun)\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task)\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
+// Un texto entre comillas, con espacios, que la orden escribe y no ejecuta: sed 's/{{TEST_COMMAND}}/npm test/'. No bash -c "npm test".
+const QUOTED_TEXT = /(?<!(?:^|\s)(?:-\w*c|-command|\/c|eval)\s+)(?:"[^"\s]*\s[^"]*"|'[^'\s]*\s[^']*')/gi;
 // Los gestores de paquetes: con qué verbo añaden y qué opciones llevan un valor, que no es un paquete.
 const JS = {
   verbs: ["add", "install", "i"],
@@ -275,7 +277,13 @@ main(() => {
           ),
         );
       }
-      if (step === "aplicar" && s.split(/&&|\|\||;|\|/).some((p) => PROJECT_RUN.test(p.trim()) && !plannedLint(p.trim()))) {
+      if (
+        step === "aplicar" &&
+        s
+          .replace(QUOTED_TEXT, " ")
+          .split(/&&|\|\||;|\|/)
+          .some((p) => PROJECT_RUN.test(p.trim()) && !plannedLint(p.trim()))
+      ) {
         deny(
           say(
             `Mientras se aplica el estándar no se ejecuta nada del proyecto ni se instalan dependencias (regla 2). Propón "${s}" en el resumen, en Pendiente.`,

@@ -184,4 +184,28 @@ function block(reason) {
   process.exit(0);
 }
 
-module.exports = { DIR, withoutHeredocs, shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };
+// ¿El mensaje termina preguntando? Vale una pregunta en su último párrafo: la del plan sigue con las respuestas posibles
+// ("¿Lo aplico? Responde sí, no…") y no acaba en "?".
+const asks = (text) => {
+  const last = String(text || "")
+    .trim()
+    .split(/\n[^\S\n]*\n/)
+    .pop();
+  return /\?(?=[\s*_)"'`]|$)/.test(last);
+};
+
+module.exports = {
+  asks,
+  DIR,
+  withoutHeredocs,
+  shellWrites,
+  main,
+  input,
+  loadState,
+  saveState,
+  lastAssistantText,
+  edits,
+  rememberAnswer,
+  deny,
+  block,
+};

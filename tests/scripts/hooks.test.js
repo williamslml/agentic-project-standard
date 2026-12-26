@@ -183,7 +183,9 @@ test("un documento no va a un sitio que Git ignora", () => {
   assert.match(out.reason, /Git ignora/);
 });
 
-const PLAN = "Voy a organizar x así:\n\n**Avisos**\n- algo\n\n¿Lo aplico?";
+// La pregunta del plan, tal como la manda rules.md: acaba en punto, no en "?".
+const QUESTION = fs.readFileSync(path.join(__dirname, "..", "..", "references", "rules.md"), "utf8").match(/La pregunta: `(¿Lo aplico\?[^`]+)`/)[1];
+const PLAN = `Voy a organizar x así:\n\n**Avisos**\n- algo\n\n${QUESTION}`;
 
 test("paso plan: hasta el sí, no se cambia nada", () => {
   const dir = project({ standard: false });
@@ -213,6 +215,9 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
   assert.equal(write(id, dir, "package.json"), "deny");
   assert.equal(write(id, dir, "NOTAS.md"), "deny");
   assert.equal(bash(id, dir, "npm install"), "deny");
+  assert.equal(bash(id, dir, 'bash -c "npm test"'), "deny");
+  assert.equal(bash(id, dir, 'cd "mi carpeta" && npm test'), "deny");
+  assert.equal(bash(id, dir, "sed 's/{{TEST_COMMAND}}/npm test/' plantilla.md > docs/guidelines/testing.md"), "allow");
   assert.equal(bash(id, dir, 'git commit -m "docs: estándar"'), "deny");
   assert.equal(bash(id, dir, "gh pr create --fill"), "deny");
 });
@@ -254,6 +259,16 @@ test("el comando sigue en curso mientras se responde a su pregunta, y no despué
   assert.equal(write(id, dir, "src/index.js"), "deny");
   say(id, dir, "gracias, ahora arregla el login", "Organicé x.\n\n**Siguiente**\n- Revisa los cambios con git status.");
   assert.equal(write(id, dir, "src/index.js"), "allow");
+});
+
+test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las respuestas", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí, todo menos oasdiff", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  const summary = "Organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
+  assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
 });
 
 test("durante /aps:, al escribir un README que no cumple, se pide corregirlo", () => {

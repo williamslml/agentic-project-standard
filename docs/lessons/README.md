@@ -16,6 +16,7 @@ Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `tit
 |---|---|---|
 | [Codex ignora la invocación explícita](codex-ignora-la-invocacion-explicita.md) | Al publicar una skill que solo debe ejecutarse con su comando | 1 |
 | [Codex en Windows no ejecuta los hooks del plugin](codex-en-windows-no-ejecuta-los-hooks-del-plugin.md) | Al actualizar el plugin en Codex, o al cambiar el comando de un hook | 1 |
+| [La prueba usaba otra frase](la-prueba-usaba-otra-frase.md) | Al probar un filtro que reconoce un texto del estándar | 1 |
 
 ## Adoptadas
 
