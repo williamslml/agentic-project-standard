@@ -2,7 +2,7 @@
 
 ## Módulos
 
-Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.3.5 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 9 archivos, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.4.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 11 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
 
 ```mermaid
 flowchart LR

@@ -31,7 +31,15 @@
         {
           "type": "generic",
           "path": "AGENTS.md"
-        }
+        },
+        { "type": "generic", "path": "examples/expo-mobile/AGENTS.md" },
+        { "type": "generic", "path": "examples/nextjs-fullstack/AGENTS.md" },
+        { "type": "generic", "path": "examples/node-api/AGENTS.md" },
+        { "type": "generic", "path": "examples/pnpm-monorepo/AGENTS.md" },
+        { "type": "generic", "path": "examples/python-data-ml/AGENTS.md" },
+        { "type": "generic", "path": "examples/python-library/AGENTS.md" },
+        { "type": "generic", "path": "examples/react-frontend/AGENTS.md" },
+        { "type": "generic", "path": "examples/terraform-infra/AGENTS.md" }
       ],
       "changelog-sections": [
         {
