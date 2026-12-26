@@ -335,7 +335,7 @@ main(() => {
             ),
           );
       }
-      const created = s.match(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+("[^"]+"|[^\s-]\S*)/);
+      const created = s.match(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+(?!\d*[|&;<>()#])("[^"]+"|[^\s-][^\s|&;<>()]*)/);
       if (created) {
         const name = created[1].replace(/"/g, "");
         const release = /^release\/\d+\.\d+$/.test(name);

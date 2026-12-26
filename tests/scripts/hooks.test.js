@@ -283,6 +283,15 @@ test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
 });
 
+test("listar las ramas no es crear una, aunque la orden siga", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "¿qué ramas hay?");
+  for (const list of ["git branch", "git branch | cat", "git branch && ls", "git branch; ls", "git branch 2>/dev/null", "git branch > ramas.txt", "git branch # ver", "(git branch)"])
+    assert.equal(bash(id, dir, list), "allow", list);
+  for (const create of ["git branch mala | cat", "git branch && git branch mala", "git switch -c 2-mala", 'git branch "mala"']) assert.equal(bash(id, dir, create), "deny", create);
+});
+
 test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no cabe en la tubería y el bloqueo se pierde", () => {
   const dir = project();
   const id = session();
