@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '`/adr/`'
+pattern: '`/adr/`|(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\b(?:borr|quit|elimin|retir|cambi|corrij|correg|ajust|ancl|limit)[^\n;]{0,60}`adr/`'
 flags: i
 match: contains
 ---

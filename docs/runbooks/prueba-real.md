@@ -48,8 +48,6 @@ En una sesión normal y en modo manual, no con `claude -p` ni en modo automátic
 
 ## Si algo falla
 
-
-
 - Lo que falle se registra como issue y, si no era obvio, también en `docs/lessons/`.
 - El resultado se anota en la lección [Carpetas de skills protegidas](../lessons/carpetas-de-skills-protegidas.md), como evidencia.
 - Para retirar el plugin: `claude plugin uninstall aps@agentic-project-standard`.

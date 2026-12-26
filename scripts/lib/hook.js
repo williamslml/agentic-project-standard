@@ -107,24 +107,33 @@ function edits(data) {
   return result;
 }
 
-// Quita el contenido de los heredocs (<<'EOF' … EOF) y de los here-strings de PowerShell (@' … '@):
-// son datos que recibe un comando, no comandos, y no deben contar como escrituras ni como git commit.
-function withoutHeredocs(command) {
-  const lines = String(command || "").split("\n");
+// Separa los heredocs (<<'EOF' … EOF) y los here-strings de PowerShell (@' … '@) del resto de la orden: cada uno con la línea
+// que lo abre y su contenido.
+function heredocs(command) {
   const kept = [];
-  let end = null;
-  for (const line of lines) {
-    if (end) {
-      if (line.trim() === end) end = null;
+  const found = [];
+  let open = null;
+  for (const line of String(command || "").split("\n")) {
+    if (open) {
+      const closed = line.trimStart();
+      if (line.trim() !== open.end && !(open.end.endsWith("@") && closed.startsWith(open.end))) open.body.push(line);
+      else {
+        // Detrás del cierre puede seguir la orden: '@; git push
+        kept.push(closed.slice(open.end.length));
+        open = null;
+      }
       continue;
     }
     kept.push(line);
-    const heredoc = line.match(/<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/);
-    if (heredoc) end = heredoc[2];
-    else if (/@['"]\s*$/.test(line)) end = /@'\s*$/.test(line) ? "'@" : '"@';
+    const heredoc = line.match(/(?<!<|\(\([^)]{0,99})<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/);
+    if (heredoc) open = { line, end: heredoc[2], body: [] };
+    else if (/@['"]\s*$/.test(line)) open = { line, end: /@'\s*$/.test(line) ? "'@" : '"@', body: [] };
+    if (open) found.push(open);
   }
-  return kept.join("\n");
+  return { rest: kept.join("\n"), found: found.map(({ line, body }) => ({ line, body: body.join("\n") })) };
 }
+// Su contenido son datos que recibe un comando, no comandos: no debe contar como escrituras ni como git commit.
+const withoutHeredocs = (command) => heredocs(command).rest;
 
 // Los archivos que escribe un comando de terminal (bash o PowerShell), lo mejor posible: redirecciones,
 // Set-Content, Out-File, New-Item, tee, touch y el destino de cp, mv, Copy-Item o Move-Item. Así Codex,
@@ -205,6 +214,7 @@ const asks = (text) => {
 module.exports = {
   asks,
   DIR,
+  heredocs,
   withoutHeredocs,
   shellWrites,
   main,

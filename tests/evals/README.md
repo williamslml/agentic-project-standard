@@ -32,6 +32,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 
 | Versión | Fecha | Casos | Nota | Coste | Fallan |
 |---|---|---|---|---|---|
+| 0.1.14 | 2026-12-26 | 14 de 15 | 0,99 | 6,06 USD | update-migra-versiones-anteriores |
 | 0.1.13 | 2026-12-26 | 15 de 15 | 1,00 | 5,46 USD | ninguno |
 | 0.1.11 | 2026-12-26 | 15 de 15 | 1,00 | 5,48 USD | ninguno |
 | 0.1.10 | 2026-12-23 | 8 de 8 | 1,00 | 1,66 USD | ninguno |
@@ -44,3 +45,5 @@ El 2026-12-26 se repitieron con los cambios posteriores a la 0.1.13: 13 de 15 ca
 - En `update-migra-versiones-anteriores`, el modelo que hace de juez daba por ausente un cambio que el plan sí nombra. Cuatro comprobaciones buscan ahora el texto, sin juez.
 
 Con las comprobaciones corregidas, los dos casos pasan.
+
+La fila de la 0.1.14 se ejecutó con los cambios que le siguen, en los filtros y en cinco comprobaciones que aceptaban planes equivocados ("No borro las copias de Archify"). El caso que falla es de la comprobación `migra-lecciones`: el plan añadía a la lección "No se puede probar: …", que es el contenido del apartado Prueba, sin nombrar el apartado. Ahora también acepta esa frase, y el caso pasa al repetirlo.

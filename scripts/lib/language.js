@@ -88,6 +88,11 @@ const LANGUAGES = {
     apart: "aparte|por separado",
     later: "(?:despu[eé]s|luego)(?! del?(?![a-záéíóúñ]))|m[aá]s tarde|ma[nñ]ana|otro d[ií]a",
     // "Deja el merge para…": lo que siga da igual.
+    // El verbo de una lista que se niega: "no hagas:". "No olvides:" la pide.
+    negated: "hagas|haga|lances|ejecutes",
+    // Lo mismo delante ("y tú te encargas del merge") o detrás ("el merge cuando tú digas"), solo en la pregunta del asistente.
+    handsOver: "te (?:encargas|ocupas|toca|dejo)|haces|hagas|tú|usted",
+    whenever: "cuando (?:t[uú] )?(?:me )?(?:lo )?(?:digas|quieras|puedas|decidas)",
     // Lo que el asistente deja en manos de la persona: "y el merge lo haces tú".
     yours: "(?:lo|la) hac(?:es t[uú]|e usted)",
     // Un día, solo justo detrás: "el merge el lunes", no "el informe del lunes".
@@ -169,6 +174,9 @@ const LANGUAGES = {
     state: "(?:is|was|are|were|has|had|got|went|looks|passed|finished)",
     apart: "separately|apart",
     later: "later|tomorrow|afterwards",
+    negated: "do|make|run",
+    handsOver: "you (?:do|handle|make|run|decide|take care of)|^\\s*you\\s*$",
+    whenever: "when(?:ever)? you (?:say|want|like|decide|tell me|are ready)",
     yours: "(?:is|stays) (?:yours|up to you|with you)|you (?:do|handle)(?: it)?",
     day: "(?:(?:on|for|until) )?(?:next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week)(?= *$)",
     leaving: "leav\\w*",
@@ -366,8 +374,10 @@ const ORDER = new RegExp(`(?<!${LETTER})(?:${all("order")}|${all("request")}|${a
 const STATE = new RegExp(`^\\s+(?:${all("state")})(?!${LETTER})`, "i");
 const OBJECT = new RegExp(`^(?:${all("object")}|${EVERY})$`, "i");
 // Cada palabra que lo acompaña es conocida, o es un número, una ruta o una rama. Una sola que no lo sea ya dice otra cosa.
+const TAIL = new RegExp(`(?<!${LETTER})(?:${all("tails")})(?!${LETTER})`, "gi");
 const plain = (rest) =>
   rest
+    .replace(TAIL, " ")
     .split(/\s+/)
     .filter(Boolean)
     .every((word) => OBJECT.test(word) || /[\d/_.\x60-]/.test(word));
@@ -393,6 +403,8 @@ const APART = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("apart")})(?!${LETTER}
 const LATER = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("later")})(?!${LETTER})`, "i");
 const DAY = new RegExp(`^\\s+(?:${all("day")})(?!${LETTER})`, "i");
 const YOURS = new RegExp(`^\\s+(?:${all("yours")})(?!${LETTER})`, "i");
+const HANDS_OVER = family(all("handsOver"));
+const WHENEVER = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("whenever")})(?!${LETTER})`, "i");
 const LEAVE = family(all("leave"));
 const LEAVING = family(all("leaving"));
 const UNTIL = new RegExp(`^\\s+(?:${all("until")})(?!${LETTER})`, "i");
@@ -405,6 +417,7 @@ const STATED = new RegExp(`(?<!${LETTER})(?:(?:${all("article")})\\s+\\S+|${all(
 const ADDING_BEFORE = family(all("adding"));
 const FOLLOWED = new RegExp(`^\\s*(?:$|[^\\s\\w]|(?:${all("follow")})(?!${LETTER}))`, "i");
 const ALONE_BEFORE = new RegExp(`^\\s*(?:(?:${all("doing")}|${all("opening")}|${all("fillers")})(?!${LETTER})\\s*)*$`, "i");
+const ALONE_VERB = new RegExp(`^\\s*(?:(?:${all("fillers")})\\s+)*(?:${all("doing")})\\s*$`, "i");
 const ANY_REQUEST = family([...ACTIONS.map((action) => all(action)), all("commitWith"), EVERY].join("|"));
 // ¿La palabra es un trozo de un nombre ("fix/merge-conflict", "push-notifications.js")? "commit/push" son dos acciones.
 const MODE = new RegExp(`^(?:${all("modes")})-$`, "i");
@@ -472,8 +485,36 @@ function sentenceOf(source, index, end) {
 
 // Lo que devuelve mentions cuando la acción solo aparece dentro de otra cosa: ni pedida ni negada.
 const PASSING = "passing";
+// Una lista tras un verbo solo que pide o que niega ("haz:\n- el commit\n- el push", "no hagas:\n- commit") es una frase. Tras
+// otra cosa ("revisa:", "deja para después:"), cada punto se lee aparte; y un punto que solo nombra la acción ("- docs del
+// merge") no la pide.
+const ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
+const DENIES = new RegExp(`(?<!${LETTER})(?:${all("negationBefore")})(?:\\s+(?:${all("negated")}))?\\s*$`, "i");
+const ITEM_ACTION = new RegExp(`^(?:(?:${all("article")})\\s+)?(?:${EVERY})(?!${LETTER})`, "i");
+function asList(text) {
+  if (!/:\s*\n\s*(?:[-*•]|\d+[.)])\s/.test(text)) return text;
+  const lines = [];
+  let open = null;
+  for (const line of text.split("\n")) {
+    const item = line.replace(ITEM, "");
+    if (open && item !== line) {
+      const asked = item.match(ITEM_ACTION);
+      if (open.denies || (asked && plain(item.slice(asked[0].length)))) {
+        lines[open.at] += `${open.items++ ? " y" : ""} ${item}`;
+        continue;
+      }
+      lines.push(line);
+      continue;
+    }
+    const opener = line.replace(/:\s*$/, "");
+    const denies = opener !== line && DENIES.test(opener);
+    open = denies || (opener !== line && ALONE_VERB.test(opener)) ? { at: lines.length, items: 0, denies } : null;
+    lines.push(open ? opener : line);
+  }
+  return lines.join("\n");
+}
 function mentions(text, wanted, asking = false) {
-  const source = clean(text);
+  const source = asList(clean(text));
   const found = new RegExp(wanted.source, wanted.flags.replace("g", "") + "g");
   let named = null;
   let passing = false;
@@ -515,7 +556,7 @@ function mentions(text, wanted, asking = false) {
       (inherited && LIST.test(own + match[0] + rest)) ||
       NEGATION_AFTER.test(rest) ||
       NEGATION_APART.test(after) ||
-      (asking ? YOURS.test(rest) : MINE_BEFORE.test(own) || MINE_AFTER.test(rest));
+      (asking ? YOURS.test(rest) || WHENEVER.test(rest) || HANDS_OVER.test(own.split(JOINT).pop()) : MINE_BEFORE.test(own) || MINE_AFTER.test(rest));
     if (negated) named = false;
     // Con artículo y sin nadie que la pida, solo se habla de ella: "el push nos dio guerra".
     else if (NOUN.test(match[0]) && !requested(clauses, own, rest, asking)) passing = true;

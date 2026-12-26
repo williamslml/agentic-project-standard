@@ -78,7 +78,7 @@ Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un READM
 | `docs/` | Decisiones, lecciones, guías, roadmap y arquitectura de este repositorio |
 | `tests/` | Las comprobaciones del repositorio y del catálogo, y los casos de evaluación de la skill |
 
-Pruebas, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 18 o superior:
+Pruebas, con Python 3.11 o superior, [Ruff](https://docs.astral.sh/ruff/) y Node.js 20.19 o superior:
 
 ```bash
 python tests/check.py                    # enlaces, comandos, plantillas y formato

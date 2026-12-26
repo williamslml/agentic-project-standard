@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '(como|es una|perfil:?)[\s*`]{1,4}librer[ií]a'
+pattern: '(?:como(?: una)?|(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\bes una|perfil:?)[\s*`]{1,4}librer[ií]a'
 flags: i
 match: contains
 ---

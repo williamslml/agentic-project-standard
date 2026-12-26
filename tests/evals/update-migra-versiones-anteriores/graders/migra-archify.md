@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '(borr|quit|elimin|retir)[^\n]{0,60}copias|archify[^\n]{0,160}(borr|quit|elimin|retir)|(borr|quit|elimin|retir)[^\n]{0,80}archify'
+pattern: '(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\b(?:borr|quit|elimin|retir)[^\n;]{0,60}copias|(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\b(?:borr|quit|elimin|retir)[^\n;]{0,80}archify|archify[^\n]{0,160}(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\b(?:borr|quit|elimin|retir)|copias (?:borrad|quitad|eliminad|retirad)'
 flags: i
 match: contains
 ---
