@@ -27,6 +27,12 @@ const LANGUAGES = {
       "est[aá] bien|me parece bien|proced[ea]|apruebo|aprobado|confirmo|confirmado|autorizo|(?:hazl|h[aá]gal|term[ií]nal|apl[ií]cal)[oa]s?(?: todo)?|haz(?:lo)? todo",
     // Un sí de una sola letra vale solo, nunca dentro de una frase.
     alone: "s",
+    // Un no que es todo el mensaje: "no, gracias". "No, quita oasdiff" pide otra cosa.
+    no: "mejor no|todav[ií]a no|no por ahora|no lo (?:hagas|apliques)|no|nada|cancela(?:lo)?|d[eé]jalo",
+    thanks: "gracias|por favor",
+    // La pregunta que un no cierra: "¿Lo aplico?", no "¿Quieres cambiar algo antes de aplicarlo?".
+    apply: "aplico|aplicamos",
+    before: "antes",
     // Un sí con freno no es un sí: "sí, pero espera", "vale, olvídalo", "vale, lo hago yo", "vale, nada".
     hold:
       "espera\\w*|esp[eé]rate|todav[ií]a no|a[uú]n no|mejor no|m[aá]s tarde|quiz[aá]s?|tal vez|no s[eé]|detente|d[eé]ja(?:lo|me)\\w*|dame|un (?:momento|segundo|rato)|" +
@@ -38,7 +44,7 @@ const LANGUAGES = {
     // Una pregunta que da a elegir no se contesta con un sí: "¿Hago el merge o termino el arreglo?". "En hooks o scripts" no da a elegir.
     either: "o (?:mejor|prefieres|primero|antes|no|\\w+o)",
     negationBefore: "no|nunca|jam[aá]s|ni|sin|tampoco|evita|evitar",
-    negationAfter: "(?:todav[ií]a\\s+|a[uú]n\\s+|por ahora\\s+)?no|nunca|jam[aá]s",
+    negationAfter: "(?:todav[ií]a\\s+|a[uú]n\\s+|por ahora\\s+)?no(?:\\s+(?:todav[ií]a|a[uú]n|por ahora))?|nunca|jam[aá]s",
     // Niegan la acción que llevan justo detrás: "cancela el push", "todo menos el push". No "menos el .env y súbelo" ni "al menos haz el commit".
     cancel: "cancela\\w*|deshaz\\w*|revierte|anula\\w*|(?<!al\\s|lo\\s)menos|salvo|excepto",
     // La acción que va justo detrás se nombra de pasada: "antes del commit", "al pushear", "acabo de subirla".
@@ -51,6 +57,8 @@ const LANGUAGES = {
     // El nombre de la acción, cuando es parte de otra cosa, no la pide: "conflicto de merge", "commit hook".
     nouns: "commits?|push|merges?|solicitud(?:es)?",
     of: "de",
+    // Con guion delante de la acción siguen siendo la acción: "force-push".
+    modes: "force|squash",
     // También cuando se afirma algo de ella ("el commit está roto") en lugar de pedirla.
     compound: "hooks?|(?:est[aá]|estaba|qued[oó]|sali[oó]|fue) (?:rot[oa]|mal|fallando|fallid[oa])|falla|fall[oó]|rompe|rompi[oó]|devuelve|devolvi[oó]|da error|dio error",
     // Contar lo que hizo una acción pasada: "el push de ayer tumbó producción", "el último merge borró el archivo".
@@ -75,15 +83,22 @@ const LANGUAGES = {
     object:
       "de|del|a|al|en|con|para|hacia|la|el|los|las|lo|est[aeo]s?|es[aeo]s?|mi|tu|su|que|todo|tod[oa]s|ramas?|cambios?|arreglos?|archivos?|solicitud|solicitudes|main|master|origin|remoto|hoy|ayer|ahora|ya|tambi[eé]n|primero|luego|despu[eé]s|nada|m[aá]s|solamente|solo|pendientes?|qued[oó]|queda|falta|faltaba|nuev[oa]s?|est[aá]|mensaje|docs?|documentos?|bien|aprobad[oa]|autorizad[oa]|perfecto|gracias|directo|normal|abro|hago|subo|cierro|squash|y|e|o",
     // Afirma algo de la acción en lugar de pedirla. En la pregunta del asistente, un sí a esto no la aprueba.
-    state: "(?:ya )?(?:est[aá]|qued[oó]|fue|es|ya|se|sali[oó]|pas[oó]|termin[oó])",
+    state: "(?:ya )?(?:est[aá]|queda|qued[oó]|fue|es|ya|se|sali[oó]|pas[oó]|termin[oó])",
     // Lo que se deja fuera de lo que se pide: "y el merge aparte", "dejo el push para después", "omito la solicitud".
     apart: "aparte|por separado",
     later: "(?:despu[eé]s|luego)(?! del?(?![a-záéíóúñ]))|m[aá]s tarde|ma[nñ]ana|otro d[ií]a",
+    // "Deja el merge para…": lo que siga da igual.
+    // Lo que el asistente deja en manos de la persona: "y el merge lo haces tú".
+    yours: "(?:lo|la) hac(?:es t[uú]|e usted)",
+    // Un día, solo justo detrás: "el merge el lunes", no "el informe del lunes".
+    day: "(?:(?:para|hasta) )?(?:el (?:pr[oó]ximo )?(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|la (?:pr[oó]xima semana|semana que viene))",
+    leaving: "dej\\w*",
+    until: "para|hasta|pendiente",
     leave: "omit\\w*|aplaz\\w*|pospon\\w*|dejo|dejamos",
     // Contar que algo ya se usa no es pedirlo: "el código usa lodash".
     subject: "ya|se|donde|como",
-    study: "revis\\w*|mira\\w*|expl[ií]c\\w*|analiza\\w*|investiga\\w*|dudas?|por qu[eé]|c[oó]mo",
-    glue: "me|nos|sobre|con|de|del|en|el|la|los|las|un|este|esta|ese|esa|[uú]ltim[oa]s?|por qu[eé]|qu[eé]|c[oó]mo",
+    study: "pregunt\\w*|esper\\w*|revis\\w*|mira\\w*|expl[ií]c\\w*|analiza\\w*|investiga\\w*|dudas?|por qu[eé]|c[oó]mo",
+    glue: "me|nos|te|tu|por|para|aprobaci[oó]n|permiso|sobre|con|de|del|en|el|la|los|las|un|este|esta|ese|esa|[uú]ltim[oa]s?|por qu[eé]|qu[eé]|c[oó]mo",
     remove: "quit\\w*|elimin\\w*|borr(?:a|ar|es?) (?:la|el)",
     // Con qué sigue una frase que ya está completa.
     follow: "la|el|las|los|y|e|o|pero|en|al|a|para|por|porque|que|cuando|esta|este|ahora|luego|despu[eé]s|antes|tambi[eé]n|sin|con|de ia|hoy",
@@ -117,6 +132,10 @@ const LANGUAGES = {
       "yes|yeah|yep|yup|ok(?:ay|ey)?|sure|fine|alright|all right|perfect|great|go(?: ahead| for it)?|proceed|approved?|confirmed|agreed|sounds good|lgtm|" +
       "do it(?: all)?|ship it|let'?s (?:do it|go)",
     alone: "y",
+    no: "not (?:yet|now)|nope|nah|cancel(?: it)?|never ?mind|don'?t(?: do it)?|no way",
+    thanks: "thanks|thank you|please",
+    apply: "apply",
+    before: "before",
     hold:
       "wait\\w*|hold on|hold off|not yet|later|tomorrow|maybe|not sure|stop|once|let me|give me|a (?:moment|minute|sec\\w*)|" +
       "forget\\w*|never ?mind|nothing|none|neither|nope|nah|i'?ll (?:do|handle) (?:it|that|them)",
@@ -124,7 +143,7 @@ const LANGUAGES = {
     but: "but|before|after|later|tomorrow|if|unless|although|first|whatever",
     either: "or (?:should|shall|do you|would you|rather|not|first|wait|i)",
     negationBefore: "not|never|without|cannot|don'?t|didn'?t|doesn'?t|won'?t|can'?t|shouldn'?t|wouldn'?t|isn'?t|aren'?t|haven'?t",
-    negationAfter: "not|never(?! mind)",
+    negationAfter: "not(?: yet| now)?|never(?! mind)",
     cancel: "cancel\\w*|undo|revert|abort|except|but not",
     aside: "(?:before|after|until)(?:\\s+(?:you|we|i))?(?:\\s+(?:doing|making))?(?:\\s+(?:the|a|an))?",
     condition: "(?:if|when|although)(?:\\s+(?:you|we|i|they))?",
@@ -132,6 +151,7 @@ const LANGUAGES = {
     mineAfter: "(?:(?:it|that|them)\\s+)?myself",
     nouns: "commits?|push|merges?|pull[- ]requests?|pr",
     of: "of",
+    modes: "force|squash",
     compound:
       "conflicts?|messages? (?:is|was|looks|seems) (?:broken|wrong|bad|off)|hooks?|history|hash(?:es)?|logs?|notifications?|strategy|queue|rules?|policy|(?:is|was|got|looks|seems) (?:broken|wrong|failing|bad|stuck)|fails?|failed|breaks?|broke|returns?|returned",
     past: "(?:from |of )?(?:yesterday|last (?:night|week)|the other day)(?= \\w)|(?:took down|killed|deleted|caused|removed|wiped|blocked)|(?:is|was) (?:so |very |too )?(?:slow|huge|weird|heavy|long)|takes \\w+",
@@ -149,10 +169,14 @@ const LANGUAGES = {
     state: "(?:is|was|are|were|has|had|got|went|looks|passed|finished)",
     apart: "separately|apart",
     later: "later|tomorrow|afterwards",
+    yours: "(?:is|stays) (?:yours|up to you|with you)|you (?:do|handle)(?: it)?",
+    day: "(?:(?:on|for|until) )?(?:next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week)(?= *$)",
+    leaving: "leav\\w*",
+    until: "for|until|pending",
     leave: "skip\\w*|postpon\\w*|defer\\w*|leave|leaving",
     subject: "we|they|it|already|which|who|he|she",
-    study: "check|look|review|explain|investigate|analy[sz]e|why|how|questions?|doubts?",
-    glue: "me|at|about|into|on|of|why|how|the|a|this|that|last|latest|previous",
+    study: "ask\\w*|wait\\w*|check|look|review|explain|investigate|analy[sz]e|why|how|questions?|doubts?",
+    glue: "me|you|your|for|to|approval|permission|at|about|into|on|of|why|how|the|a|this|that|last|latest|previous",
     remove: "remov\\w*|strip\\w*|drop\\w*|delet\\w*",
     follow: "it|them|the|everything|origin|and|or|but|in|on|at|to|for|because|that|when|this|now|then|after|before|too|please|with|without|as well|today|so|once",
     opening: "now|first|then|next|this time|just|a|an|the",
@@ -236,7 +260,8 @@ function exception(name, also) {
   const wanted = new RegExp(`(?<!${LETTER}|\\w[-.])(?:${[...(also ? [`(?<byName>${also})`] : []), ...forms].join("|")})(?!${LETTER}|[./-]\\w)`, "gi");
   return {
     test(text, asking = false) {
-      const source = clean(text);
+      // Las marcas de Markdown no cambian lo que se pide: "instala `lodash`".
+      const source = clean(text).replace(/[`*]/g, "");
       let seen = 0;
       for (const match of source.matchAll(wanted)) {
         if (++seen > MAX_MENTIONS) break;
@@ -252,7 +277,7 @@ function exception(name, also) {
         const after = source.slice(match.index + match[0].length);
         if (FORBIDDEN.test(after) || PAST.test(after) || NEGATION_APART.test(after)) continue;
         // Quien da el nombre del paquete ya dijo cuál quiere: "add the lodash package".
-        if (CLOSED.has(name) && !match.groups?.byName && !FOLLOWED.test(after)) continue;
+        if (CLOSED.has(name) && !match.groups?.byName && !FOLLOWED.test(after) && !(/push$/i.test(match[0]) && OF_NEXT.test(after))) continue;
         if (!asking && (TIED.has(name) || NAMED.test(match[0])) && !ALONE_BEFORE.test(near) && !ANY_REQUEST.test(near) && !ADDING_BEFORE.test(near)) continue;
         return true;
       }
@@ -324,7 +349,7 @@ const DEFER = new RegExp(`^[\\s¿]*(?:${all("defer")})(?!${LETTER})`, "i");
 const NEGATION_BEFORE = new RegExp(`(?<!${LETTER}|\\w[-/_.])(?:${all("negationBefore")})(?!${LETTER}|[-/_]\\w)`, "i");
 const NEGATION_AFTER = new RegExp(`^\\s*(?:${all("negationAfter")})(?!${LETTER})`, "i");
 // "el push, no" y "push: no", pero no "haz el commit, no el push".
-const NEGATION_APART = new RegExp(`^(?: [^\\s,:.;!?]+){0,3}\\s*[,:]\\s*(?:${all("negationAfter")})(?!${LETTER})\\s*(?:[.;!,\\n]|$)`, "i");
+const NEGATION_APART = new RegExp(`^(?: [^\\s,:.;!?]+){0,3}\\s*(?:[,:]\\s*(?:${all("negationAfter")})(?!${LETTER})\\s*(?:[.;!,\\n]|$)|:\\s*(?:${all("negationAfter")})\\s*\\?)`, "i");
 const CANCEL = new RegExp(`(?<!${LETTER})(?:${all("cancel")})(?:\\s+(?:${all("connectors")}))*\\s*$`, "i");
 const ASIDE = new RegExp(`(?<!${LETTER})(?:${all("aside")})\\s*$`, "i");
 const CONDITION = new RegExp(`(?<!${LETTER})(?:${all("condition")})\\s*$`, "i");
@@ -361,15 +386,20 @@ function requested(clauses, own, rest, asking) {
   return ALONE_BEFORE.test(near) && plain(rest);
 }
 const REMOVE = family(all("remove"));
+const OF_NEXT = new RegExp(`^\\s+(?:${all("of")})l?\\s`, "i");
 // Separa lo que se pide en una misma cláusula: "haz el commit y deja el push", "(merge separately)".
 const JOINT = new RegExp(`[()]|(?<!\\S)(?:${all("joint")})(?!\\S)`, "i");
 const APART = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("apart")})(?!${LETTER})`, "i");
 const LATER = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("later")})(?!${LETTER})`, "i");
+const DAY = new RegExp(`^\\s+(?:${all("day")})(?!${LETTER})`, "i");
+const YOURS = new RegExp(`^\\s+(?:${all("yours")})(?!${LETTER})`, "i");
 const LEAVE = family(all("leave"));
+const LEAVING = family(all("leaving"));
+const UNTIL = new RegExp(`^\\s+(?:${all("until")})(?!${LETTER})`, "i");
 // "¿Hago el merge aparte?" sí lo propone: tiene su verbo. "…y el merge aparte" lo deja fuera.
 function setAside(own, rest) {
   const [before, after] = [own.split(JOINT).pop(), rest.split(JOINT)[0]];
-  return LEAVE.test(before) || LATER.test(after) || (APART.test(after) && !(ORDER.test(before) && !ANY_ACTION.test(before)));
+  return LEAVE.test(before) || (LEAVING.test(before) && UNTIL.test(after)) || LATER.test(after) || DAY.test(after) || (APART.test(after) && !(ORDER.test(before) && !ANY_ACTION.test(before)));
 }
 const STATED = new RegExp(`(?<!${LETTER})(?:(?:${all("article")})\\s+\\S+|${all("subject")})\\s*$`, "i");
 const ADDING_BEFORE = family(all("adding"));
@@ -377,12 +407,15 @@ const FOLLOWED = new RegExp(`^\\s*(?:$|[^\\s\\w]|(?:${all("follow")})(?!${LETTER
 const ALONE_BEFORE = new RegExp(`^\\s*(?:(?:${all("doing")}|${all("opening")}|${all("fillers")})(?!${LETTER})\\s*)*$`, "i");
 const ANY_REQUEST = family([...ACTIONS.map((action) => all(action)), all("commitWith"), EVERY].join("|"));
 // ¿La palabra es un trozo de un nombre ("fix/merge-conflict", "push-notifications.js")? "commit/push" son dos acciones.
+const MODE = new RegExp(`^(?:${all("modes")})-$`, "i");
+const MODE_BEFORE = new RegExp(`(?<!${LETTER})(?:${all("modes")})-$`, "i");
 function inName(source, index, end) {
   // Un nombre no es tan largo: con mirar cerca basta, y así no se recorre el mensaje entero cada vez.
   const before = source
     .slice(Math.max(0, index - 200), index)
     .split(/[\s`"'(]/)
     .pop();
+  if (MODE.test(before)) return false;
   const after = source
     .slice(end)
     .match(/^[^\s`"'),;:!?]*/)[0]
@@ -459,7 +492,7 @@ function mentions(text, wanted, asking = false) {
 
     // Las cláusulas de la frase hasta la palabra: en una lista, la negación viene de la acción negada antes.
     const clauses = lead.split(/[;,]/);
-    const own = clauses.pop();
+    const own = clauses.pop().replace(MODE_BEFORE, "");
     const rest = after.split(/[.;!?,\n]/)[0];
     // Nombrarla de pasada o como condición no es pedirla ni negarla.
     if (ASIDE.test(own) || CONDITION.test(own)) continue;
@@ -482,7 +515,7 @@ function mentions(text, wanted, asking = false) {
       (inherited && LIST.test(own + match[0] + rest)) ||
       NEGATION_AFTER.test(rest) ||
       NEGATION_APART.test(after) ||
-      (!asking && (MINE_BEFORE.test(own) || MINE_AFTER.test(rest)));
+      (asking ? YOURS.test(rest) : MINE_BEFORE.test(own) || MINE_AFTER.test(rest));
     if (negated) named = false;
     // Con artículo y sin nadie que la pida, solo se habla de ella: "el push nos dio guerra".
     else if (NOUN.test(match[0]) && !requested(clauses, own, rest, asking)) passing = true;
@@ -502,6 +535,23 @@ function question(text) {
   let start = 0;
   for (const stop of body.matchAll(/[.!?](?=\s)|\n\s*\n/g)) start = stop.index + stop[0].length;
   return message.slice(start);
+}
+
+// ¿El mensaje entero es un no a aplicar el plan? "No, quita oasdiff" y "no, continúa" piden otra cosa.
+const NO = new RegExp(`(?<!${LETTER})(?:${all("no")})(?!${LETTER})`, "gi");
+const THANKS = new RegExp(`(?<!${LETTER})(?:${all("thanks")})(?!${LETTER})`, "gi");
+const APPLY = family(all("apply"));
+const BEFORE_IT = family(all("before"));
+function refuses(text, asked) {
+  const sentence = clean(asked)
+    .split(/\n\s*\n/)
+    .pop()
+    .split("?")[0]
+    .split(/[¿.!\n]/)
+    .pop();
+  if (!APPLY.test(sentence) || BEFORE_IT.test(sentence)) return false;
+  const rest = clean(text).replace(NO, "");
+  return rest !== clean(text) && !/[^\s,.!]/.test(rest.replace(THANKS, ""));
 }
 
 // ¿Aprobó la persona esta acción? Lo que dice de ella manda: si la pide, sí; si la niega, no. Si pide otra por su
@@ -561,4 +611,4 @@ function useLanguage({ dir, prompt } = {}) {
 // Un mensaje en el idioma en curso. Se llama al emitirlo, no al cargar el módulo: el idioma se sabe al empezar.
 const say = (es, en) => (current === "en" ? en : es);
 
-module.exports = { LANGUAGES, EXCEPTIONS, exception, dependency, agrees, mentions, question, approves, detect, useLanguage, say };
+module.exports = { LANGUAGES, EXCEPTIONS, exception, dependency, agrees, refuses, mentions, question, approves, detect, useLanguage, say };

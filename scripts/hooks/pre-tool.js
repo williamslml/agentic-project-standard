@@ -30,7 +30,18 @@ const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|r
 const PROJECT_RUN =
   /\b(npm|pnpm|yarn|bun)\s+(install|i|add|ci|run|test|start|build|exec)\b|\b(npx|bunx)\s|\b(pip3?|poetry|uv|pipenv)\s+(install|add|sync|run)\b|\b(cargo|go|mvn|gradle|dotnet)\s+(build|run|test|install|get|add)\b|^(make|task)\b|\bcomposer\s+(install|require)\b|\bbundle\s+(install|exec)\b/;
 // Un texto entre comillas, con espacios, que la orden escribe y no ejecuta: sed 's/{{TEST_COMMAND}}/npm test/'. No bash -c "npm test".
-const QUOTED_TEXT = /(?<!(?:^|\s)(?:-\w*c|-command|\/c|eval)\s+)(?:"[^"\s]*\s[^"]*"|'[^'\s]*\s[^']*')/gi;
+// Ante la duda no se quita: si hay una terminal delante, una orden dentro o unas comillas escapadas o sin cerrar.
+const SHELL = "(?:(?:ba|z|da|k)?sh|pwsh|powershell|cmd)";
+const EXECUTES = new RegExp(`(?:^|[\\s/\\\\"'])(?:${SHELL}(?:\\.exe)?["']?|eval)\\s`, "i");
+const withoutWritten = (line) =>
+  line.replace(/"(?:\\[\s\S]?|[^"\\])*(?:"|$)|'[^']*(?:'|$)/g, (text, at) => {
+    const written = /\s/.test(text) && text.length > 1 && text.endsWith(text[0]) && !(text[0] === '"' && /\$\(|`|\\"/.test(text));
+    const before = line
+      .slice(Math.max(0, at - 300), at)
+      .split(/[;&|\n(]/)
+      .pop();
+    return written && !EXECUTES.test(before) ? " " : text;
+  });
 // Los gestores de paquetes: con qué verbo añaden y qué opciones llevan un valor, que no es un paquete.
 const JS = {
   verbs: ["add", "install", "i"],
@@ -86,6 +97,7 @@ function packagesOf(line) {
   let words = [];
   let skip = false;
   let runs = false;
+  let shell = false;
   const close = () => {
     // Un gestor puede ir detrás de otro: "uv run pip install flask". Con mirar los primeros basta.
     let seen = 0;
@@ -99,6 +111,7 @@ function packagesOf(line) {
     }
     words = [];
     runs = false;
+    shell = false;
   };
   for (const [token] of line.matchAll(/(?<!\S)#[^\n]*|\d*>>?(?:&\d)?|[()`|;&<\n]|(?:"[^"]*"|'[^']*'|[^\s"'()`;&|<>])+|["']/g)) {
     if (token[0] === "#") continue;
@@ -109,12 +122,15 @@ function packagesOf(line) {
     else if (/^["'].*\s/.test(token) && runs) names.push(...packagesOf(token.slice(1, -1)));
     else {
       words.push(token.replace(/["']/g, ""));
-      runs ||= /^(?:-\w*c|-command|\/c|eval)$/i.test(token);
+      // Solo una terminal ejecuta lo que lleva detrás de -c; en "grep -c", es contar.
+      shell ||= IS_SHELL.test(managerOf(token.replace(/["']/g, "")));
+      runs ||= /^eval$/i.test(token) || (shell && /^(?:-\w*c|-command|\/c)$/i.test(token));
     }
   }
   close();
   return names;
 }
+const IS_SHELL = /^(?:(?:ba|z|da|k)?sh|pwsh|powershell|cmd)$/i;
 const managerOf = (word) => word.replace(/^.*[\\/]/, "").replace(/\.(?:cmd|exe)$/i, "");
 function installed({ verbs, valued }, words, dotnet) {
   const plain = [];
@@ -279,8 +295,7 @@ main(() => {
       }
       if (
         step === "aplicar" &&
-        s
-          .replace(QUOTED_TEXT, " ")
+        withoutWritten(s)
           .split(/&&|\|\||;|\|/)
           .some((p) => PROJECT_RUN.test(p.trim()) && !plannedLint(p.trim()))
       ) {

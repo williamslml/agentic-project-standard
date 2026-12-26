@@ -37,3 +37,10 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | 0.1.10 | 2026-12-23 | 8 de 8 | 1,00 | 1,66 USD | ninguno |
 
 La 0.1.12 se publicó sin ejecutar los evals. La 0.1.13, publicada el mismo día, los pasa completos.
+
+El 2026-12-26 se repitieron con los cambios posteriores a la 0.1.13: 13 de 15 casos, 6,08 USD. Los dos fallos eran de las comprobaciones, no de los planes:
+
+- `init-libreria` exigía el texto exacto "Librería / SDK", y el plan decía "lo trato como librería". La 0.1.13 falla igual al repetirla.
+- En `update-migra-versiones-anteriores`, el modelo que hace de juez daba por ausente un cambio que el plan sí nombra. Cuatro comprobaciones buscan ahora el texto, sin juez.
+
+Con las comprobaciones corregidas, los dos casos pasan.

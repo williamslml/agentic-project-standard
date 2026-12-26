@@ -216,6 +216,18 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
   assert.equal(write(id, dir, "NOTAS.md"), "deny");
   assert.equal(bash(id, dir, "npm install"), "deny");
   assert.equal(bash(id, dir, 'bash -c "npm test"'), "deny");
+  for (const run of [
+    'cd "app" && npm install && echo "listo"',
+    'powershell -ExecutionPolicy Bypass -Command "npm install"',
+    'bash -euo pipefail -c "npm test"',
+    'cmd /d /s /c "npm test"',
+    '"C:/Program Files/Git/bin/bash.exe" -c "npm test"',
+    'cd "C:\\my dir\\" && npm test && echo "all done"',
+  ])
+    assert.equal(bash(id, dir, run), "deny", run);
+  assert.equal(bash(id, dir, 'grep -q "test" package.json && npm test && echo "ok"'), "deny");
+  assert.equal(bash(id, dir, 'echo "$(npm test 2>&1 | tail -3)"'), "deny");
+  assert.equal(bash(id, dir, 'grep -c "npm test" AGENTS.md'), "allow");
   assert.equal(bash(id, dir, 'cd "mi carpeta" && npm test'), "deny");
   assert.equal(bash(id, dir, "sed 's/{{TEST_COMMAND}}/npm test/' plantilla.md > docs/guidelines/testing.md"), "allow");
   assert.equal(bash(id, dir, 'git commit -m "docs: estándar"'), "deny");
@@ -269,6 +281,31 @@ test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las
   assert.equal(write(id, dir, "src/index.js"), "deny");
   const summary = "Organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
+});
+
+test("un no repetido o unas comillas sin cerrar no agotan el tiempo del hook", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:add contributing");
+  const start = performance.now();
+  say(id, dir, "no ".repeat(60) + "x", PLAN);
+  bash(id, dir, "echo " + '\\"'.repeat(60000) + " && npm test");
+  assert.ok(performance.now() - start < 3000);
+});
+
+test("un no al plan cierra el comando; un no con cambios, no", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "no, quita oasdiff", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "no", "¿Quieres cambiar algo antes de aplicarlo?");
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "no, continúa", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "No, gracias.", PLAN);
+  say(id, dir, "arregla src/index.js", "De acuerdo, no aplico nada. ¿Qué quieres hacer ahora?");
+  assert.equal(write(id, dir, "src/index.js"), "allow");
 });
 
 test("durante /aps:, al escribir un README que no cumple, se pide corregirlo", () => {
