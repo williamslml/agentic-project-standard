@@ -320,7 +320,8 @@ const HOLD = family(all("hold"));
 const BUT = family(all("but"));
 const EITHER = family(all("either"));
 const DEFER = new RegExp(`^[\\s¿]*(?:${all("defer")})(?!${LETTER})`, "i");
-const NEGATION_BEFORE = family(all("negationBefore"));
+// Dentro de un nombre no niega: "fix/problemas-sin-issue".
+const NEGATION_BEFORE = new RegExp(`(?<!${LETTER}|\\w[-/_.])(?:${all("negationBefore")})(?!${LETTER}|[-/_]\\w)`, "i");
 const NEGATION_AFTER = new RegExp(`^\\s*(?:${all("negationAfter")})(?!${LETTER})`, "i");
 // "el push, no" y "push: no", pero no "haz el commit, no el push".
 const NEGATION_APART = new RegExp(`^(?: [^\\s,:.;!?]+){0,3}\\s*[,:]\\s*(?:${all("negationAfter")})(?!${LETTER})\\s*(?:[.;!,\\n]|$)`, "i");
@@ -375,6 +376,20 @@ const ADDING_BEFORE = family(all("adding"));
 const FOLLOWED = new RegExp(`^\\s*(?:$|[^\\s\\w]|(?:${all("follow")})(?!${LETTER}))`, "i");
 const ALONE_BEFORE = new RegExp(`^\\s*(?:(?:${all("doing")}|${all("opening")}|${all("fillers")})(?!${LETTER})\\s*)*$`, "i");
 const ANY_REQUEST = family([...ACTIONS.map((action) => all(action)), all("commitWith"), EVERY].join("|"));
+// ¿La palabra es un trozo de un nombre ("fix/merge-conflict", "push-notifications.js")? "commit/push" son dos acciones.
+function inName(source, index, end) {
+  // Un nombre no es tan largo: con mirar cerca basta, y así no se recorre el mensaje entero cada vez.
+  const before = source
+    .slice(Math.max(0, index - 200), index)
+    .split(/[\s`"'(]/)
+    .pop();
+  const after = source
+    .slice(end)
+    .match(/^[^\s`"'),;:!?]*/)[0]
+    .replace(/\.+$/, "");
+  if (!/[-_./]$/.test(before) && !/^[-_./]/.test(after)) return false;
+  return !`${before}${after}`.split("/").every((part) => !part || new RegExp(`^(?:${EVERY})$`, "i").test(part));
+}
 const NOUN = new RegExp(`^(?:${all("nouns")})$`, "i");
 const OF = new RegExp(`(?<!${LETTER})(?:${all("of")})\\s*$`, "i");
 const COMPOUND = new RegExp(`^\\s+(?:${all("compound")})(?!${LETTER}|[./-]\\w|\\s+(?:y|and)\\s)`, "i");
@@ -436,6 +451,11 @@ function mentions(text, wanted, asking = false) {
     const after = source.slice(end);
     const { lead, asked } = sentenceOf(source, match.index, end);
     if (asked && !asking) continue;
+    // Tampoco pide nada dentro de un nombre, y un sí que habla de "pre-commit" no es un sí limpio al push.
+    if (inName(source, match.index, end)) {
+      passing = true;
+      continue;
+    }
 
     // Las cláusulas de la frase hasta la palabra: en una lista, la negación viene de la acción negada antes.
     const clauses = lead.split(/[;,]/);

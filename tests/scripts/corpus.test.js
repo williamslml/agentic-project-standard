@@ -459,6 +459,17 @@ const REVIEW = [
   ["commit", "yes, the commit message looks good", "Shall I commit with this message?", true],
   // La pregunta del asistente la nombra con cualquier verbo, y basta un sí.
   ["merge", "sí", "¿Apruebas el merge?", true],
+  // El nombre de una rama o de un archivo no niega ni pide nada.
+  ["pr", "sí", "¿Hago el commit, el push de `fix/problemas-sin-issue` y la solicitud de cambios a `main`?", true],
+  ["push", "sí", "¿Hago el commit y el push de `fix/problemas-sin-issue`?", true],
+  ["merge", "sí", "¿Hago el commit y el push de `fix/merge-conflict`?", false],
+  ["push", "yes", "Shall I commit feat/push-notifications?", false],
+  ["push", "haz el commit de push-notifications.js", "", false],
+  ["push", "haz push de fix/push-lento", "", true],
+  ["push", "haz commit/push", "", true],
+  ["push", "sí, the pre-commit hook passes", "¿Hago el commit, el push y abro la solicitud?", false],
+  ["pr", "abre la pull-request", "", true],
+  ["push", "haz el commit sin push", "", false],
   // Lo que se deja aparte o para después no se pide, ni en la pregunta ni en el mensaje.
   ["merge", "sí", "¿Hago el commit, el push y la solicitud, y el merge aparte?", false],
   ["pr", "sí", "¿Hago el commit, el push y la solicitud, y el merge aparte?", true],
