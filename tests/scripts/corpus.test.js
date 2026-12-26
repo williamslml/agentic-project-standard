@@ -306,7 +306,7 @@ const REVIEW = [
   ["commit", "sure, once CI is green", ASK, false],
   ["commit", "vale y", ASK, false],
   ["push", "vale, pero primero corrige el mensaje del commit", ASK, false],
-  ["commit", "Sí, escríbelas", ASK, false],
+  ["commit", "Sí, escríbelas", ASK, true],
   // Contar algo no es pedirlo, y media palabra no es la palabra.
   ["push", "the queue pushes items twice", "", false],
   ["pr", "hay 3 PRs abiertas de dependabot", "", false],
@@ -370,6 +370,40 @@ const REVIEW = [
   ["commit", "ok sigue", ASK, true],
   ["commit", "yes - go ahead", ASK_EN, true],
   ["commit", "y", ASK_EN, true],
+  // Quinta pasada. Un "pero" o un "nada" deshacen el sí aunque la cláusula nombre una acción.
+  ["commit", "vale, pero antes de que lo subas corrige el typo", ASK, false],
+  ["push", "vale, pero antes de que lo subas corrige el typo", ASK, false],
+  ["push", "vale, nada excepto el commit", ASK, false],
+  ["pr", "sure, nothing except the commit", ASK_EN, false],
+  ["commit", "vale \u{1F44E}", ASK, false],
+  // Contar algo con el verbo no es pedirlo, y "subes" solo cuenta con algo que se sube a un repositorio.
+  ["commit", "sí", "¿Subo el código de error a 500?", false],
+  ["push", "subes el código de error a 500 y pruebas", "", false],
+  ["push", "intenté subirlo y me dio error 403", "", false],
+  ["push", "la función pushea eventos a la cola", "", false],
+  ["push", "cada vez que subes cambios se cae la CI", "", false],
+  // Lo que no debe perderse: "sube" pide el push con cualquier cosa detrás.
+  ["push", "sube y abre la solicitud", "", true],
+  ["push", "haz commit, sube y abre la solicitud", "", true],
+  ["push", "sube los últimos cambios", "", true],
+  ["push", "sube al remoto", "", true],
+  ["push", "sube por favor", "", true],
+  ["push", "sí", "¿Lo subo y abro la solicitud?", true],
+  // Una pregunta pide si alguna de sus cláusulas empieza pidiendo.
+  ["commit", "Looks good, can you commit and push?", "", true],
+  ["push", "ok, can you push it?", "", true],
+  ["commit", "perfecto, puedes hacer el commit?", "", true],
+  // "Menos" y "excepto" niegan solo la acción que llevan justo detrás.
+  ["push", "haz commit de todo menos el .env y súbelo", "", true],
+  ["push", "commit everything except the lockfile and push", "", true],
+  // Síes corrientes, y una "o" que no da a elegir.
+  ["commit", "sí \u{1F44D}\u{1F3FB}", ASK, true],
+  ["commit", "ok :)", ASK, true],
+  ["commit", "sí, ambos", ASK, true],
+  ["commit", "sí a los tres", ASK, true],
+  ["commit", "yes, please do", ASK_EN, true],
+  ["commit", "ok, perfect", ASK_EN, true],
+  ["commit", "sí", "¿Hago el commit de los cambios en hooks o scripts y el push?", true],
 ];
 
 test("vocabulario: lo que una revisión encontró no vuelve a aprobar de más", () => {
@@ -379,6 +413,17 @@ test("vocabulario: lo que una revisión encontró no vuelve a aprobar de más", 
     wrong.map(([action, prompt, previous]) => `${action}: "${prompt}" tras "${previous}"`),
     [],
   );
+});
+
+test("vocabulario: un mensaje hecho para agotar el tiempo se decide al momento", () => {
+  const { approves } = require("../../scripts/lib/language");
+  const inputs = [`mira esto.\n${" ".repeat(3900)}y entonces push push push push push que pasa?`, `no ${"pr,".repeat(2666)}`, `${"x ".repeat(500000)}push`];
+  for (const input of inputs) {
+    const start = process.hrtime.bigint();
+    approves("push", input, input);
+    const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
+    assert.ok(elapsed < 1000, `${Math.round(elapsed)} ms con un mensaje de ${input.length} caracteres`);
+  }
 });
 
 test("corpus de aprobaciones: el push, la solicitud y el merge entienden las mismas formas", () => {
