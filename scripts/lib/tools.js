@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { say } = require("./language");
 
 const COPIED = { Ponytail: "ponytail", "frontend-design": "frontend-design" };
 const PERSONAL_SKILLS = { Archify: "archify" };
@@ -12,8 +13,10 @@ const PLUGINS = {
   "agent-skills": { id: "agent-skills@", install: "claude plugin install agent-skills@addy-agent-skills" },
   "Modern Web Guidance": { id: "modern-web-guidance@", install: "claude plugin install modern-web-guidance@googlechrome" },
 };
-// Una herramienta anotada como pendiente, o que se instala más tarde con /aps:update, no se exige todavía.
-const PENDING = /pendiente|no incluid|por definir|ninguna instalada|[/$]aps:update/i;
+// Una herramienta anotada como pendiente no se exige todavía. Tampoco la que remite a /aps:update sin versión: se instala
+// más tarde. Con versión anotada sí se exige, aunque la línea diga con qué comando se instala, como la de Archify.
+const PENDING = /pendiente|no incluid|por definir|ninguna instalada/i;
+const LATER = /[/$]aps:update/i;
 
 function exists(file) {
   return fs.existsSync(file);
@@ -36,8 +39,8 @@ function skillProblems(folder) {
     return [];
   }
   const problems = [];
-  if (code.length) problems.push(`ejecuta código (${code.slice(0, 2).join(", ")})`);
-  if (total > MAX_SKILL_BYTES) problems.push(`pesa ${Math.round(total / 1024)} KB, más de 100 KB`);
+  if (code.length) problems.push(say(`ejecuta código (${code.slice(0, 2).join(", ")})`, `runs code (${code.slice(0, 2).join(", ")})`));
+  if (total > MAX_SKILL_BYTES) problems.push(say(`pesa ${Math.round(total / 1024)} KB, más de 100 KB`, `is ${Math.round(total / 1024)} KB, more than 100 KB`));
   return problems;
 }
 
@@ -65,7 +68,7 @@ function declared(dir) {
     const line = section.split("\n").find((l) => l.startsWith("- ") && l.toLowerCase().includes(name.toLowerCase()));
     if (!line) continue;
     const version = line.match(/\bv?(\d+\.\d+\.\d+)\b/);
-    result[name] = { version: version ? version[1] : null, pending: PENDING.test(line) };
+    result[name] = { version: version ? version[1] : null, pending: PENDING.test(line) || (!version && LATER.test(line)) };
   }
   return result;
 }
@@ -92,25 +95,44 @@ function checkTools(dir) {
     if (tools[name]?.pending) continue;
     for (const place of places) {
       const rel = path.relative(dir, place).split(path.sep).join("/");
-      if (!exists(path.join(place, "SKILL.md"))) problems.push(`${name}: falta ${rel}/SKILL.md; cópiala de su última publicación (tools.md)`);
-      else if (!hasLicense(place)) problems.push(`${name}: falta la licencia en ${rel}/`);
-      for (const why of skillProblems(place)) problems.push(`${name}: ${rel}/ ${why}; no cumple el criterio de skills versionadas, va por persona (catalog.md)`);
+      if (!exists(path.join(place, "SKILL.md")))
+        problems.push(say(`${name}: falta ${rel}/SKILL.md; cópiala de su última publicación (tools.md)`, `${name}: ${rel}/SKILL.md is missing; copy it from its latest release (tools.md)`));
+      else if (!hasLicense(place)) problems.push(say(`${name}: falta la licencia en ${rel}/`, `${name}: the license is missing in ${rel}/`));
+      for (const why of skillProblems(place))
+        problems.push(
+          say(
+            `${name}: ${rel}/ ${why}; no cumple el criterio de skills versionadas, va por persona (catalog.md)`,
+            `${name}: ${rel}/ ${why}; it does not meet the criterion for versioned skills, it is installed per person (catalog.md)`,
+          ),
+        );
     }
-    if (tools[name] && !tools[name].version && name !== "frontend-design") problems.push(`${name}: anota su versión en "Herramientas del proyecto" de AGENTS.md`);
+    if (tools[name] && !tools[name].version && name !== "frontend-design")
+      problems.push(say(`${name}: anota su versión en "Herramientas del proyecto" de AGENTS.md`, `${name}: record its version in "Herramientas del proyecto" in AGENTS.md`));
   }
 
   for (const [name, folder] of Object.entries(PERSONAL_SKILLS)) {
     for (const base of [".claude/skills", ".agents/skills"]) {
-      if (exists(path.join(dir, base, folder))) problems.push(`${name}: no va dentro del proyecto; borra ${base}/${folder}/ e instálala por persona (tools.md)`);
+      if (exists(path.join(dir, base, folder)))
+        problems.push(
+          say(
+            `${name}: no va dentro del proyecto; borra ${base}/${folder}/ e instálala por persona (tools.md)`,
+            `${name}: it does not belong inside the project; delete ${base}/${folder}/ and install it per person (tools.md)`,
+          ),
+        );
     }
     if (!tools[name] || tools[name].pending) continue;
     for (const base of [".claude/skills", ".agents/skills"]) {
       const place = path.join(home, base, folder);
       if (!exists(path.join(place, "SKILL.md"))) {
-        problems.push(`${name}: falta en ~/${base}/${folder}/; cópiala de su publicación ${tools[name].version ? `v${tools[name].version}` : "más reciente"} (tools.md)`);
+        problems.push(
+          say(
+            `${name}: falta en ~/${base}/${folder}/; cópiala de su publicación ${tools[name].version ? `v${tools[name].version}` : "más reciente"} (tools.md)`,
+            `${name}: it is missing in ~/${base}/${folder}/; copy it from its ${tools[name].version ? `v${tools[name].version}` : "latest"} release (tools.md)`,
+          ),
+        );
         continue;
       }
-      if (!hasLicense(place)) problems.push(`${name}: falta la licencia en ~/${base}/${folder}/`);
+      if (!hasLicense(place)) problems.push(say(`${name}: falta la licencia en ~/${base}/${folder}/`, `${name}: the license is missing in ~/${base}/${folder}/`));
       let release = null;
       try {
         release = JSON.parse(fs.readFileSync(path.join(place, "skill-release.json"), "utf8")).version;
@@ -118,7 +140,12 @@ function checkTools(dir) {
         // Sin skill-release.json no se compara la versión.
       }
       if (release && tools[name].version && release !== tools[name].version) {
-        problems.push(`${name}: en ~/${base}/${folder}/ está la ${release} y AGENTS.md anota la ${tools[name].version}`);
+        problems.push(
+          say(
+            `${name}: en ~/${base}/${folder}/ está la ${release} y AGENTS.md anota la ${tools[name].version}`,
+            `${name}: ~/${base}/${folder}/ has ${release} and AGENTS.md records ${tools[name].version}`,
+          ),
+        );
       }
     }
   }
@@ -129,9 +156,14 @@ function checkTools(dir) {
     if (plugins) {
       for (const [name, plugin] of wanted) {
         const found = plugins.find((p) => String(p.id || "").startsWith(plugin.id));
-        if (!found) problems.push(`${name}: no está instalada en Claude Code; ${plugin.install}`);
+        if (!found) problems.push(say(`${name}: no está instalada en Claude Code; ${plugin.install}`, `${name}: it is not installed in Claude Code; ${plugin.install}`));
         else if (tools[name].version && found.version && found.version !== tools[name].version) {
-          problems.push(`${name}: está la ${found.version} y AGENTS.md anota la ${tools[name].version}; actualiza una de las dos`);
+          problems.push(
+            say(
+              `${name}: está la ${found.version} y AGENTS.md anota la ${tools[name].version}; actualiza una de las dos`,
+              `${name}: ${found.version} is installed and AGENTS.md records ${tools[name].version}; update one of the two`,
+            ),
+          );
         }
       }
     }

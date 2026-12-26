@@ -379,6 +379,30 @@ test("validate.js herramientas comprueba lo instalado frente a AGENTS.md", () =>
   }
 });
 
+test("validate.js herramientas compara la versión de Archify aunque su línea diga cómo instalarla", () => {
+  const { checkTools } = require("../../scripts/lib/tools");
+  const dir = project();
+  const home = temp("aps-home-");
+  // Así anota la skill la línea de Archify: con su versión y con el comando que la instala.
+  fs.appendFileSync(path.join(dir, "AGENTS.md"), "\n### Herramientas del proyecto\n\n- Archify v3.4.0, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/`.\n");
+  for (const base of [".claude/skills/archify", ".agents/skills/archify"]) {
+    fs.mkdirSync(path.join(home, base), { recursive: true });
+    fs.writeFileSync(path.join(home, base, "SKILL.md"), "# archify\n");
+    fs.writeFileSync(path.join(home, base, "LICENSE"), "Apache-2.0");
+    fs.writeFileSync(path.join(home, base, "skill-release.json"), JSON.stringify({ version: "3.3.5" }));
+  }
+  process.env.APS_HOME = home;
+  try {
+    assert.match(checkTools(dir).join("\n"), /Archify: en ~\/\.claude\/skills\/archify\/ está la 3\.3\.5 y AGENTS\.md anota la 3\.4\.0/);
+    // Sin versión anotada, una línea que remite a /aps:update sigue sin exigirse: la herramienta se instala más tarde.
+    fs.writeFileSync(path.join(dir, "AGENTS.md"), MARK + "\n### Herramientas del proyecto\n\n- Archify: por persona; cada persona la instala con `/aps:update`.\n");
+    fs.rmSync(path.join(home, ".claude"), { recursive: true });
+    assert.deepEqual(checkTools(dir), []);
+  } finally {
+    delete process.env.APS_HOME;
+  }
+});
+
 test("Codex: las ediciones con apply_patch y el último mensaje pasan por los mismos filtros", () => {
   const dir = project();
   const id = session();

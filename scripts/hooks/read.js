@@ -4,8 +4,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input } = require("../lib/hook");
+const { main, input, loadState } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
+const { useLanguage, say } = require("../lib/language");
 
 const FOLDERS = /(^|\/)(node_modules|dist|build|\.next|\.venv|vendor|coverage|examples)(\/|$)/;
 const LOCKFILE = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|Cargo\.lock|go\.sum|composer\.lock|Gemfile\.lock)$/;
@@ -15,6 +16,7 @@ main(() => {
   const data = input();
   const cwd = data.cwd || process.cwd();
   if (!hasStandard(cwd)) return;
+  useLanguage({ dir: cwd, prompt: loadState(data.session_id).prompt });
   let agents;
   try {
     agents = fs.readFileSync(path.join(cwd, "AGENTS.md"), "utf8");
@@ -31,12 +33,12 @@ main(() => {
 
   let why = "";
   const folder = rel.match(FOLDERS);
-  if (folder) why = `está en ${folder[2]}/`;
-  else if (LOCKFILE.test(rel)) why = "es un lockfile";
+  if (folder) why = say(`está en ${folder[2]}/`, `is in ${folder[2]}/`);
+  else if (LOCKFILE.test(rel)) why = say("es un lockfile", "is a lockfile");
   else if (data.tool_name === "Read" && !args.limit) {
     try {
       const size = fs.statSync(path.resolve(cwd, target)).size;
-      if (size > MAX_BYTES) why = `pesa ${Math.round(size / 1024)} KB`;
+      if (size > MAX_BYTES) why = say(`pesa ${Math.round(size / 1024)} KB`, `is ${Math.round(size / 1024)} KB`);
     } catch {
       return;
     }
@@ -46,7 +48,10 @@ main(() => {
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
-        additionalContext: `Fuera del mapa de lectura: ${rel} ${why}. Si no lo necesitas para la tarea, evítalo; si lo necesitas, dilo antes de abrirlo (AGENTS.md, Qué leer según la tarea).`,
+        additionalContext: say(
+          `Fuera del mapa de lectura: ${rel} ${why}. Si no lo necesitas para la tarea, evítalo; si lo necesitas, dilo antes de abrirlo (AGENTS.md, Qué leer según la tarea).`,
+          `Outside the reading map: ${rel} ${why}. If you do not need it for the task, avoid it; if you do, say so before opening it (AGENTS.md, Qué leer según la tarea).`,
+        ),
       },
     }),
   );

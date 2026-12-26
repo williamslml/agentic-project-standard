@@ -32,5 +32,8 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 
 | Versión | Fecha | Casos | Nota | Coste | Fallan |
 |---|---|---|---|---|---|
+| 0.1.13 | 2026-12-26 | 15 de 15 | 1,00 | 5,46 USD | ninguno |
 | 0.1.11 | 2026-12-26 | 15 de 15 | 1,00 | 5,48 USD | ninguno |
 | 0.1.10 | 2026-12-23 | 8 de 8 | 1,00 | 1,66 USD | ninguno |
+
+La 0.1.12 se publicó sin ejecutar los evals. La 0.1.13, publicada el mismo día, los pasa completos.

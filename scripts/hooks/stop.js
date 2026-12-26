@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { main, input, loadState, lastAssistantText, rememberAnswer, block } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
+const { useLanguage, say } = require("../lib/language");
 
 const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades", "Pendiente", "Siguiente"];
 // Los de writing.md, para las respuestas del asistente cuando trabaja en un proyecto con el estándar.
@@ -42,6 +43,7 @@ main(() => {
   const text = data.last_assistant_message || lastAssistantText(data.transcript_path);
   rememberAnswer(data.session_id, text);
   const state = loadState(data.session_id);
+  useLanguage({ dir: data.cwd || process.cwd(), prompt: state.prompt });
   const working = !state.aps && hasStandard(data.cwd || process.cwd());
   if ((!state.aps && !working) || data.stop_hook_active) return;
 
@@ -61,35 +63,64 @@ main(() => {
     if (!title) continue;
     const name = title[1].replace(/:$/, "").trim();
     if (/\d/.test(name) || /cumple/i.test(name)) continue;
-    if (/^\s*\d+\./.test(line)) problems.push(`"${line.trim()}": los bloques no van numerados`);
+    if (/^\s*\d+\./.test(line)) problems.push(say(`"${line.trim()}": los bloques no van numerados`, `"${line.trim()}": blocks must not be numbered`));
     const allowed = working ? WORK_TITLES : [...TITLES, ...AREAS];
     if (name.split(/\s+/).length > 1 || !allowed.includes(name)) {
-      problems.push(`"${name}" no es un título estándar; usa uno de una palabra: ${(working ? WORK_TITLES : TITLES).join(", ")}`);
+      problems.push(
+        say(
+          `"${name}" no es un título estándar; usa uno de una palabra: ${(working ? WORK_TITLES : TITLES).join(", ")}`,
+          `"${name}" is not a standard title; use a one-word one: ${(working ? WORK_TITLES : TITLES).join(", ")}`,
+        ),
+      );
     }
   }
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
-  if (questions.length > 1) problems.push(`hay ${questions.length} preguntas; deja una sola, al final`);
+  if (questions.length > 1) problems.push(say(`hay ${questions.length} preguntas; deja una sola, al final`, `there are ${questions.length} questions; keep only one, at the end`));
   if (working && COME_BACK.test(prose.replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`/g, "")))
-    problems.push("no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces");
-  if (EMOJI.test(text)) problems.push("quita los emojis");
-  if (/^#{1,6}\s/m.test(prose)) problems.push("usa títulos en negrita, no encabezados con #");
+    problems.push(
+      say(
+        "no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces",
+        "do not ask the person to come back later: wait for the CI yourself (gh pr checks <number> --watch), report when it finishes and ask then",
+      ),
+    );
+  if (EMOJI.test(text)) problems.push(say("quita los emojis", "remove the emojis"));
+  if (/^#{1,6}\s/m.test(prose)) problems.push(say("usa títulos en negrita, no encabezados con #", "use bold titles, not # headings"));
 
   const last = lines.filter((l) => l.trim()).pop() || "";
-  if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim())) problems.push("la pregunta va al final del plan, sola en su línea");
+  if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim()))
+    problems.push(say("la pregunta va al final del plan, sola en su línea", "the question goes at the end of the plan, alone on its line"));
   if (state.step === "plan" && ["init", "update"].includes(state.aps) && /¿Lo aplico\?/.test(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
-    if (linter && !linter.test(prose)) problems.push(`el proyecto tiene código sin linter: nómbralo (${linter.source.replace("|", " o ")}) y el formateador en Herramientas (regla 2)`);
+    if (linter && !linter.test(prose))
+      problems.push(
+        say(
+          `el proyecto tiene código sin linter: nómbralo (${linter.source.replace("|", " o ")}) y el formateador en Herramientas (regla 2)`,
+          `the project has code without a linter: name it (${linter.source.replace("|", " or ")}) and the formatter in Herramientas (rule 2)`,
+        ),
+      );
   }
   if (state.step === "aplicar" && ["init", "update", "remove"].includes(state.aps)) {
-    if (!/No hice commits/i.test(prose)) problems.push('falta la línea "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove."');
-    if (!/\*\*Siguiente\*\*/.test(prose)) problems.push("el resumen termina con el bloque **Siguiente** y una sola recomendación");
+    if (!/No hice commits/i.test(prose))
+      problems.push(
+        say(
+          'falta la línea "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove."',
+          'the line "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove." is missing',
+        ),
+      );
+    if (!/\*\*Siguiente\*\*/.test(prose))
+      problems.push(say("el resumen termina con el bloque **Siguiente** y una sola recomendación", "the summary ends with the **Siguiente** block and a single recommendation"));
   }
   if (state.step === "lectura" && state.aps === "audit" && !/cumple \d+ de \d+ puntos/i.test(prose) && !/\?\s*\**\s*$/.test(last.trim())) {
-    problems.push('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")');
+    problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));
   }
 
   if (problems.length) {
-    const owner = working ? "Respuestas, en docs/guidelines/writing.md" : "Mensajes, en references/rules.md";
-    block(`El mensaje no sigue el formato de ${owner}. Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`);
+    const owner = working ? say("Respuestas, en docs/guidelines/writing.md", "Respuestas, in docs/guidelines/writing.md") : say("Mensajes, en references/rules.md", "Messages, in references/rules.md");
+    block(
+      say(
+        `El mensaje no sigue el formato de ${owner}. Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`,
+        `The message does not follow the format of ${owner}. Rewrite it in full, without doing anything else:\n- ${problems.join("\n- ")}`,
+      ),
+    );
   }
 });
