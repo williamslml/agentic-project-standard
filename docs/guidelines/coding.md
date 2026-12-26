@@ -21,6 +21,7 @@ Las reglas de este repositorio: Markdown, filtros en JavaScript (`scripts/`) y c
 
 - Un filtro entiende cómo habla la persona: reconoce familias de palabras, no palabras exactas. Valen las formas con que se pide algo ("sube", "subes", "súbelo") y las maneras habituales de decir que sí ("vale", "procede", "termínalo").
 - Las palabras no van en el filtro: viven en `scripts/lib/language.js`, un bloque por idioma con las mismas claves ([ADR 0016](../adr/0016-vocabulario-de-los-filtros-por-idioma.md)).
+- Cada mensaje de un filtro o del validador se escribe en español y en inglés, con `say`. El idioma sale de la preferencia `Idioma`, del mensaje de la persona o del proyecto.
 - Entender más no es aprobar más: una negación, un "espera" o contar algo ya hecho no aprueban nada, y ante la duda el filtro bloquea.
 - Cada frase real que un filtro no entienda, o que apruebe de más, entra en el corpus de `tests/scripts/corpus.test.js` antes de corregirlo. Una palabra nueva solo entra si no aprueba nada que antes se bloqueaba.
 

@@ -172,16 +172,48 @@ function logBlock(kind, reason) {
   }
 }
 
+// El motivo puede citar una orden enorme. Al salir enseguida, en Linux solo llega lo que cabe en la tubería (64 KB): un JSON
+// cortado no bloquea nada. Se quita el centro y quedan el principio y el final, que dicen qué hacer.
+const MAX_REASON = 8000;
+const short = (reason) => {
+  const text = String(reason);
+  return text.length > MAX_REASON ? `${text.slice(0, MAX_REASON / 2)} […] ${text.slice(-MAX_REASON / 2)}` : text;
+};
+
 function deny(reason) {
   logBlock("deny", reason);
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: short(reason) } }));
   process.exit(0);
 }
 
 function block(reason) {
   logBlock("block", reason);
-  process.stdout.write(JSON.stringify({ decision: "block", reason }));
+  process.stdout.write(JSON.stringify({ decision: "block", reason: short(reason) }));
   process.exit(0);
 }
 
-module.exports = { DIR, withoutHeredocs, shellWrites, main, input, loadState, saveState, lastAssistantText, edits, rememberAnswer, deny, block };
+// ¿El mensaje termina preguntando? Vale una pregunta en su último párrafo: la del plan sigue con las respuestas posibles
+// ("¿Lo aplico? Responde sí, no…") y no acaba en "?".
+const asks = (text) => {
+  const last = String(text || "")
+    .trim()
+    .split(/\n[^\S\n]*\n/)
+    .pop();
+  return /\?(?=[\s*_)"'`]|$)/.test(last);
+};
+
+module.exports = {
+  asks,
+  DIR,
+  withoutHeredocs,
+  shellWrites,
+  main,
+  input,
+  loadState,
+  saveState,
+  lastAssistantText,
+  edits,
+  rememberAnswer,
+  deny,
+  block,
+};

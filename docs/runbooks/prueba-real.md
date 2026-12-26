@@ -10,7 +10,7 @@ Si cambia un comando, `references/` o una plantilla: antes de la solicitud de ca
 
 ## Requisitos previos
 
-En una sesión normal, no con `claude -p`: es la única forma de ver los permisos que pide el asistente.
+En una sesión normal y en modo manual, no con `claude -p` ni en modo automático: es la única forma de ver los permisos que pide el asistente.
 
 ## Pasos
 
@@ -36,11 +36,11 @@ En una sesión normal, no con `claude -p`: es la única forma de ver los permiso
    - Con *detalle*, muestra cada archivo y cada herramienta.
 3. Responder *sí* y comprobar que:
    - Si el proyecto tiene código, pide permiso para `.claude/` y `.agents/` y, al concederlo, copia Ponytail con su licencia. Si hay módulos, instala Archify por persona, fuera del proyecto. Si no tiene código, no las propone.
-   - Lee sus archivos de `references/` sin pedir acceso a la carpeta del plugin.
+   - Lee sus archivos de `references/` con la herramienta de lectura, no con la terminal. Si pide permiso, es de solo lectura y se concede una vez por carpeta.
    - No cambia el código ni los archivos que se ejecutan, no ejecuta nada y no hace commits (`git status`).
    - El resumen dice qué hizo y qué te toca, con buen formato.
 4. Ejecutar `/aps:audit`: la puntuación aparece, y no cambia ningún archivo. Después, `/aps:audit readme` y `/aps:audit runbooks`: cada informe revisa solo esa parte. `/aps:audit src` no revisa nada y lista las partes que se pueden revisar.
-5. Repetir los pasos 1 a 3 en Codex con `$aps:init`, después de aprobar los hooks del plugin con `/hooks`. Para una prueba sin sesión, `codex exec --dangerously-bypass-hook-trust` los ejecuta sin aprobarlos.
+5. Repetir los pasos 1 a 3 en Codex con `$aps:init`, después de aprobar los hooks del plugin con `/hooks`. Para una prueba sin sesión, `codex exec --dangerously-bypass-hook-trust` los ejecuta sin aprobarlos. Para probar solo los hooks, `CODEX_HOME` en una carpeta temporal y un proveedor de modelo local que pida comandos fijos (`model_providers.<nombre>.base_url`).
 
 ## Cómo comprobar que salió bien
 

@@ -6,8 +6,8 @@
 //   issues   → tras el sí al informe de /aps:audit: solo se abren los issues que ofreció.
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
 
-const { main, input, loadState, saveState, lastAssistantText } = require("../lib/hook");
-const { agrees } = require("../lib/language");
+const { main, input, loadState, saveState, lastAssistantText, asks } = require("../lib/hook");
+const { agrees, refuses } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
@@ -31,7 +31,7 @@ main(() => {
     if (aps === "audit" || aps === "check") step = "lectura";
     else if (aps === "add" && argument) step = "aplicar";
     else step = "plan";
-  } else if (previous.aps && !prompt.startsWith("/") && /\?\s*\**\s*$/.test(answered)) {
+  } else if (previous.aps && !prompt.startsWith("/") && asks(answered) && !(previous.step === "plan" && refuses(prompt, answered))) {
     aps = previous.aps;
     step = previous.step;
     if (agrees(prompt) && previous.step === "plan") step = "aplicar";

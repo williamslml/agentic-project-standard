@@ -6,9 +6,11 @@
 const path = require("node:path");
 const { checkAll, checkFile, checkRoot, checkGitignore, checkHookErrors } = require("./lib/standard");
 const { checkTools } = require("./lib/tools");
+const { useLanguage, say } = require("./lib/language");
 
 const [part = "todo", folder = "."] = process.argv.slice(2);
 const dir = path.resolve(folder);
+useLanguage({ dir });
 
 const checks = {
   readme: () => ({ "README.md": checkFile(dir, "README.md") }),
@@ -21,13 +23,13 @@ const checks = {
 };
 
 if (!checks[part]) {
-  console.error(`Parte desconocida: ${part}. Usa ${Object.keys(checks).join(", ")}.`);
+  console.error(say(`Parte desconocida: ${part}. Usa ${Object.keys(checks).join(", ")}.`, `Unknown part: ${part}. Use ${Object.keys(checks).join(", ")}.`));
   process.exit(2);
 }
 
 const found = Object.entries(checks[part]()).filter(([, problems]) => problems.length);
 if (!found.length) {
-  console.log("Todo correcto.");
+  console.log(say("Todo correcto.", "All good."));
   process.exit(0);
 }
 for (const [file, problems] of found) {

@@ -27,8 +27,9 @@ Dos pruebas dieron resultados falsos. Una pedía crear `src/notas.md` por su nom
 
 ## Prueba
 
-`tests/scripts/hooks.test.js` lanza cada comando de `hooks/hooks.json` como lo hace Codex, con `cmd` y PowerShell en Windows y con `sh` en el resto. Que la aprobación caduque no se puede probar aquí: se comprueba con el paso 5 de `docs/runbooks/prueba-real.md`.
+`tests/scripts/hooks.test.js` lanza cada comando de `hooks/hooks.json` como lo hace Codex, con `cmd` y PowerShell en Windows y con `sh` en el resto. Dentro de Codex se comprueba con el paso 5 de `docs/runbooks/prueba-real.md`; que la aprobación caduque al actualizar es una decisión de Codex y solo se ve en una sesión.
 
 ## Evidencia
 
-- 2026-12-26: `codex exec` con la 0.172.0 y el plugin 0.1.11, aprobado cuando era la 0.1.9, en copias de `examples/node-api`. Sin comando, la skill no se ejecutó; con `$aps:init`, mostró el plan. En cada evento con hook del plugin, uno de los dos hooks terminó como `Failed`. El comando corregido bloquea en Claude Code 2.1.332; dentro de Codex queda sin comprobar.
+- 2026-12-26: `codex exec` con la 0.172.0 y el plugin 0.1.11, aprobado cuando era la 0.1.9, en copias de `examples/node-api`. Sin comando, la skill no se ejecutó; con `$aps:init`, mostró el plan. En cada evento con hook del plugin, uno de los dos hooks terminó como `Failed`. El comando corregido bloquea en Claude Code 2.1.332.
+- 2026-12-26: Codex 0.172.0 en Windows, con `CODEX_HOME` en una carpeta temporal, `--dangerously-bypass-hook-trust` y un modelo simulado en local que pide comandos fijos. Los hooks arrancan y terminan con código 0. Bloquean un commit sin aprobar, un `push --force` y un documento dentro de `src/`; dejan pasar el commit pedido y el sí a la pregunta anterior. Igual con las herramientas directas y con `code mode`.

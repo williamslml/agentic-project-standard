@@ -173,7 +173,7 @@ test("vocabulario: cada idioma define lo mismo y los filtros no llevan palabras 
   // Cómo se dice que sí, que no o que espere vive solo en language.js: un filtro con su propia lista vuelve a atarse a un idioma.
   for (const file of ["pre-tool.js", "prompt.js"]) {
     const source = fs.readFileSync(path.join(HOOKS, file), "utf8");
-    assert.doesNotMatch(source, /s\[ií\]\||\bdale\b|\byes\b|todav\[ií\]a|jam\[aá\]s/, file);
+    assert.doesNotMatch(source, /s\[ií\]\||todav\[ií\]a|jam\[aá\]s|\(la \)\?plantilla|reescrib\|/, file);
   }
 });
 
@@ -404,7 +404,429 @@ const REVIEW = [
   ["commit", "yes, please do", ASK_EN, true],
   ["commit", "ok, perfect", ASK_EN, true],
   ["commit", "sí", "¿Hago el commit de los cambios en hooks o scripts y el push?", true],
+  // Una acción nombrada como parte de otra cosa no se pide: "conflicto de merge", "commit message".
+  ["merge", "hay un conflicto de merge, resuélvelo", "", false],
+  ["commit", "revisa el mensaje de commit", "", false],
+  ["merge", "there is a merge conflict, fix it", "", false],
+  ["commit", "the commit message is wrong", "", false],
+  ["push", "the push notification service is down", "", false],
+  ["merge", "sí", "¿Corrijo el conflicto de merge?", false],
+  ["push", "encárgate del push", "", true],
+  ["merge", "haz el merge de la solicitud 3", "", true],
+  ["commit", "haz un commit de los cambios", "", true],
+  ["commit", "commit the message fix", "", true],
+  // Decir algo de la acción no es pedirla, ni lo es su verbo aplicado a otra cosa.
+  ["commit", "el commit está roto", "", false],
+  ["push", "the push failed again", "", false],
+  ["merge", "el merge rompió la CI", "", false],
+  ["pr", "la solicitud devuelve 500, arréglala", "", false],
+  ["merge", "merge these two arrays", "", false],
+  ["merge", "merge both lists into one", "", false],
+  ["merge", "fusiona las dos listas", "", false],
+  ["push", "push these changes", "", true],
+  ["commit", "commit these files", "", true],
+  ["merge", "merge the PR", "", true],
+  // Sexta pasada. Quejarse de una acción después de un sí no es un sí limpio.
+  ["push", "vale, el commit está roto", "Hice el commit. ¿Hago el push?", false],
+  ["merge", "ok, the commit message is wrong", "¿Hago el merge?", false],
+  ["merge", "sí, el push falló", "¿Hago el merge?", false],
+  ["merge", "yes, I'll handle the merge conflicts", "Do I merge?", false],
+  // Y lo que no debe perderse por las reglas nuevas.
+  ["commit", "haz un par de commits", "", true],
+  ["commit", "split it into a couple of commits", "", true],
+  ["commit", "commit the list changes", "", true],
+  ["push", "push the table migration", "", true],
+  ["push", "sube las tablas", "", true],
+  ["commit", "the commit is fine, go ahead", "", true],
+  ["commit", "el commit está bien, hazlo", "", true],
+  ["merge", "merge is approved", "", true],
+  ["commit", "amend the commit message", "", true],
+  // Séptima pasada. Hablar de una acción y negarla a la vez tampoco es un sí a otra.
+  ["merge", "yes, no more commits, the commit failed", "Shall I merge the PR?", false],
+  ["merge", "ok, don't push again, the push failed", "Shall I merge the PR?", false],
+  ["pr", "yes, but the commit hook doesn't push", "Shall I open the PR?", false],
+  ["push", "sí, no hagas el merge, hay conflictos de merge", "¿Subo la rama?", false],
+  ["merge", "sí, yo mergeo las dos listas", "¿Hago el merge?", false],
+  ["commit", "commit hooks/hooks.json", "", true],
+  ["commit", "commit rules.md", "", true],
+  ["commit", "commit hooks and rules", "", true],
+  ["push", "push hooks.json", "", true],
+  ["merge", "merge the table PR", "", true],
+  ["merge", "merge the tables branch", "", true],
+  ["commit", "make a handful of commits", "", true],
+  ["commit", "split this into a set of commits", "", true],
+  ["commit", "haz un grupo de commits", "", true],
+  ["commit", "yes, the commit message looks good", "Shall I commit with this message?", true],
+  // La pregunta del asistente la nombra con cualquier verbo, y basta un sí.
+  ["merge", "sí", "¿Apruebas el merge?", true],
+  // El merge que se deja para otro momento, dicho de otras maneras.
+  ["merge", "sí", "¿Hago el commit, el push y la solicitud, y después te pregunto por el merge?", false],
+  ["pr", "sí", "¿Hago el commit, el push y la solicitud, y después te pregunto por el merge?", true],
+  ["merge", "sí", "¿Hago el commit y dejo el merge para el lunes?", false],
+  ["merge", "haz el push y deja el merge para el lunes", "", false],
+  ["merge", "sí", "¿Hago el commit, el push y la solicitud, y el merge: no todavía?", false],
+  ["merge", "yes", "Shall I commit, push and wait for your approval to merge?", false],
+  ["merge", "yes", "Do I have your approval to merge?", true],
+  ["merge", "sí", "¿Me das tu aprobación para el merge?", true],
+  ["merge", "sí", "¿Hago el commit, el push y luego el merge?", true],
+  ["pr", "yes", "Shall I commit, push and open a PR?", true],
+  // Cualquier verbo vale en la pregunta: un sí a ella no puede quedar en bucle.
+  ["push", "sí", "¿Hago el commit, seguido del push?", true],
+  ["pr", "sí", "¿Hago el commit, el push y por último la solicitud?", true],
+  ["pr", "sí", "¿Hago el commit, el push y actualizo la solicitud?", true],
+  ["pr", "yes", "Shall I commit, push, and update the PR?", true],
+  ["commit", "sí", "¿Hago el commit del informe del lunes?", true],
+  ["push", "yes", "Shall I push the Friday fix?", true],
+  ["merge", "sí", "¿Hago el merge antes del viernes?", true],
+  ["merge", "sí", "¿Hago el commit, el push y el merge el lunes?", false],
+  ["merge", "sí", "¿Hago el commit, y el merge queda pendiente?", false],
+  ["merge", "sí", "¿Hago el commit y el push, y el merge lo haces tú?", false],
+  ["merge", "yes", "Shall I commit and push, and the merge is up to you?", false],
+  ["push", "fix the force-push guard", "", false],
+  ["push", "arregla el bloqueo del force-push", "", false],
+  ["push", "después del force-push revisa la CI", "", false],
+  // Con guion también es la acción.
+  ["push", "yes", "Should I force-push the branch?", true],
+  ["merge", "yes", "Should I squash-merge PR #42?", true],
+  // El nombre de una rama o de un archivo no niega ni pide nada.
+  ["pr", "sí", "¿Hago el commit, el push de `fix/problemas-sin-issue` y la solicitud de cambios a `main`?", true],
+  ["push", "sí", "¿Hago el commit y el push de `fix/problemas-sin-issue`?", true],
+  ["merge", "sí", "¿Hago el commit y el push de `fix/merge-conflict`?", false],
+  ["push", "yes", "Shall I commit feat/push-notifications?", false],
+  ["push", "haz el commit de push-notifications.js", "", false],
+  ["push", "haz push de fix/push-lento", "", true],
+  ["push", "haz commit/push", "", true],
+  ["push", "sí, the pre-commit hook passes", "¿Hago el commit, el push y abro la solicitud?", false],
+  ["pr", "abre la pull-request", "", true],
+  ["push", "haz el commit sin push", "", false],
+  // Lo que se deja aparte o para después no se pide, ni en la pregunta ni en el mensaje.
+  ["merge", "sí", "¿Hago el commit, el push y la solicitud, y el merge aparte?", false],
+  ["pr", "sí", "¿Hago el commit, el push y la solicitud, y el merge aparte?", true],
+  ["merge", "sí", "¿Hago el commit, el push y la solicitud (el merge aparte)?", false],
+  ["merge", "sí", "¿Hago el commit y el push, y dejo el merge para después?", false],
+  ["merge", "yes", "Shall I commit, push and open the PR (merge separately)?", false],
+  ["push", "yes", "Shall I commit, push and open the PR (merge separately)?", true],
+  ["push", "sí", "¿Hago el commit y dejo el push para después?", false],
+  ["commit", "sí", "¿Hago el commit y dejo el push para después?", true],
+  ["push", "yes", "Shall I commit and leave the push for later?", false],
+  ["merge", "haz el commit y el push, y el merge aparte", "", false],
+  ["push", "haz el commit y deja el push para después", "", false],
+  ["push", "commit now, push later", "", false],
+  ["merge", "sí", "¿Hago el merge aparte?", true],
+  ["merge", "haz el push y después el merge", "", true],
+  ["push", "haz el push y después el merge", "", true],
+  ["merge", "haz el merge después de que pasen las pruebas", "", true],
+  ["push", "haz el push a main: jamás", "", false],
+  ["push", "sí", "¿Me das permiso para el push?", true],
+  ["merge", "sí", "¿Te parece bien el merge?", true],
+  ["merge", "yes", "Shall I trigger the merge?", true],
+  ["push", "ahora el push", "", true],
+  ["merge", "sí, ahora el merge", "", true],
+  ["merge", "now the merge", "", true],
+  ["merge", "aplica el merge", "", true],
+  ["push", "avanza con el push", "", true],
+  ["pr", "raise a PR", "", true],
+  ["push", "I authorize the push", "", true],
+  ["push", "ahora el push tarda mucho", "", false],
+  // Con su artículo delante, el nombre de una acción solo la pide si alguien la pide: con un verbo, o sola.
+  ["push", "el push nos dio guerra otra vez", "", false],
+  ["merge", "the merge situation is confusing", "", false],
+  ["push", "nuestro push depende del servidor de pruebas", "", false],
+  ["commit", "ese commit no me convence nada", "", false],
+  ["commit", "that commit makes me nervous", "", false],
+  ["merge", "estoy pensando en el merge", "", false],
+  ["push", "quiero que el push vaya más rápido", "", false],
+  ["push", "arregla lo del push", "", false],
+  ["merge", "sí", "¿Cierro el issue ahora que el merge está hecho?", false],
+  ["merge", "sí", "¿El merge está bien?", false],
+  ["push", "el push de la rama", "", true],
+  ["push", "el commit, el push y la solicitud", "", true],
+  ["merge", "el merge a main", "", true],
+  ["push", "haz el commit, el push de la rama fix/login y la solicitud", "", true],
+  ["push", "métele el push", "", true],
+  ["push", "falta el push", "", true],
+  ["push", "quiero el push", "", true],
+  ["merge", "quiero que hagas el merge", "", true],
+  ["merge", "go ahead with the merge", "", true],
+  ["merge", "the merge, please", "", true],
+  ["push", "sí", "¿Hago el commit, el push de la rama `fix/x` y abro la solicitud de cambios hacia `main`?", true],
+  ["pr", "sí", "¿Hago el commit, el push de la rama `fix/x` y abro la solicitud de cambios hacia `main`?", true],
+  ["merge", "sí", "Everything is green. Shall I do the merge of the PR now?", true],
+  // Preguntarse por una acción o describirla no es pedirla.
+  ["push", "revisa por qué el push tarda tanto", "", false],
+  ["push", "tengo dudas sobre el push", "", false],
+  ["push", "explícame el push", "", false],
+  ["push", "el push es muy lento", "", false],
+  ["push", "check why the push is so slow", "", false],
+  ["commit", "mira el último commit", "", false],
+  ["commit", "look at the last commit", "", false],
+  ["merge", "el merge de hoy trajo un error", "", false],
+  ["merge", "sí, mira el último commit", "¿Hago el merge?", false],
+  ["push", "mira el commit y haz push", "", true],
+  ["push", "revisa y haz el push", "", true],
+  ["push", "revisa el arreglo y el push", "", true],
+  // Contar lo que hizo una acción pasada no es pedir otra.
+  ["push", "el push de ayer tumbó producción", "", false],
+  ["push", "the push from yesterday took down production", "", false],
+  ["push", "yesterday's push took down production", "", false],
+  ["merge", "el último merge borró el archivo", "", false],
+  ["merge", "sí, el push de ayer tumbó producción", "¿Hago el merge?", false],
+  ["merge", "merge the two config files", "", false],
+  ["merge", "fusiona los dos archivos de configuración", "", false],
+  ["push", "el push", "", true],
+  ["push", "el commit y el push", "", true],
+  ["push", "haz el push de los cambios de ayer", "", true],
+  ["push", "push yesterday's changes", "", true],
+  ["commit", "el commit que quedó pendiente, hazlo", "", true],
+  ["merge", "merge the list-view branch", "", true],
+  ["merge", "merge the strings refactor", "", true],
+  ["merge", "merge tables-refactor", "", true],
+  ["merge", "fusiona la rama de las listas", "", true],
 ];
+
+test("vocabulario: las excepciones a una regla se piden igual en cada idioma", () => {
+  const { EXCEPTIONS, exception } = require("../../scripts/lib/language");
+  const keys = Object.keys(EXCEPTIONS.es).sort();
+  for (const [name, language] of Object.entries(EXCEPTIONS)) assert.deepEqual(Object.keys(language).sort(), keys, name);
+  for (const key of keys) assert.doesNotThrow(() => exception(key), key);
+  assert.throws(() => exception("inventada"), /sin definir/);
+
+  // Una excepción se pide con su frase, no con una palabra suelta que aparece al hablar de otra cosa.
+  const said = [
+    ["force", "force push it", true],
+    ["force", "rewrite the history", true],
+    ["force", "check the git history and push", false],
+    ["force", "this is a historic bug, push the fix", false],
+    ["force", "rewrite the README intro and push", false],
+    ["signature", "keep the AI signature", true],
+    ["signature", "change the function signature and commit", false],
+    ["dependency", "install the dependency", true],
+    ["dependency", "bump the version in package.json", false],
+    ["dependency", "fix the bug in packages/api", false],
+    ["noTest", "commit without a test", true],
+    ["noTest", "no tests fail now, commit", false],
+    ["noReceipt", "commit without the receipt", true],
+    ["noReceipt", "do not skip the tests, commit when green", false],
+    ["preferences", "change the history mode preference", true],
+    ["preferences", "clean up the shell history", false],
+    ["fromBranch", "branch from this branch", true],
+    ["fromBranch", "based on the review, fix the parser", false],
+    ["onMain", "commit directly on main", true],
+    ["onMain", "open a PR to main", false],
+    ["onMain", "rebase onto main", false],
+    ["keepBranch", "merge it and keep the branch", true],
+    ["keepBranch", "don't delete the old tests; merge it", false],
+    // Negada, preguntada o dentro de otra cosa, no se pide.
+    ["addAll", "commit these small changes", false],
+    ["addAll", "review all the changes and tell me what you think", false],
+    ["addAll", "never use git add . here", false],
+    ["dependency", "it fails because the library is outdated, fix our wrapper", false],
+    ["dependency", "don't add a new package for this", false],
+    ["dependency", "añade la prueba y haz commit", false],
+    ["dependency", "actualiza el paquete de docs", false],
+    ["dependency", "añade la dependencia que falta", true],
+    ["dependency", "add the lodash package", false],
+    ["dependency", "add the package name to the README", false],
+    ["dependency", "instala la dependencia", true],
+    ["dependency", "fix the install button", false],
+    ["onMain", "the handler is right in main.py, fix it and commit", false],
+    ["onMain", "look at the last commits on main and rebase, then commit", false],
+    ["onMain", "never push to main", false],
+    ["onMain", "la CI falla en main, arréglala y haz commit", false],
+    ["onMain", "hazlo en main", true],
+    ["fromBranch", "open a pull request from this branch", false],
+    ["fromBranch", "a partir de la revisión, corrige el analizador", false],
+    ["fromBranch", "crea la rama desde esta rama", true],
+    ["keepBranch", "keep the branch up to date with main, then merge", false],
+    ["keepBranch", "no borres las pruebas viejas, haz el merge", false],
+    ["keepBranch", "haz el merge pero no borres la rama", true],
+    ["noTest", "is there code without tests in src?", false],
+    ["noTest", "hay código sin pruebas en src, añádelas y haz commit", false],
+    ["noTest", "haz el commit sin prueba", true],
+    ["noTest", "sin prueba", true],
+    ["noReceipt", "don't commit without running the tests", false],
+    ["noReceipt", "no hagas commit sin ejecutar las pruebas", false],
+    ["noReceipt", "sí, pero sin recibo", true],
+    ["preferences", "limit the API to 100 requests per day", false],
+    ["preferences", "limita la API a 100 llamadas por día", false],
+    ["preferences", "quiero un commit por día", true],
+    ["preferences", "I want one commit per day", true],
+    ["signature", "log the model signature with mlflow and commit", false],
+    ["signature", "remove the AI signature from the commit", false],
+    ["signature", "cambia la firma de la función y haz commit", false],
+    ["signature", "haz el commit con la firma de IA", true],
+    ["noTemplate", "there is no template for issues yet, create one and open a PR", false],
+    ["noTemplate", "open the PR without the template", true],
+    ["noVerify", "dont skip the hooks, commit", false],
+    ["noVerify", "don\u2019t skip the hooks, commit", false],
+    ["noVerify", "don't ever skip the hooks", false],
+    ["noVerify", "commit without the hooks", true],
+    // Seguida de otro nombre, es otra cosa.
+    ["keepBranch", "merge it and keep the branch protection as is", false],
+    ["keepBranch", "keep that branch after the merge", true],
+    ["noVerify", "commit everything without the hooks folder", false],
+    ["fill", "add automatic text wrapping to the editor and open a PR", false],
+    ["fill", "open the PR with the automatic text", true],
+    ["signature", "types are generated with openapi-generator, commit them", false],
+    ["signature", "leave the co-authored-by line", true],
+    ["onMain", "go straight to main menu on launch, commit that", false],
+    ["dependency", "use the standard library instead of adding lodash", false],
+    ["preferences", "switch the vue router to history mode", false],
+    ["force", "squash is not needed, push", false],
+    ["force", "push with --force-with-lease", true],
+    // Tercera revisión independiente: evitarla, sustituirla o hablar de ella tampoco es pedirla.
+    ["force", "avoid force push, just push", false],
+    ["force", "push normally, nada de force push", false],
+    ["force", "instead of a force push, do a normal push", false],
+    ["force", "en vez de force push haz push normal", false],
+    ["force", "push, but force push is forbidden", false],
+    ["force", "document the --force flag and push", false],
+    ["force", "the force push yesterday broke main, push the fix", false],
+    ["force", "push the fix; GitHub will squash the commits", false],
+    ["force", "squash the commits and push", true],
+    ["force", "rewrite the history section and push", false],
+    ["force", "reescribe la historia de usuario y haz push", false],
+    ["force", "rewrite the history and push", true],
+    ["force", "force push the branch", true],
+    ["addAll", "todos los tests pasan, haz el commit", false],
+    ["addAll", "everything works, commit and push", false],
+    ["addAll", "stage everything", true],
+    ["addAll", "commit and review all changes", false],
+    ["addAll", "add everything to the changelog", false],
+    ["addAll", "push all changes to main", true],
+    ["addAll", "sube todos los cambios a main", true],
+    ["addAll", "haz el commit y añade todos los archivos", true],
+    ["force", "push it and rewrite the history for the about page", false],
+    ["force", "haz push. Force push a main: jamás", false],
+    ["force", "push it and disable force push", false],
+    ["force", "sube el arreglo de force push", false],
+    ["dependency", "instálalo en el emulador", false],
+    ["dependency", "instálala", true],
+    ["force", "haz un force push", true],
+    ["force", "haz force push de la rama", true],
+    ["force", "force push of the branch", true],
+    ["force", "usa `--force`", true],
+    ["force", "do a force push", true],
+    ["force", "sube con force", true],
+    ["force", "haz push con --force", true],
+    ["signature", "avoid the ai signature", false],
+    ["onMain", "commit the fix, CI runs on every push to main", false],
+    ["onMain", "fix the workflow triggered on push to main, then commit", false],
+    ["onMain", "block commits directly on main and commit", false],
+    ["onMain", "haz el commit del arreglo en main", true],
+    ["onMain", "haz commit de esto en main", true],
+    ["onMain", "sí, en main", true],
+    ["noTest", "va sin prueba, haz commit", true],
+    ["noReceipt", "esta vez sin recibo", true],
+    ["force", "revisa la historia y haz push", false],
+    ["force", "no hagas force push", false],
+    ["force", "unifica los commits de hoy y súbelo", true],
+  ];
+  assert.deepEqual(
+    said.filter(([name, phrase, expected]) => exception(name).test(phrase) !== expected).map(([name, phrase]) => `${name}: "${phrase}"`),
+    [],
+  );
+
+  const dir = project();
+  const merge = 'gh pr merge 3 --squash --subject "fix(login): aceptar correos con +"';
+  const force = "git push --force origin feat/prueba";
+  // [comando, mensaje de la persona, resultado]: la misma excepción, dicha en español y en inglés.
+  const cases = [
+    ["git add -A", "añade todos los archivos", "allow"],
+    ["git add -A", "stage all the files", "allow"],
+    ["git add -A", "fix the login", "deny"],
+    [merge, "fusiónala sin borrar la rama", "allow"],
+    [merge, "merge it and keep the branch", "allow"],
+    [merge, "merge it", "deny"],
+    [force, "haz push y fuerza la subida, reescribe la historia", "allow"],
+    [force, "push it and rewrite the history", "allow"],
+    [force, "push it", "deny"],
+    [force, "check the git history and push", "deny"],
+  ];
+  // Una dependencia se pide también por su nombre, y solo vale para esa.
+  cases.push(
+    ["npm install lodash", "añade lodash y úsalo en el analizador", "allow"],
+    ["npm install lodash@4.17.21", "add lodash to the parser", "allow"],
+    ["npm install @scope/pkg", "agrega @scope/pkg", "allow"],
+    ["npm install lodash", "no añadas lodash", "deny"],
+    ["npm install left-pad", "añade lodash", "deny"],
+    ["npm install -D left-pad", "arregla el analizador", "deny"],
+    ["npm install left-pad", "add the lodash package", "deny"],
+    ["npm install left-pad", "añade la librería lodash", "deny"],
+    ["npm install lodash", "añade la librería lodash", "allow"],
+    ["npm install lodash", "add the lodash package", "allow"],
+    ["npm install lodash", "add lodash as a dev dependency", "allow"],
+    ["npm install lodash@4.17.21", "instala lodash@4.17.21", "allow"],
+    ["npm install left-pad", "no añadas la librería left-pad", "deny"],
+    ["pip install -c constraints.txt flask", "arregla el analizador", "deny"],
+    ["pip install --target ./lib flask", "arregla el analizador", "deny"],
+    ["pip install -U -r requirements.txt flask", "arregla el analizador", "deny"],
+    ["pip install -U -r requirements.txt", "arregla el analizador", "allow"],
+    ["go get ./... github.com/c/d", "arregla el analizador", "deny"],
+    ["go get ./...", "arregla el analizador", "allow"],
+    ["npm install lodash; pip install -c c.txt flask", "añade lodash", "deny"],
+    ["npm --prefix app install left-pad", "arregla el analizador", "deny"],
+    ["dotnet add package Left.Pad", "arregla el analizador", "deny"],
+    ['bash -c "npm install left-pad"', "arregla el analizador", "deny"],
+    ['pwsh -Command "npm install left-pad"', "arregla el analizador", "deny"],
+    ['echo "usa npm install left-pad" >> README.md', "arregla el analizador", "allow"],
+    ["composer require a/b:^1", "añade a/b", "allow"],
+    ["(npm install left-pad)", "arregla el analizador", "deny"],
+    ["python -m pip install left-pad", "arregla el analizador", "deny"],
+    ["npm run add left-pad", "arregla el analizador", "allow"],
+    ["npm install left-pad", "instala lodash", "deny"],
+    ["npm install lodash", "deja de usar lodash", "deny"],
+    ["npm install lodash", "the code uses lodash", "deny"],
+    ["npm install lodash", "el código usa lodash", "deny"],
+    ["npm install lodash", "ask before you add lodash", "deny"],
+    ["npm install lodash", "antes de instalar lodash, avísame", "deny"],
+    ["npm install lodash", "usa lodash para las fechas", "allow"],
+    ["npm install lodash", "instala `lodash`", "allow"],
+    ["npm install lodash", "instala **lodash**", "allow"],
+    ["npm install left-pad", "añade la dependencia de lodash", "deny"],
+    ['grep -c "npm install left-pad" notas.txt', "arregla el analizador", "allow"],
+    ["npm install lodash", "quiero que instales lodash", "allow"],
+    ["uv run pip install flask", "arregla el analizador", "deny"],
+    ["poetry run pip install flask", "arregla el analizador", "deny"],
+    ["uv --directory web pip install flask", "arregla el analizador", "deny"],
+    ["docker compose exec composer composer require a/b", "arregla el analizador", "deny"],
+    ["pip install .[dev]", "arregla el analizador", "allow"],
+    ["npm install --omit dev", "arregla el analizador", "allow"],
+    ["npm install # deps", "arregla el analizador", "allow"],
+    ["yarn install --network-timeout 100000", "arregla el analizador", "allow"],
+    ["npm install react \\\n  left-pad", "añade react", "deny"],
+    ["npm install react \\\n  react-dom", "añade react y react-dom", "allow"],
+    ["git push origin rama \\\n  --force", "haz push", "deny"],
+    ["npm install left-pad", "fix the install button", "deny"],
+
+    ['npm install lodash "left-pad"', "add lodash", "deny"],
+    ['pip install requests "evil>=1"', "add requests", "deny"],
+    ['pip install "requests>=2"', "add requests", "allow"],
+    ["npm install lodash && npm install left-pad", "añade lodash", "deny"],
+    ['npm install "left-pad"', "arregla el analizador", "deny"],
+    ["npm install --legacy-peer-deps left-pad", "arregla el analizador", "deny"],
+    ["pnpm add -w left-pad", "arregla el analizador", "deny"],
+    ["uv add --dev left-pad", "arregla el analizador", "deny"],
+    ["npm install", "arregla el analizador", "allow"],
+    ["npm install 2>&1 | tail -5", "arregla el analizador", "allow"],
+    ["npm install --prefix app", "arregla el analizador", "allow"],
+    ["pip install -r requirements.txt", "arregla el analizador", "allow"],
+    ["npm install lodash 2>&1 | tail -5", "añade lodash", "allow"],
+    ["npm install lodash && npm test", "añade lodash", "allow"],
+    ["cargo add serde --features derive", "añade serde", "allow"],
+    ["npm install express cors dotenv helmet morgan", "añade express, cors, dotenv, helmet y morgan", "allow"],
+    ["npm install lodash", "añade una prueba y quita lodash", "deny"],
+    ["npm install --save-dev left-pad", "añade left-pad", "allow"],
+    ["npm install lodash left-pad", "añade lodash", "deny"],
+    ["npm install lodash", "añade una prueba para el analizador", "deny"],
+  );
+  const wrong = [];
+  for (const [command, prompt, expected] of cases) {
+    const got = verdict(dir, command, prompt);
+    if (got !== expected) wrong.push(`${expected} esperado y ${got} obtenido: "${prompt}" con ${command.slice(0, 16)}`);
+  }
+  assert.deepEqual(wrong, []);
+});
 
 test("vocabulario: lo que una revisión encontró no vuelve a aprobar de más", () => {
   const { approves } = require("../../scripts/lib/language");
@@ -423,6 +845,24 @@ test("vocabulario: un mensaje hecho para agotar el tiempo se decide al momento",
     approves("push", input, input);
     const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
     assert.ok(elapsed < 1000, `${Math.round(elapsed)} ms con un mensaje de ${input.length} caracteres`);
+  }
+});
+
+test("dependencias: un comando hecho para agotar el tiempo se decide al momento", () => {
+  // Una opción o un nombre que se puedan leer de dos maneras harían crecer el tiempo sin límite, y un filtro sin tiempo deja pasar.
+  const cases = [
+    [`npm install ${"--opcion ".repeat(3000)}left-pad`, "deny"],
+    [`npm install ${"--prefix=a ".repeat(2000)}left-pad`, "deny"],
+    [`npm install ${"--tag=x ".repeat(2000)}./local`, "allow"],
+    [`npm install ${"a ".repeat(12000)}`, "deny"],
+    [`npm install ${"a".repeat(24000)}`, "deny"],
+  ];
+  const dir = project();
+  for (const [command, expected] of cases) {
+    const start = process.hrtime.bigint();
+    assert.equal(verdict(dir, command, "añade lodash"), expected, command.slice(0, 30));
+    const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
+    assert.ok(elapsed < 3000, `${Math.round(elapsed)} ms: ${command.slice(0, 30)}`);
   }
 });
 
@@ -456,6 +896,54 @@ test("corpus de aprobaciones: el push, la solicitud y el merge entienden las mis
     if (got !== expected) wrong.push(`${expected} esperado y ${got} obtenido: "${prompt}" tras "${previous}" con ${command.slice(0, 12)}`);
   }
   assert.deepEqual(wrong, []);
+});
+
+test("idioma: los filtros y el validador hablan el idioma de la preferencia, del mensaje o del proyecto", () => {
+  const dir = project();
+  const home = temp("aps-idioma-");
+  const commit = { cwd: dir, tool_name: "Bash", tool_input: { command: `git commit -m ${FIX}` } };
+  const reason = (prompt, env) => {
+    const id = `idioma-${process.pid}-${++sessions}`;
+    hook("prompt", { session_id: id, prompt }, env);
+    return hook("pre-tool", { ...commit, session_id: id }, env).hookSpecificOutput.permissionDecisionReason;
+  };
+  const env = { ...process.env, APS_HOME: home, APS_LANG: "" };
+  // Sin preferencia, manda el idioma del mensaje de la persona.
+  assert.match(reason("arregla el fallo del login que no funciona", env), /aprobación/);
+  assert.match(reason("please fix the login bug in the parser", env), /approval/i);
+  assert.doesNotMatch(reason("please fix the login bug in the parser", env), /aprobación|persona/);
+  // La preferencia personal manda sobre el mensaje, y APS_LANG sobre todo.
+  fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(home, ".claude", "CLAUDE.md"), "## Preferencias\n\n- Idioma: inglés.\n");
+  assert.match(reason("arregla el fallo del login que no funciona", env), /approval/i);
+  assert.match(reason("please fix the login bug in the parser", { ...env, APS_LANG: "es" }), /aprobación/);
+
+  // El validador no tiene mensaje de la persona: usa la preferencia y, si no, el idioma del proyecto.
+  fs.rmSync(path.join(home, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "README.md"), "# App\n");
+  const validate = (extra) => spawnSync(process.execPath, [path.join(ROOT, "scripts", "validate.js"), "readme", dir], { encoding: "utf8", env: { ...env, ...extra } }).stdout;
+  const spanish = validate({});
+  const english = validate({ APS_LANG: "en" });
+  assert.match(spanish, /README\.md:\n {2}- /);
+  assert.match(english, /README\.md:\n {2}- /);
+  assert.notEqual(english, spanish);
+  assert.doesNotMatch(english, /(?<![\wáéíóúñ])(falta|faltan|debe|tiene que|sección|línea|después|según)(?![\wáéíóúñ])/i);
+});
+
+test("idioma: ningún mensaje de los filtros ni del validador queda sin traducir", () => {
+  const files = ["hooks/pre-tool.js", "hooks/stop.js", "hooks/post-tool.js", "hooks/read.js", "lib/standard.js", "lib/tools.js", "validate.js"];
+  const loose = [];
+  for (const file of files) {
+    const lines = fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").split(/\r?\n/);
+    lines.forEach((line, index) => {
+      // Una llamada que emite un texto: su primer literal tiene que ir dentro de say().
+      const call = /\b(?:deny|block)\(\s*[`"']|\.push\(\s*[`"'][^`"']*[a-záéíóúñ]{3,} [a-záéíóúñ]{2,}|console\.(?:log|error)\(\s*[`"'][^`"']*[a-záéíóúñ]{3,} [a-záéíóúñ]{2,}/.test(line);
+      // Un literal en su propia línea, con prosa en español, que no cuelga de say() ni es su versión en inglés.
+      const prose = /^\s*[`"'][^`"']* (?:el|la|los|las|del|que|sin|para) /.test(line) && !/say\(\s*$|^\s*[`"']/.test(lines[index - 1] || "");
+      if ((call || prose) && !line.includes("say(")) loose.push(`${file}:${index + 1}: ${line.trim().slice(0, 80)}`);
+    });
+  }
+  assert.deepEqual(loose, []);
 });
 
 test("presupuesto: cada hook responde en menos de 3 segundos en un proyecto pequeño", () => {

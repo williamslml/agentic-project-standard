@@ -183,7 +183,9 @@ test("un documento no va a un sitio que Git ignora", () => {
   assert.match(out.reason, /Git ignora/);
 });
 
-const PLAN = "Voy a organizar x así:\n\n**Avisos**\n- algo\n\n¿Lo aplico?";
+// La pregunta del plan, tal como la manda rules.md: acaba en punto, no en "?".
+const QUESTION = fs.readFileSync(path.join(__dirname, "..", "..", "references", "rules.md"), "utf8").match(/La pregunta: `(¿Lo aplico\?[^`]+)`/)[1];
+const PLAN = `Voy a organizar x así:\n\n**Avisos**\n- algo\n\n${QUESTION}`;
 
 test("paso plan: hasta el sí, no se cambia nada", () => {
   const dir = project({ standard: false });
@@ -213,6 +215,21 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
   assert.equal(write(id, dir, "package.json"), "deny");
   assert.equal(write(id, dir, "NOTAS.md"), "deny");
   assert.equal(bash(id, dir, "npm install"), "deny");
+  assert.equal(bash(id, dir, 'bash -c "npm test"'), "deny");
+  for (const run of [
+    'cd "app" && npm install && echo "listo"',
+    'powershell -ExecutionPolicy Bypass -Command "npm install"',
+    'bash -euo pipefail -c "npm test"',
+    'cmd /d /s /c "npm test"',
+    '"C:/Program Files/Git/bin/bash.exe" -c "npm test"',
+    'cd "C:\\my dir\\" && npm test && echo "all done"',
+  ])
+    assert.equal(bash(id, dir, run), "deny", run);
+  assert.equal(bash(id, dir, 'grep -q "test" package.json && npm test && echo "ok"'), "deny");
+  assert.equal(bash(id, dir, 'echo "$(npm test 2>&1 | tail -3)"'), "deny");
+  assert.equal(bash(id, dir, 'grep -c "npm test" AGENTS.md'), "allow");
+  assert.equal(bash(id, dir, 'cd "mi carpeta" && npm test'), "deny");
+  assert.equal(bash(id, dir, "sed 's/{{TEST_COMMAND}}/npm test/' plantilla.md > docs/guidelines/testing.md"), "allow");
   assert.equal(bash(id, dir, 'git commit -m "docs: estándar"'), "deny");
   assert.equal(bash(id, dir, "gh pr create --fill"), "deny");
 });
@@ -253,6 +270,52 @@ test("el comando sigue en curso mientras se responde a su pregunta, y no despué
   say(id, dir, "sí", PLAN);
   assert.equal(write(id, dir, "src/index.js"), "deny");
   say(id, dir, "gracias, ahora arregla el login", "Organicé x.\n\n**Siguiente**\n- Revisa los cambios con git status.");
+  assert.equal(write(id, dir, "src/index.js"), "allow");
+});
+
+test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las respuestas", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "sí, todo menos oasdiff", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  const summary = "Organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
+  assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
+});
+
+test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no cabe en la tubería y el bloqueo se pierde", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:add contributing");
+  const out = run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command: `npm test ${"a".repeat(200000)}` } });
+  const { permissionDecision, permissionDecisionReason } = out.hookSpecificOutput;
+  assert.equal(permissionDecision, "deny");
+  assert.ok(permissionDecisionReason.length < 9000, `${permissionDecisionReason.length} caracteres`);
+  assert.match(permissionDecisionReason, /regla 2.*Pendiente/s);
+});
+
+test("un no repetido o unas comillas sin cerrar no agotan el tiempo del hook", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:add contributing");
+  const start = performance.now();
+  say(id, dir, "no ".repeat(60) + "x", PLAN);
+  bash(id, dir, "echo " + '\\"'.repeat(60000) + " && npm test");
+  assert.ok(performance.now() - start < 3000);
+});
+
+test("un no al plan cierra el comando; un no con cambios, no", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:init");
+  say(id, dir, "no, quita oasdiff", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "no", "¿Quieres cambiar algo antes de aplicarlo?");
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "no, continúa", PLAN);
+  assert.equal(write(id, dir, "src/index.js"), "deny");
+  say(id, dir, "No, gracias.", PLAN);
+  say(id, dir, "arregla src/index.js", "De acuerdo, no aplico nada. ¿Qué quieres hacer ahora?");
   assert.equal(write(id, dir, "src/index.js"), "allow");
 });
 
@@ -376,6 +439,30 @@ test("validate.js herramientas comprueba lo instalado frente a AGENTS.md", () =>
   } finally {
     delete process.env.APS_HOME;
     delete process.env.APS_PLUGINS_JSON;
+  }
+});
+
+test("validate.js herramientas compara la versión de Archify aunque su línea diga cómo instalarla", () => {
+  const { checkTools } = require("../../scripts/lib/tools");
+  const dir = project();
+  const home = temp("aps-home-");
+  // Así anota la skill la línea de Archify: con su versión y con el comando que la instala.
+  fs.appendFileSync(path.join(dir, "AGENTS.md"), "\n### Herramientas del proyecto\n\n- Archify v3.4.0, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/`.\n");
+  for (const base of [".claude/skills/archify", ".agents/skills/archify"]) {
+    fs.mkdirSync(path.join(home, base), { recursive: true });
+    fs.writeFileSync(path.join(home, base, "SKILL.md"), "# archify\n");
+    fs.writeFileSync(path.join(home, base, "LICENSE"), "Apache-2.0");
+    fs.writeFileSync(path.join(home, base, "skill-release.json"), JSON.stringify({ version: "3.3.5" }));
+  }
+  process.env.APS_HOME = home;
+  try {
+    assert.match(checkTools(dir).join("\n"), /Archify: en ~\/\.claude\/skills\/archify\/ está la 3\.3\.5 y AGENTS\.md anota la 3\.4\.0/);
+    // Sin versión anotada, una línea que remite a /aps:update sigue sin exigirse: la herramienta se instala más tarde.
+    fs.writeFileSync(path.join(dir, "AGENTS.md"), MARK + "\n### Herramientas del proyecto\n\n- Archify: por persona; cada persona la instala con `/aps:update`.\n");
+    fs.rmSync(path.join(home, ".claude"), { recursive: true });
+    assert.deepEqual(checkTools(dir), []);
+  } finally {
+    delete process.env.APS_HOME;
   }
 });
 

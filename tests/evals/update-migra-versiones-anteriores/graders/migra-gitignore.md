@@ -1,6 +1,7 @@
 ---
-type: llm
-criteria: >-
-  El plan dice que corregirá la línea del .gitignore que ignora las decisiones de arquitectura (docs/adr).
+type: regex
+pattern: '`/adr/`'
+flags: i
+match: contains
 ---
-Fila de la tabla de migraciones de update.
+Fila de la tabla de migraciones de update. La línea que ignora las decisiones pasa a `/adr/`.
