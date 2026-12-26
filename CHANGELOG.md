@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.14](https://github.com/williamslml/agentic-project-standard/compare/v0.1.13...v0.1.14) (2026-12-26)
+
+
+### Fixed
+
+* **hooks:** aprobar solo lo que se pide y hablar en el idioma de la persona ([b9a06ce](https://github.com/williamslml/agentic-project-standard/commit/b9a06cee24859eb615174ae423f1bf2d4c7ce1e3))
+* **hooks:** no confundir listar las ramas con crear una ([003925d](https://github.com/williamslml/agentic-project-standard/commit/003925db247f913ede94ab3f2562fe32e56f70ba))
+
 ## [0.1.13](https://github.com/williamslml/agentic-project-standard/compare/v0.1.12...v0.1.13) (2026-12-26)
 
 
