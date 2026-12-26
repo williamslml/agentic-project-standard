@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.15](https://github.com/williamslml/agentic-project-standard/compare/v0.1.14...v0.1.15) (2026-12-26)
+
+
+### Fixed
+
+* **hooks:** aprobar cada orden de una línea y medir todos los asuntos ([f986294](https://github.com/williamslml/agentic-project-standard/commit/f9862948accef98184a35b94e6252aa71a19a092))
+
 ## [0.1.14](https://github.com/williamslml/agentic-project-standard/compare/v0.1.13...v0.1.14) (2026-12-26)
 
 
