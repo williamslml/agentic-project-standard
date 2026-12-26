@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.12 <!-- x-release-please-version -->. Perfil: **Frontend**. Una carpeta por funcionalidad o página (`src/features/orders/`) con componentes, lógica y estado; `src/shared/ui/` solo para lo usado en dos o más. Una funcionalidad no importa componentes internos de otra; solo lo publicado en `shared/ui/`.
+Estándar: agentic-project-standard 0.1.13 <!-- x-release-please-version -->. Perfil: **Frontend**. Una carpeta por funcionalidad o página (`src/features/orders/`) con componentes, lógica y estado; `src/shared/ui/` solo para lo usado en dos o más. Una funcionalidad no importa componentes internos de otra; solo lo publicado en `shared/ui/`.
 
 ### Comandos
 

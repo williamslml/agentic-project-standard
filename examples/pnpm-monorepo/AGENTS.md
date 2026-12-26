@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.1.12 <!-- x-release-please-version -->. Perfil: **Monorepo**. Un paquete por aplicación en `apps/` y lo compartido de verdad en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra; solo paquetes de `packages/`.
+Estándar: agentic-project-standard 0.1.13 <!-- x-release-please-version -->. Perfil: **Monorepo**. Un paquete por aplicación en `apps/` y lo compartido de verdad en `packages/`, con los workspaces de pnpm. Una aplicación no importa el código interno de otra; solo paquetes de `packages/`.
 
 Cada paquete tiene su propio `AGENTS.md` con su perfil y sus comandos: `apps/api/` (API / backend), `apps/web/` (Frontend) y `packages/money/` (Librería / SDK).
 
