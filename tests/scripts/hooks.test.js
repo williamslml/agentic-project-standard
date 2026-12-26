@@ -283,6 +283,17 @@ test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
 });
 
+test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no cabe en la tubería y el bloqueo se pierde", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "/aps:add contributing");
+  const out = run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command: `npm test ${"a".repeat(200000)}` } });
+  const { permissionDecision, permissionDecisionReason } = out.hookSpecificOutput;
+  assert.equal(permissionDecision, "deny");
+  assert.ok(permissionDecisionReason.length < 9000, `${permissionDecisionReason.length} caracteres`);
+  assert.match(permissionDecisionReason, /regla 2.*Pendiente/s);
+});
+
 test("un no repetido o unas comillas sin cerrar no agotan el tiempo del hook", () => {
   const dir = project();
   const id = session();
