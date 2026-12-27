@@ -17,7 +17,7 @@
 
 ## Instalación
 
-Necesitas Node.js 18 o superior con npm, y la URL de la API de pedidos.
+Necesitas Node.js 20 o superior con npm, y la URL de la API de pedidos.
 
 ```bash
 npm install

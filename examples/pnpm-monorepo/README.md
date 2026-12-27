@@ -15,7 +15,7 @@
 
 ## Instalación
 
-Necesitas Node.js y pnpm 10.
+Necesitas Node.js 20 o superior y pnpm 10.
 
 ```bash
 git clone <url-del-repositorio> plataforma
