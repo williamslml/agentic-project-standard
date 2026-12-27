@@ -288,7 +288,7 @@ def check_parts():
         for name in re.findall(r"`([^`]+)`", row.strip("|").split("|")[0]):
             if not covered(name):
                 problem(registry, f"falta la parte de {name}, que files.md crea")
-    for command in ("update", "check", "audit", "remove"):
+    for command in ("update", "check", "audit", "fix", "remove"):
         skill = ROOT / "skills" / command / "SKILL.md"
         text = skill.read_text(encoding="utf-8")
         if "references/parts.md" not in text:

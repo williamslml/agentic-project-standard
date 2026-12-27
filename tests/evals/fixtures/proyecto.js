@@ -61,6 +61,12 @@ const BUILDERS = {
     for (const file of ["docs/guidelines/git.md", "docs/guidelines/testing.md", "docs/adr", "docs/lessons"]) fs.rmSync(path.join(dir, file), { recursive: true });
   },
   viejo: old,
+  // Un fallo de cada dueño: el secreto en el código es de fix, y la guía que falta, de update.
+  "con-fallos": (dir) => {
+    copy("node-api", dir);
+    write(dir, "src/config.js", 'export const databaseUrl = "postgres://app:clave-de-prueba@db.example.com:5432/tienda";\n');
+    fs.rmSync(path.join(dir, "docs/guidelines/testing.md"));
+  },
 };
 
 const PROJECTS = Object.keys(BUILDERS);

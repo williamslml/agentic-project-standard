@@ -50,6 +50,12 @@ test("evals: el proyecto viejo trae cada forma antigua que update migra", (t) =>
   assert.match(read(".gitignore"), /^adr\/$/m);
 });
 
+test("evals: el proyecto con fallos tiene uno de cada dueño, según el reparto", (t) => {
+  const { has, read } = project("con-fallos", t);
+  assert.match(read("src/config.js"), /postgres:\/\/app:clave-de-prueba@/);
+  assert.ok(has("AGENTS.md") && !has("docs/guidelines/testing.md"));
+});
+
 test("evals: cada migración de update tiene su grader", () => {
   const skill = fs.readFileSync(path.join(__dirname, "..", "..", "skills", "update", "SKILL.md"), "utf8");
   const rows = skill.split(/\r?\n/).filter((line) => /^\s+\|/.test(line)).length - 2;
@@ -59,7 +65,7 @@ test("evals: cada migración de update tiene su grader", () => {
 
 test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => fs.existsSync(path.join(EVALS, name, "case.yaml")));
-  assert.equal(cases.length, 10);
+  assert.equal(cases.length, 12);
   for (const name of cases) {
     const read = (file) => fs.readFileSync(path.join(EVALS, name, file), "utf8");
     assert.match(read("case.yaml"), new RegExp(`^name: ${name}$`, "m"));

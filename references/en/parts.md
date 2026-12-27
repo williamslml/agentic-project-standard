@@ -6,7 +6,7 @@ The parts of the standard: every document, folder, configuration file or tool th
 
 ## Request
 
-- **The text after the command picks a part:** `/aps:check readme`, `/aps:audit runbooks`, `/aps:update deploy`, `/aps:remove ci`. With no text, the command acts on the whole project.
+- **The text after the command picks a part:** `/aps:check readme`, `/aps:audit runbooks`, `/aps:update deploy`, `/aps:fix arquitectura`, `/aps:remove ci`. With no text, the command acts on the whole project.
 - **Any name of the part works:** the one in the Part column, one in the Also column or the name of its file, even if it is not exact (`readme` or `README.md`, `guía de seguridad` or `security.md`).
 - **One file of a part that has several:** if the text names one, only that file is acted on (`contributing` is a file of `comunidad`). The validator is given the name in the Part column or, if a file was asked for, its path.
 - **A tool from the [catalog](catalog.md)** is asked for by its name (`/aps:audit ponytail`): it is the `herramientas` part, limited to that tool.
@@ -16,9 +16,10 @@ The parts of the standard: every document, folder, configuration file or tool th
 
 | Command | Effect |
 |---|---|
-| `/aps:update <parte>` | Creates it from its template, if it applies to the project ([files.md](files.md)) or the person asks for it, or brings it up to date if it already exists. The plan shows only that part and the question is asked once |
+| `/aps:update <parte>` | Creates it from its template, if it applies to the project ([files.md](files.md)) or the person asks for it, or brings its form up to date if it already exists. The plan shows only that part and the question is asked once |
 | `/aps:check <parte>` | Runs `node <raíz del plugin>/scripts/validate.js <parte> .` and shows what can be measured about it |
 | `/aps:audit <parte>` | Reviews it with judgment, according to its class |
+| `/aps:fix <parte>` | Fixes what is not met and belongs to the project, not to the standard ([ownership](rules.md#ownership)). The plan shows only that part and the question is asked once |
 | `/aps:remove <parte>` | Removes it, according to its class. The plan shows only that part and the question is asked once |
 
 `/aps:init` does not accept a part: it applies the whole standard.

@@ -4,7 +4,7 @@ Las partes del estándar: cada documento, carpeta, archivo de configuración o h
 
 ## Petición
 
-- **El texto que sigue al comando elige una parte:** `/aps:check readme`, `/aps:audit runbooks`, `/aps:update deploy`, `/aps:remove ci`. Sin texto, el comando actúa sobre todo el proyecto.
+- **El texto que sigue al comando elige una parte:** `/aps:check readme`, `/aps:audit runbooks`, `/aps:update deploy`, `/aps:fix arquitectura`, `/aps:remove ci`. Sin texto, el comando actúa sobre todo el proyecto.
 - **Vale cualquier nombre de la parte:** el de la columna Parte, uno de la columna También o el de su archivo, aunque no sea exacto (`readme` o `README.md`, `guía de seguridad` o `security.md`).
 - **Un archivo de una parte que tiene varios:** si el texto nombra uno, se actúa solo sobre ese (`contributing` es un archivo de `comunidad`). Al validador se le pasa el nombre de la columna Parte o, si se pidió un archivo, su ruta.
 - **Una herramienta del [catálogo](catalog.md)** se pide por su nombre (`/aps:audit ponytail`): es la parte `herramientas`, limitada a ella.
@@ -14,9 +14,10 @@ Las partes del estándar: cada documento, carpeta, archivo de configuración o h
 
 | Comando | Efecto |
 |---|---|
-| `/aps:update <parte>` | La crea desde su plantilla, si al proyecto le corresponde ([files.md](files.md)) o la persona la pide, o la pone al día si ya existe. El plan muestra solo esa parte y se pregunta una vez |
+| `/aps:update <parte>` | La crea desde su plantilla, si al proyecto le corresponde ([files.md](files.md)) o la persona la pide, o pone al día su forma si ya existe. El plan muestra solo esa parte y se pregunta una vez |
 | `/aps:check <parte>` | Ejecuta `node <raíz del plugin>/scripts/validate.js <parte> .` y muestra lo que se puede medir de ella |
 | `/aps:audit <parte>` | La revisa con criterio, según su clase |
+| `/aps:fix <parte>` | Corrige lo que no cumple y es del proyecto, no del estándar ([reparto](rules.md#reparto)). El plan muestra solo esa parte y se pregunta una vez |
 | `/aps:remove <parte>` | La retira, según su clase. El plan muestra solo esa parte y se pregunta una vez |
 
 `/aps:init` no admite una parte: aplica el estándar entero.

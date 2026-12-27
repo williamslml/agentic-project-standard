@@ -7,8 +7,8 @@
 // Con qué paso empieza cada comando y qué puede hacer después lo dice la tabla COMMANDS de lib/hook.js.
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
 
-const { main, input, loadState, saveState, lastAssistantText, asks, commandOf } = require("../lib/hook");
-const { agrees, refuses } = require("../lib/language");
+const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, SCORE } = require("../lib/hook");
+const { agrees, refuses, asksToApply } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
@@ -21,7 +21,10 @@ main(() => {
   const prompt = message.replace(NOTICE_HEADER, "").replace(NOTICE, "").trim();
   if (message && !prompt) return;
   const previous = loadState(data.session_id);
-  const answered = (lastAssistantText(data.transcript_path) || previous.lastAssistant || "").trim();
+  const read = lastAssistantText(data.transcript_path);
+  const answered = (read || previous.lastAssistant || "").trim();
+  // La puntuación va al principio del informe, y del último mensaje solo se guarda el final.
+  const reported = read ? SCORE.test(read) : previous.scored;
   const command = prompt.match(/^[/$]aps:(\w+)(.*)$/s);
 
   let aps = null;
@@ -30,10 +33,16 @@ main(() => {
     aps = command[1];
     step = commandOf(aps).enters;
   } else if (previous.aps && !prompt.startsWith("/") && asks(answered) && !(previous.step === "plan" && refuses(prompt, answered))) {
-    aps = previous.aps;
-    step = previous.step;
-    if (agrees(prompt) && previous.step === "plan") step = "aplicar";
-    if (agrees(prompt) && previous.step === "lectura" && commandOf(aps).issues) step = "issues";
+    const { issues, frees } = commandOf(previous.aps);
+    const yes = agrees(prompt);
+    // El comando termina con el sí al plan de fix, o si tras el informe de audit se pide otra cosa ("corrige lo que falla").
+    const closes = (frees && yes && asksToApply(answered)) || (issues && !yes && (reported || previous.step === "issues"));
+    if (!closes) {
+      aps = previous.aps;
+      step = previous.step;
+      if (yes && previous.step === "plan" && !frees) step = "aplicar";
+      if (yes && previous.step === "lectura" && issues) step = "issues";
+    }
   }
 
   saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000) });

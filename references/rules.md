@@ -7,13 +7,45 @@ Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del pl
 1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `docs/preferences.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay tres excepciones, siempre dentro del plan que se confirma: las **copias de herramientas** que el estándar ya no guarda en el proyecto, como Archify, que `/aps:update` borra al migrar; el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
 2. **No se toca el código, no se ejecuta nada del proyecto y no se añaden dependencias.** Ni pruebas, ni instalación de paquetes, ni scripts del proyecto. Tampoco se crean ni se cambian archivos que se ejecutan (`Makefile`, `Taskfile`, `scripts/`, los scripts de `package.json` o de `pyproject.toml`): la tabla de comandos usa los que ya existen o el comando directo de la herramienta (`terraform fmt -recursive`). Lo que falte (un script) se propone en el resumen con su comando.
 
-   La única excepción son el **linter y el formateador** que faltan ([structure.md](structure.md#formateador-y-linter)). Si el plan los nombra y la persona responde que sí, se instalan como dependencia de desarrollo, con su configuración. El linter se ejecuta solo para revisar, sin arreglar nada, y sus errores se muestran. El código no se reformatea: eso se ofrece después, en su propio commit.
+   Hay una excepción, el **linter y el formateador** que faltan ([structure.md](structure.md#formateador-y-linter)). Si el plan los nombra y la persona responde que sí, se instalan como dependencia de desarrollo, con su configuración. El linter se ejecuta solo para revisar, sin arreglar nada, y sus errores se muestran. El código no se reformatea: eso se ofrece después, en su propio commit.
+
+   Las reglas 1, 2 y 4 no valen para lo que muestra el plan de `/aps:fix`, que corrige tras el sí con las reglas del proyecto ([Reparto](#reparto)).
 3. **Se pregunta una sola vez**, con el plan a la vista en el formato de [Mensajes](#mensajes), y se aplica entero.
 4. **Sin commits ni push.** Se instalan herramientas, pero solo las del plan confirmado, y siempre su última versión publicada ([tools.md](tools.md)).
 5. **Nada en el repositorio que no esté en el mapa** de [structure.md](structure.md#mapa-del-repositorio). Las descargas van a la carpeta temporal del sistema y se borran al terminar; si no se pueden borrar, se dice dónde quedaron.
 6. **Nada inventado:** los comandos y las reglas que se escriben son los que existen en el proyecto. Lo que no se encuentra queda `Por definir` y se dice.
 7. **Nombres e idioma:** como dice [structure.md](structure.md#reglas-comunes); si no hay pistas del idioma del equipo, el de la persona.
 8. **Directo:** leer solo lo necesario para decidir, sin repasar archivos dos veces.
+
+## Reparto
+
+Cada comando hace una cosa, y cada punto que no se cumple tiene un solo dueño: el comando que lo arregla.
+
+| Comando | Hace | Límite |
+|---|---|---|
+| `/aps:init` | Aplica el estándar a un proyecto que no lo tiene | Si ya lo tiene, propone `/aps:update` |
+| `/aps:update` | Pone y actualiza lo que trae el estándar | No toca el código ni reescribe el contenido del equipo |
+| `/aps:check` | Mide en segundos | No juzga ni cambia nada |
+| `/aps:audit` | Juzga con criterio y dice el dueño de cada punto | No cambia nada |
+| `/aps:fix` | Corrige lo que es del proyecto, código incluido | No crea partes del estándar, no las actualiza ni migra |
+| `/aps:remove` | Retira el estándar o una parte | No borra el contenido del equipo |
+
+El dueño de cada punto:
+
+| Punto | Dueño |
+|---|---|
+| Falta una parte del estándar o una herramienta, o su versión es antigua | `/aps:update` |
+| Forma y sitio: un documento fuera del mapa, un índice incompleto, el README, el bloque de `AGENTS.md` o una lección sin su formato, líneas que faltan en `.gitignore` | `/aps:update` |
+| Ajustes y etiquetas de GitHub | `/aps:update` |
+| Un secreto o una configuración escritos en el código, o un archivo subido que se debe ignorar | `/aps:fix` |
+| El contrato de la API que falta, y el script que lo genera desde el código | `/aps:fix` |
+| Código o pruebas fuera de su ubicación o con otro nombre, código sin su prueba y errores del linter | `/aps:fix` |
+| Un documento cuyo contenido no coincide con el proyecto, o una guía o un `AGENTS.md` que pasa de su tamaño | `/aps:fix` |
+| Una lección con 3 apariciones sin regla o sin la prueba que nombra, o una regla adoptada sin su lección | `/aps:fix` |
+| Renovar un secreto, elegir la licencia, dar un dato `Por definir`, seguir un runbook para verificarlo, completar un issue, decidir si sobra un temporal o una descarga, o aclarar un perfil que no se reconoce | La persona |
+| Ramas, commits y tags ya publicados | Nadie: no se reescriben; se cumple de aquí en adelante |
+
+Si un punto encaja en dos filas, se parte en dos. Un documento que falta es de `/aps:update`; lo que dice mal uno que existe, de `/aps:fix`. De un `fix` antiguo sin prueba, el commit no se toca y la prueba que hoy falta es de `/aps:fix`. Solo hay una excepción: si al sacar un secreto del código no existe `.env.example`, `/aps:fix` lo crea con esa variable.
 
 ## Flujo
 
@@ -22,7 +54,7 @@ Cómo se usa la skill de principio a fin, para que la persona sepa siempre qué 
 - **Un solo permiso, antes de cambiar nada.** Se analiza en silencio, se muestra el plan y se pregunta una vez. Solo se vuelve a preguntar si al aplicar aparece algo que el plan no mostraba y que borra, mueve o publica.
 - **Lo que se dio por supuesto, a la vista.** Si la detección duda (el perfil, la rama principal, si un archivo es un borrador), el plan dice qué se supuso y cómo cambiarlo, en lugar de preguntar antes.
 - **Progreso mientras se aplica:** una línea por bloque (`Paso 2 de 3: herramientas…`), sin listar cada archivo.
-- **Cada paso, comprobado:** al terminar cada bloque, el asistente ejecuta `node <raíz del plugin>/scripts/validate.js todo .` y corrige lo que liste antes de seguir. Es del plugin, no del proyecto, así que no rompe la regla 2. Además actúan los hooks del plugin (`hooks/hooks.json`), en Claude Code y en Codex, que los carga del plugin después de aprobarlos una vez con `/hooks`. Revisan tanto las ediciones (en Codex, `apply_patch`) como lo que se escribe desde la terminal. En un proyecto con el estándar, siempre: validan cada documento que rige el estándar al escribirlo, avisan si Git lo ignoraría, no dejan crear documentos sueltos en la raíz ni dentro del código, y aplican las reglas de [git.md](git.md) (aprobación, ramas desde la principal y según el modo de historial, formato del commit, sin firmas de IA y rama borrada al fusionar). También piden aprobación para una dependencia nueva y para cambiar las [preferencias](process.md#preferencias), y revisan que cada respuesta del asistente siga el apartado Respuestas de `writing.md`. Durante un comando `/aps:`, además, van por pasos: en el **plan** solo se lee, hasta que la persona responde que sí; al **aplicar**, no se toca el código, no se ejecuta el proyecto (salvo instalar y revisar con el linter y el formateador del plan) y no se sube nada; en la **lectura** de `/aps:audit` no se cambia nada y, tras el sí, solo se abren los issues que ofreció. Al terminar cada paso revisan su mensaje: el plan, con una sola pregunta al final; el resumen, con "No hice commits" y **Siguiente**; el informe, con la puntuación. Lo que la persona pide de forma explícita no se bloquea: el filtro deja pasar la excepción que su mensaje nombra, y el asistente avisa de lo que implica. Una negación no es un permiso: "no hagas commit" o "sin push" no aprueban esa acción. Los avisos de la aplicación (una tarea en segundo plano, la CI) no son mensajes de la persona: ni aprueban nada ni reemplazan lo que ella aprobó. Si un hook falla por un error propio, deja seguir y lo anota en la carpeta temporal del sistema (`aps-hooks/errores.log`). En proyectos sin el estándar, fuera de los comandos, no hacen nada.
+- **Cada paso, comprobado:** al terminar cada bloque, el asistente ejecuta `node <raíz del plugin>/scripts/validate.js todo .` y corrige antes de seguir lo que liste y sea de su comando ([Reparto](#reparto)). Es del plugin, no del proyecto, así que no rompe la regla 2. Además actúan los hooks del plugin (`hooks/hooks.json`), en Claude Code y en Codex, que los carga del plugin después de aprobarlos una vez con `/hooks`. Revisan tanto las ediciones (en Codex, `apply_patch`) como lo que se escribe desde la terminal. En un proyecto con el estándar, siempre: validan cada documento que rige el estándar al escribirlo, avisan si Git lo ignoraría, no dejan crear documentos sueltos en la raíz ni dentro del código, y aplican las reglas de [git.md](git.md) (aprobación, ramas desde la principal y según el modo de historial, formato del commit, sin firmas de IA y rama borrada al fusionar). También piden aprobación para una dependencia nueva y para cambiar las [preferencias](process.md#preferencias), y revisan que cada respuesta del asistente siga el apartado Respuestas de `writing.md`. Durante un comando `/aps:`, además, van por pasos: en el **plan** solo se lee, hasta que la persona responde que sí; al **aplicar**, no se toca el código, no se ejecuta el proyecto (salvo instalar y revisar con el linter y el formateador del plan) y no se sube nada; en la **lectura** de `/aps:audit` no se cambia nada y, tras el sí, solo se abren los issues que ofreció; otra respuesta al informe cierra el comando. Tras el sí a `/aps:fix` también se cierra, y siguen las reglas normales del proyecto: rama, prueba y aprobación. Al terminar cada paso revisan su mensaje: el plan, con una sola pregunta al final; el resumen, con "No hice commits" y **Siguiente**; el informe, con la puntuación. Lo que la persona pide de forma explícita no se bloquea: el filtro deja pasar la excepción que su mensaje nombra, y el asistente avisa de lo que implica. Una negación no es un permiso: "no hagas commit" o "sin push" no aprueban esa acción. Los avisos de la aplicación (una tarea en segundo plano, la CI) no son mensajes de la persona: ni aprueban nada ni reemplazan lo que ella aprobó. Si un hook falla por un error propio, deja seguir y lo anota en la carpeta temporal del sistema (`aps-hooks/errores.log`). En proyectos sin el estándar, fuera de los comandos, no hacen nada.
 - **Errores que ayudan:** qué pasó, por qué y cómo arreglarlo, con el comando listo para copiar. Si una parte falla, se sigue con el resto y se dice al final.
 - **Siempre se puede deshacer y hay un siguiente paso:** el resumen lo dice como pide [Mensajes](#mensajes).
 - **Todo el proyecto o una parte.** Cada comando, salvo `init`, acepta detrás una parte del [registro](parts.md) y actúa solo sobre ella.
@@ -37,7 +69,7 @@ Todo lo que la skill responde (planes, resúmenes, el informe de auditoría, avi
 - Bloques con un título estándar de una palabra, en negrita y en este orden, solo los que tengan algo. Los comandos `/aps:` usan estos: **Documentos**, **Herramientas**, **GitHub**, **Avisos**, **Prioridades**, **Pendiente** y **Siguiente**. Cuando el asistente trabaja en el proyecto, usa los de `writing.md`. En el informe de auditoría, además, el nombre de cada área.
 - Tablas solo en el *detalle* y en el informe de auditoría, con títulos de columna de una palabra.
 
-El plan y el resumen siguen además esta estructura:
+El plan y el resumen siguen además esta estructura. Los de `/aps:fix` tienen la suya, en su comando: el plan lleva un bloque por área y el resumen sigue `writing.md`.
 
 **Plan:**
 

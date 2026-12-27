@@ -592,14 +592,18 @@ const NO = new RegExp(`(?<!${LETTER})(?:${all("no")})(?!${LETTER})`, "gi");
 const THANKS = new RegExp(`(?<!${LETTER})(?:${all("thanks")})(?!${LETTER})`, "gi");
 const APPLY = family(all("apply"));
 const BEFORE_IT = family(all("before"));
-function refuses(text, asked) {
+// ¿El mensaje termina preguntando si se aplica el plan? "¿Lo aplico?", no "¿Quieres cambiar algo antes de aplicarlo?".
+function asksToApply(asked) {
   const sentence = clean(asked)
     .split(/\n\s*\n/)
     .pop()
     .split("?")[0]
     .split(/[¿.!\n]/)
     .pop();
-  if (!APPLY.test(sentence) || BEFORE_IT.test(sentence)) return false;
+  return APPLY.test(sentence) && !BEFORE_IT.test(sentence);
+}
+function refuses(text, asked) {
+  if (!asksToApply(asked)) return false;
   const rest = clean(text).replace(NO, "");
   return rest !== clean(text) && !/[^\s,.!]/.test(rest.replace(THANKS, ""));
 }
@@ -661,4 +665,4 @@ function useLanguage({ dir, prompt } = {}) {
 // Un mensaje en el idioma en curso. Se llama al emitirlo, no al cargar el módulo: el idioma se sabe al empezar.
 const say = (es, en) => (current === "en" ? en : es);
 
-module.exports = { LANGUAGES, EXCEPTIONS, exception, dependency, agrees, refuses, mentions, question, approves, detect, useLanguage, say };
+module.exports = { LANGUAGES, EXCEPTIONS, exception, dependency, agrees, refuses, asksToApply, mentions, question, approves, detect, useLanguage, say };

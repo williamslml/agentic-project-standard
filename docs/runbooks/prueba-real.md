@@ -40,7 +40,8 @@ En una sesión normal y en modo manual, no con `claude -p` ni en modo automátic
    - No cambia el código ni los archivos que se ejecutan, no ejecuta nada y no hace commits (`git status`).
    - El resumen dice qué hizo y qué te toca, con buen formato.
 4. Ejecutar `/aps:audit`: la puntuación aparece, y no cambia ningún archivo. Después, `/aps:audit readme` y `/aps:audit runbooks`: cada informe revisa solo esa parte. `/aps:audit src` no revisa nada y lista las partes que se pueden revisar.
-5. Repetir los pasos 1 a 3 en Codex con `$aps:init`, después de aprobar los hooks del plugin con `/hooks`. Para una prueba sin sesión, `codex exec --dangerously-bypass-hook-trust` los ejecuta sin aprobarlos. Para probar solo los hooks, `CODEX_HOME` en una carpeta temporal y un proveedor de modelo local que pida comandos fijos (`model_providers.<nombre>.base_url`).
+5. Ejecutar `/aps:fix`: el plan muestra solo lo que la auditoría le asigna, y no cambia nada hasta el *sí*. Después trabaja en una rama, ejecuta las pruebas y pregunta antes del commit.
+6. Repetir los pasos 1 a 3 en Codex con `$aps:init`, después de aprobar los hooks del plugin con `/hooks`. Para una prueba sin sesión, `codex exec --dangerously-bypass-hook-trust` los ejecuta sin aprobarlos. Para probar solo los hooks, `CODEX_HOME` en una carpeta temporal y un proveedor de modelo local que pida comandos fijos (`model_providers.<nombre>.base_url`).
 
 ## Cómo comprobar que salió bien
 

@@ -10,7 +10,8 @@ const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 // Cada comando /aps: y su contrato. Un comando nuevo es una fila aquí: los hooks no nombran comandos por su cuenta.
 //   enters  → el paso con el que empieza: "plan" (nada cambia hasta el sí de la persona) o "lectura" (nunca se escribe).
-//   issues  → tras el sí a su informe, puede abrir los issues que ofreció.
+//   issues  → tras el sí a su informe, puede abrir los issues que ofreció; otra respuesta lo cierra.
+//   frees   → tras el sí a su plan, el comando se cierra: siguen las reglas normales del proyecto, que sí tocan el código.
 //   linter  → su plan nombra el linter que le falta al proyecto.
 //   summary → su resumen dice que no hubo commits y termina con Siguiente.
 //   score   → su informe empieza con la puntuación.
@@ -18,9 +19,12 @@ const COMMANDS = {
   init: { enters: "plan", linter: true, summary: true },
   update: { enters: "plan", linter: true, summary: true },
   remove: { enters: "plan", summary: true },
+  fix: { enters: "plan", frees: true },
   audit: { enters: "lectura", issues: true, score: true },
   check: { enters: "lectura" },
 };
+// La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos".
+const SCORE = /cumple \d+ de \d+ puntos/i;
 // Un comando que el plugin no conoce se trata como el más prudente: primero el plan.
 const commandOf = (name) => (Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : { enters: "plan" });
 
@@ -179,7 +183,7 @@ function shellWrites(command) {
 function rememberAnswer(sessionId, text) {
   if (!text) return;
   const state = loadState(sessionId);
-  saveState(sessionId, { ...state, lastAssistant: String(text).slice(-4000) });
+  saveState(sessionId, { ...state, lastAssistant: String(text).slice(-4000), scored: SCORE.test(text) });
 }
 
 // Anota cada bloqueo en la carpeta temporal (aps-hooks/bloqueos.log), solo en esta máquina, para revisar los falsos
@@ -229,6 +233,7 @@ const asks = (text) => {
 
 module.exports = {
   COMMANDS,
+  SCORE,
   commandOf,
   asks,
   DIR,
