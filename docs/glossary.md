@@ -5,7 +5,8 @@ Los términos del estándar y cómo se llaman en el repositorio. Si un término 
 | Término | Significado | Código |
 |---|---|---|
 | Catálogo | Las herramientas que forman parte de la metodología, una por necesidad | `references/catalog.md` |
-| Comando | Cada acción del plugin: `init`, `update`, `audit`, `check` y `remove` | `skills/<comando>/SKILL.md` |
+| Comando | Cada acción del plugin: `init`, `update`, `check`, `audit`, `fix` y `remove` | `skills/<comando>/SKILL.md` |
+| Dueño | El comando que arregla un punto que no se cumple; cada punto tiene uno solo | `references/rules.md#reparto` |
 | Estándar | Las reglas de organización que aplica la skill | `references/` |
 | Filtro | Un programa que comprueba las reglas sin gastar tokens: el validador o un hook | `scripts/` |
 | Hook | Un filtro que Claude Code o Codex ejecutan solos, por ejemplo antes de cada orden | `scripts/hooks/`, registrados en `hooks/hooks.json` |

@@ -11,12 +11,12 @@ argument-hint: [parte]
 
 Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](../../references/files.md) y [herramientas](../../references/tools.md). Las rutas son relativas a la raíz del plugin. Léelos con la herramienta de lectura de archivos, no con la terminal. Si no tienes esa herramienta (como en Codex), léelos con la terminal, solo para leer. El motivo de preferir la herramienta: la carpeta del plugin queda fuera del proyecto y la terminal pediría permiso.
 
-Lleva el proyecto a lo que necesita **hoy**. Se usa tanto para una versión nueva del estándar como cuando el proyecto creció (nueva API, base de datos, despliegue, paso a producción).
+Lleva el proyecto a lo que necesita **hoy**: pone y actualiza lo que trae el estándar. El código y el contenido desfasado de un documento son de `/aps:fix` ([reparto](../../references/rules.md#reparto)): si los ve, los nombra en **Pendiente** y no los cambia. Se usa tanto para una versión nueva del estándar como cuando el proyecto creció (nueva API, base de datos, despliegue, paso a producción).
 
 **Una parte.** El texto que sigue al comando elige una parte del [registro](../../references/parts.md) (`/aps:update deploy`, `/aps:update guía de seguridad`), y los pasos de abajo se limitan a ella:
 
 - **Si el proyecto no la tiene,** se crea desde su plantilla, se rellena con lo que hay en el proyecto y se añade al índice de su carpeta. Vale aunque la detección no la pida: la pide la persona.
-- **Si ya la tiene,** se pone al día.
+- **Si ya la tiene,** se pone al día su forma. Si su contenido está desfasado, se dice y se propone `/aps:fix` con esa parte.
 - **Si es una carpeta,** se ponen al día sus documentos y su índice. Si es una herramienta, se instala o se actualiza como dice [herramientas](../../references/tools.md).
 - **Si no es un archivo** (`raíz`, `hooks`), no hay nada que crear: se dice y se propone `/aps:check` con esa parte.
 - **El plan** muestra solo esa parte.

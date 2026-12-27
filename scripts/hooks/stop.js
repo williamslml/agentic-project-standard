@@ -7,7 +7,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, lastAssistantText, rememberAnswer, block, asks, commandOf } = require("../lib/hook");
+const { main, input, loadState, lastAssistantText, rememberAnswer, block, asks, commandOf, SCORE } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
 const { useLanguage, say } = require("../lib/language");
 
@@ -111,7 +111,7 @@ main(() => {
     if (!/\*\*Siguiente\*\*/.test(prose))
       problems.push(say("el resumen termina con el bloque **Siguiente** y una sola recomendación", "the summary ends with the **Siguiente** block and a single recommendation"));
   }
-  if (state.step === "lectura" && command.score && !/cumple \d+ de \d+ puntos/i.test(prose) && !asks(text)) {
+  if (state.step === "lectura" && command.score && !SCORE.test(prose) && !asks(text)) {
     problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));
   }
 

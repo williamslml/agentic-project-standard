@@ -47,6 +47,7 @@ In your project folder, type `/aps:init`: the assistant shows you the plan, asks
 | Apply | `/aps:init` | `$aps:init` |
 | Update | `/aps:update` | `$aps:update` |
 | Audit | `/aps:audit` | `$aps:audit` |
+| Fix code and documents | `/aps:fix` | `$aps:fix` |
 | Check in seconds | `/aps:check` | `$aps:check` |
 | Remove | `/aps:remove` | `$aps:remove` |
 | Only one part | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
@@ -69,7 +70,7 @@ The standard and its templates are written in Spanish; file, folder and key name
 
 | Folder | Content |
 |---|---|
-| `skills/` | The commands: `init`, `update`, `audit`, `check` and `remove` |
+| `skills/` | The commands: `init`, `update`, `check`, `audit`, `fix` and `remove` |
 | `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
 | `scripts/` and `hooks/` | The JavaScript filters: the per-step validator and the Claude Code and Codex hooks |

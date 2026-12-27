@@ -334,3 +334,68 @@ test("hooks: un comando con una parte sigue su contrato: update pregunta antes d
   say(id, dir, "/aps:nuevo");
   assert.equal(write(id, dir, "docs/x.md"), "deny");
 });
+
+test("hooks: tras el informe de audit, pedir que se corrija cierra el comando; el sí solo abre los issues", () => {
+  const dir = project();
+  const REPORT = "Cumple 25 de 31 puntos: 81 %\n\n**Siguiente**\n\n¿Registro como issues los que dependen de ti?";
+  const after = (reply, answered) => {
+    const id = `parts-${process.pid}-${++sessions}`;
+    say(id, dir, "/aps:audit");
+    assert.equal(write(id, dir, "docs/x.md"), "deny");
+    say(id, dir, reply, answered);
+    return write(id, dir, "docs/x.md");
+  };
+  assert.equal(after("corrige lo que no cumple", REPORT), "allow");
+  assert.equal(after("no, corrige lo que no cumple", REPORT), "allow");
+  assert.equal(after("sí", REPORT), "deny");
+  // Sin informe, sigue leyendo: aún falta saber qué revisar.
+  assert.equal(after("readme", "No conozco esa parte.\n\n¿Cuál reviso?"), "deny");
+});
+
+test("hooks: /aps:fix pregunta antes de escribir y, tras el sí, trabaja con las reglas del proyecto", () => {
+  const dir = project();
+  const PLAN = "Voy a corregir x así:\n\n**Secretos**\n- Saco la clave de src/config.js.\n\n¿Lo aplico?";
+  const id = `parts-${process.pid}-${++sessions}`;
+  const bash = (command) => hook("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput?.permissionDecision || "allow";
+  say(id, dir, "/aps:fix seguridad");
+  assert.equal(write(id, dir, "src/config.js"), "deny");
+  say(id, dir, "sí, pero deja el README como está", PLAN);
+  assert.equal(write(id, dir, "src/config.js"), "deny", "un sí con cambios pide otro plan");
+  say(id, dir, "sí", PLAN);
+  assert.equal(write(id, dir, "src/config.js"), "allow");
+  assert.equal(bash("npm test"), "allow");
+  // Lo que las reglas del proyecto protegen sigue pidiendo su aprobación.
+  assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "deny");
+  assert.equal(bash("git push"), "deny");
+  assert.equal(bash("npm install lodash"), "deny");
+  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+});
+
+test("hooks: un sí a otra pregunta de /aps:fix no lo libera: hace falta el sí a su plan", () => {
+  const dir = project();
+  for (const asked of ["No conozco esa parte.\n\n¿Qué parte corrijo?", "El proyecto no tiene el estándar.\n\n¿Ejecuto /aps:init?", "¿Reviso todo el proyecto antes de aplicar nada?"]) {
+    const id = `parts-${process.pid}-${++sessions}`;
+    say(id, dir, "/aps:fix");
+    say(id, dir, "sí", asked);
+    assert.equal(write(id, dir, "src/a.js"), "deny", asked);
+  }
+});
+
+test("hooks: un informe largo de audit se reconoce aunque no se pueda leer la transcripción", () => {
+  const dir = project();
+  const report = `Cumple 25 de 31 puntos: 81 %\n\n${"| Punto | Cumple | Nada |\n".repeat(300)}\n¿Registro como issues los que dependen de ti?`;
+  const id = `parts-${process.pid}-${++sessions}`;
+  const answer = (prompt) => hook("prompt", { session_id: id, prompt, transcript_path: path.join(dir, "no-existe.jsonl") });
+  answer("/aps:audit");
+  hook("stop", { session_id: id, cwd: dir, last_assistant_message: report });
+  answer("corrige lo que no cumple");
+  assert.equal(write(id, dir, "docs/x.md"), "allow");
+  // Tras abrir los issues, pedir otra cosa también cierra el comando.
+  answer("/aps:audit");
+  hook("stop", { session_id: id, cwd: dir, last_assistant_message: report });
+  answer("sí");
+  assert.equal(write(id, dir, "docs/x.md"), "deny");
+  hook("stop", { session_id: id, cwd: dir, last_assistant_message: "Abrí 2 issues.\n\n¿Algo más?" });
+  answer("corrige el resto");
+  assert.equal(write(id, dir, "docs/x.md"), "allow");
+});
