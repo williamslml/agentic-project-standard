@@ -21,6 +21,9 @@ const LANGUAGES = {
     // Lo que puede ir delante y detrás de un sí: "pues sí", "hazlo ahora", "sí, gracias", "sí todo".
     fillers: "pues|bueno|oye|venga|entonces|por favor|claro que",
     tails: "por favor|porfa|ya mismo|ahora|de una vez|pues|entonces|gracias|todo|tod[oa]s|ambos|ambas|l[oa]s (?:dos|tres|cuatro)|sigue|contin[uú]a",
+    // Las que acompañan al nombre de una acción sin decir nada de ella: "el merge, por favor". No "sigue", "pues" ni
+    // "entonces": "el merge sigue pendiente" cuenta cómo está.
+    polite: "por favor|porfa|ya mismo|ahora|de una vez|gracias|ambos|ambas",
     // Pocas a propósito. No entra "haz lo pendiente": habla de lo pendiente, no de la pregunta.
     yes:
       "s[ií] a (?:todo|tod[oa]s|ambos|ambas|l[oa]s (?:dos|tres|cuatro))|s[ií]|sip|vale|dale|de acuerdo|adelante(?: con todo)?|claro|perfecto|correcto|exacto|por supuesto|va|listo|" +
@@ -89,9 +92,12 @@ const LANGUAGES = {
     later: "(?:despu[eé]s|luego)(?! del?(?![a-záéíóúñ]))|m[aá]s tarde|ma[nñ]ana|otro d[ií]a",
     // "Deja el merge para…": lo que siga da igual.
     // El verbo de una lista que se niega: "no hagas:". "No olvides:" la pide.
-    negated: "hagas|haga|lances|ejecutes",
+    negated: "hagas|haga|lances|ejecutes|quiero|queremos",
+    // Lo que puede ir entre el no y ese verbo: "no quiero que hagas:". No otra cosa: "si no hay cambios quiero:" pide.
+    between: "quiero|queremos|que|t[uú]|usted",
     // Lo mismo delante ("y tú te encargas del merge") o detrás ("el merge cuando tú digas"), solo en la pregunta del asistente.
-    handsOver: "te (?:encargas|ocupas|toca|dejo)|haces|hagas|tú|usted",
+    // "Tú" y "usted" también, salvo que la acción cuelgue de un "que": "y tú luego el merge", no "¿Quiere usted que haga el merge?".
+    handsOver: "te (?:encargas|ocupas|toca|dejo)|haces|hagas|(?:tú|usted)(?![^,;]*\\sque(?:\\s+yo)?(?:\\s+\\S+)?(?:\\s+(?:el|la|los|las|un|una))?\\s*$)",
     whenever: "cuando (?:t[uú] )?(?:me )?(?:lo )?(?:digas|quieras|puedas|decidas)",
     // Lo que el asistente deja en manos de la persona: "y el merge lo haces tú".
     yours: "(?:lo|la) hac(?:es t[uú]|e usted)",
@@ -133,6 +139,7 @@ const LANGUAGES = {
   en: {
     fillers: "well|so|oh|hey|please",
     tails: "please|please do|now|then|thanks|thank you|all|everything|both|all (?:two|three|four|of them)|go on|continue",
+    polite: "please do|please|now|thanks|thank you|both",
     yes:
       "yes|yeah|yep|yup|ok(?:ay|ey)?|sure|fine|alright|all right|perfect|great|go(?: ahead| for it)?|proceed|approved?|confirmed|agreed|sounds good|lgtm|" +
       "do it(?: all)?|ship it|let'?s (?:do it|go)",
@@ -174,7 +181,8 @@ const LANGUAGES = {
     state: "(?:is|was|are|were|has|had|got|went|looks|passed|finished)",
     apart: "separately|apart",
     later: "later|tomorrow|afterwards",
-    negated: "do|make|run",
+    negated: "do|make|run|want",
+    between: "want|you|to|that",
     handsOver: "you (?:do|handle|make|run|decide|take care of)|^\\s*you\\s*$",
     whenever: "when(?:ever)? you (?:say|want|like|decide|tell me|are ready)",
     yours: "(?:is|stays) (?:yours|up to you|with you)|you (?:do|handle)(?: it)?",
@@ -374,10 +382,10 @@ const ORDER = new RegExp(`(?<!${LETTER})(?:${all("order")}|${all("request")}|${a
 const STATE = new RegExp(`^\\s+(?:${all("state")})(?!${LETTER})`, "i");
 const OBJECT = new RegExp(`^(?:${all("object")}|${EVERY})$`, "i");
 // Cada palabra que lo acompaña es conocida, o es un número, una ruta o una rama. Una sola que no lo sea ya dice otra cosa.
-const TAIL = new RegExp(`(?<!${LETTER})(?:${all("tails")})(?!${LETTER})`, "gi");
+const COURTESY = new RegExp(`(?<!${LETTER})(?:${all("polite")})(?!${LETTER})`, "gi");
 const plain = (rest) =>
   rest
-    .replace(TAIL, " ")
+    .replace(COURTESY, " ")
     .split(/\s+/)
     .filter(Boolean)
     .every((word) => OBJECT.test(word) || /[\d/_.\x60-]/.test(word));
@@ -489,7 +497,8 @@ const PASSING = "passing";
 // otra cosa ("revisa:", "deja para después:"), cada punto se lee aparte; y un punto que solo nombra la acción ("- docs del
 // merge") no la pide.
 const ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
-const DENIES = new RegExp(`(?<!${LETTER})(?:${all("negationBefore")})(?:\\s+(?:${all("negated")}))?\\s*$`, "i");
+// También con algo en medio: "no quiero que hagas:".
+const DENIES = new RegExp(`(?<!${LETTER})(?:${all("negationBefore")})(?:(?:\\s+(?:${all("between")})){0,3}?\\s+(?:${all("negated")}))?\\s*$`, "i");
 const ITEM_ACTION = new RegExp(`^(?:(?:${all("article")})\\s+)?(?:${EVERY})(?!${LETTER})`, "i");
 function asList(text) {
   if (!/:\s*\n\s*(?:[-*•]|\d+[.)])\s/.test(text)) return text;
