@@ -144,6 +144,9 @@ def check_text():
                             path, f"línea {number}: el título de columna '{cell.strip()}' debe ser una sola palabra"
                         )
         for number, line in enumerate(lines, 1):
+            # El título que escribe release-please cuando una versión trae un cambio incompatible.
+            if path == ROOT / "CHANGELOG.md" and line == "### ⚠ BREAKING CHANGES":
+                continue
             if any(unicodedata.category(c) == "So" and ord(c) > 0x2500 for c in line):
                 problem(path, f"línea {number}: tiene un emoji o un símbolo decorativo")
             if line != line.rstrip():

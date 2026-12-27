@@ -460,7 +460,7 @@ function checkIndexes(dir) {
   const result = {};
   for (const folder of ["adr", "lessons", "runbooks", "postmortems", "specs", "guidelines"]) {
     const base = path.join(dir, "docs", folder);
-    if (!fs.existsSync(base)) continue;
+    if (kindOf(dir, `docs/${folder}`) !== "folder") continue;
     const entries = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.name !== "README.md" && !e.name.startsWith("."));
     if (!entries.length) continue;
     const index = read(path.join(base, "README.md"));
@@ -696,14 +696,41 @@ function checkFile(dir, relative) {
   return [];
 }
 
-// Los archivos de una carpeta y de las que contiene. No sigue enlaces: uno puede salir del proyecto o volver a él sin fin.
-function files(dir, folder) {
-  const base = path.join(dir, folder);
-  if (!fs.existsSync(base)) return [];
-  return fs.readdirSync(base, { withFileTypes: true }).flatMap((e) => {
-    const rel = `${folder}/${e.name}`;
-    return e.isDirectory() ? files(dir, rel) : e.isFile() ? [rel] : [];
-  });
+// Qué hay en una ruta del proyecto: "folder", "file", "link" si ella o una carpeta de su camino es un enlace, o null.
+function kindOf(dir, relative) {
+  let kind = null;
+  let base = dir;
+  for (const name of relative.split("/")) {
+    base = path.join(base, name);
+    const stat = fs.lstatSync(base, { throwIfNoEntry: false });
+    if (!stat) return null;
+    if (stat.isSymbolicLink()) return "link";
+    kind = stat.isDirectory() ? "folder" : "file";
+    if (kind === "file") break;
+  }
+  return kind;
+}
+
+// Lo que contiene una carpeta y las que hay dentro: sus archivos y sus enlaces. Un enlace no se sigue, porque puede salir
+// del proyecto o volver a él sin fin. El de una carpeta acaba en /.
+function entries(dir, folder) {
+  const kind = kindOf(dir, folder);
+  if (kind === "link") {
+    const target = fs.statSync(path.join(dir, folder), { throwIfNoEntry: false });
+    return { files: [], links: [target?.isDirectory() ? `${folder}/` : folder] };
+  }
+  const found = { files: [], links: [] };
+  if (kind !== "folder") return found;
+  for (const entry of fs.readdirSync(path.join(dir, folder), { withFileTypes: true })) {
+    const rel = `${folder}/${entry.name}`;
+    if (entry.isFile()) found.files.push(rel);
+    else {
+      const inside = entries(dir, rel);
+      found.files.push(...inside.files);
+      found.links.push(...inside.links);
+    }
+  }
+  return found;
 }
 
 function checkAll(dir) {
@@ -723,7 +750,9 @@ function checkAll(dir) {
   if (fs.existsSync(path.join(dir, "docs", "user-guide.md")) && !read(path.join(dir, "README.md"))?.includes("docs/user-guide.md")) {
     add("README.md", [say("no enlaza la guía de uso (docs/user-guide.md)", "it does not link the user guide (docs/user-guide.md)")]);
   }
-  for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...files(dir, "docs"), ...files(dir, ".github")]) {
+  const [docs, github] = [entries(dir, "docs"), entries(dir, ".github")];
+  for (const rel of [...docs.links, ...github.links]) add(rel, [say("es un enlace: lo que contiene no se comprueba", "it is a link: what it contains is not checked")]);
+  for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...docs.files, ...github.files]) {
     add(rel, checkFile(dir, rel));
     const text = rel.endsWith(".md") && read(path.join(dir, rel));
     if (text) add(rel, checkLinks(dir, rel, text));
@@ -765,7 +794,9 @@ const SECRET_TRACKED = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\
 // con que la persona la escribió. Devuelve null si el proyecto no tiene ninguno de sus archivos y nada que decir de ellos.
 function checkPart(dir, routes) {
   const same = (rel) => rel.toLowerCase();
-  const within = (rel) => routes.some((route) => (route.endsWith("/") ? same(rel).startsWith(same(route)) : same(rel) === same(route)));
+  // Una clave que acaba en / es una carpeta que no se leyó, por ser un enlace: afecta a todo lo que habría dentro.
+  const holds = (folder, rel) => folder.endsWith("/") && same(rel).startsWith(same(folder));
+  const within = (rel) => routes.some((route) => same(rel) === same(route) || holds(route, rel) || holds(rel, route));
   const result = Object.fromEntries(Object.entries(checkAll(dir)).filter(([rel]) => within(rel)));
   const exists = routes.some((route) => fs.existsSync(path.join(dir, route)));
   return Object.keys(result).length || exists ? result : null;

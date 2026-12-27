@@ -144,8 +144,38 @@ test("validador: no sigue un enlace de carpeta que sale del proyecto ni uno que 
   for (const part of ["adr", "todo"]) {
     const { stdout } = validate(dir, part);
     assert.match(stdout, /CONTEXT/, part);
-    assert.doesNotMatch(stdout, /TOKEN|vuelta\//, part);
+    assert.doesNotMatch(stdout, /TOKEN|vuelta\/\w/, part);
   }
+});
+
+test("validador: de un enlace dice que no se comprueba, en vez de darlo por bueno", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "aps-parts-enlace-"));
+  temps.push(base);
+  put(base, "fuera/deploy.md", "# Desplegar\n\n{{TOKEN}}\n");
+  const dir = path.join(base, "proyecto");
+  put(dir, "AGENTS.md", MARK);
+  fs.mkdirSync(path.join(dir, "docs"));
+  fs.symlinkSync(path.join(base, "fuera"), path.join(dir, "docs", "runbooks"), "junction");
+  for (const part of ["runbooks", "deploy", "todo"]) {
+    const { stdout, status } = validate(dir, part);
+    assert.equal(status, 1, `${part}: ${stdout}`);
+    assert.match(stdout, /docs\/runbooks\/:\n.*es un enlace/, part);
+    assert.doesNotMatch(stdout, /TOKEN/, part);
+  }
+  assert.doesNotMatch(validate(dir, "adr").stdout, /enlace/);
+  // También si el enlace es la carpeta entera de documentos.
+  const whole = path.join(base, "otro");
+  put(whole, "AGENTS.md", MARK);
+  fs.symlinkSync(path.join(base, "fuera"), path.join(whole, "docs"), "junction");
+  const { stdout } = validate(whole, "todo");
+  assert.match(stdout, /docs\/:\n.*es un enlace/);
+  assert.doesNotMatch(stdout, /TOKEN/);
+});
+
+test("validador: no falla si docs es un archivo", () => {
+  const dir = project();
+  put(dir, "docs", "no soy una carpeta\n");
+  for (const part of ["todo", "readme"]) assert.doesNotMatch(validate(dir, part).stderr, /ENOTDIR/, part);
 });
 
 test("validador: una parte dice lo mismo que dice de ella la comprobación de todo el proyecto", () => {
