@@ -354,8 +354,8 @@ const OWN = Object.fromEntries(ACTIONS.map((action) => [action, family(any(actio
 const ASKING = { ...OWN, commit: family(`${any("commit")}|${all("commitWith")}`) };
 const EVERY = ACTIONS.map(any).join("|");
 const ANY_ACTION = family(EVERY);
-// La cláusula entera: "sube todo a main" o "sube todo cuando pase la CI" piden subir, no todo lo preguntado.
-const EVERYTHING = new RegExp(`(?<=^|[,.;:!] *)(?:${all("everything")})(?=\\s*(?:$|[.,;!]|(?:${all("polite")})(?!${LETTER})))`, "gi");
+// Solo cortesías hasta el final: "sube todo a main" o "sube todo, cuando pase la CI" piden subir, no todo lo preguntado.
+const EVERYTHING = new RegExp(`(?<=^|[,.;:!] *)(?:${all("everything")})(?=(?:[\\s,.;!]*(?:${all("polite")})(?!${LETTER}))*[\\s.!]*$)`, "gi");
 
 const ONLY_FILLERS = new RegExp(`^\\s*(?:${all("fillers")})(?:\\s+(?:${all("fillers")}))*\\s*$`, "i");
 const ONLY_TAILS = new RegExp(`^\\s*(?:${all("tails")})(?:\\s+(?:${all("tails")}))*\\s*$`, "i");
