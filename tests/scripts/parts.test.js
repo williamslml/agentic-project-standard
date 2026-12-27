@@ -130,6 +130,24 @@ test("validador: no lee fuera del proyecto", () => {
   }
 });
 
+test("validador: no sigue un enlace de carpeta que sale del proyecto ni uno que vuelve a él", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "aps-parts-enlace-"));
+  temps.push(base);
+  fs.mkdirSync(path.join(base, "fuera"));
+  fs.writeFileSync(path.join(base, "fuera", "ajeno.yml"), "clave: {{TOKEN}}\n");
+  const dir = path.join(base, "proyecto");
+  put(dir, "AGENTS.md", MARK);
+  put(dir, "docs/adr/0001-usar-x.md", "# 0001. Usar x\n\n{{CONTEXT}}\n");
+  // En Windows, una unión de carpeta no pide permisos de administrador.
+  fs.symlinkSync(path.join(base, "fuera"), path.join(dir, "docs", "adr", "fuera"), "junction");
+  fs.symlinkSync(dir, path.join(dir, "docs", "adr", "vuelta"), "junction");
+  for (const part of ["adr", "todo"]) {
+    const { stdout } = validate(dir, part);
+    assert.match(stdout, /CONTEXT/, part);
+    assert.doesNotMatch(stdout, /TOKEN|vuelta\//, part);
+  }
+});
+
 test("validador: una parte dice lo mismo que dice de ella la comprobación de todo el proyecto", () => {
   const dir = project();
   put(dir, "CHANGELOG.md", "# Changelog\n\n## 1.0.0\n\n- Algo.\n");

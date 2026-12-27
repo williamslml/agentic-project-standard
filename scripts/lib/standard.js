@@ -696,18 +696,14 @@ function checkFile(dir, relative) {
   return [];
 }
 
+// Los archivos de una carpeta y de las que contiene. No sigue enlaces: uno puede salir del proyecto o volver a él sin fin.
 function files(dir, folder) {
   const base = path.join(dir, folder);
   if (!fs.existsSync(base)) return [];
-  return fs
-    .readdirSync(base, { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile())
-    .map((e) =>
-      path
-        .relative(dir, path.join(e.parentPath || e.path, e.name))
-        .split(path.sep)
-        .join("/"),
-    );
+  return fs.readdirSync(base, { withFileTypes: true }).flatMap((e) => {
+    const rel = `${folder}/${e.name}`;
+    return e.isDirectory() ? files(dir, rel) : e.isFile() ? [rel] : [];
+  });
 }
 
 function checkAll(dir) {

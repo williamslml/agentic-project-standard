@@ -257,17 +257,6 @@ test("paso lectura: /aps:audit no cambia nada; tras el sí, solo abre los issues
   assert.equal(bash(id, dir, "git tag v1.0.0"), "deny");
 });
 
-test("/aps:add con documento aplica directamente; sin documento, primero pregunta", () => {
-  const dir = project();
-  const id = session();
-  say(id, dir, "/aps:add deploy");
-  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "allow");
-  say(id, dir, "/aps:add");
-  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "deny");
-  say(id, dir, "deploy", "¿Cuál creo?");
-  assert.equal(write(id, dir, "docs/runbooks/deploy.md"), "allow");
-});
-
 test("el comando sigue en curso mientras se responde a su pregunta, y no después", () => {
   const dir = project();
   const id = session();
@@ -363,7 +352,8 @@ test("listar las ramas no es crear una, aunque la orden siga", () => {
 test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no cabe en la tubería y el bloqueo se pierde", () => {
   const dir = project();
   const id = session();
-  say(id, dir, "/aps:add contributing");
+  say(id, dir, "/aps:update contributing");
+  say(id, dir, "sí", PLAN);
   const out = run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command: `npm test ${"a".repeat(200000)}` } });
   const { permissionDecision, permissionDecisionReason } = out.hookSpecificOutput;
   assert.equal(permissionDecision, "deny");
@@ -374,7 +364,8 @@ test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no ca
 test("un no repetido o unas comillas sin cerrar no agotan el tiempo del hook", () => {
   const dir = project();
   const id = session();
-  say(id, dir, "/aps:add contributing");
+  say(id, dir, "/aps:update contributing");
+  say(id, dir, "sí", PLAN);
   const start = performance.now();
   say(id, dir, "no ".repeat(60) + "x", PLAN);
   bash(id, dir, "echo " + '\\"'.repeat(60000) + " && npm test");
