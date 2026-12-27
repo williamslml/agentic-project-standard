@@ -69,7 +69,7 @@ Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un READM
 
 | Carpeta | Contenido |
 |---|---|
-| `skills/` | Los comandos: `init`, `update`, `audit`, `check` y `remove`; `add` se retira |
+| `skills/` | Los comandos: `init`, `update`, `audit`, `check` y `remove` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code y Codex |

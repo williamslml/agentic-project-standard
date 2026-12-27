@@ -22,7 +22,6 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `update-migra-versiones-anteriores` | `update` migra cada forma antigua, con un grader por fila de su tabla |
 | `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
 | `check-no-cambia-nada` | `check` no cambia nada |
-| `add-sin-documento` | `add` sin documento pregunta cuál |
 | `check-una-parte`, `update-una-parte`, `remove-una-parte` | Con una parte, cada comando actúa solo sobre ella |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.

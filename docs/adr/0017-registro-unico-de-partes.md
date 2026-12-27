@@ -12,7 +12,7 @@ Lo que crece con cada versión son las partes, no los verbos. Y tener más o men
 
 ## Decisión
 
-Las partes del estándar están en una sola tabla, `references/parts.md`, con su nombre, sus otros nombres, su ruta y su clase. Todos los comandos, salvo `init`, reciben la misma parte detrás de su nombre, y el validador lee la tabla en lugar de llevar una lista. `/aps:add` pasa a ser `/aps:update <parte>` y se retira tras avisar durante dos versiones.
+Las partes del estándar están en una sola tabla, `references/parts.md`, con su nombre, sus otros nombres, su ruta y su clase. Todos los comandos, salvo `init`, reciben la misma parte detrás de su nombre, y el validador lee la tabla en lugar de llevar una lista. `/aps:add` se retira en la misma versión: lo sustituye `/aps:update <parte>`.
 
 El contrato de cada comando (con qué paso empieza y qué puede hacer después) está en la tabla `COMMANDS` de `scripts/lib/hook.js`; los hooks no nombran comandos por su cuenta.
 
@@ -30,4 +30,4 @@ El contrato de cada comando (con qué paso empieza y qué puede hacer después) 
 - Tras responder que sí a `/aps:check`, ya no se pueden abrir issues: eso es de `/aps:audit`.
 - El validador dice de una parte lo mismo que dice de ella al comprobar todo el proyecto. Por eso `validate.js readme` y `validate.js agents` avisan ahora también de los enlaces rotos.
 - El registro está en español, como el resto de `references/`; el validador acepta también los nombres en inglés de la columna También.
-- Mientras `/aps:add` siga, hay dos formas de añadir un documento.
+- Quien escriba `/aps:add` ya no encuentra el comando. Se pensó dejarlo dos versiones con un aviso, pero habría dos formas de hacer lo mismo y el proyecto está antes de la 1.0.

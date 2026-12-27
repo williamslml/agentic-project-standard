@@ -28,15 +28,12 @@ main(() => {
   let step = null;
   if (command) {
     aps = command[1];
-    const { enters, direct } = commandOf(aps);
-    step = direct && command[2].trim() ? "aplicar" : enters;
+    step = commandOf(aps).enters;
   } else if (previous.aps && !prompt.startsWith("/") && asks(answered) && !(previous.step === "plan" && refuses(prompt, answered))) {
     aps = previous.aps;
     step = previous.step;
-    const { direct, issues } = commandOf(aps);
     if (agrees(prompt) && previous.step === "plan") step = "aplicar";
-    if (agrees(prompt) && previous.step === "lectura" && issues) step = "issues";
-    if (direct && previous.step === "plan") step = "aplicar";
+    if (agrees(prompt) && previous.step === "lectura" && commandOf(aps).issues) step = "issues";
   }
 
   saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000) });

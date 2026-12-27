@@ -6,7 +6,7 @@ Los módulos de `scripts/` y sus dependencias salen del análisis de código de 
 
 ```mermaid
 flowchart LR
-    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, add, audit, check, remove)"]
+    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, audit, check, remove)"]
     skills --> references["references/"]
     skills --> assets["assets/templates/"]
     skills --> validate["scripts/validate.js"]
