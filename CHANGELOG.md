@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/williamslml/agentic-project-standard/compare/v0.1.16...v0.2.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **skills:** /aps:add deja de existir. Usa /aps:update con el documento, como /aps:update deploy.
+
+### Added
+
+* **skills:** actuar sobre una parte del estándar en cada comando ([9dcad29](https://github.com/williamslml/agentic-project-standard/commit/9dcad296bbab36521a5d0ca029f38b96aa222443)), refs [#99](https://github.com/williamslml/agentic-project-standard/issues/99)
+* **skills:** retirar /aps:add, que ya hace /aps:update ([a665381](https://github.com/williamslml/agentic-project-standard/commit/a66538193dd10821e76d343888e53358eb1c66e8)), refs [#100](https://github.com/williamslml/agentic-project-standard/issues/100)
+
+
+### Fixed
+
+* **standard:** avisar de los enlaces que el validador no comprueba ([f967fb0](https://github.com/williamslml/agentic-project-standard/commit/f967fb078b39a40d24c8eea22bfb05e34081b681))
+
 ## [0.1.16](https://github.com/williamslml/agentic-project-standard/compare/v0.1.15...v0.1.16) (2026-12-27)
 
 
