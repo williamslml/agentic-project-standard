@@ -21,7 +21,7 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 
 ## Versiones
 
-- Las herramientas de desarrollo van con la versión exacta en `package.json` y con `package-lock.json`, y se instalan con `npm ci`.
+- ESLint y Prettier van con la versión exacta en `package.json` y con `package-lock.json`, y se instalan con `npm ci`; Ruff se ejecuta con `pipx`, sin fijar su versión.
 - Las acciones de GitHub van fijadas a su commit.
 - En el estándar no se fija la versión de las herramientas del catálogo: se consulta la última.
 
