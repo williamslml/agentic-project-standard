@@ -13,6 +13,18 @@ Este repositorio no tiene dependencias en tiempo de ejecución, y así se queda.
 - Cada herramienta del catálogo, con su licencia y lo que envía fuera comprobados en su repositorio oficial, y la fecha de la comprobación.
 - La licencia y que siga activa se vuelven a comprobar cada semana en la CI (`tests/catalog.py`).
 
+## Elegir
+
+- Licencia compatible con la del proyecto, MIT.
+- Mantenida: publicaciones recientes y sin issues de seguridad abiertos.
+- Pequeña: sin arrastrar más dependencias de las necesarias.
+
+## Versiones
+
+- Las herramientas de desarrollo van con la versión exacta en `package.json` y con `package-lock.json`, y se instalan con `npm ci`.
+- Las acciones de GitHub van fijadas a su commit.
+- En el estándar no se fija la versión de las herramientas del catálogo: se consulta la última.
+
 ## Actualizar
 
 - Dependabot mantiene al día las acciones de GitHub y las herramientas de desarrollo; las de seguridad se aplican primero.
