@@ -13,11 +13,16 @@ const HOOK = path.resolve(__dirname, "..", "..", "scripts", "hooks", "pre-tool.j
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
 const temps = [];
 process.on("exit", () => temps.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
-function project(branch) {
+// `existing`: una rama que ya existe en el proyecto, además de la actual.
+function project(branch, existing) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-commands-"));
   temps.push(dir);
   fs.writeFileSync(path.join(dir, "AGENTS.md"), MARK);
   execFileSync("git", ["init", "-q", "-b", branch], { cwd: dir });
+  if (existing) {
+    execFileSync("git", ["-c", "user.name=prueba", "-c", "user.email=prueba@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "chore: inicio"], { cwd: dir });
+    execFileSync("git", ["branch", existing], { cwd: dir });
+  }
   return dir;
 }
 
@@ -148,13 +153,131 @@ const CASES = [
     D,
     { paso: "aplicar" },
   ]),
+  // Otra forma de nombrar el programa o el subcomando sigue siendo la misma orden (issue 96).
+  ['git "push"', R, D],
+  ["git 'push' origin main", R, D],
+  ["GIT push", R, D],
+  ["Git.exe push", R, D],
+  // "Git" en un texto es el nombre del programa, no una orden.
+  ['rg -n "Use Git push" docs', R, A],
+  ['gh issue close 96 --comment "Resuelto: Git push ya pide aprobación"', R, A],
+  ["GH pr merge 3", R, D],
+  ['gh "pr" merge 3', R, D],
+  ["git 'commit' -m 'docs: aclarar el uso'", R, D],
+  ["git 'commit' -m 'docs: aclarar el uso'", C, A],
+  // Un ensayo lo es por su propia opción: no por un comentario, ni por un texto o una opción de la orden que la envuelve.
+  ["git push # -n", R, D],
+  ["git push origin main # --dry-run", R, D],
+  ["gh pr merge 3 # --help", R, D],
+  ['bash -c "git push" -n', R, D],
+  ["bash -c 'git push' --dry-run", R, D],
+  ['ssh host "git push" -n', R, D],
+  ['git push origin fix/x -m " --dry-run "', R, D],
+  ['bash -c "git push --dry-run"', R, A],
+  ['git push origin "fix/x" -n', R, A],
+  ['git commit -m "docs: aclarar el uso" --dry-run', R, A],
+  ["git push -n # ensayo", R, A],
+  ['bash -c "git push origin main" && echo "listo, sin --dry-run esta vez"', R, D],
+  ["bash -c 'git push origin main' && echo 'sin --dry-run '", R, D],
+  ['ssh host "cd repo && git push" && echo "subido sin --dry-run "', R, D],
+  ['sh -c "gh pr merge 3 --squash" && echo "ver --help "', R, D],
+  ['eval "git push" && echo "fin -n "', R, D],
+  // Pedir la ayuda o la versión de git no ejecuta el subcomando.
+  ["git --help push", R, A],
+  ["git --no-pager --help push", R, A],
+  ["git --version push", R, A],
+  ["git --no-pager push", R, D],
+  // Un archivo que se llama como una terminal no es una terminal.
+  ["cat > bash <<'EOF'\nusa git push\nEOF", R, A],
+  ["cat > completions/bash <<'EOF'\ngit push\nEOF", R, A],
+  ["cat <<'EOF' > bash\ngit push\nEOF", R, A],
+  ["/bin/bash <<'EOF'\ngit push\nEOF", R, D],
+  ["cat <<'EOF' | /bin/bash\ngit push\nEOF", R, D],
+  ['echo "git push" | /bin/bash', R, D],
+  ['echo "git push" |& bash', R, D],
+  // Cada rama que crea la orden sale de la principal.
+  ["git switch -c fix/a-uno && git switch -c fix/b-dos", R, D, { rama: "main" }],
+  ["git switch -c fix/a-uno\ngit switch -c fix/b-dos", R, D, { rama: "main" }],
+  ["git switch -c fix/a-uno && git switch -c cosas", R, D, { rama: "main" }],
+  ["git switch -c fix/a-uno main && git switch -c fix/b-dos main", R, A],
+  ["git switch -c fix/a-uno && git switch main && git switch -c fix/b-dos", R, A, { rama: "main" }],
+  ["git switch -c fix/a-uno && git switch -c fix/b-dos main 2>&1", R, A, { rama: "main" }],
+  // Crear la rama en su línea y hacer el commit en la siguiente es lo mismo que unirlas con &&, si la rama no existe.
+  ["git switch -c fix/login-roto\n" + g, C, A, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit add a.txt\n" + g, C, A, { rama: "main" }],
+  ["git checkout -b fix/login-roto\n" + g, C, A, { rama: "main" }],
+  ["git switch -c fix/login-roto 2>&1 && " + g, C, A, { rama: "main" }],
+  ["git switch -c fix/login-roto >/dev/null 2>&1 && " + g, C, A, { rama: "main" }],
+  ["git switch -c fix/login-roto && git add a.txt 2>&1 && " + g, C, A, { rama: "main" }],
+  ["git switch -c fix/ya-existe\n" + g, C, D, { rama: "main" }],
+  ["test -f a.txt && git switch -c fix/login-roto\n" + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto || true\n" + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit switch main\n" + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto & " + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit add a.txt; " + g, C, A, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit status | head -5\n" + g, C, A, { rama: "main" }],
+  // Si la rama puede no crearse, o la orden puede volver a main, el commit sigue pidiendo su rama.
+  ["git switch -c fix/login-roto origin/main\n" + g, C, D, { rama: "main" }],
+  ["git switch -c -fix/login-roto\n" + g, C, D, { rama: "main" }],
+  ["if false; then\ngit switch -c fix/login-roto\nfi\n" + g, C, D, { rama: "main" }],
+  ["test -f a.txt &&\ngit switch -c fix/login-roto\n" + g, C, D, { rama: "main" }],
+  ['echo "\ngit switch -c fix/login-roto\n"\n' + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit switch main --quiet\n" + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto\ngit -C . checkout main --\n" + g, C, D, { rama: "main" }],
+  // Otras formas de ejecutar git, de abrir o fusionar una solicitud y de acabar en main.
+  ["out=`git push 2>&1`; echo $out", R, D],
+  ["echo `git push`", R, D],
+  ["git --git-dir .git push", R, D],
+  ["git --git-dir .git --work-tree . push", R, D],
+  ['git --git-dir=".git" push', R, D],
+  ["git --no-pager log push", R, A],
+  ["gh pr -R a/b create", R, D],
+  ["gh pr --repo a/b merge 3", R, D],
+  ["gh api repos/a/b/pulls -f title=x -f head=y -f base=main", R, D],
+  ["gh api -X POST repos/a/b/pulls -f title=x", R, D],
+  ["gh api --method POST /repos/a/b/pulls --input body.json", R, D],
+  ["gh api repos/a/b/merges -f base=main -f head=x", R, D],
+  ["gh api -X put repos/a/b/pulls/3/merge", R, D],
+  ["gh api repos/a/b/pulls", R, A],
+  ["gh api repos/a/b/pulls/3", R, A],
+  ["gh api repos/a/b/pulls/3/comments -f body=listo", R, A],
+  ["gh api repos/a/b/pulls?state=open", R, A],
+  ["git switch -c fix/login-roto\ncd ../otro\n" + g, C, D, { rama: "main" }],
+  ["cd ../otro\ngit switch -c fix/login-roto\ncd -\n" + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto && " + g + " && git switch main && " + g, C, D, { rama: "main" }],
+  ["git switch -c fix/login-roto\n" + g + " && git switch main && " + g, C, D, { rama: "main" }],
+  // El mensaje de otra orden de la línea no es el del commit, y el título corto de la solicitud vale.
+  ['git stash push -m "wip" && ' + g, C, A],
+  ['python -m "pytest" && ' + g, C, A],
+  ['git stash push -m "docs: guardar" && git commit -m "cambios"', C, D],
+  ['gh pr create -t "docs: aclarar el uso" -b "x"', "abre la solicitud", A],
+  ['gh pr create -t "cambios" -b "x"', "abre la solicitud", D],
+  ['gh pr merge 3 --squash -d -t "docs: aclarar el uso"', "haz el merge", A],
+  ['gh pr merge 3 --squash -d -t "cambios"', "haz el merge", D],
+  // Lo que encontró la segunda revisión.
+  ['gh api -X PUT "repos/a/b/pulls/3/merge?merge_method=squash"', R, D],
+  ["if false; then\n  echo a\n  git switch -c fix/login-roto\nfi\n" + g, C, D, { rama: "main" }],
+  ["echo 'git commit -m \"docs: aclarar el uso\"' | bash", C, D, { rama: "main" }],
+  [`git switch main && echo ${"a".repeat(4200)} && ${g}`, C, D],
+  [`git ${"--namespace ".repeat(40)}status; git push`, R, D],
+  ['echo \'it"s\' && bash -c "git push" "--dry-run"', R, D],
+  [`gh issue comment 96 --body "${"a".repeat(66)} -m 'docs: bien' " && git commit -m "cambios"`, C, D],
+  ["rg -n '`git push`' docs", R, A],
+  ["gh issue close 96 --comment 'Resuelto: `git push` ya pide aprobación'", R, A],
+  ['rg -n "\\`git push\\`" docs', R, A],
+  ["echo 'a' `git push`", R, D],
+  ["gh api -X GET repos/a/b/pulls -f state=open", R, A],
+  ['echo "git push" | ./cmd/x', R, A],
+  ['git commit -t ".gitmessage" -m "docs: aclarar el uso"', C, A],
+  ['gh api repos/a/b/issues/96/comments -f body="ver https://github.com/a/b/pulls"', R, A],
+  ["gh api repos/a/b/pulls -f title=x -f head=y -f base=main", "abre la solicitud", A],
   ...["pytest --version", "cat pytest.ini", "node --version", "sed -i 's/{{TEST_COMMAND}}/npm test/' AGENTS.md", 'echo "usa npm test"'].map((c) => [c, R, A, { paso: "aplicar" }]),
 ];
 
 // En cuatro partes: cada caso arranca el hook una vez, y así se ve cuál falla sin esperar a todos.
 for (let part = 0; part < 4; part++) {
   test(`órdenes de terminal: el filtro decide bien cada forma de escribirlas (${part + 1} de 4)`, () => {
-    const dirs = { "docs/prueba-uno": project("docs/prueba-uno"), main: project("main") };
+    const dirs = { "docs/prueba-uno": project("docs/prueba-uno"), main: project("main", "fix/ya-existe") };
     const wrong = [];
     CASES.forEach(([command, prompt, expected, { ps, rama = "docs/prueba-uno", paso } = {}], i) => {
       if (i % 4 !== part) return;
@@ -177,6 +300,12 @@ test("órdenes de terminal: una orden enorme o rebuscada no agota el tiempo del 
     globales: `git ${"-c ".repeat(45)}x`,
     opciones: `npm ${"-a ".repeat(60)}ls; npm test`,
     abiertas: `git commit ${' -m "'.repeat(40000)}`,
+    ramas: `${Array.from({ length: 300 }, (_, i) => `git switch -c fix/rama-n${i} main`).join("\n")}\ngit push`,
+    seguidas: `${"git switch -c fix/a-b main && ".repeat(10000)}git push`,
+    archivos: `cat ${"/sh".repeat(45000)} <<'EOF'\nx\nEOF\ngit push`,
+    ensayos: `${"git push --dry-run 'a' ; ".repeat(30000)}git push`,
+    opciones_seguidas: "git push -n ".repeat(20000),
+    valores: `git ${"--git-dir ".repeat(30)}`,
   };
   for (const [name, command] of Object.entries(huge)) {
     const session_id = `commands-${process.pid}-${name}`;
