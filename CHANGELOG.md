@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.16](https://github.com/williamslml/agentic-project-standard/compare/v0.1.15...v0.1.16) (2026-12-27)
+
+
+### Fixed
+
+* **hooks:** reconocer órdenes de Git poco comunes y afinar el sí ([ae93e63](https://github.com/williamslml/agentic-project-standard/commit/ae93e632c63f09a02d26512ac305bf7f87035b00)), refs [#96](https://github.com/williamslml/agentic-project-standard/issues/96)
+
 ## [0.1.15](https://github.com/williamslml/agentic-project-standard/compare/v0.1.14...v0.1.15) (2026-12-26)
 
 
