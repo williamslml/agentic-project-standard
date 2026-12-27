@@ -245,8 +245,58 @@ def check_reading():
                 problem(guide, "falta en el índice de las guías")
 
 
+def check_parts():
+    """El registro de partes cubre cada archivo que el estándar crea, y los comandos lo leen."""
+    registry = ROOT / "references" / "parts.md"
+    if not registry.exists():
+        problem(registry, "falta el registro de partes")
+        return
+
+    def rows(path, header):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if line.startswith("|") and len(cells) == 4 and not set(cells[0]) <= set("-: ") and cells[0] != header:
+                yield cells
+
+    routes = []
+    kinds = {"Documento", "Carpeta", "Configuración", "Herramienta", "Comprobación"}
+    for name, _, route, kind in rows(registry, "Parte"):
+        routes += re.findall(r"`([^`]+)`", route)
+        if kind not in kinds:
+            problem(registry, f"la parte {name} tiene una clase desconocida: {kind}")
+    # La traducción tiene las mismas partes, con los mismos nombres y las mismas rutas.
+    translation = ROOT / "references" / "en" / "parts.md"
+    if translation.exists() and [r[:3] for r in rows(translation, "Part")] != [r[:3] for r in rows(registry, "Parte")]:
+        problem(translation, "su tabla de partes no coincide con la de references/parts.md")
+
+    # Un archivo de files.md está cubierto si tiene su ruta en el registro. Un nombre sin carpeta (`security.md`,
+    # tras `docs/guidelines/coding.md`) vale por el nombre de su archivo, y el índice de una carpeta, por su
+    # carpeta. Un documento nuevo dentro de una carpeta del registro pide su propia fila.
+    def covered(name):
+        if name in routes:
+            return True
+        if "/" not in name.rstrip("/"):
+            return any(route.rstrip("/").rsplit("/", 1)[-1] == name.rstrip("/") for route in routes)
+        return name.endswith("/README.md") and name[: -len("README.md")] in routes
+
+    files = (ROOT / "references" / "files.md").read_text(encoding="utf-8")
+    table = files.split("## Cuándo se crea cada uno", 1)[1].split("\n\n", 2)[1]
+    for row in table.splitlines()[2:]:
+        for name in re.findall(r"`([^`]+)`", row.strip("|").split("|")[0]):
+            if not covered(name):
+                problem(registry, f"falta la parte de {name}, que files.md crea")
+    for command in ("update", "check", "audit", "remove"):
+        skill = ROOT / "skills" / command / "SKILL.md"
+        text = skill.read_text(encoding="utf-8")
+        if "references/parts.md" not in text:
+            problem(skill, "no lee el registro de partes (references/parts.md)")
+        if "argument-hint: [parte]" not in text:
+            problem(skill, "falta argument-hint: [parte]")
+
+
 def main():
     check_links()
+    check_parts()
     check_skills()
     check_plugin()
     check_root()

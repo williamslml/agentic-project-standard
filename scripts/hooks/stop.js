@@ -7,7 +7,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, lastAssistantText, rememberAnswer, block, asks } = require("../lib/hook");
+const { main, input, loadState, lastAssistantText, rememberAnswer, block, asks, commandOf } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
 const { useLanguage, say } = require("../lib/language");
 
@@ -89,7 +89,8 @@ main(() => {
   const last = lines.filter((l) => l.trim()).pop() || "";
   if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim()))
     problems.push(say("la pregunta va al final del plan, sola en su línea", "the question goes at the end of the plan, alone on its line"));
-  if (state.step === "plan" && ["init", "update"].includes(state.aps) && /¿Lo aplico\?/.test(prose)) {
+  const command = commandOf(state.aps);
+  if (state.step === "plan" && command.linter && /¿Lo aplico\?/.test(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
     if (linter && !linter.test(prose))
       problems.push(
@@ -99,7 +100,7 @@ main(() => {
         ),
       );
   }
-  if (state.step === "aplicar" && ["init", "update", "remove"].includes(state.aps)) {
+  if (state.step === "aplicar" && command.summary) {
     if (!/No hice commits/i.test(prose))
       problems.push(
         say(
@@ -110,7 +111,7 @@ main(() => {
     if (!/\*\*Siguiente\*\*/.test(prose))
       problems.push(say("el resumen termina con el bloque **Siguiente** y una sola recomendación", "the summary ends with the **Siguiente** block and a single recommendation"));
   }
-  if (state.step === "lectura" && state.aps === "audit" && !/cumple \d+ de \d+ puntos/i.test(prose) && !asks(text)) {
+  if (state.step === "lectura" && command.score && !/cumple \d+ de \d+ puntos/i.test(prose) && !asks(text)) {
     problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));
   }
 

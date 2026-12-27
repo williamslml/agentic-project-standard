@@ -46,11 +46,10 @@ En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan
 |---|---|---|
 | Aplicar | `/aps:init` | `$aps:init` |
 | Actualizar | `/aps:update` | `$aps:update` |
-| Añadir | `/aps:add deploy` | `$aps:add deploy` |
 | Auditar | `/aps:audit` | `$aps:audit` |
-| Auditar una parte | `/aps:audit readme` | `$aps:audit readme` |
 | Comprobar en segundos | `/aps:check` | `$aps:check` |
 | Retirar | `/aps:remove` | `$aps:remove` |
+| Solo una parte | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
 Nunca tocan tu código ni hacen commits, y crean solo lo que el proyecto necesita hoy; mira los [ejemplos](examples), uno por perfil.
 
@@ -70,7 +69,7 @@ Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un READM
 
 | Carpeta | Contenido |
 |---|---|
-| `skills/` | Los seis comandos: `init`, `update`, `add`, `audit`, `check` y `remove` |
+| `skills/` | Los comandos: `init`, `update`, `audit`, `check` y `remove`; `add` se retira |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code y Codex |

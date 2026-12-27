@@ -2,7 +2,7 @@
 
 ## Módulos
 
-Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.4.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 12 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.4.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 13 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
 
 ```mermaid
 flowchart LR
@@ -17,6 +17,8 @@ flowchart LR
     hookscripts --> liblanguage["scripts/lib/language.js"]
     validate --> libstandard
     validate --> libtools["scripts/lib/tools.js"]
+    validate --> libparts["scripts/lib/parts.js"]
+    libparts --> references
     validate --> liblanguage
     libstandard --> liblanguage
     libtools --> liblanguage
@@ -49,4 +51,4 @@ flowchart LR
 
 ## Reglas de dependencia
 
-Los comandos leen `references/`, copian `assets/templates/` y ejecutan `scripts/validate.js`. Los hooks y el validador comparten `scripts/lib/` y no dependen de nada fuera de Node.js. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Los comandos leen `references/`, copian `assets/templates/` y ejecutan `scripts/validate.js`. Los hooks y el validador comparten `scripts/lib/` y no dependen de nada fuera de Node.js. El validador lee las partes del estándar de `references/parts.md`, y los hooks, el contrato de cada comando de la tabla `COMMANDS` de `scripts/lib/hook.js`: ninguno lleva una lista propia. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.

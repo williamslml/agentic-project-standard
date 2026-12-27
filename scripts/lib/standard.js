@@ -764,6 +764,19 @@ const MAP_SAMPLES = [
 ];
 const SECRET_TRACKED = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
 
+// Lo que se puede medir de una parte del registro (references/parts.md): lo que la comprobación de todo el proyecto dice
+// de sus archivos, y solo de ellos, para que una parte nunca diga otra cosa que el todo. Una ruta vale con las mayúsculas
+// con que la persona la escribió. Devuelve null si el proyecto no tiene ninguno de sus archivos y nada que decir de ellos.
+function checkPart(dir, routes) {
+  const same = (rel) => rel.toLowerCase();
+  const within = (rel) => routes.some((route) => (route.endsWith("/") ? same(rel).startsWith(same(route)) : same(rel) === same(route)));
+  const result = Object.fromEntries(Object.entries(checkAll(dir)).filter(([rel]) => within(rel)));
+  const exists = routes.some((route) => fs.existsSync(path.join(dir, route)));
+  return Object.keys(result).length || exists ? result : null;
+}
+// Los archivos que lee la comprobación de todo el proyecto. De los demás (.editorconfig, LICENSE…) no se mide nada.
+const measures = (route) => /^(?:docs|\.github)\//i.test(route) || ["readme.md", "agents.md", "claude.md", "changelog.md"].includes(route.toLowerCase());
+
 function checkGitignore(dir) {
   const git = (args) => require("node:child_process").execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
@@ -892,6 +905,8 @@ module.exports = {
   checkPlaceholders,
   checkRoot,
   checkFile,
+  checkPart,
+  measures,
   checkAll,
   read,
   words,

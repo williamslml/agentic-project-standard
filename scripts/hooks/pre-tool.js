@@ -329,8 +329,8 @@ main(() => {
             "The plan is shown first and the question is asked once: until the person says yes, nothing is changed (Flow, in rules.md).",
           )
         : say(
-            "/aps:audit solo lee: no cambia ningún archivo ni Git; con la aprobación de la persona, solo abre los issues que ofreció.",
-            "/aps:audit only reads: it changes no file and nothing in Git; with the person's approval, it only opens the issues it offered.",
+            "Este comando solo lee: no cambia ningún archivo ni Git. Con la aprobación de la persona, /aps:audit solo abre los issues que ofreció.",
+            "This command only reads: it changes no file and nothing in Git. With the person's approval, /aps:audit only opens the issues it offered.",
           );
     const allowed = (s) => step === "issues" && /^gh\s+(issue\s+create|label\s+create)\b/.test(s);
     if (changed.length) deny(why);

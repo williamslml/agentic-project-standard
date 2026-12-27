@@ -24,6 +24,7 @@ Las reglas de este repositorio: Markdown, filtros en JavaScript (`scripts/`) y c
 - Cada mensaje de un filtro o del validador se escribe en español y en inglés, con `say`. El idioma sale de la preferencia `Idioma`, del mensaje de la persona o del proyecto.
 - Entender más no es aprobar más: una negación, un "espera" o contar algo ya hecho no aprueban nada, y ante la duda el filtro bloquea.
 - Cada frase real que un filtro no entienda, o que apruebe de más, entra en el corpus de `tests/scripts/corpus.test.js` antes de corregirlo. Una palabra nueva solo entra si no aprueba nada que antes se bloqueaba.
+- Una parte nueva del estándar es una fila de `references/parts.md`, con su plantilla y su fila en `references/files.md`; un comando nuevo, una fila de `COMMANDS` en `scripts/lib/hook.js`. Ni los comandos, ni el validador, ni los hooks llevan una lista propia ([ADR 0017](../adr/0017-registro-unico-de-partes.md)).
 
 ## Prohibido
 

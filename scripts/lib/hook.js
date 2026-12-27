@@ -8,6 +8,24 @@ const path = require("node:path");
 const DIR = path.join(os.tmpdir(), "aps-hooks");
 const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
+// Cada comando /aps: y su contrato. Un comando nuevo es una fila aquí: los hooks no nombran comandos por su cuenta.
+//   enters  → el paso con el que empieza: "plan" (nada cambia hasta el sí de la persona) o "lectura" (nunca se escribe).
+//   direct  → con un texto detrás del comando, o al responder a su pregunta, aplica sin pasar por el plan.
+//   issues  → tras el sí a su informe, puede abrir los issues que ofreció.
+//   linter  → su plan nombra el linter que le falta al proyecto.
+//   summary → su resumen dice que no hubo commits y termina con Siguiente.
+//   score   → su informe empieza con la puntuación.
+const COMMANDS = {
+  init: { enters: "plan", linter: true, summary: true },
+  update: { enters: "plan", linter: true, summary: true },
+  remove: { enters: "plan", summary: true },
+  add: { enters: "plan", direct: true },
+  audit: { enters: "lectura", issues: true, score: true },
+  check: { enters: "lectura" },
+};
+// Un comando que el plugin no conoce se trata como el más prudente: primero el plan.
+const commandOf = (name) => (Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : { enters: "plan" });
+
 // Ejecuta el hook. Si falla por un error propio, lo anota y deja seguir: un filtro roto no bloquea a nadie.
 function main(fn) {
   try {
@@ -212,6 +230,8 @@ const asks = (text) => {
 };
 
 module.exports = {
+  COMMANDS,
+  commandOf,
   asks,
   DIR,
   heredocs,

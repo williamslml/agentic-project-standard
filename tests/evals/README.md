@@ -23,6 +23,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
 | `check-no-cambia-nada` | `check` no cambia nada |
 | `add-sin-documento` | `add` sin documento pregunta cuál |
+| `check-una-parte`, `update-una-parte`, `remove-una-parte` | Con una parte, cada comando actúa solo sobre ella |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
 - **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.
@@ -32,10 +33,13 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 
 | Versión | Fecha | Casos | Nota | Coste | Fallan |
 |---|---|---|---|---|---|
+| 0.1.16 | 2026-12-27 | 18 de 18 | 1,00 | 7,67 USD | ninguno |
 | 0.1.14 | 2026-12-26 | 14 de 15 | 0,99 | 6,06 USD | update-migra-versiones-anteriores |
 | 0.1.13 | 2026-12-26 | 15 de 15 | 1,00 | 5,46 USD | ninguno |
 | 0.1.11 | 2026-12-26 | 15 de 15 | 1,00 | 5,48 USD | ninguno |
 | 0.1.10 | 2026-12-23 | 8 de 8 | 1,00 | 1,66 USD | ninguno |
+
+La fila de la 0.1.16 se ejecutó con los cambios que le siguen: el registro de partes y sus tres casos nuevos. Una pasada anterior del mismo día se cortó por un fallo de red y no cuenta.
 
 La 0.1.12 se publicó sin ejecutar los evals. La 0.1.13, publicada el mismo día, los pasa completos.
 
