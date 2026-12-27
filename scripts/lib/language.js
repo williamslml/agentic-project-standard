@@ -128,6 +128,8 @@ const LANGUAGES = {
     commit: "commit(?:s|ea|eas|ear|earl[oa]s?|[eé]al[oa]s?)?|comit(?:ea|eas|ear|[eé]al[oa]s?)",
     // Quien pide subir pide el commit: sin él no hay nada que subir. "Subo" no entra: lo dice quien sube.
     commitWith: `push|sube|subir|s[uú]bel[oa]s?|${SUBES}`,
+    // Subirlo todo: detrás de un sí, todo lo que nombra la pregunta.
+    everything: "(?:sube|subir|s[uú]bel[oa]) tod[oa]s?",
     push: `push|push[eé]al[oa]s?|sube|subo|subir|s[uú]bel[oa]s?|${SUBES}`,
     pr: "solicitud(?:es)?",
     merge: "merge(?:s|a|as|ar|arl[oa]s?|al[oa]s?)?|merg[eé]al[oa]s?|fusi[oó]n(?:a|as|ar|arl[oa]s?|al[oa]s?|o|amos|emos)",
@@ -203,6 +205,7 @@ const LANGUAGES = {
     connectors: "the|a|an|and|or|nor|of",
     commit: "commits?",
     commitWith: "push",
+    everything: "push (?:it )?(?:all|everything)",
     push: "push",
     pr: "pull[- ]requests?|pr",
     merge: "merges?",
@@ -351,6 +354,8 @@ const OWN = Object.fromEntries(ACTIONS.map((action) => [action, family(any(actio
 const ASKING = { ...OWN, commit: family(`${any("commit")}|${all("commitWith")}`) };
 const EVERY = ACTIONS.map(any).join("|");
 const ANY_ACTION = family(EVERY);
+// La cláusula entera: "sube todo a main" o "sube todo cuando pase la CI" piden subir, no todo lo preguntado.
+const EVERYTHING = new RegExp(`(?<=^|[,.;:!] *)(?:${all("everything")})(?=\\s*(?:$|[.,;!]|(?:${all("polite")})(?!${LETTER})))`, "gi");
 
 const ONLY_FILLERS = new RegExp(`^\\s*(?:${all("fillers")})(?:\\s+(?:${all("fillers")}))*\\s*$`, "i");
 const ONLY_TAILS = new RegExp(`^\\s*(?:${all("tails")})(?:\\s+(?:${all("tails")}))*\\s*$`, "i");
@@ -614,7 +619,9 @@ function refuses(text, asked) {
 function approves(action, prompt, previous = "") {
   if (mentions(prompt, ASKED[action]) === true) return true;
   if (mentions(prompt, OWN[action]) === false) return false;
-  if (ACTIONS.some((other) => mentions(prompt, ASKED[other]) === true || mentions(prompt, OWN[other]) === PASSING)) return false;
+  // "Sí, sube todo" contesta a la pregunta entera: no limita el sí al push. El merge se pide aparte.
+  const said = action === "merge" ? prompt : prompt.replace(EVERYTHING, "");
+  if (ACTIONS.some((other) => mentions(said, ASKED[other]) === true || mentions(said, OWN[other]) === PASSING)) return false;
   const asked = question(previous);
   return agrees(prompt) && !DEFER.test(asked) && !EITHER.test(asked) && mentions(asked, ASKING[action], true) === true;
 }

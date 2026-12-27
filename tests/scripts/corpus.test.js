@@ -951,6 +951,16 @@ test("corpus de aprobaciones: el push, la solicitud y el merge entienden las mis
     // Pedir una acción no aprueba otra por deducción: ni el merge abre la solicitud, ni subir la abre.
     [pr, "mergea todo cuando pase la CI", "", "deny"],
     [pr, "sube la rama", "", "deny"],
+    // "Sube todo" detrás de un sí es todo lo que la pregunta nombra; solo, sigue siendo subir.
+    [pr, "Sí, sube todo", ASK, "allow"],
+    [pr, "sí, súbelo todo por favor", ASK, "allow"],
+    [pr, "yes, push everything", ASK_EN, "allow"],
+    [pr, "sube todo", ASK, "deny"],
+    [pr, "Sí, sube todo", "¿Hago el commit y el push?", "deny"],
+    [pr, "Sí, sube todo, pero no la solicitud", ASK, "deny"],
+    [pr, "Sí, sube todo cuando pase la CI", ASK, "deny"],
+    [pr, "no, sube todo", ASK, "deny"],
+    [merge, "Sí, sube todo", "¿Hago el merge de la solicitud 3?", "deny"],
     [merge, "mergéalo", "", "allow"],
     [merge, "mergear todo junto", "", "allow"],
     [merge, "termínalo", "La CI está en verde. ¿Hago el merge de la solicitud 3?", "allow"],
