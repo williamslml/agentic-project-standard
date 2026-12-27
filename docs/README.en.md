@@ -46,11 +46,10 @@ In your project folder, type `/aps:init`: the assistant shows you the plan, asks
 |---|---|---|
 | Apply | `/aps:init` | `$aps:init` |
 | Update | `/aps:update` | `$aps:update` |
-| Add | `/aps:add deploy` | `$aps:add deploy` |
 | Audit | `/aps:audit` | `$aps:audit` |
-| Audit one part | `/aps:audit readme` | `$aps:audit readme` |
 | Check in seconds | `/aps:check` | `$aps:check` |
 | Remove | `/aps:remove` | `$aps:remove` |
+| Only one part | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
 They never touch your code or commit, and they create only what the project needs today; see the [examples](../examples), one per profile.
 
@@ -70,7 +69,7 @@ The standard and its templates are written in Spanish; file, folder and key name
 
 | Folder | Content |
 |---|---|
-| `skills/` | The six commands: `init`, `update`, `add`, `audit`, `check` and `remove` |
+| `skills/` | The commands: `init`, `update`, `audit`, `check` and `remove`; `add` is being retired |
 | `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
 | `scripts/` and `hooks/` | The JavaScript filters: the per-step validator and the Claude Code and Codex hooks |

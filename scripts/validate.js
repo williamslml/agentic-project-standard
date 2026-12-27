@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Comprueba lo que la skill crea en un proyecto, sin cambiar nada.
-// Uso: node validate.js [readme|agents|raiz|gitignore|hooks|herramientas|todo] [carpeta del proyecto]
-// Sale con 1 si hay algo que corregir, y lo lista.
+// Uso: node validate.js [parte|todo] [carpeta del proyecto]
+// La parte es una del registro (references/parts.md), por cualquiera de sus nombres: readme, runbooks, deploy, gitignore…
+// Sale con 1 si hay algo que corregir, y lo lista; con 2 si no conoce la parte.
 
 const path = require("node:path");
-const { checkAll, checkFile, checkRoot, checkGitignore, checkHookErrors } = require("./lib/standard");
+const { checkAll, checkPart, measures, checkRoot, checkGitignore, checkHookErrors } = require("./lib/standard");
+const { parts, findPart } = require("./lib/parts");
 const { checkTools } = require("./lib/tools");
 const { useLanguage, say } = require("./lib/language");
 
@@ -12,22 +14,41 @@ const [part = "todo", folder = "."] = process.argv.slice(2);
 const dir = path.resolve(folder);
 useLanguage({ dir });
 
-const checks = {
-  readme: () => ({ "README.md": checkFile(dir, "README.md") }),
-  agents: () => ({ "AGENTS.md": checkFile(dir, "AGENTS.md") }),
-  raiz: () => ({ "(raíz)": checkRoot(dir) }),
+// Las partes que no se miden como un archivo cualquiera; el resto, con las comprobaciones de sus rutas.
+const special = {
+  raíz: () => ({ "(raíz)": checkRoot(dir) }),
   gitignore: () => ({ ".gitignore": checkGitignore(dir) }),
   hooks: () => ({ "hooks (aps-hooks/errores.log)": checkHookErrors() }),
   herramientas: () => ({ herramientas: checkTools(dir) }),
-  todo: () => ({ ...checkAll(dir), ".gitignore": checkGitignore(dir), herramientas: checkTools(dir), "hooks (aps-hooks/errores.log)": checkHookErrors() }),
 };
+const all = () => ({ ...checkAll(dir), ".gitignore": checkGitignore(dir), herramientas: checkTools(dir), "hooks (aps-hooks/errores.log)": checkHookErrors() });
 
-if (!checks[part]) {
-  console.error(say(`Parte desconocida: ${part}. Usa ${Object.keys(checks).join(", ")}.`, `Unknown part: ${part}. Use ${Object.keys(checks).join(", ")}.`));
+const wanted = part === "todo" || part === "all" ? null : findPart(part);
+if (part !== "todo" && part !== "all" && !wanted) {
+  const names = ["todo", ...parts().map(({ name }) => name)].join(", ");
+  console.error(say(`Parte desconocida: ${part}. Usa ${names}.`, `Unknown part: ${part}. Use ${names}.`));
   process.exit(2);
 }
 
-const found = Object.entries(checks[part]()).filter(([, problems]) => problems.length);
+const checked = !wanted ? all() : special[wanted.part.name] ? special[wanted.part.name]() : checkPart(dir, wanted.routes);
+if (checked === null) {
+  // Falta la parte entera, o solo el archivo que se pidió de ella.
+  const asked = wanted.routes.join(", ");
+  const missing = wanted.routes === wanted.part.routes ? `${wanted.part.name} (${asked})` : asked;
+  console.log(say(`El proyecto no tiene ${missing}.`, `The project has no ${missing}.`));
+  process.exit(0);
+}
+if (wanted && !special[wanted.part.name] && !Object.keys(checked).length && !wanted.routes.some(measures)) {
+  console.log(
+    say(
+      `De ${wanted.part.name} (${wanted.routes.join(", ")}) no se mide nada: se revisa con /aps:audit ${wanted.part.name}.`,
+      `Nothing is measured about ${wanted.part.name} (${wanted.routes.join(", ")}): it is reviewed with /aps:audit ${wanted.part.name}.`,
+    ),
+  );
+  process.exit(0);
+}
+
+const found = Object.entries(checked).filter(([, problems]) => problems.length);
 if (!found.length) {
   console.log(say("Todo correcto.", "All good."));
   process.exit(0);

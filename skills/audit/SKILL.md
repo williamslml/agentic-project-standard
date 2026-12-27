@@ -13,14 +13,7 @@ Antes de nada, lee [reglas y detección](../../references/rules.md). Las rutas s
 
 Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instalado.
 
-**Una parte.** El texto que sigue al comando elige una de las partes que añade el estándar, y se revisa solo esa; sin texto, se revisa todo el proyecto:
-
-- **Un documento:** `/aps:audit readme`, `/aps:audit agents`, `/aps:audit roadmap`, `/aps:audit glosario` o una guía, como `/aps:audit seguridad`. Se revisa con todos los puntos de su formato en [documents.md](../../references/documents.md) y en su plantilla, uno por fila.
-- **Una carpeta de documentos:** `/aps:audit runbooks`, `/aps:audit adr`, `/aps:audit lecciones`. Se revisa su índice, el formato de cada documento y los que faltan según el proyecto.
-- **Un archivo de configuración o de GitHub:** `/aps:audit gitignore`, `/aps:audit editorconfig`, `/aps:audit ci`, `/aps:audit dependabot`.
-- **Una herramienta del [catálogo](../../references/catalog.md):** `/aps:audit ponytail`, `/aps:audit archify`. Se revisa si está instalada donde corresponde, su versión y su licencia y, en una skill copiada al proyecto, que cumple el criterio de [skills en el proyecto](../../references/catalog.md#skills-en-el-proyecto) y si también está instalada como plugin.
-
-Las partes son las que crean `/aps:init`, `/aps:update` y `/aps:add` ([archivos](../../references/files.md) y [herramientas](../../references/tools.md)); el código y las carpetas del proyecto no son una parte. Vale el nombre de la parte o el de su archivo, aunque no sea exacto (`readme` o `README.md`, `guía de seguridad` o `security.md`). Si el texto no corresponde a ninguna, se listan las partes que se pueden revisar y se pregunta cuál, sin revisar nada.
+**Una parte.** El texto que sigue al comando elige una parte del [registro](../../references/parts.md) (`/aps:audit readme`, `/aps:audit runbooks`, `/aps:audit gitignore`, `/aps:audit ponytail`), y se revisa solo esa, como dice su clase; sin texto, se revisa todo el proyecto. Si el texto no corresponde a ninguna parte, se listan las partes y se pregunta cuál, sin revisar nada.
 
 | Área | Comprobación |
 |---|---|

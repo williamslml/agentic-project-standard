@@ -12,7 +12,7 @@ Que cualquier proyecto que se desarrolla con asistentes de IA tenga la misma org
 
 ## Next
 
-- Por definir.
+- Retirar `/aps:add` cuando lleve dos versiones avisando de que es `/aps:update <parte>` ([#100](https://github.com/williamslml/agentic-project-standard/issues/100)).
 
 ## Later
 
