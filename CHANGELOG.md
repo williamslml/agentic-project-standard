@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/williamslml/agentic-project-standard/compare/v0.2.0...v0.2.1) (2026-12-27)
+
+
+### Added
+
+* **skills:** corregir con /aps:fix lo que marca la auditoría ([9520310](https://github.com/williamslml/agentic-project-standard/commit/95203105246d9f8efc66e2cc113286789e4fac6a))
+
 ## [0.2.0](https://github.com/williamslml/agentic-project-standard/compare/v0.1.16...v0.2.0) (2026-12-27)
 
 
