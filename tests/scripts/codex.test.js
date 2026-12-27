@@ -26,6 +26,8 @@ function project() {
   execFileSync("git", ["add", "src/app.js"], { cwd: dir });
   return dir;
 }
+// Preguntar a la persona es pasar las reglas; cuándo pregunta lo comprueba permission.test.js.
+const passed = (decision) => (decision === "ask" ? "allow" : decision || "allow");
 function hook(name, data) {
   const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${name}.js`)], { input: JSON.stringify(data), encoding: "utf8" }).stdout;
   return out ? JSON.parse(out) : null;
@@ -34,8 +36,8 @@ let sessions = 0;
 const session = () => `codex-${process.pid}-${++sessions}`;
 const commit = (dir, id) => {
   hook("prompt", { session_id: id, prompt: "haz el commit" });
-  return (
-    hook("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command: 'git commit -m "refactor(app): separar la lectura"' } })?.hookSpecificOutput?.permissionDecision || "allow"
+  return passed(
+    hook("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command: 'git commit -m "refactor(app): separar la lectura"' } })?.hookSpecificOutput?.permissionDecision,
   );
 };
 

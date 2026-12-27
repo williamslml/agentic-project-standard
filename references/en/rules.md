@@ -101,7 +101,11 @@ A commit with code is pushed with proof that the tests ran with that same code (
 - **The receipt:** when a command in the **Probar** row of the command table in `AGENTS.md` finishes successfully, the filter saves in the system temporary folder (`aps-hooks/recibos/`) the SHA-256 hash of the project's code and which commands passed. The hash covers code files and manifests, with line endings normalized, and is the same on Windows, macOS and Linux.
 - **The requirement:** before a commit with any code file, the filter checks that each **Probar** command has a receipt with the current hash. If one is missing, it blocks and says which to run. A documents-only commit does not ask for it, whatever its ODD level, and without a **Probar** row that has a command nothing is required.
 - **How success is known:** in Claude Code, `PostToolUse` only fires if the command finished successfully; a failure arrives as `PostToolUseFailure` with `Exit code N` and leaves no receipt. In Codex, measured with 0.172.0, `PostToolUse` also fires on a non-zero exit and `tool_response` is only the output as text, with no code: a command that exits with 3 arrives as empty text. The filter reads a code if one ever comes (a numeric field or the text `Exit code N`) and otherwise accepts the receipt. There the receipt proves the tests ran, not that they passed.
-- **The exception:** the person says "sin recibo" or "sin pruebas", for example with dependencies not installed or tests that cannot run on that machine.
+- **The exception:** with dependencies not installed or tests that cannot run on that machine, the person decides ([Skipping a rule](#skipping-a-rule)).
+
+## Skipping a rule
+
+A filter does not read phrases: the rule blocks. If the person wants to skip it, the assistant repeats the command ending in `# aps:exception` and they decide in the permission dialog, with the rule in sight. When writing a file, the dialog appears directly. A new dependency is always asked. A secret value in a file that Git pushes has no exception. Without a dialog (Codex, or with permissions bypassed) it is not skipped: the person does it themselves.
 - **Limits:** it detects an oversight or an accidental change, not deliberate cheating, because the assistant can write to the temporary folder. The receipt is valid for 12 hours while the code does not change, so slow tests run once per change.
 
 ## Detection

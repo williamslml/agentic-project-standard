@@ -215,6 +215,12 @@ function deny(reason) {
   process.exit(0);
 }
 
+// La aplicación muestra su diálogo de permiso con el motivo y la orden: aprueba la persona, no una frase del chat.
+function ask(reason) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: short(reason) } }));
+  process.exit(0);
+}
+
 function block(reason) {
   logBlock("block", reason);
   process.stdout.write(JSON.stringify({ decision: "block", reason: short(reason) }));
@@ -236,6 +242,7 @@ module.exports = {
   SCORE,
   commandOf,
   asks,
+  ask,
   DIR,
   heredocs,
   withoutHeredocs,

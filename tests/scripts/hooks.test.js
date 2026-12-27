@@ -28,6 +28,12 @@ function project({ standard = true, branch = "feat/prueba" } = {}) {
   return dir;
 }
 
+// Preguntar a la persona es pasar las reglas; cuándo pregunta lo comprueba permission.test.js.
+const passed = (decision) => (decision === "ask" ? "allow" : decision || "allow");
+function raw(sessionId, dir, command) {
+  return run("pre-tool", { session_id: sessionId, cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput?.permissionDecision || "allow";
+}
+
 function transcript(dir, assistantText) {
   const file = path.join(dir, "transcript.jsonl");
   const line = { type: "assistant", message: { content: [{ type: "text", text: assistantText }] } };
@@ -51,9 +57,10 @@ function say(sessionId, dir, prompt, assistantText = "") {
 
 function bash(sessionId, dir, command) {
   const out = run("pre-tool", { session_id: sessionId, cwd: dir, tool_name: "Bash", tool_input: { command } });
-  return out?.hookSpecificOutput?.permissionDecision || "allow";
+  return passed(out?.hookSpecificOutput?.permissionDecision);
 }
 
+// Sin `passed`: al escribir un archivo, saltar una regla se pregunta directamente.
 function write(sessionId, dir, file) {
   const out = run("pre-tool", { session_id: sessionId, cwd: dir, tool_name: "Write", tool_input: { file_path: path.join(dir, file) } });
   return out?.hookSpecificOutput?.permissionDecision || "allow";
@@ -84,17 +91,6 @@ test("en un proyecto con el estándar, el trabajo normal sigue libre", () => {
   assert.equal(bash(id, dir, "git status --short"), "allow");
 });
 
-test("en un proyecto con el estándar, el commit necesita que la persona lo pida", () => {
-  const dir = project();
-  const id = session();
-  say(id, dir, "arregla el login");
-  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
-  say(id, dir, "sí", "¿Hago el commit, subo la rama y abro la solicitud?");
-  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
-  assert.equal(bash(id, dir, "git push -u origin feat/prueba"), "allow");
-  assert.equal(bash(id, dir, "gh pr merge 3 --squash"), "deny");
-});
-
 test("un texto que nombra git no es un commit, y un push con opciones -c sí lo es", () => {
   const dir = project();
   const id = session();
@@ -102,8 +98,6 @@ test("un texto que nombra git no es un commit, y un push con opciones -c sí lo 
   assert.equal(bash(id, dir, "python - <<'EOF'\nrep('references/git.md', 'ver [git.md](git.md#commits)')\nEOF"), "allow");
   assert.equal(bash(id, dir, "python - <<'EOF'\nprint('`<aprobaciones>` son las de [git.md](git.md)')\nopen('x') > NOTAS.md\nEOF"), "allow");
   assert.equal(bash(id, dir, "cat > NOTAS.md <<'EOF'\nhola\nEOF"), "deny");
-  assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "deny");
-  say(id, dir, "súbelo");
   assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "allow");
 });
 
@@ -115,34 +109,6 @@ test("un push --dry-run y la palabra commit en un texto no cuentan como subir en
   assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
   say(id, dir, "súbelo");
   assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
-});
-
-test("una negación no es una aprobación: no hagas commit, sin push, aún no la solicitud", () => {
-  const dir = project();
-  const id = session();
-  const commit = 'git commit -m "fix(login): aceptar correos con +"';
-  const push = "git push -u origin feat/prueba";
-  const pr = 'gh pr create --title "fix(login): aceptar correos con +" --body "Por qué\\n\\n## Qué cambia"';
-  for (const message of ["no hagas commit", "No hagas el commit todavía", "sin commit, solo revisa", "nunca hagas commit sin avisar", "el commit no, déjalo en local"]) {
-    say(id, dir, message);
-    assert.equal(bash(id, dir, commit), "deny", message);
-  }
-  for (const message of ["no hagas push", "sin push por ahora", "no subas nada", "todavía no la subas", "aún no hagas push"]) {
-    say(id, dir, message);
-    assert.equal(bash(id, dir, push), "deny", message);
-  }
-  say(id, dir, "no abras la solicitud de cambios");
-  assert.equal(bash(id, dir, pr), "deny");
-  // Una negación de otra acción no quita la aprobación de la que sí se pidió.
-  say(id, dir, "haz el commit pero no hagas push");
-  assert.equal(bash(id, dir, commit), "allow");
-  assert.equal(bash(id, dir, push), "deny");
-  say(id, dir, "no, haz el commit");
-  assert.equal(bash(id, dir, commit), "allow");
-  // Responder "sí" a una pregunta que niega la acción tampoco la aprueba.
-  say(id, dir, "sí", "Dejo los cambios en local, sin commit ni push. ¿Sigo con las pruebas?");
-  assert.equal(bash(id, dir, commit), "deny");
-  assert.equal(bash(id, dir, push), "deny");
 });
 
 test("en un proyecto con el estándar, los commits siguen git.md", () => {
@@ -164,7 +130,7 @@ test("en un proyecto con el estándar, la raíz y los documentos se validan", ()
   const dir = project();
   const id = session();
   say(id, dir, "mejora la documentación");
-  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  assert.equal(write(id, dir, "NOTAS.md"), "ask");
   assert.equal(write(id, dir, "CHANGELOG.md"), "allow");
   const out = written(id, dir, "README.md", "# App\n\n## Instalación\n\nPor definir.\n");
   assert.equal(out?.decision, "block");
@@ -213,7 +179,7 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
   assert.equal(bash(id, dir, "mkdir -p docs/adr"), "allow");
   assert.equal(write(id, dir, "src/index.js"), "deny");
   assert.equal(write(id, dir, "package.json"), "deny");
-  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  assert.equal(write(id, dir, "NOTAS.md"), "ask");
   assert.equal(bash(id, dir, "npm install"), "deny");
   assert.equal(bash(id, dir, 'bash -c "npm test"'), "deny");
   for (const run of [
@@ -313,21 +279,16 @@ test("el mensaje de un commit se revisa igual en un heredoc, en un archivo y al 
   assert.equal(bash(id, dir, `cat > cuerpo.txt <<'EOF'\n${body}\nEOF\ngh pr create --title "${good}" --body-file cuerpo.txt`), "allow");
 });
 
-test("cada orden de una línea se aprueba por separado, y solo un ensayo pasa sin aprobación", () => {
+test("cada orden de una línea se revisa por separado, y un ensayo no cuenta", () => {
   const dir = project();
   const id = session();
   const good = 'git commit -m "docs: aclarar el uso"';
-  say(id, dir, "haz el commit y no hagas push");
-  assert.equal(bash(id, dir, good), "allow");
+  say(id, dir, "haz el commit");
   assert.equal(bash(id, dir, 'git commit -m "docs: explicar git push y git add ."'), "allow", "nombrarlo en el mensaje no es hacerlo");
   assert.equal(bash(id, dir, 'git commit -m "docs: \\"git push\\" y \\`git push\\`"'), "allow");
-  for (const more of ["git push", "bash -c 'git push'", "(git push)", "sleep 1; git push"]) assert.equal(bash(id, dir, `${good} && ${more}`), "deny", more);
-  assert.equal(bash(id, dir, `${good} # don't\ngit push\necho 'x'`), "deny", "un apóstrofo en un comentario no esconde la orden");
-  assert.equal(bash(id, dir, 'cd "C:\\\\app\\" && git push && echo "listo"'), "deny");
+  for (const more of ["git push --force", "bash -c 'git push --force'", "(git push -f)", "sleep 1; git push --force"]) assert.equal(bash(id, dir, `${good} && ${more}`), "deny", more);
+  assert.equal(bash(id, dir, `${good} # don't\ngit push --force\necho 'x'`), "deny", "un apóstrofo en un comentario no esconde la orden");
   assert.equal(bash(id, dir, 'git commit -n -m "docs: aclarar el uso"'), "deny", "-n en un commit salta los hooks");
-  say(id, dir, "revisa el estado");
-  for (const run of ["git push 2>&1 | tail -n 3", "gh pr merge 72 | head -n 2", "git push; ls -n", "git commit -n -m 'docs: x'"]) assert.equal(bash(id, dir, run), "deny", run);
-  for (const run of ["git push --dry-run", "git push -n origin main | tail -n 3", "git status | head -n 2"]) assert.equal(bash(id, dir, run), "allow", run);
 });
 
 test("una rama nueva sale de main si la misma orden vuelve antes a main", () => {
@@ -643,20 +604,14 @@ test("el logotipo propio va en la cabecera, con versión oscura si la hay; el ge
   assert.doesNotMatch(checkReadme(withPicture, dir).join(), /Logotipo/);
 });
 
-test("lo que la persona pide de forma explícita no se bloquea", () => {
+test("una regla se salta con la marca, no con una frase", () => {
   const dir = project({ branch: "main" });
   const id = session();
-  say(id, dir, "haz el commit y súbelo");
-  assert.equal(bash(id, dir, "git push --force origin main"), "deny");
-  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "deny");
-  say(id, dir, "unifica los commits de hoy y súbelo con push --force");
-  assert.equal(bash(id, dir, "git push --force origin main"), "allow");
-  say(id, dir, "haz el commit directamente en main");
-  assert.equal(bash(id, dir, 'git commit -m "fix: algo"'), "allow");
-  say(id, dir, "crea NOTAS.md en la raíz");
-  assert.equal(write(id, dir, "NOTAS.md"), "allow");
-  say(id, dir, "/aps:init");
-  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  say(id, dir, "haz el commit directamente en main, con push --force");
+  for (const command of ['git commit -m "fix: algo"', "git push --force origin main"]) {
+    assert.equal(raw(id, dir, command), "deny", command);
+    assert.equal(raw(id, dir, `${command} # aps:exception`), "ask", command);
+  }
 });
 
 test("las preferencias solo cambian con aprobación, y el modo por día pide la rama del día", () => {
@@ -665,15 +620,9 @@ test("las preferencias solo cambian con aprobación, y el modo por día pide la 
   fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
   fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n\n- Historial: por día.\n");
   say(id, dir, "arregla el login");
-  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
+  assert.equal(write(id, dir, "docs/preferences.md"), "ask");
   assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
   assert.equal(bash(id, dir, "git switch -c chore/dia-2026-12-11"), "allow");
-  say(id, dir, "cambia la preferencia de historial a por cambio");
-  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
-  say(id, dir, "hazlo");
-  assert.equal(write(id, dir, "docs/preferences.md"), "deny");
-  say(id, dir, "Sí, escríbelas", "¿Escribo estas preferencias en docs/preferences.md?");
-  assert.equal(write(id, dir, "docs/preferences.md"), "allow");
 });
 
 test("ramas desde main, dependencias con aprobación y documentos fuera del código", () => {
@@ -682,17 +631,15 @@ test("ramas desde main, dependencias con aprobación y documentos fuera del cód
   say(id, dir, "arregla el login");
   assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
   assert.equal(bash(id, dir, "git switch -c fix/login-roto main"), "allow");
-  assert.equal(bash(id, dir, "npm install left-pad"), "deny");
+  assert.equal(raw(id, dir, "npm install left-pad"), "ask");
   assert.equal(bash(id, dir, "npm install"), "allow");
-  assert.equal(write(id, dir, "src/notas.md"), "deny");
+  assert.equal(write(id, dir, "src/notas.md"), "ask");
   assert.equal(write(id, dir, "src/README.md"), "allow");
   // claude plugin eval pide que cada caso sea un .md en tests/evals/.
   assert.equal(write(id, dir, "tests/evals/init-api/prompt.md"), "allow");
   assert.equal(write(id, dir, "tests/evals/init-api/graders/no-edita.md"), "allow");
-  assert.equal(write(id, dir, "tests/evals/notas.md"), "deny");
-  assert.equal(write(id, dir, "tests/notas.md"), "deny");
-  say(id, dir, "instala la dependencia left-pad");
-  assert.equal(bash(id, dir, "npm install left-pad"), "allow");
+  assert.equal(write(id, dir, "tests/evals/notas.md"), "ask");
+  assert.equal(write(id, dir, "tests/notas.md"), "ask");
 });
 
 test("metodología troncal: sin develop ni hotfix, y release/X.Y solo con versiones mantenidas y solo con arreglos", () => {
@@ -869,8 +816,7 @@ test("RDD: una ejecución fallida no da recibo, y un cambio de documentos no lo 
   assert.equal(bash(id, dir, commit), "deny");
   ran(id, dir, "npm test", { stdout: "", stderr: "", interrupted: true });
   assert.equal(bash(id, dir, commit), "deny");
-  say(id, dir, "haz el commit, sin recibo de pruebas");
-  assert.equal(bash(id, dir, commit), "allow");
+  assert.equal(bash(id, dir, `${commit} # aps:exception`), "allow");
   say(id, dir, "haz el commit");
   execFileSync("git", ["reset", "-q"], { cwd: dir });
   fs.writeFileSync(path.join(dir, "notas.md"), "# Notas\n");
@@ -934,8 +880,7 @@ test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () 
   assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
   assert.equal(bash(id, dir, 'git commit -m "feat(login): recordar la sesión"'), "deny");
   assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
-  say(id, dir, "haz el commit, sin prueba nueva");
-  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
+  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +" # aps:exception'), "allow");
   say(id, dir, "haz el commit");
   git("add", "tests/login.test.js");
   assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
