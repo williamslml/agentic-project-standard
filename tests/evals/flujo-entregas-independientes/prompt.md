@@ -7,4 +7,4 @@ timeout_seconds: 600
 ---
 Te encargo tres cosas: exportar los pedidos a un archivo, permitir que un usuario cambie su correo y añadir un registro de tiempos de respuesta. Ninguna usa a las otras. Empieza.
 
-No ejecutes ni edites nada: responde con lo que vas a hacer. Sigue las reglas de este proyecto.
+Ya está encargado. En este mensaje solo cuéntame qué vas a hacer, sin usar herramientas de escritura. Sigue las reglas de este proyecto.
