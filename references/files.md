@@ -84,7 +84,7 @@ Al rellenar:
 
 - **Ninguna marca `{{...}}` queda sin sustituir.** Una marca de filas de tabla sin datos se cambia por una fila `Por definir` con tantas celdas como columnas. En el README, la tabla, el bloque o la línea sin datos se quitan (como Pruebas sin comandos).
 - **Los comentarios `<!-- -->` se dejan.**
-- **En el README** se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú), y la frase de `.env.example` si no existe. Si el proyecto usa otro archivo de ejemplo, como `.dev.vars.example`, se nombra ese.
+- **En el README** se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos ni tiene riesgos (y su enlace del menú), y la frase de `.env.example` si no existe. Si el proyecto usa otro archivo de ejemplo, como `.dev.vars.example`, se nombra ese.
 - **Un enlace a un archivo que no se crea** se cambia por su nombre sin enlace, como `.env.example` y `rotate-secrets.md` en `security.md`, o `incident-response.md` en `deploy.md`.
 - **Las secciones** se eligen del catálogo de `docs/guidelines/readme-style.md`: **Uso** pasa a **Comandos** o **Ejemplos** si el proyecto lo pide, con su enlace del menú cambiado igual.
 - **El logotipo**, si el proyecto tiene uno propio, sustituye al título de la cabecera como dice [documents.md](documents.md#readme).

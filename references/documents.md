@@ -13,7 +13,7 @@ Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `doc
 
 Qué entra, cómo se escribe, las secciones y el flujo están en la guía [readme-style.md](../assets/templates/docs/guidelines/readme-style.md) de cada proyecto, su único dueño: vale también fuera de los comandos. Aquí va solo el formato. Cada punto tiene un nombre, el que usan `/aps:audit readme` y `validate.js readme`:
 
-1. **Cabecera:** centrada y solo con esto: el logotipo o un solo nombre; una frase en negrita de 20 palabras o menos que dice qué es y qué hace (`Una aplicación de escritorio que…`); el menú, con un enlace por sección y, si el README tiene traducción, uno a ella al final (`English`); y una línea separadora. No lleva insignias. Una descripción en otro idioma va en la descripción del repositorio, no en la cabecera.
+1. **Cabecera:** la de la guía. Si el README tiene traducción, el menú la enlaza al final (`English`). Una descripción en otro idioma va en la descripción del repositorio, no en la cabecera.
 2. **Logotipo:** solo si aplica. Aplica si se cumplen todas estas condiciones; si falla una, no aparece y la cabecera lleva el nombre:
    - Es del proyecto: está en el repositorio y Git no lo ignora.
    - No es genérico: ni del framework, ni de la plantilla o el generador, ni un icono de aplicación.

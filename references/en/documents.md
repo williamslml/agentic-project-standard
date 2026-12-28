@@ -15,7 +15,7 @@ The templates are in `assets/templates/` of this skill. Each `docs/` folder has 
 
 What goes in, how it is written, the sections and the flow are in each project's [readme-style.md](../../assets/templates/docs/guidelines/readme-style.md) guide, their only owner: it also applies outside the commands. Only the format is here. Each point has a name, the one used by `/aps:audit readme` and `validate.js readme`:
 
-1. **Header:** centered and only this: the logo or a single name; a sentence in bold of 20 words or fewer that says what it is and what it does (`A desktop application that…`); the menu, with one link per section and, if the README has a translation, one to it at the end (`Español`); and a separator line. It has no badges. A description in another language goes in the repository description, not in the header.
+1. **Header:** the one in the guide. If the README has a translation, the menu links to it at the end (`Español`). A description in another language goes in the repository description, not in the header.
 2. **Logo:** only if it applies. It applies if all these conditions are met; if one fails, it does not appear and the header carries the name:
    - It belongs to the project: it is in the repository and Git does not ignore it.
    - It is not generic: not from the framework, the template or the generator, nor an app icon.

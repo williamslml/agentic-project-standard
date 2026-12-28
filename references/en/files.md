@@ -86,7 +86,7 @@ When filling in:
 
 - **No `{{...}}` placeholder is left unreplaced.** A table-rows placeholder without data becomes a `Por definir` row with as many cells as columns. In the README, the table, block or line without data is removed (such as Tests without commands).
 - **`<!-- -->` comments are kept.**
-- **In the README**, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist. If the project uses another example file, such as `.dev.vars.example`, that one is named.
+- **In the README**, the Security section is removed if the project does not handle data, credentials or permissions and has no risks (along with its menu link), and so is the `.env.example` sentence if that file does not exist. If the project uses another example file, such as `.dev.vars.example`, that one is named.
 - **A link to a file that is not created** becomes its name without a link, such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`.
 - **The sections** are chosen from the catalog in `docs/guidelines/readme-style.md`: **Usage** becomes **Commands** or **Examples** if the project calls for it, with its menu link changed the same way.
 - **The logo**, if the project has its own, replaces the header title as [documents.md](documents.md#readme) says.

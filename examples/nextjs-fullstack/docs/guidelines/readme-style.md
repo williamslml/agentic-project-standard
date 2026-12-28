@@ -24,6 +24,7 @@ Se aplica al crear o actualizar el `README.md`, con o sin comandos `/aps:`.
 - Una idea por frase y viñetas de 25 palabras como mucho.
 - Tabla para comparar o listar; bloque de código para lo que se copia.
 - Un solo idioma, el del público (la traducción, en otro archivo), en tono cercano y voz activa.
+- Habla de tú y en presente, con lo importante primero; palabras comunes, sin jerga ni siglas sin explicar.
 
 ## Cabecera
 
