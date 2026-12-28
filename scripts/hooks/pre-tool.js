@@ -257,6 +257,9 @@ const READS = new RegExp(`(?:^|[\\s;&|(/])${SHELL}(?<!>\\s{0,20}[^\\s;&|<>]{0,20
 // Las ramas principales del repositorio de la sesión; check() las lee antes de mirar la orden.
 // Carpetas o estados distintos que se revisan en una orden con varios push.
 const MAX_PUSHES = 5;
+// En repositorios grandes cada carpeta tarda: pasado este tiempo, se pregunta antes de que hooks.json corte el filtro.
+// El entorno solo puede acortarlo (pruebas).
+const PUSH_MS = Math.min(3000, Number(process.env.APS_PUSH_MS || 3000));
 let mains = ["main", "master"];
 const isMain = (name) => mains.includes(name);
 const mainPattern = () => mains.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -1161,7 +1164,10 @@ function check(data) {
     }
     // Comprobar cada carpeta cuesta: con demasiadas, el filtro agotaría su tiempo y la orden pasaría sin revisar.
     if (targets.size > MAX_PUSHES) unless(say("Demasiados push en una orden para revisarlos: sube de uno en uno.", "Too many pushes in one command to check: push one at a time."));
-    for (const { at, all } of [...targets.values()].slice(0, MAX_PUSHES)) {
+    const started = Date.now();
+    const untestedIn = new Map();
+    for (const [index, { at, all }] of [...targets.values()].slice(0, MAX_PUSHES).entries()) {
+      if (index && Date.now() - started >= PUSH_MS) throw new Error("sin tiempo: hay demasiado que revisar antes de este push");
       const included = new Set(all === null ? [] : committed(all));
       const left = flow.dirty(at).filter((file) => !included.has(file));
       if (left.length)
@@ -1172,7 +1178,8 @@ function check(data) {
           ),
         );
       // Un commit en la misma orden no sustituye al recibo: lo que ya está confirmado sube igual.
-      const untested = flow.untested(at);
+      if (!untestedIn.has(at)) untestedIn.set(at, flow.untested(at));
+      const untested = untestedIn.get(at);
       if (untested.length)
         unless(
           say(

@@ -59,7 +59,7 @@ const commit = (dir, file, text = "x\n") => {
 };
 
 let sessions = 0;
-function chat(dir = project(), { gh = "fail", extra = {} } = {}) {
+function chat(dir = project(), { gh = "fail", extra = {}, env = {} } = {}) {
   const session_id = `git-${process.pid}-${++sessions}`;
   const base = { session_id, cwd: dir, prompt_id: "p1", ...extra };
   let calls = 0;
@@ -68,7 +68,7 @@ function chat(dir = project(), { gh = "fail", extra = {} } = {}) {
     const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${hook}.js`)], {
       input: JSON.stringify(data),
       encoding: "utf8",
-      env: { ...process.env, APS_LANG: "es", APS_GH: GH, APS_GH_ANSWER: answer.gh },
+      env: { ...process.env, APS_LANG: "es", APS_GH: GH, APS_GH_ANSWER: answer.gh, ...env },
     }).stdout;
     return out ? JSON.parse(out) : null;
   };
@@ -433,4 +433,15 @@ test("al pedir trabajo, recuerda una vez la regla de subir al terminar, solo don
   assert.equal(said(ruled(), "añade restar", { permission_mode: "plan" }), "");
   assert.equal(said(ruled(), "añade restar", { turn_id: "t1", prompt_id: undefined }), "", "Codex ya tiene su regla");
   assert.equal(said(project(), "añade restar"), "", "sin la regla escrita en el proyecto no se la atribuye");
+});
+
+test("antes de subir: sin tiempo para revisar otra carpeta, la orden no pasa sin revisar", () => {
+  const two = (dir) => `git -C "${dir.replaceAll("\\", "/")}" push && git push`;
+  const [other, dir] = [project(), project()];
+  assert.equal(chat(dir).decide(two(other)), "ask", "con tiempo, se revisan las dos");
+  const slow = chat(dir, { env: { APS_PUSH_MS: "0" } });
+  assert.match(slow.reason(two(other)), /no pudo comprobar/);
+  assert.equal(slow.decide(two(other)), "ask");
+  assert.equal(chat(dir, { env: { APS_PUSH_MS: "0" }, extra: { turn_id: "t1", prompt_id: undefined } }).decide(two(other)), "deny");
+  assert.doesNotMatch(slow.reason("git push"), /no pudo comprobar/, "una sola carpeta no gasta el presupuesto");
 });
