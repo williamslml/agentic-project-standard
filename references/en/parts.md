@@ -80,6 +80,7 @@ One row per part. A path that ends in `/` is a folder, with everything it contai
 | dependabot | — | `.github/dependabot.yml` | Configuration |
 | release-please | versiones | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | Configuration |
 | solicitudes | pull_request_template | `.github/pull_request_template.md` | Configuration |
+| reglas-codex | codex | `.codex/rules/git.rules` | Configuration |
 | comunidad | community | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Configuration |
 | herramientas | tools | `AGENTS.md` | Tool |
 | raíz | root | `.` | Check |

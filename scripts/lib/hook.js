@@ -29,16 +29,20 @@ const SCORE = /cumple \d+ de \d+ puntos/i;
 const commandOf = (name) => (Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : { enters: "plan" });
 
 // Ejecuta el hook. Si falla por un error propio, lo anota y deja seguir: un filtro roto no bloquea a nadie.
+function logError(error) {
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    fs.appendFileSync(path.join(DIR, "errores.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])}: ${error.stack || error}\n`);
+  } catch {
+    // Ni siquiera se puede anotar: se deja seguir igual.
+  }
+}
+
 function main(fn) {
   try {
     fn();
   } catch (error) {
-    try {
-      fs.mkdirSync(DIR, { recursive: true });
-      fs.appendFileSync(path.join(DIR, "errores.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])}: ${error.stack || error}\n`);
-    } catch {
-      // Ni siquiera se puede anotar: se deja seguir igual.
-    }
+    logError(error);
   }
   process.exit(0);
 }
@@ -215,6 +219,12 @@ function deny(reason) {
   process.exit(0);
 }
 
+// La aplicación muestra su diálogo de permiso con el motivo y la orden: aprueba la persona, no una frase del chat.
+function ask(reason) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: short(reason) } }));
+  process.exit(0);
+}
+
 function block(reason) {
   logBlock("block", reason);
   process.stdout.write(JSON.stringify({ decision: "block", reason: short(reason) }));
@@ -236,11 +246,13 @@ module.exports = {
   SCORE,
   commandOf,
   asks,
+  ask,
   DIR,
   heredocs,
   withoutHeredocs,
   shellWrites,
   main,
+  logError,
   input,
   loadState,
   saveState,

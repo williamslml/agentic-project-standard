@@ -52,7 +52,7 @@ En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan
 | Retirar | `/aps:remove` | `$aps:remove` |
 | Solo una parte | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
-Nunca tocan tu código ni hacen commits, y crean solo lo que el proyecto necesita hoy; mira los [ejemplos](examples), uno por perfil.
+Solo `/aps:fix` toca tu código, tras tu sí; ninguno hace commits sin preguntar, y el estándar añade solo lo que necesitas hoy: mira los [ejemplos](examples), uno por perfil.
 
 ## Estándar
 

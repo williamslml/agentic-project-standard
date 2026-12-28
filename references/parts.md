@@ -78,6 +78,7 @@ Una fila por parte. Una ruta que acaba en `/` es una carpeta, con todo lo que co
 | dependabot | — | `.github/dependabot.yml` | Configuración |
 | release-please | versiones | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | Configuración |
 | solicitudes | pull_request_template | `.github/pull_request_template.md` | Configuración |
+| reglas-codex | codex | `.codex/rules/git.rules` | Configuración |
 | comunidad | community | `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/` | Configuración |
 | herramientas | tools | `AGENTS.md` | Herramienta |
 | raíz | root | `.` | Comprobación |
