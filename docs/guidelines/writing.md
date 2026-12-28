@@ -44,7 +44,7 @@ Lo que el asistente responde en el chat:
 | Propuesta | Proposal | No cambió nada y espera el sí de la persona |
 
 - Si valen varios, manda el primero de esta lista: Bloqueado, Pendiente, Comprobar y Completado.
-- Preguntar al final por el commit, el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
+- Preguntar al final por el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
 - Lo que la persona dejó para después tampoco: si lo anotas en **Pendiente**, el estado es Pendiente.
 - Si ya cambiaste archivos y lo pedido no puede terminar sin un sí, es Bloqueado, no Propuesta.
 - Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea.

@@ -34,7 +34,7 @@ This section is the standard's complete methodology. `AGENTS.md` and the guides 
 
 - **Two levels.** The **full** one is that of the `AGENTS.md` rules: its own branch from the main one, a test written first and seen failing, and a pull request with its template. The **organic** one is the exception: a change whose files are all documents or text goes on the open branch and needs no new test.
 - **The high-risk list is closed** and lives in each project's testing guide ([testing.md](../../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). What is not listed is low risk; when in doubt, the level is full.
-- **Never relaxed:** approval of the commit, the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
+- **Never relaxed:** approval of the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
 - **With the history modes** of [git.md](git.md#history): per change, an organic one goes on the open branch and a full one opens its own if it is large; per day, everything goes on the day's branch and the level only decides whether the test is needed.
 - **The commit filter enforces it:** a `feat` or a `fix` that changes code with no test at all is blocked; skipping it is decided by the person in the dialog ([Skipping a rule](rules.md#skipping-a-rule)). It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
 
@@ -111,7 +111,7 @@ There are two kinds, and each has its place:
 ## Preferencias
 
 - Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
-- Aprobación: una sola pregunta para el commit, el push y la solicitud de cambios; el merge, aparte.
+- Aprobación: el commit local se hace sin preguntar; una confirmación para el push con su solicitud y otra para el merge.
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
@@ -154,4 +154,4 @@ The standard's automations use GitHub Actions. On GitLab, Bitbucket or another s
 
 - **Documents are updated in the same change** that makes them incorrect ([documents.md](documents.md)).
 - **In names, documents and structure, this standard prevails** over any skill ([catalog.md](catalog.md#who-decides-on-each-topic)).
-- **The assistant uploads nothing without approval:** commit, push, pull request and merge, as [git.md](git.md#merge) says.
+- **The assistant uploads nothing without approval:** push, pull request and merge, as [git.md](git.md#publishing) says. The local commit is not asked about.

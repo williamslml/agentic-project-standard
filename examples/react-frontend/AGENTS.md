@@ -47,7 +47,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y propones en una sola pregunta el commit, el push y la solicitud, nombrando cada uno. La aprobación vale solo para lo que nombraste; el merge se pregunta aparte.
+- Commit local sin preguntar, uno por cambio lógico. Push y solicitud, solo con todo lo pedido terminado; merge, con la CI en verde. El diálogo es la única pregunta; si no lo hay, pregunta antes. Pedir un cambio no autoriza a subirlo.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa. Cierra diciendo el estado (`docs/guidelines/writing.md`).
 - Actualiza en el mismo cambio los documentos que deje incorrectos.

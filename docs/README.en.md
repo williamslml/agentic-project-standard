@@ -35,7 +35,7 @@ Then, in Codex, approve the plugin filters with `/hooks`.
 
 ## Commands
 
-In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command commits without asking.
+In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command pushes anything without your confirmation.
 
 | Action | Claude | Codex |
 |---|---|---|

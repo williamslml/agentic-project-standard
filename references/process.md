@@ -32,7 +32,7 @@ Esta sección es la metodología completa del estándar. `AGENTS.md` y las guía
 
 - **Dos niveles.** El **completo** es el de las reglas de `AGENTS.md`: rama propia desde la principal, prueba escrita antes y vista fallar, y solicitud con su plantilla. El **orgánico** es la excepción: un cambio cuyos archivos son todos documentos o textos va en la rama abierta y no pide prueba nueva.
 - **La lista de alto riesgo es cerrada** y está en la guía de pruebas de cada proyecto ([testing.md](../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). Lo que no figura es de bajo riesgo; ante la duda, el nivel es completo.
-- **Nunca se relaja:** la aprobación de la persona para el commit, el push, la solicitud y el merge, la protección de secretos y la CI en verde. Tampoco se trabaja en la rama principal.
+- **Nunca se relaja:** la aprobación de la persona para el push, la solicitud y el merge, la protección de secretos y la CI en verde. Tampoco se trabaja en la rama principal.
 - **Con los modos de historial** de [git.md](git.md#historial): por cambio, uno orgánico entra en la rama abierta y uno completo abre la suya si es grande; por día, todo va en la rama del día y el nivel solo decide si hace falta la prueba.
 - **Lo hace cumplir** el filtro de commit: un `feat` o un `fix` que cambia código sin ninguna prueba se bloquea; saltarlo lo decide la persona en el diálogo ([Saltar una regla](rules.md#saltar-una-regla)). Mira los archivos preparados, los que añade el mismo comando y, con `-a`, los modificados.
 
@@ -109,7 +109,7 @@ Hay dos tipos, y cada uno tiene su sitio:
 ## Preferencias
 
 - Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
-- Aprobación: una sola pregunta para el commit, el push y la solicitud de cambios; el merge, aparte.
+- Aprobación: el commit local se hace sin preguntar; una confirmación para el push con su solicitud y otra para el merge.
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
@@ -152,4 +152,4 @@ Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u o
 
 - **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos ([documents.md](documents.md)).
 - **En nombres, documentos y estructura manda este estándar** sobre cualquier skill ([catalog.md](catalog.md#quién-manda-en-cada-tema)).
-- **El asistente no sube nada sin aprobación:** commit, push, solicitud y merge, como dice [git.md](git.md#merge).
+- **El asistente no sube nada sin aprobación:** push, solicitud y merge, como dice [git.md](git.md#publicar). El commit local no se pregunta.
