@@ -99,7 +99,11 @@ Un commit con código se sube con la prueba de que las pruebas se ejecutaron con
 - **El recibo:** al terminar bien un comando de la fila **Probar** de la tabla de comandos de `AGENTS.md`, el filtro guarda en la carpeta temporal del sistema (`aps-hooks/recibos/`) el hash SHA-256 del código del proyecto y qué comandos pasaron. El hash cubre los archivos de código y los manifiestos, con los saltos de línea normalizados, y da lo mismo en Windows, macOS y Linux.
 - **La exigencia:** antes de un commit con algún archivo de código, el filtro comprueba que cada comando de **Probar** tiene recibo con el hash de ahora. Si falta, bloquea y dice cuáles ejecutar. Un commit solo de documentos no lo pide, sea cual sea su nivel de ODD, y sin una fila **Probar** con comando no se exige nada.
 - **Cómo se sabe que terminó bien:** en Claude Code, `PostToolUse` solo se dispara si el comando terminó bien; un fallo llega como `PostToolUseFailure` con `Exit code N` y no deja recibo. En Codex, medido con la 0.172.0, `PostToolUse` también se dispara con una salida distinta de cero y `tool_response` es solo la salida como texto, sin código: un comando que sale con 3 llega como texto vacío. El filtro lee un código si algún día viene (un campo numérico o el texto `Exit code N`) y, si no, acepta el recibo. Allí el recibo prueba que las pruebas se ejecutaron, no que pasaron.
-- **La excepción:** la persona dice "sin recibo" o "sin pruebas", por ejemplo con las dependencias sin instalar o con pruebas que no se pueden ejecutar en esa máquina.
+- **La excepción:** con las dependencias sin instalar o con pruebas que no se pueden ejecutar en esa máquina, la persona decide ([Saltar una regla](#saltar-una-regla)).
+
+## Saltar una regla
+
+Un filtro no lee frases: la regla bloquea. Si la persona quiere saltarla, el asistente repite la orden terminada en `# aps:exception` y ella decide en el diálogo de permiso, con la regla a la vista. Al escribir un archivo, el diálogo aparece directamente. Una dependencia nueva siempre se pregunta. Un valor secreto en un archivo que Git sube no tiene excepción. Sin diálogo (Codex, o con los permisos saltados) no se salta: la persona lo hace por su cuenta.
 - **Límites:** detecta un olvido o un cambio accidental, no un engaño deliberado, porque el asistente puede escribir en la carpeta temporal. El recibo vale 12 horas mientras el código no cambie, así que unas pruebas lentas se ejecutan una vez por cambio.
 
 ## Detectar

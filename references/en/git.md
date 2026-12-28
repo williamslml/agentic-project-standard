@@ -95,6 +95,7 @@ How to test it:
 ## Merge
 
 - **Only with the person's approval.** The assistant makes the changes locally and shows them; it commits, pushes, opens the pull request and merges when the person asks for it for that change. Asking for a change does not authorize uploading it.
+- **They confirm it in a dialog.** The filter does not interpret phrases: for each command that uploads something, the application shows its permission dialog and the person accepts or rejects it. In Codex it is requested by the rules in `.codex/rules/git.rules`, which only recognize simple commands (`git push …`, with no redirections or variables) and only load in a trusted project, when the session starts.
 - **One question to upload.** When done, the assistant proposes the commit, the push and the pull request in a single question, naming each one (`Shall I commit, push the branch and open the pull request?`). The approval covers only the actions named and only that change. The merge is asked separately, once the CI passes.
 - **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.

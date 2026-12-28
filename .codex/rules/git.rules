@@ -1,0 +1,24 @@
+# Codex pregunta antes de subir: la aprobación la da la persona en el diálogo, no una frase del chat.
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Commit: lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Push: lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "create"],
+    decision = "prompt",
+    justification = "Solicitud de cambios: la aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "prompt",
+    justification = "Merge: lo aprueba la persona",
+)

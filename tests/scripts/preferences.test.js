@@ -63,8 +63,6 @@ test("preferencias: una preferencia personal solo se escribe con la aprobación 
     run("pre-tool", { session_id: id, cwd: dir, tool_name: "Write", tool_input: { file_path: personal, content: "## Preferencias\n\n- Detalle: breve.\n" } })?.hookSpecificOutput?.permissionDecision ||
     "allow";
   const id = session();
-  run("prompt", { session_id: id, prompt: "arregla el login" });
-  assert.equal(write(id), "deny");
   run("prompt", { session_id: id, prompt: "anota mi preferencia: respuestas breves" });
-  assert.equal(write(id), "allow");
+  assert.equal(write(id), "ask", "pedirlo en el chat no basta: lo confirma en el diálogo");
 });

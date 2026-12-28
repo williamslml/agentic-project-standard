@@ -364,11 +364,11 @@ test("hooks: /aps:fix pregunta antes de escribir y, tras el sí, trabaja con las
   say(id, dir, "sí", PLAN);
   assert.equal(write(id, dir, "src/config.js"), "allow");
   assert.equal(bash("npm test"), "allow");
-  // Lo que las reglas del proyecto protegen sigue pidiendo su aprobación.
-  assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "deny");
-  assert.equal(bash("git push"), "deny");
-  assert.equal(bash("npm install lodash"), "deny");
-  assert.equal(write(id, dir, "NOTAS.md"), "deny");
+  // Lo que sube pregunta a la persona, y lo que las reglas del proyecto protegen sigue bloqueado.
+  assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "ask");
+  assert.equal(bash("git push"), "ask");
+  assert.equal(bash("npm install lodash"), "ask");
+  assert.equal(write(id, dir, "NOTAS.md"), "ask");
 });
 
 test("hooks: un sí a otra pregunta de /aps:fix no lo libera: hace falta el sí a su plan", () => {

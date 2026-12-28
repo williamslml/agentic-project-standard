@@ -26,6 +26,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0016](0016-vocabulario-de-los-filtros-por-idioma.md) | El vocabulario de los filtros vive en datos por idioma, dentro del plugin | Accepted |
 | [0017](0017-registro-unico-de-partes.md) | Un registro único de partes, que todos los comandos reciben igual, y una tabla de comandos en los hooks | Accepted |
 | [0018](0018-un-dueno-por-punto.md) | Un comando para corregir, y un solo dueño para cada punto que no se cumple | Accepted |
+| [0019](0019-la-aprobacion-en-el-dialogo-de-permisos.md) | La aprobación se da en el diálogo de permisos, no con frases | Accepted |
 
 ## Reemplazadas
 

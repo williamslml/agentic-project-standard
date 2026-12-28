@@ -34,7 +34,7 @@ Esta sección es la metodología completa del estándar. `AGENTS.md` y las guía
 - **La lista de alto riesgo es cerrada** y está en la guía de pruebas de cada proyecto ([testing.md](../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). Lo que no figura es de bajo riesgo; ante la duda, el nivel es completo.
 - **Nunca se relaja:** la aprobación del commit, el push, la solicitud y el merge, la protección de secretos y la CI en verde. Tampoco se trabaja en la rama principal.
 - **Con los modos de historial** de [git.md](git.md#historial): por cambio, uno orgánico entra en la rama abierta y uno completo abre la suya si es grande; por día, todo va en la rama del día y el nivel solo decide si hace falta la prueba.
-- **Lo hace cumplir** el filtro de commit: un `feat` o un `fix` que cambia código sin ninguna prueba se bloquea, salvo que la persona diga "sin prueba". Mira los archivos preparados, los que añade el mismo comando y, con `-a`, los modificados.
+- **Lo hace cumplir** el filtro de commit: un `feat` o un `fix` que cambia código sin ninguna prueba se bloquea; saltarlo lo decide la persona en el diálogo ([Saltar una regla](rules.md#saltar-una-regla)). Mira los archivos preparados, los que añade el mismo comando y, con `-a`, los modificados.
 
 ### TDD: qué se verifica
 
