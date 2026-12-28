@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/williamslml/agentic-project-standard/compare/v0.2.1...v0.3.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **hooks:** las frases ya no aprueban subidas ni levantan reglas; la persona confirma en el diálogo de permisos (ADR 0019).
+
+### Added
+
+* **hooks:** aprobar en el diálogo de permisos en lugar de con frases ([e8531d7](https://github.com/williamslml/agentic-project-standard/commit/e8531d7c15d34005f9621a7bc5f390cf7b71097c))
+
 ## [0.2.1](https://github.com/williamslml/agentic-project-standard/compare/v0.2.0...v0.2.1) (2026-12-27)
 
 
