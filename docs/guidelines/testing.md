@@ -11,7 +11,7 @@ Qué se prueba en este repositorio y cómo.
 - `tests/check.py` también comprueba que cada ejemplo tiene lo que la skill crea siempre y, en `AGENTS.md`, los mismos apartados y el mismo número de reglas que la plantilla, y que cada traducción tiene las mismas marcas, fragmentos de código y enlaces que su original.
 - `tests/evals/`: casos que ejecutan el asistente con el plugin y comprueban su comportamiento, como el plan de `init` en cada perfil o las migraciones de `update`. Cuándo se ejecutan, en [Evals](#evals) ([casos, cómo y resultados](../../tests/evals/README.md)). En Windows, `claude plugin eval` no puede aislar la terminal, así que los casos no la usan.
 - **Compatibilidad en la CI:** las pruebas de `tests/scripts/` corren en Windows y Linux con Node 18 y 24, y en macOS, solo en `main`, con Node 24 ([Compatibilidad](dependencies.md#compatibilidad)).
-- `claude plugin validate .`, a mano: que Claude Code reconoce el plugin y sus seis comandos.
+- `claude plugin validate .`, a mano: que Claude Code reconoce el plugin y sus comandos.
 - Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
 
 ## Evals

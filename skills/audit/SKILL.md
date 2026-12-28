@@ -31,11 +31,11 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 
 Con `/aps:audit readme`, cada punto de [documents.md](../../references/documents.md#readme) es una fila, con su nombre: Cabecera, Logotipo, Secciones, Contenido, Lenguaje, Tablas e Imágenes. Secciones, Contenido y Lenguaje se revisan contra `docs/guidelines/readme-style.md` (sin ella, contra la de la plantilla). Lo que se puede medir lo da `node <raíz del plugin>/scripts/validate.js readme .`; el resto se revisa con criterio. En la auditoría completa, el README es un solo punto, que cumple si cumple todos, y su Acción dice cuáles fallan.
 
-**Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.
+**Puntuación:** los puntos que se cumplen sobre los que aplican (los que no aplican y los que no se pudieron comprobar no cuentan), en porcentaje.
 
 El informe, con el formato de [Mensajes](../../references/rules.md#mensajes):
 
 1. Una línea con la puntuación: `Cumple 25 de 31 puntos: 81 %`, o `README: cumple 6 de 8 puntos: 75 %` con el nombre de la parte, si se revisó una.
-2. Una tabla por área revisada con las columnas `Punto`, `Estado` y `Acción`. En Estado, **Cumple**, **No cumple** o **No aplica**. En cada "No cumple", la Acción dice dónde, qué hacer y su dueño según el [reparto](../../references/rules.md#reparto): `/aps:update`, `/aps:fix`, la persona o nadie.
+2. Una tabla por área revisada con las columnas `Punto`, `Estado` y `Acción`. En Estado, **Cumple** o **No cumple**: un punto que no aplica al proyecto no lleva fila. En cada "No cumple", la Acción dice dónde, qué hacer y su dueño según el [reparto](../../references/rules.md#reparto): `/aps:update`, `/aps:fix`, la persona o nadie.
 3. **Prioridades**, con las tres correcciones con más impacto (o menos, si fallan menos).
 4. **Siguiente**, con los comandos que arreglan lo que no cumple, en este orden y solo los que tengan algún punto: primero `/aps:update` y después `/aps:fix`, cada uno con cuántos puntos resuelve. Los ejecuta la persona. Si hay puntos que dependen de ella, la oferta de registrar cada uno como issue con su etiqueta, preguntando una vez y sin abrir ninguno sin permiso ([documents.md](../../references/documents.md#roadmap)).

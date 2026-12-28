@@ -37,6 +37,8 @@ Después, en Codex, aprueba los filtros del plugin con `/hooks`.
 
 En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto. Solo `/aps:fix` toca tu código, tras tu sí. Ningún comando sube nada sin tu confirmación.
 
+`/aps:prompt` solo redacta: con tu pedido y lo que lee del proyecto, te entrega un prompt para copiar en otra IA o herramienta de specs.
+
 | Acción | Claude | Codex |
 |---|---|---|
 | Aplicar | `/aps:init` | `$aps:init` |
@@ -45,6 +47,7 @@ En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan
 | Corregir código y documentos | `/aps:fix` | `$aps:fix` |
 | Comprobar en segundos | `/aps:check` | `$aps:check` |
 | Retirar | `/aps:remove` | `$aps:remove` |
+| Redactar un prompt | `/aps:prompt <pedido>` | `$aps:prompt <pedido>` |
 | Solo una parte | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
 El estándar añade solo lo que necesitas hoy, como muestran los [ejemplos](examples), uno por perfil.
@@ -63,7 +66,7 @@ El estándar añade solo lo que necesitas hoy, como muestran los [ejemplos](exam
 
 | Carpeta | Contenido |
 |---|---|
-| `skills/` | Los comandos: `init`, `update`, `check`, `audit`, `fix` y `remove` |
+| `skills/` | Los comandos: `init`, `update`, `check`, `audit`, `fix`, `remove` y `prompt` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code y Codex |

@@ -7,7 +7,7 @@
     {
       "name": "aps",
       "version": "0.3.0",
-      "description": "Aplica, actualiza, comprueba, audita, corrige y retira un estándar de organización de proyectos para trabajar con asistentes de IA.",
+      "description": "Aplica, actualiza, comprueba, audita, corrige y retira un estándar de organización de proyectos para trabajar con asistentes de IA, y redacta prompts.",
       "source": {
         "source": "local",
         "path": "./"

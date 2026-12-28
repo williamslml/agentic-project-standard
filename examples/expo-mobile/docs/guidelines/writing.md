@@ -14,6 +14,7 @@ Cómo se escribe en este proyecto: documentos, respuestas del asistente, issues 
 - Listas de una idea por línea; tablas para comparar o para listar cosas del mismo tipo, con títulos de columna de una palabra.
 - Títulos de una palabra cuando se puede; un solo título principal y sin saltar niveles.
 - Archivos, carpetas y comandos entre acentos graves; los comandos que hay que ejecutar, en su propio bloque.
+- Lo que no aporta no sale: ningún apartado, bloque, fila o línea para decir que no hay nada o para repetir lo ya dicho. Lo que falta por decidir sí se escribe.
 
 ## Documentos
 
@@ -29,7 +30,9 @@ Un documento del proyecto dice qué se hace aquí, con un ejemplo; no es un info
 Lo que el asistente responde en el chat:
 
 - Una primera línea con lo esencial. Si la respuesta cierra un trabajo (código, documentos, investigación o configuración), empieza por su estado en texto plano y dice qué funciona o qué falta: `Completado: el inicio de sesión funciona y las 12 pruebas pasan.`
-- Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**. En una respuesta en inglés: **Changes**, **Tests**, **Findings**, **Warnings**, **Risks**, **Pending** y **Next**.
+- Bloques con un título de una palabra, los que hagan falta y en este orden: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**. En una respuesta en inglés: **Changes**, **Tests**, **Findings**, **Warnings**, **Risks**, **Pending** y **Next**.
+- Si la primera línea lo cuenta todo, la respuesta es esa línea.
+- Lo que cambia lo esencial, como algo sin probar, va en la primera línea y ajusta su estado, sin repetirse abajo.
 - Si hace falta algo de la persona (una decisión, un dato o un sí), va en una sola pregunta o petición, sola en la última línea, también con estado Bloqueado: nada detrás, ni avisos.
 - El nivel de detalle (breve, normal o detallado) y el idioma de las respuestas los elige la persona en sus preferencias. Breve nunca recorta el plan de un comando `/aps:`, las advertencias de seguridad ni las preguntas de aprobación.
 
@@ -46,7 +49,7 @@ Lo que el asistente responde en el chat:
 - Que quede por aprobar el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
 - Lo que la persona dejó para después tampoco: si lo anotas en **Pendiente**, el estado es Pendiente.
 - Si ya cambiaste archivos y lo pedido no puede terminar sin un sí, es Bloqueado, no Propuesta.
-- Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea.
+- Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea, y la entrega de `/aps:prompt` no lleva estado.
 
 ## Interfaz
 

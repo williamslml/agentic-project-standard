@@ -9,7 +9,7 @@
       "name": "aps",
       "version": "0.3.0",
       "source": "./",
-      "description": "Aplica, actualiza, comprueba, audita, corrige y retira el estándar de organización de un proyecto"
+      "description": "Aplica, actualiza, comprueba, audita, corrige y retira el estándar de organización de un proyecto, y redacta prompts"
     }
   ]
 }

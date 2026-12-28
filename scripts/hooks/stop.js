@@ -9,7 +9,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, saveState, lastAssistantText, rememberAnswer, block, warn, asks, commandOf, SCORE } = require("../lib/hook");
+const { main, input, loadState, saveState, lastAssistantText, rememberAnswer, block, warn, asks, commandOf, outsideFences, SCORE } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const { useLanguage, say, asksToApply, stateOf, LANGUAGES } = require("../lib/language");
@@ -105,12 +105,7 @@ main(() => {
   const active = Boolean(data.stop_hook_active);
   if ((!state.aps && !working) || !text) return;
 
-  const lines = [];
-  let fenced = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith("```")) fenced = !fenced;
-    else if (!fenced) lines.push(line);
-  }
+  const lines = outsideFences(text);
   const prose = lines.join("\n");
 
   const cwd = data.cwd || process.cwd();
@@ -159,7 +154,7 @@ main(() => {
 
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
   if (questions.length > 1) problems.push(say(`hay ${questions.length} preguntas; deja una sola, al final`, `there are ${questions.length} questions; keep only one, at the end`));
-  if (EMOJI.test(text)) problems.push(say("quita los emojis", "remove the emojis"));
+  if (EMOJI.test(command.reserved ? prose : text)) problems.push(say("quita los emojis", "remove the emojis"));
   if (/^#{1,6}\s/m.test(prose)) problems.push(say("usa títulos en negrita, no encabezados con #", "use bold titles, not # headings"));
 
   const last = lines.filter((l) => l.trim()).pop() || "";

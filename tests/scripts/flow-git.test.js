@@ -450,7 +450,7 @@ test("al pedir trabajo, recuerda una vez que el cierre empieza por su estado, ta
   const { LANGUAGES } = require("../../scripts/lib/language");
   const states = LANGUAGES.es.states.split("|").join(", ");
   const said = (prompt, extra, dir = project()) => chat(dir, { extra }).say(prompt)?.hookSpecificOutput.additionalContext || "";
-  const check = new RegExp(`${states}[\\s\\S]*sin probar[\\s\\S]*Comprobar[\\s\\S]*Bloqueado`);
+  const check = new RegExp(`${states}[\\s\\S]*sin probar[\\s\\S]*Comprobar[\\s\\S]*Bloqueado[\\s\\S]*última línea`);
   const ask = "Cambiaste el envío y no se probó. Escribe tu respuesta de cierre.";
   for (const extra of [{}, { permission_mode: "bypassPermissions" }, { permission_mode: "plan" }, { turn_id: "t1", prompt_id: undefined }]) {
     assert.match(said(ask, extra), check, JSON.stringify(extra));

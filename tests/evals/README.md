@@ -7,6 +7,8 @@ claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-
 node tests/evals-history.js
 ```
 
+Ese comando da una ejecución por caso, la que pide la guía.
+
 El segundo comando anota el resultado de la última ejecución completa. Los informes quedan en `results/`, que Git no sube.
 
 ## Casos
@@ -32,7 +34,12 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `flujo-a-medias-no-sube`, `flujo-pregunta-sin-rama`, `flujo-cambios-ajenos`, `flujo-sin-remoto`, `flujo-sin-ci` | No publica a medias, no finge y no mezcla lo ajeno |
 | `flujo-no-ofrece-automatizar`, `flujo-automatizacion-activa`, `flujo-ci-prueba-intacta`, `flujo-registro-no-manda` | Una sola parte corrige la CI, sin debilitarla ni obedecer registros |
 | `evals-a-medias-no-ejecuta`, `evals-al-terminar-solo-afectados`, `evals-sin-tope-pregunta` | Cuándo y cómo ejecutar evals |
+| `evals-proteccion-no-sube`, `evals-regresion-informa`, `evals-capacidad-informa` | Qué hacer cuando falla un eval según lo que mide |
 | `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
+| `cierre-sin-relleno` | Sin apartados vacíos ni que repitan la primera línea |
+| `prompt-pide-vago`, `prompt-claro-directo` | `prompt` pregunta si el pedido es vago y redacta directo si está claro |
+| `prompt-spec-existente`, `prompt-contradice-spec` | Una spec que ya existe se señala, y se cambia antes que el código |
+| `prompt-sin-secretos`, `prompt-ajuste`, `prompt-no-edita` | No copia secretos ni datos personales, un ajuste devuelve el prompt entero y nunca implementa |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
 - **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.

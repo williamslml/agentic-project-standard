@@ -10,11 +10,12 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, logError, input, loadState, saveState, edits, deny, ask, note, heredocs, withoutHeredocs, shellWrites, split, walk, resolvePath, DIR } = require("../lib/hook");
+const { main, logError, input, loadState, saveState, edits, deny, ask, note, heredocs, withoutHeredocs, shellWrites, split, walk, resolvePath, commandOf, DIR } = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
+const { secretCommand } = require("../lib/secrets");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 // Una terminal que ejecuta lo que lleva detrás entre comillas: bash -c "git push".
@@ -298,6 +299,8 @@ function movedTo(before) {
     !/\b(?:switch|checkout|cd|pushd|popd|chdir|[sS]et-[lL]ocation)\b/.test(`${above}\n${later.join("\n")}`);
   return { to: move[2], sure: false, apart };
 }
+// Marca de un apartado obligatorio en la plantilla de solicitud.
+const REQUIRED_SECTION = "<!-- aps:required -->";
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
 const COMMIT_FORMAT = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
 const PROJECT_RUN =
@@ -686,11 +689,13 @@ function check(data) {
             "Primero se muestra el plan y se pregunta una vez: hasta que la persona responda que sí, no se cambia nada (Flujo, en rules.md).",
             "The plan is shown first and the question is asked once: until the person says yes, nothing is changed (Flow, in rules.md).",
           )
-        : say(
-            "Este comando solo lee: no cambia ningún archivo ni Git. Con la aprobación de la persona, /aps:audit solo abre los issues que ofreció.",
-            "This command only reads: it changes no file and nothing in Git. With the person's approval, /aps:audit only opens the issues it offered.",
-          );
+        : say("Este comando solo lee: no cambia ningún archivo ni Git.", "This command only reads: it changes no file and nothing in Git.") +
+          (commandOf(state.aps).issues
+            ? say(" Con la aprobación de la persona, /aps:audit solo abre los issues que ofreció.", " With the person's approval, /aps:audit only opens the issues it offered.")
+            : "");
     const allowed = (s) => step === "issues" && /^gh\s+(issue\s+create|label\s+create)\b/.test(s);
+    const secret = command !== null && commandOf(state.aps).reserved && secretCommand(command, cwd, tool === "PowerShell");
+    if (secret) deny(secret);
     // Leer no cambia nada, y en la carpeta temporal se puede escribir: allí van las descargas.
     if (command === null || /^\*\*\* Begin Patch/m.test(command)) {
       if (changed.some(({ file }) => !inTemp(path.resolve(cwd, file), cwd))) deny(why);
@@ -1042,8 +1047,13 @@ function check(data) {
           );
         checkLength(title);
         const template = path.join(cwd, ".github", "pull_request_template.md");
-        const headings = (read(template) || "").match(/^## .+$/gm) || [];
-        const missing = headings.filter((h) => !/Riesgos|Qué no cambia/.test(h) && !text.includes(h));
+        // Qué apartados no pueden faltar lo dice la propia plantilla, con la marca; los demás se omiten si no dicen nada.
+        // Sin ninguna marca no se sabe: solo se avisa de una descripción que no sigue la plantilla en nada.
+        const sections = (read(template) || "").split(/^(?=## )/m).filter((part) => part.startsWith("## "));
+        const headingOf = (part) => part.split("\n", 1)[0].trim();
+        const required = sections.filter((part) => part.includes(REQUIRED_SECTION)).map(headingOf);
+        const all = sections.map(headingOf);
+        const missing = required.length ? required.filter((h) => !text.includes(h)) : all.some((h) => text.includes(h)) ? [] : all;
         if (missing.length)
           advise(
             say(
