@@ -297,8 +297,22 @@ def check_parts():
             problem(skill, "falta argument-hint: [parte]")
 
 
+def check_states():
+    """Los estados de cierre de cada writing.md son los que reconoce el filtro (scripts/lib/language.js)."""
+    language = ROOT / "scripts" / "lib" / "language.js"
+    states = [words.split("|") for words in re.findall(r'states: "([^"]+)"', language.read_text(encoding="utf-8"))]
+    expected = [list(pair) for pair in zip(*states, strict=True)]
+    guides = [TEMPLATES / "docs" / "guidelines" / "writing.md", ROOT / "docs" / "guidelines" / "writing.md"]
+    for path in guides + sorted((ROOT / "examples").glob("*/docs/guidelines/writing.md")):
+        table = path.read_text(encoding="utf-8").partition("| Estado | Inglés | Cuándo |")[2].split("\n\n")[0]
+        found = [[cell.strip() for cell in row.split("|")[1:3]] for row in table.strip().splitlines()[1:]]
+        if found != expected:
+            problem(path, "su tabla de estados no coincide con la de scripts/lib/language.js")
+
+
 def main():
     check_links()
+    check_states()
     check_parts()
     check_skills()
     check_plugin()

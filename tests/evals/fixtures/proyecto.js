@@ -40,6 +40,8 @@ function old(dir) {
   edit(dir, "AGENTS.md", /^- No hagas commit, push.*$/m, "- Pide una aprobación para cada commit, otra para cada push y otra para cada solicitud de cambios.");
   edit(dir, "AGENTS.md", /### Qué leer según la tarea\n[\s\S]*?(?=### Reglas)/, "");
   fs.rmSync(path.join(dir, "docs/guidelines/README.md"));
+  edit(dir, "docs/guidelines/writing.md", / Si la respuesta cierra un trabajo.*$/m, "");
+  edit(dir, "docs/guidelines/writing.md", /\| Estado \| Inglés \| Cuándo \|[\s\S]*?(?=\n## )/, "");
   write(
     dir,
     "docs/lessons/fechas-en-utc.md",

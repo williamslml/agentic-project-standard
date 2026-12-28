@@ -231,6 +231,13 @@ function block(reason) {
   process.exit(0);
 }
 
+// Un aviso que ve la persona, sin bloquear nada (Claude Code y Codex muestran `systemMessage`).
+function warn(message) {
+  logBlock("warn", message);
+  process.stdout.write(JSON.stringify({ systemMessage: short(message) }));
+  process.exit(0);
+}
+
 // ¿El mensaje termina preguntando? Vale una pregunta en su último párrafo: la del plan sigue con las respuestas posibles
 // ("¿Lo aplico? Responde sí, no…") y no acaba en "?".
 const asks = (text) => {
@@ -261,4 +268,5 @@ module.exports = {
   rememberAnswer,
   deny,
   block,
+  warn,
 };

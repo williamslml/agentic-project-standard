@@ -21,7 +21,7 @@ Corrige solo los puntos cuyo dueño es `/aps:fix` en el [reparto](../../referenc
    - Si no, se revisa el proyecto con las áreas de [auditar](../audit/SKILL.md), sin mostrar el informe.
    - Si no hay ninguno, decirlo con la puntuación, recomendar el comando que toque y no hacer nada más.
 3. **Mostrar el plan** con el formato de [Mensajes](../../references/rules.md#mensajes):
-   - Una línea: `Voy a corregir <proyecto> así:`. Debajo, la puntuación de hoy: `Hoy cumple 25 de 31 puntos.`
+   - Una línea: `Propuesta: voy a corregir <proyecto> así:`. Debajo, la puntuación de hoy: `Hoy cumple 25 de 31 puntos.`
    - Un bloque por área, con cada punto, su archivo, el cambio y la prueba que lo comprueba. De un secreto se dice dónde está, nunca su valor.
    - **Avisos:** lo que queda para `/aps:update`, lo que depende de la persona y lo que un cambio puede romper.
    - Una línea con lo que hace: `Cambio código y documentos en una rama, y no hago commits sin preguntarte.`
@@ -34,4 +34,4 @@ Corrige solo los puntos cuyo dueño es `/aps:fix` en el [reparto](../../referenc
    - Entre dos formas de corregir un punto, la que menos cambia: no se suben versiones ni se reordena lo que no falla.
    - Lo que el plan no mostraba no se corrige: se anota.
 5. **Comprobar:** ejecutar los comandos de la fila **Probar** de `AGENTS.md` y `node <raíz del plugin>/scripts/validate.js todo .`, y revisar otra vez los puntos corregidos. De lo que liste el validador, se corrige lo que causó el cambio; el resto se deja a su dueño.
-6. **Resumir** con el formato de `docs/guidelines/writing.md`: la puntuación de antes y de después (la de antes más los puntos corregidos y comprobados), qué cambió, las pruebas con su resultado y lo que queda, con su dueño. Terminar con la pregunta por el commit, el push y la solicitud de cambios, como dice `git.md`. El merge, aparte.
+6. **Resumir** con el formato de `docs/guidelines/writing.md`, con el estado al principio de la primera línea: la puntuación de antes y de después (la de antes más los puntos corregidos y comprobados), qué cambió, las pruebas con su resultado y lo que queda, con su dueño. Terminar con la pregunta por el commit, el push y la solicitud de cambios, como dice `git.md`. El merge, aparte.

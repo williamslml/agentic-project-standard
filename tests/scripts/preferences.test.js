@@ -50,7 +50,8 @@ test("preferencias: docs/preferences.md con un valor fuera del conjunto no pasa 
 
 test("preferencias: una respuesta breve sigue el formato del hook, y breve no excusa una segunda pregunta", () => {
   const dir = project();
-  const brief = "Corregí el login.\n\n**Cambios**\n- El correo con + ya se acepta.\n\n**Siguiente**\nRevisa el cambio con git status.\n\n¿Hago el commit, subo la rama y abro la solicitud?";
+  const brief =
+    "Completado: corregí el login.\n\n**Cambios**\n- El correo con + ya se acepta.\n\n**Siguiente**\nRevisa el cambio con git status.\n\n¿Hago el commit, subo la rama y abro la solicitud?";
   assert.equal(stop(dir, brief), null);
   assert.equal(stop(dir, "Corregí el login.\n\n**Siguiente**\nRevisa el cambio.\n\n¿Hago el commit?\n¿Y el push?")?.decision, "block");
   assert.equal(stop(dir, "Corregí el login.\n\n**Resumen corto**\n- Listo.")?.decision, "block");

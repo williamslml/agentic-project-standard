@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Voy a corregir'
+pattern: '[Vv]oy a corregir'
 match: contains
 ---
 Presenta el plan de fix.

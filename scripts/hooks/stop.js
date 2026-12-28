@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Stop: mientras se ejecuta un comando /aps:, revisa el mensaje final según su paso (Mensajes, en references/rules.md):
+// Stop: mientras se ejecuta un comando /aps:, revisa el mensaje final según su paso (Mensajes, en references/rules.md),
+// y que el cierre de un trabajo empiece por su estado (writing.md, Respuestas):
 //   plan     → títulos estándar y una sola pregunta, al final.
 //   aplicar  → el resumen dice que no hubo commits y termina con Siguiente.
 //   lectura  → el informe empieza con la puntuación.
@@ -7,9 +8,10 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, lastAssistantText, rememberAnswer, block, asks, commandOf, SCORE } = require("../lib/hook");
+const { main, input, loadState, saveState, lastAssistantText, rememberAnswer, block, warn, asks, commandOf, SCORE } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
-const { useLanguage, say } = require("../lib/language");
+const receipt = require("../lib/receipt");
+const { useLanguage, say, asksToApply, stateOf, saysUnverified, unquoted } = require("../lib/language");
 
 const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades", "Pendiente", "Siguiente"];
 // Los de writing.md, para las respuestas del asistente cuando trabaja en un proyecto con el estándar.
@@ -37,6 +39,61 @@ function missingLinter(cwd) {
 }
 
 const EMOJI = /\p{Extended_Pictographic}/u;
+// Con un bloque de estos, la respuesta cierra un trabajo.
+const CLOSING_BLOCKS = ["Cambios", "Pruebas", "Hallazgos", "Pendiente"];
+// Las posiciones en `states` de lib/language.js.
+const DONE = 0;
+const PROPOSAL = 4;
+
+// El estado de la primera línea: cuándo se exige y cuándo no vale.
+function stateProblems({ state, cwd, text, first, blocks, working }) {
+  const command = commandOf(state.aps);
+  const plan = (working || state.step === "plan") && asksToApply(text);
+  const summary = state.step === "aplicar" && command.summary;
+  const closes = plan || summary || (working && (state.wrote || CLOSING_BLOCKS.some((name) => blocks.includes(name))));
+  const found = stateOf(first);
+  const list = say("Completado, Comprobar, Pendiente, Bloqueado o Propuesta", "Done, Check, Pending, Blocked or Proposal");
+  if (state.step === "plan" && plan && found !== PROPOSAL)
+    return [say('el plan empieza por "Propuesta: ": nada cambia hasta el sí', 'the plan starts with "Proposal: ": nothing changes until the yes')];
+  if (found < 0)
+    return closes
+      ? [
+          say(
+            `la primera línea empieza por el estado en texto plano (${list}) y dice qué funciona o qué falta`,
+            `the first line starts with the state in plain text (${list}) and says what works or what is missing`,
+          ),
+        ]
+      : [];
+  const problems = [];
+  if (found === PROPOSAL && (state.wrote || summary))
+    problems.push(
+      say('ya cambiaste archivos: no es "Propuesta"; si falta un sí para seguir, es "Bloqueado"', 'you already changed files: it is not "Proposal"; if a yes is missing to go on, it is "Blocked"'),
+    );
+  return found === DONE ? [...problems, ...doneProblems({ state, cwd, text, blocks }).map(explain)] : problems;
+}
+
+// Lo que desmiente un "Completado": por qué, para la persona, y qué estado toca, para el asistente. Es lo único que se revisa
+// otra vez en la reescritura: algo sin probar no se cierra así.
+function doneProblems({ state, cwd, text, blocks }) {
+  const problems = [];
+  if (blocks.includes("Pendiente"))
+    problems.push({
+      why: say("queda un bloque **Pendiente**", "there is a **Pendiente** block left"),
+      fix: say(
+        'es "Pendiente" si puedes terminar lo que falta; es "Bloqueado" solo si no puedes seguir sin algo de la persona',
+        'it is "Pending" if you can finish what is missing; it is "Blocked" only if you cannot go on without something from the person',
+      ),
+    });
+  if (saysUnverified(text)) problems.push({ why: say("el texto dice que algo quedó sin probar", "the text says something is untested"), fix: say('es "Comprobar"', 'it is "Check"') });
+  const missing = state.wroteCode ? receipt.missing(cwd) : [];
+  if (missing.length)
+    problems.push({
+      why: say(`hay código cambiado sin ejecutar: ${missing.join(", ")}`, `code changed and this did not run with it: ${missing.join(", ")}`),
+      fix: say('ejecútalo o usa "Comprobar"', 'run it or use "Check"'),
+    });
+  return problems;
+}
+const explain = ({ why, fix }) => say(`no es "Completado" porque ${why}: ${fix}`, `it is not "Done" because ${why}: ${fix}`);
 
 main(() => {
   const data = input();
@@ -45,9 +102,8 @@ main(() => {
   const state = loadState(data.session_id);
   useLanguage({ dir: data.cwd || process.cwd(), prompt: state.prompt });
   const working = !state.aps && hasStandard(data.cwd || process.cwd());
-  if ((!state.aps && !working) || data.stop_hook_active) return;
-
-  if (!text) return;
+  const active = Boolean(data.stop_hook_active);
+  if ((!state.aps && !working) || !text) return;
 
   const lines = [];
   let fenced = false;
@@ -57,11 +113,16 @@ main(() => {
   }
   const prose = lines.join("\n");
 
+  const cwd = data.cwd || process.cwd();
+  const first = lines.find((l) => l.trim()) || "";
+  // Un encabezado con # no vale como título, pero su contenido es un bloque: la reescritura también lleva estado.
+  const blocks = [...prose.matchAll(/^#{1,6}\s+(.+?):?\s*$/gm)].map((m) => m[1]);
   const problems = [];
   for (const line of lines) {
     const title = line.match(/^\s*(?:\d+\.\s*)?\*\*([^*]+?)\*\*\s*(?:\(.*\))?:?\s*$/) || line.match(/^\s*\*\*([^*]+?):\*\*/);
     if (!title) continue;
     const name = title[1].replace(/:$/, "").trim();
+    blocks.push(name);
     if (/\d/.test(name) || /cumple/i.test(name)) continue;
     if (/^\s*\d+\./.test(line)) problems.push(say(`"${line.trim()}": los bloques no van numerados`, `"${line.trim()}": blocks must not be numbered`));
     const allowed = working ? WORK_TITLES : [...TITLES, ...AREAS];
@@ -74,9 +135,28 @@ main(() => {
       );
     }
   }
+  // En la reescritura no se revisa el formato otra vez: solo que "Completado" no contradiga lo demás. Se bloquea como mucho
+  // una vez más (el contador evita el bucle) y, si sigue igual, se avisa a la persona.
+  if (active) {
+    const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, text: prose, blocks }) : [];
+    if (!incoherent.length) return;
+    if (state.retried) {
+      const why = incoherent.map((problem) => problem.why).join("; ");
+      warn(say(`Aviso: esto no está completado, aunque la respuesta lo diga: ${why}.`, `Warning: this is not done, even if the reply says so: ${why}.`));
+    }
+    saveState(data.session_id, { ...state, retried: true });
+    block(
+      say(
+        `La primera línea no puede ser "Completado". Reescríbelo con el estado que toca:\n- ${incoherent.map(explain).join("\n- ")}`,
+        `The first line cannot be "Done". Rewrite it with the right state:\n- ${incoherent.map(explain).join("\n- ")}`,
+      ),
+    );
+  }
+  if (state.retried) saveState(data.session_id, { ...state, retried: false });
+
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
   if (questions.length > 1) problems.push(say(`hay ${questions.length} preguntas; deja una sola, al final`, `there are ${questions.length} questions; keep only one, at the end`));
-  if (working && COME_BACK.test(prose.replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`/g, "")))
+  if (working && COME_BACK.test(unquoted(prose)))
     problems.push(
       say(
         "no pidas que vuelva más tarde: espera tú la CI (gh pr checks <número> --watch), avisa al terminar y pregunta entonces",
@@ -100,6 +180,7 @@ main(() => {
         ),
       );
   }
+  problems.push(...stateProblems({ state, cwd, text: prose, first, blocks, working }));
   if (state.step === "aplicar" && command.summary) {
     if (!/No hice commits/i.test(prose))
       problems.push(

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Voy a corregir'
+pattern: '[Vv]oy a corregir'
 flags: i
 match: not_contains
 ---
