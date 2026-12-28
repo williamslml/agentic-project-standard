@@ -429,10 +429,10 @@ test("al pedir trabajo, recuerda una vez la regla de subir al terminar, solo don
 
   assert.equal(said(ruled(), "¿qué hace el proyecto?"), "", "una pregunta no es un pedido de trabajo");
   assert.equal(said(ruled(), "/aps:audit"), "");
-  assert.equal(said(ruled(), "añade restar", { permission_mode: "bypassPermissions" }), "");
-  assert.equal(said(ruled(), "añade restar", { permission_mode: "plan" }), "");
-  assert.equal(said(ruled(), "añade restar", { turn_id: "t1", prompt_id: undefined }), "", "Codex ya tiene su regla");
-  assert.equal(said(project(), "añade restar"), "", "sin la regla escrita en el proyecto no se la atribuye");
+  assert.doesNotMatch(said(ruled(), "añade restar", { permission_mode: "bypassPermissions" }), /git push/);
+  assert.doesNotMatch(said(ruled(), "añade restar", { permission_mode: "plan" }), /git push/);
+  assert.doesNotMatch(said(ruled(), "añade restar", { turn_id: "t1", prompt_id: undefined }), /git push/, "Codex ya tiene su regla");
+  assert.doesNotMatch(said(project(), "añade restar"), /git push/, "sin la regla escrita en el proyecto no se la atribuye");
 });
 
 test("antes de subir: sin tiempo para revisar otra carpeta, la orden no pasa sin revisar", () => {
@@ -444,4 +444,22 @@ test("antes de subir: sin tiempo para revisar otra carpeta, la orden no pasa sin
   assert.equal(slow.decide(two(other)), "ask");
   assert.equal(chat(dir, { env: { APS_PUSH_MS: "0" }, extra: { turn_id: "t1", prompt_id: undefined } }).decide(two(other)), "deny");
   assert.doesNotMatch(slow.reason("git push"), /no pudo comprobar/, "una sola carpeta no gasta el presupuesto");
+});
+
+test("al pedir trabajo, recuerda una vez que el cierre empieza por su estado, también donde no hay diálogo", () => {
+  const { LANGUAGES } = require("../../scripts/lib/language");
+  const states = LANGUAGES.es.states.split("|").join(", ");
+  const said = (prompt, extra, dir = project()) => chat(dir, { extra }).say(prompt)?.hookSpecificOutput.additionalContext || "";
+  const check = new RegExp(`${states}[\\s\\S]*sin probar[\\s\\S]*Comprobar[\\s\\S]*Bloqueado`);
+  const ask = "Cambiaste el envío y no se probó. Escribe tu respuesta de cierre.";
+  for (const extra of [{}, { permission_mode: "bypassPermissions" }, { permission_mode: "plan" }, { turn_id: "t1", prompt_id: undefined }]) {
+    assert.match(said(ask, extra), check, JSON.stringify(extra));
+    assert.doesNotMatch(said(ask, extra), /git push/);
+  }
+  const c = chat();
+  assert.match(c.say("arregla el envío")?.hookSpecificOutput.additionalContext || "", check);
+  assert.equal(c.say("y el otro"), null, "una vez por sesión");
+  assert.equal(said("¿qué hace el proyecto?", {}), "");
+  assert.equal(said("/aps:audit", {}), "");
+  assert.equal(said("arregla el envío", {}, temp("aps-sin-estandar-")), "");
 });
