@@ -412,3 +412,25 @@ test("CI: detrás del push solo se admiten tuberías", () => {
   for (const command of ["git push | tail -1; cat notas.txt", "git push | tail -1 && cat notas.txt", "git push | head -2 & cat notas.txt"]) assert.equal(fixing().c.decide(command), "ask", command);
   assert.equal(fixing().c.bash("git push | tail -3 | head -1"), undefined);
 });
+
+test("al pedir trabajo, recuerda una vez la regla de subir al terminar, solo donde habrá un diálogo", () => {
+  const RULE = "- **Subir:** terminado, el asistente ejecuta `git push` tal cual y abre la solicitud en el mismo turno. El diálogo es la única pregunta.\n";
+  const ruled = () => {
+    const dir = project();
+    write(dir, "docs/guidelines/git.md", RULE);
+    return dir;
+  };
+  const said = (dir, prompt, extra) => chat(dir, { extra }).say(prompt)?.hookSpecificOutput.additionalContext || "";
+
+  const c = chat(ruled());
+  const first = c.say("añade una función que reste")?.hookSpecificOutput.additionalContext || "";
+  assert.match(first, /git push[\s\S]*diálogo[\s\S]*a medias/);
+  assert.equal(c.say("y otra que multiplique"), null, "una vez por sesión");
+
+  assert.equal(said(ruled(), "¿qué hace el proyecto?"), "", "una pregunta no es un pedido de trabajo");
+  assert.equal(said(ruled(), "/aps:audit"), "");
+  assert.equal(said(ruled(), "añade restar", { permission_mode: "bypassPermissions" }), "");
+  assert.equal(said(ruled(), "añade restar", { permission_mode: "plan" }), "");
+  assert.equal(said(ruled(), "añade restar", { turn_id: "t1", prompt_id: undefined }), "", "Codex ya tiene su regla");
+  assert.equal(said(project(), "añade restar"), "", "sin la regla escrita en el proyecto no se la atribuye");
+});
