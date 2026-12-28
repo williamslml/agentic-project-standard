@@ -15,14 +15,8 @@ const LANGUAGES = {
   es: {
     // El estado con el que empieza un cierre (writing.md, Respuestas), en este orden. tests/check.py los compara con la tabla.
     states: "Completado|Comprobar|Pendiente|Bloqueado|Propuesta",
-    // El texto dice que algo quedó sin probar. `tested` es lo que lo desmiente si va delante, en la misma cláusula.
-    unverified:
-      "sin (?:probar|verificar|comprobar|(?:ejecutar|correr) (?:las )?pruebas)|" +
-      "no (?:(?:l[oa]s?|se|le) )*(?:(?:pude|he podido|pudo|ha podido|pudimos|fue posible) (?:probar|verificar|comprobar|ejecutar)|" +
-      "(?:prob[eéó]|verifiqu[eé]|verific[oó]|comprob[eéó])(?![a-záéíóúñ])|ejecut[eé] (?:las )?pruebas|" +
-      "(?:he|ha|han|hemos|fue|fueron|est[aá]n?|ha sido|han sido) (?:(?:probad|verificad|comprobad)[oa]s?|ejecutado las pruebas))|" +
-      "pruebas no (?:se )?(?:ejecutaron|ejecut[oó]|han? ejecutado|corrieron|pudieron)|(?:queda\\w*|falta\\w*|pendiente) (?:por |de )?(?:probar|verificar|comprobar)",
-    tested: "nada|ning[uú]n\\w*|no hay|no(?=\\s+(?:queda|falta))",
+    // Los títulos de los bloques de una respuesta, en el orden de writing.md.
+    titles: "Cambios|Pruebas|Hallazgos|Avisos|Riesgos|Pendiente|Siguiente",
     // Lo que puede ir delante y detrás de un sí: "pues sí", "hazlo ahora", "sí, gracias", "sí todo".
     fillers: "pues|bueno|oye|venga|entonces|por favor|claro que",
     tails: "por favor|porfa|ya mismo|ahora|de una vez|pues|entonces|gracias|todo|tod[oa]s|ambos|ambas|l[oa]s (?:dos|tres|cuatro)|sigue|contin[uú]a",
@@ -126,10 +120,7 @@ const LANGUAGES = {
   },
   en: {
     states: "Done|Check|Pending|Blocked|Proposal",
-    unverified:
-      "untested|unverified|without (?:testing|running the tests)|(?:not|n['’]t) (?:yet )?(?:been )?(?:tested|verified)|" +
-      "tests? (?:was|were|have|has)(?: not|n['’]t)(?: been)? run|(?:unable to|not able to|could not|couldn['’]t|did not|didn['’]t) (?:test|verify|run the tests)",
-    tested: "nothing|none|no (?:tests?|cases?)|there (?:is|are) no",
+    titles: "Changes|Tests|Findings|Warnings|Risks|Pending|Next",
     fillers: "well|so|oh|hey|please",
     tails: "please|please do|now|then|thanks|thank you|all|everything|both|all (?:two|three|four|of them)|go on|continue",
     polite: "please do|please|now|thanks|thank you|both",
@@ -509,19 +500,13 @@ const say = (es, en) => (current === "en" ? en : es);
 // El estado de cierre con el que empieza una línea, en cualquier idioma: su posición en `states`, o -1.
 function stateOf(line) {
   for (const { states } of Object.values(LANGUAGES)) {
-    const found = states.split("|").findIndex((word) => new RegExp(`^\\s*${word}:\\s+\\S`).test(line));
+    // La negrita o la cursiva alrededor del estado no lo esconden.
+    const found = states.split("|").findIndex((word) => new RegExp(`^\\s*[*_]*${word}[*_]*:[*_]*\\s+\\S`).test(line));
     if (found >= 0) return found;
   }
   return -1;
 }
-// ¿El texto dice que algo quedó sin probar? Lo citado y lo que va en código habla de la frase, no del trabajo.
-// La negación vale para todo el patrón: hasta tres palabras antes, sin puntuación en medio ("no queda nada sin probar").
-const joined = (key) =>
-  Object.values(LANGUAGES)
-    .map((language) => language[key])
-    .join("|");
-const UNVERIFIED = new RegExp(`(?<!(?<![a-záéíóúñ])(?:${joined("tested")})(?![a-záéíóúñ])(?:\\s+[^\\s.,;:]+){0,3}\\s*)(?:${joined("unverified")})`, "i");
+// Lo citado y lo que va en código habla de la frase, no de lo que se pide o se hizo.
 const unquoted = (text) => String(text).replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`|^\s*>.*$/gm, "");
-const saysUnverified = (text) => UNVERIFIED.test(unquoted(text));
 
-module.exports = { LANGUAGES, agrees, refuses, asksToApply, mentions, stateOf, saysUnverified, unquoted, detect, useLanguage, say };
+module.exports = { LANGUAGES, agrees, refuses, asksToApply, mentions, stateOf, unquoted, detect, useLanguage, say };

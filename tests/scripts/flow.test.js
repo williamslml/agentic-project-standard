@@ -206,10 +206,10 @@ test("respuesta: en el trabajo normal no se reescribe; la nota llega con el sigu
 test("respuesta: un Completado falso avisa a la persona sin reescribir", () => {
   const c = chat();
   c.say("arregla el login");
-  const out = c.stop("Completado: quedó sin probar.");
+  const out = c.stop("Completado: listo.\n\n**Pendiente**\n- algo");
   assert.equal(out.decision, undefined);
-  assert.match(out.systemMessage, /no está completado[\s\S]*sin probar[\s\S]*pide/i);
-  assert.match(c.say("vale"), /Comprobar/);
+  assert.match(out.systemMessage, /no está completado[\s\S]*Pendiente[\s\S]*pide/i);
+  assert.match(c.say("vale"), /Bloqueado/);
 });
 
 test("respuesta: los pasos de /aps: siguen pidiendo la reescritura, y check admite un bloque por archivo", () => {

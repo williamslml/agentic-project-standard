@@ -63,8 +63,11 @@ test("rechaza las viñetas largas, también si siguen en otra línea", () => {
   assert.equal(errors([["Uso", `\`\`\`text\n- ${long}\n\`\`\``]]), "");
 });
 
-test("rechaza los títulos de cambios y las promesas claras; lo ambiguo solo avisa", () => {
-  for (const title of ["Novedades", "Cambios", "Historial", "Changelog", "Roadmap"]) assert.match(errors([[title]]), /CHANGELOG/, title);
+test("el historial y las promesas avisan y no rechazan; un uso normal no avisa", () => {
+  for (const title of ["Novedades", "Cambios", "Historial", "Changelog", "Roadmap"]) {
+    assert.doesNotMatch(errors([[title]]), /CHANGELOG/, title);
+    assert.match(warnings([[title]]), /CHANGELOG/, title);
+  }
   for (const text of [
     "### Novedades\n\nTexto.",
     "Próximamente tendrá exportación.",
@@ -72,8 +75,10 @@ test("rechaza los títulos de cambios y las promesas claras; lo ambiguo solo avi
     "Nuevo en la versión 2: exporta.",
     "Coming soon: export.",
     "New in v2: export.",
-  ])
-    assert.match(errors([["Uso", text]]), /historial|promesa/i, text);
+  ]) {
+    assert.equal(errors([["Uso", text]]), "", text);
+    assert.match(warnings([["Uso", text]]), /historial|promesa/i, text);
+  }
   for (const text of [
     "Necesitas Python a partir de la versión 3.11.",
     "Ves tu próximo evento.",

@@ -47,6 +47,7 @@ function project({ branch = "feat/algo", test: command } = {}) {
   git(dir, "init", "-q", "-b", "main");
   git(dir, "add", "AGENTS.md", "notas.txt");
   git(dir, "commit", "-q", "-m", "chore: inicio");
+  git(dir, "remote", "add", "origin", "https://example.invalid/repo.git");
   if (branch !== "main") git(dir, "switch", "-q", "-c", branch);
   return dir;
 }
@@ -80,6 +81,8 @@ function chat(dir = project(), { gh = "fail", extra = {} } = {}) {
   const approve = (command = "git push -u origin feat/algo", branch) => {
     assert.equal(decide(command), "ask", command);
     pushed(dir, branch);
+    git(dir, "config", `branch.${branch || "feat/algo"}.remote`, "origin");
+    git(dir, "config", `branch.${branch || "feat/algo"}.merge`, `refs/heads/${branch || "feat/algo"}`);
     ran(command);
   };
   return { dir, answer, bash, decide, reason, ran, say, approve };
@@ -294,4 +297,73 @@ test("CI: en una rama que puede ser permanente, pregunta", () => {
   for (const branch of ["develop", "release/1.2", "staging", "produccion", "entorno/pruebas"]) assert.equal(fixing("red", branch).c.decide("git push"), "ask", branch);
   assert.equal(fixing("base").c.decide("git push"), "ask", "otra solicitud apunta a esta rama");
   assert.equal(fixing("red", "fix/total-negativo").c.bash("git push"), undefined);
+});
+
+test("CI: si lo que subiría cambió desde el sí (destino, dirección, etiquetas, la propia CI o a dónde escribe), pregunta", () => {
+  const changes = {
+    "sube a la principal": (dir) => {
+      git(dir, "config", "push.default", "upstream");
+      git(dir, "config", "branch.feat/algo.merge", "refs/heads/main");
+    },
+    "otra dirección de push": (dir) => git(dir, "remote", "set-url", "--push", "origin", "https://example.invalid/otro.git"),
+    "otra dirección": (dir) => git(dir, "remote", "set-url", "origin", "https://example.invalid/otro.git"),
+    "followTags como 1": (dir) => git(dir, "config", "push.followTags", "1"),
+    "mueve la CI": (dir) => {
+      commit(dir, ".github/workflows/prueba.yml", "on: push\n");
+      pushed(dir);
+      git(dir, "mv", ".github/workflows/prueba.yml", "viejo.yml");
+      git(dir, "commit", "-q", "-m", "fix: ci");
+    },
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    const { dir, c } = fixing();
+    change(dir);
+    assert.equal(c.decide("git push"), "ask", name);
+  }
+  for (const command of ["git push > notas.txt", "git push 2> notas.txt", "git push >> notas.txt"]) assert.equal(fixing().c.decide(command), "ask", command);
+  for (const command of ["git push 2>&1", "git push 2>&1 | tail -3"]) assert.equal(fixing().c.bash(command), undefined, command);
+});
+
+test("irreversible: restaurar desde un commit o lo preparado también mira lo preparado", () => {
+  const dir = project();
+  const c = chat(dir);
+  write(dir, "notas.txt", "preparado\n");
+  git(dir, "add", "notas.txt");
+  for (const command of ["git checkout HEAD notas.txt", "git checkout HEAD .", "git restore -SW notas.txt", "git restore --staged --worktree .", "git checkout HEAD -- notas.txt", "git reset --har"])
+    assert.equal(c.decide(command), "ask", command);
+  assert.equal(c.bash("git checkout -- ."), undefined, "desde lo preparado no se pierde nada");
+  assert.equal(c.bash("git restore --staged notas.txt"), undefined);
+});
+
+test("irreversible: publicar y desplegar escritos de otras formas también preguntan", () => {
+  const c = chat();
+  for (const command of [
+    "npm -w core publish",
+    "npm --tag beta publish",
+    "pnpm --filter core publish",
+    "yarn npm publish",
+    "gh release new v2",
+    "vercel deploy --target production",
+    "npx vercel@latest --prod",
+    "npm@10 publish",
+  ])
+    assert.equal(c.decide(command), "ask", command);
+  for (const command of ["npm -w core run publish", "npm view paquete", "vercel deploy --target preview", "gh release list"]) assert.equal(c.bash(command), undefined, command);
+});
+
+test("antes de subir: también dentro de otra terminal, con etiquetas o si la palabra commit solo aparece en un texto", () => {
+  const dir = project();
+  const c = chat(dir);
+  write(dir, "notas.txt", "cambiado\n");
+  for (const command of ['bash -c "git push"', "git push origin feat/algo --tags", "git push; git log --grep x"]) assert.equal(c.decide(command), "deny", command);
+  const tested = project({ test: "make prueba", branch: "feat/fix-commit-msg" });
+  const d = chat(tested);
+  commit(tested, "a.py");
+  for (const command of ['bash -c "git push"', "git log --grep commit; git push", "git push origin feat/fix-commit-msg"]) assert.equal(d.decide(command), "deny", command);
+  assert.equal(d.decide('git commit --allow-empty -m "docs: algo" && git push'), "ask", "un commit de verdad en la misma orden");
+});
+
+test("saltar los hooks: también con la opción abreviada", () => {
+  const c = chat();
+  for (const command of ['git commit --no-verif -m "docs: algo"', "git push --no-veri"]) assert.equal(c.decide(command), "deny", command);
 });

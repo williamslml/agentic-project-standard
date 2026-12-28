@@ -833,6 +833,8 @@ function check(data) {
 
   // Lo que la orden sube: se pregunta al final, cuando ya no queda ninguna regla que la bloquee.
   const pending = new Map();
+  // ¿La orden hace algún commit? Que la palabra salga en un texto no cuenta.
+  let commits = false;
 
   if (command) {
     // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
@@ -990,6 +992,7 @@ function check(data) {
       const actions = onlyShown || searches(literal) ? [] : actionsOf(literal);
       if (!actions.length) continue;
       const has = (name) => actions.some((a) => a.name === name);
+      commits ||= has("commit");
       if (step === "aplicar")
         deny(
           say(
@@ -1005,7 +1008,7 @@ function check(data) {
             "Published history is not rewritten (git.md, Merge): push --force deletes what is on the remote. If the branch is behind: git pull --rebase and then git push.",
           ),
         );
-      if (/--no-verify\b/.test(literal) || literal.split(/[;&|]/).some((c) => ACTIONS[0].run.test(c) && /\s-(?!u)[a-zA-Z]{0,8}n[a-zA-Z]{0,8}(\s|$)/.test(c)))
+      if (/--no-veri(?:fy?)?(?![\w-])/.test(literal) || literal.split(/[;&|]/).some((c) => ACTIONS[0].run.test(c) && /\s-(?!u)[a-zA-Z]{0,8}n[a-zA-Z]{0,8}(\s|$)/.test(c)))
         unless(
           say(
             "No se saltan los hooks del repositorio: comprueban el código. Repite la orden sin --no-verify y arregla lo que marquen.",
@@ -1134,12 +1137,21 @@ function check(data) {
     }
   }
 
+  // Lo que ejecuta otra terminal (bash -c "…") se mira sin sus comillas.
+  const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
   // Subir pide el trabajo confirmado y, si lleva código, probado.
   if (pending.has("push") && !step) {
-    const push = flow.gitOrders(executed, cwd).find((order) => order.sub === "push" && !order.args.some((arg) => /^(--delete|--tags|-d|:.+)$/.test(arg)));
-    if (push) {
-      const at = push.dir || cwd;
-      const included = pending.has("commit") || /\bcommit\b/.test(executed) ? new Set(committed(/\bcommit\s(?:[^;&|\n]*\s)?(-[a-zA-Z]*a[a-zA-Z]*|--all)(\s|$)/.test(executed))) : new Set();
+    const pushes = flow.gitOrders(executed, cwd, loosen).filter((order) => order.sub === "push");
+    // Borrar ramas o subir solo etiquetas no lleva el trabajo de la rama.
+    const sends = ({ args }) => {
+      const refs = args.filter((arg) => !arg.startsWith("-")).slice(1);
+      return !args.some((arg) => /^(--delete|-d)$/.test(arg)) && !(refs.length && refs.every((ref) => ref.startsWith(":"))) && !(args.includes("--tags") && !refs.length);
+    };
+    const push = pushes.find(sends);
+    // Si hay un push que no se sabe leer, cuenta la carpeta de la sesión.
+    if (push || !pushes.length) {
+      const at = push?.dir || cwd;
+      const included = commits ? new Set(committed(/\bcommit\s(?:[^;&|\n]*\s)?(-[a-zA-Z]*a[a-zA-Z]*|--all)(\s|$)/.test(executed))) : new Set();
       const left = flow.dirty(at).filter((file) => !included.has(file));
       if (left.length)
         unless(
@@ -1149,7 +1161,7 @@ function check(data) {
           ),
         );
       const untested = flow.untested(at);
-      if (untested.length && !/\bcommit\b/.test(executed))
+      if (untested.length && !commits)
         unless(
           say(
             `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
@@ -1160,7 +1172,6 @@ function check(data) {
   }
   // Lo que no se puede deshacer lo decide la persona. En Codex pregunta su regla; sin ella, lo hace por su cuenta.
   if (command) {
-    const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
     for (const { name, rule } of flow.irreversible(inert(bare(executed)), cwd, loosen)) {
       if (data.turn_id && rule && codexAsks(codexRules(cwd), rule) && simpleOrders(command).some((order) => order.startsWith(rule.join(" ")))) continue;
       confirm(

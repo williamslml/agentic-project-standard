@@ -47,6 +47,7 @@ const WORD = /(?:[^\s"']|"(?:\\[\s\S]|[^"\\])*"|'[^']*')+/g;
 const nameOf = (word) =>
   word
     .replace(/^.*[\\/]/, "")
+    .replace(/(?<=.)@[^@]*$/, "")
     .replace(/\.(?:cmd|exe)$/i, "")
     .toLowerCase();
 
@@ -76,7 +77,8 @@ function gitOrders(text, cwd, loosen = (t) => t) {
 
 // ── Lo que no se puede deshacer ────────────────────────────────────────────
 
-const has = (args, long, short) => args.some((arg) => arg === long || arg.startsWith(`${long}=`) || (short && new RegExp(`^-[a-zA-Z]*${short}`).test(arg)));
+const has = (args, long, short) =>
+  args.some((arg) => arg === long || arg.startsWith(`${long}=`) || (arg.length > 3 && arg.startsWith("--") && long.startsWith(arg)) || (short && new RegExp(`^-[a-zA-Z]*${short}`).test(arg)));
 const plain = (args) => args.filter((arg) => !arg.startsWith("-"));
 // Hay trabajo que perder si la consulta devuelve algo, o si no se pudo hacer.
 const some = (dir, ...args) => git(dir, ...args) !== "";
@@ -110,7 +112,8 @@ function loses({ sub, args, dir }, cwd) {
     const from = has(before, "--source", "s");
     const valued = before.findIndex((arg) => arg === "--source" || arg === "-s");
     const paths = [...plain(before.filter((_, i) => valued < 0 || i !== valued + 1)), ...after];
-    return unsure || (from ? tracked(...paths) : some(at, "diff", "--name-only", "--", ...paths));
+    // Con --staged y --worktree a la vez, o desde un commit, lo preparado también se pisa.
+    return unsure || (from || has(before, "--staged", "S") ? tracked(...paths) : some(at, "diff", "--name-only", "--", ...paths));
   }
   if (sub === "checkout" || sub === "switch") {
     if (has(before, "--force", "f") || has(before, "--discard-changes")) return unsure || tracked();
@@ -118,7 +121,9 @@ function loses({ sub, args, dir }, cwd) {
     if (after.length) return unsure || (plain(before).length ? tracked(...after) : some(at, "diff", "--name-only", "--", ...after));
     // Sin --, un nombre que no es una rama ni un commit es una ruta.
     const paths = plain(before).filter((arg) => arg === "." || (git(at, "rev-parse", "--verify", "-q", arg) === null && fs.existsSync(path.resolve(at, arg))));
-    return paths.length > 0 && (unsure || some(at, "diff", "--name-only", "--", ...paths));
+    // Desde un commit (git checkout HEAD archivo) se pisa también lo preparado.
+    const from = plain(before).some((arg) => !paths.includes(arg));
+    return paths.length > 0 && (unsure || (from ? tracked(...paths) : some(at, "diff", "--name-only", "--", ...paths)));
   }
   // branch -D: sus commits se pierden si ninguna otra rama ni el remoto los tiene.
   if (!(has(before, "-D") || (has(before, "--delete", "d") && has(before, "--force", "f"))) || has(before, "--remotes", "r")) return false;
@@ -135,12 +140,20 @@ function loses({ sub, args, dir }, cwd) {
 
 // Publicar o desplegar no se deshace: pregunta siempre, salvo que sea un ensayo. Lista cerrada: `words` es la regla de
 // Codex que la cubre.
+// "publish" como palabra suelta, salvo que antes haya una orden que solo lee o ejecuta un script del proyecto.
+const publishes = (args) => args.includes("publish") && !args.slice(0, args.indexOf("publish")).some((arg) => /^(run|run-script|view|info|show|search|help|config|exec|x|test)$/.test(arg));
+const releases = (args) => {
+  const at = args.indexOf("release");
+  const rest = args.slice(at + 1).filter((arg, i, all) => !arg.startsWith("-") && !/^(-R|--repo)$/.test(all[i - 1] || ""));
+  return at >= 0 && /^(create|new)$/.test(rest[0] || "");
+};
+const production = (args) => args.some((arg, i) => /^(--prod(=true)?|--target=production)$/.test(arg) || (arg === "--target" && args[i + 1] === "production"));
 const ALWAYS = [
-  { tools: ["npm", "pnpm", "yarn", "bun"], words: ["npm", "publish"], match: (args) => plain(args)[0] === "publish" || (plain(args)[0] === "npm" && plain(args)[1] === "publish") },
-  { tools: ["gh"], words: ["gh", "release", "create"], match: (args) => plain(args).includes("release") && plain(args)[plain(args).indexOf("release") + 1] === "create" },
+  { tools: ["npm", "pnpm", "yarn", "bun"], words: ["npm", "publish"], match: publishes },
+  { tools: ["gh"], words: ["gh", "release", "create"], match: releases },
   { tools: ["terraform"], words: ["terraform", "apply"], match: (args) => plain(args)[0] === "apply" },
   { tools: ["kubectl"], words: ["kubectl", "apply"], match: (args) => plain(args).includes("apply") },
-  { tools: ["vercel"], words: ["vercel", "--prod"], match: (args) => args.some((arg) => arg === "--prod" || arg === "--prod=true" || arg === "--target=production") },
+  { tools: ["vercel"], words: ["vercel", "--prod"], match: production },
 ];
 
 // Lo irreversible de una orden: cómo llamarlo y, si la tiene, su regla de Codex.
@@ -160,13 +173,20 @@ function irreversible(text, cwd, loosen) {
 
 // ── La solicitud y la corrección de la CI ──────────────────────────────────
 
+// Como mucho dos consultas a gh por orden: si el filtro agota sus 10 segundos, la orden pasa sin revisar.
 const GH_MS = 3000;
+const asked = new Map();
 // La solicitud de una rama: si se sabe, si está abierta, su número y si alguna comprobación falló.
 const gh = (dir, args) => {
   const [file, first] = process.env.APS_GH ? [process.execPath, [process.env.APS_GH]] : ["gh", []];
   return JSON.parse(execFileSync(file, [...first, ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: GH_MS }));
 };
-function prState(dir, branch) {
+const prState = (dir, branch) => {
+  const key = `${dir}\0${branch}`;
+  if (!asked.has(key)) asked.set(key, askPr(dir, branch));
+  return asked.get(key);
+};
+function askPr(dir, branch) {
   try {
     const pr = gh(dir, ["pr", "view", branch, "--json", "number,state,statusCheckRollup"]);
     const failed = (pr.statusCheckRollup || []).some((check) => [check.conclusion, check.state].some((value) => /^(FAILURE|ERROR|TIMED_OUT|STARTUP_FAILURE)$/i.test(value || "")));
@@ -214,16 +234,22 @@ function save(dir, record) {
   fs.writeFileSync(recordFile(dir, record.branch), JSON.stringify(record));
 }
 
+// A qué direcciones sube un remoto, o null si no se puede saber.
+const pushUrls = (dir, remote) => git(dir, "remote", "get-url", "--push", "--all", remote);
+
 // Un push aprobado que subió abre la excepción para corregir la CI. La cuenta de correcciones no vuelve a cero con otro sí.
 function approved(dir, session, push) {
   if (git(dir, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) !== push.head) return;
   const previous = load(dir, push.branch);
-  save(dir, { session, branch: push.branch, remote: push.remote, at: Date.now(), fixes: previous?.session === session ? previous.fixes : 0 });
+  save(dir, { session, branch: push.branch, remote: push.remote, urls: pushUrls(dir, push.remote), at: Date.now(), fixes: previous?.session === session ? previous.fixes : 0 });
 }
 
 // Lo que no puede acompañar al push sin diálogo: solo el push, y como mucho recortando su salida.
 function alone(command) {
-  const [first, ...rest] = split(command.trim()).filter(({ tokens }) => tokens.join("").trim());
+  // Sin redirecciones: "git push > archivo" lo sobrescribiría sin preguntar.
+  const unredirected = command.replace(/\s2>&1(?=\s|$)/g, "").trim();
+  if (/[<>]/.test(unredirected)) return false;
+  const [first, ...rest] = split(unredirected).filter(({ tokens }) => tokens.join("").trim());
   const text = first.tokens.join("").trim();
   if (!/^git\s+push(\s|$)/.test(text) || command.includes("#")) return false;
   return !rest.length || (first.sep === "|" && rest.every(({ tokens }) => /^\s*(?:tail|head|cat|Select-Object)\b[\w\s.-]*$/i.test(tokens.join(""))));
@@ -239,10 +265,14 @@ function ciFix(dir, session, command) {
   if (!record || record.session !== session || record.fixes >= FIXES || Date.now() - record.at > MAX_AGE_MS) return false;
   const config = (key) => git(dir, "config", "--get", key);
   const remote = target.remote || config(`branch.${branch}.pushRemote`) || config("remote.pushDefault") || config(`branch.${branch}.remote`) || "origin";
-  if (remote !== record.remote) return false;
-  if (config("push.followTags") === "true" || config("push.default") === "matching" || config(`remote.${remote}.push`) || config(`remote.${remote}.mirror`) === "true") return false;
+  const urls = pushUrls(dir, remote);
+  if (remote !== record.remote || !urls || urls !== record.urls) return false;
+  // Git dice a qué rama subiría: si no es la suya (push.default, branch.<rama>.merge), pregunta.
+  if (git(dir, "rev-parse", "--abbrev-ref", "@{push}") !== `${remote}/${branch}`) return false;
+  const on = (key) => git(dir, "config", "--type=bool", "--get", key) === "true";
+  if (on("push.followTags") || on(`remote.${remote}.mirror`) || config("push.default") === "matching" || config(`remote.${remote}.push`)) return false;
   const sent = `refs/remotes/${remote}/${branch}`;
-  const changed = git(dir, "merge-base", "--is-ancestor", sent, "HEAD") === null ? null : git(dir, "diff", "--name-only", sent, "HEAD");
+  const changed = git(dir, "merge-base", "--is-ancestor", sent, "HEAD") === null ? null : git(dir, "diff", "--no-renames", "--name-only", sent, "HEAD");
   if (!changed || lines(changed).some((file) => file.startsWith(".github/"))) return false;
   const pr = prState(dir, branch);
   if (!pr.open || !pr.failed || mayBeBase(dir, branch)) return false;

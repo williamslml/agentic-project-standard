@@ -698,21 +698,6 @@ test("al aplicar, solo se instala y revisa el linter que el plan aprobado nombra
   assert.equal(write(id, dir, "src/app.js"), "deny");
 });
 
-test("la CI la espera el asistente: no pide a la persona que vuelva más tarde", () => {
-  const dir = project();
-  const id = session();
-  say(id, dir, "abre la solicitud");
-  const stop = (text) => (stopped(id, dir, { transcript_path: transcript(dir, text) }) ? "noted" : undefined);
-  assert.equal(stop('Abrí la solicitud.\n\n**Pendiente**\n- En un rato, escribe "Sí, fusiona".'), "noted");
-  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- Avísame cuando pase la CI."), "noted");
-  assert.equal(stop("La CI pasó.\n\n¿Fusiono la solicitud?"), undefined);
-  assert.equal(stop('Abrí la solicitud.\n\n**Siguiente**\nDentro de unos 15 minutos escribe "Sí, fusiona".'), "noted");
-  assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- En 20 minutos avísame."), "noted");
-  assert.equal(stop('Completado: ya se entiende.\n\n**Hallazgos**\n- El filtro dejaba pasar "en 20 minutos, escribe sí".'), undefined);
-  assert.equal(stop("Completado: queda programada.\n\n**Cambios**\n- La tarea programada corre en 20 minutos."), undefined);
-  assert.equal(stop("Pendiente: espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
-});
-
 test("la guía de uso tiene sus apartados, pasos y resultado, sin código, y el README la enlaza", () => {
   const dir = project();
   const { checkFile, checkAll } = require("../../scripts/lib/standard");
@@ -970,26 +955,39 @@ test("estado: si en el turno se escribió un archivo del proyecto, también; con
   assert.equal(stop("Dice hola."), null);
 });
 
-test("estado: con algo pendiente o sin probar no se cierra como Completado", () => {
+test("estado: con un bloque Pendiente no se cierra como Completado, en ningún idioma ni con el estado en negrita", () => {
   const dir = project();
   const id = session();
   const stop = closing(dir, id);
   say(id, dir, "arregla el login");
-  assert.equal(stop("Completado: el login funciona.\n\n**Pendiente**\n- El correo de aviso.")?.noted, true);
-  for (const text of ["el login funciona, pero quedó sin probar en móvil.", "no pude verificar el envío del correo.", "el envío no se ha probado."]) {
-    assert.equal(stop(`Completado: ${text}`)?.noted, true, text);
-    assert.equal(stop(`Comprobar: ${text}`), null, text);
-  }
-  assert.equal(stop("Done: the login works, but the email is untested.")?.noted, true);
-  for (const text of [
-    "Completado: el filtro ya rechaza «sin probar».",
-    'Completado: el mensaje "sin verificar" ya no aparece.',
-    "Completado: la etiqueta `sin probar` se muestra bien.",
-    "Completado: todo se probó y no queda nada sin verificar.",
-    "Completado: el ejemplo se ve así.\n\n```\nsin probar\n```",
+  for (const [state, block] of [
+    ["Completado", "Pendiente"],
+    ["Done", "Pending"],
+    ["**Completado:**", "Pendiente"],
+    ["**Done**:", "Pending"],
   ]) {
-    assert.equal(stop(text), null, text);
+    const lead = state.includes(":") ? state : `${state}:`;
+    const out = stop(`${lead} el login funciona.\n\n**${block}**\n- El correo de aviso.`);
+    assert.equal(out?.noted, true, state);
+    assert.doesNotMatch(out.reason, /título estándar/, state);
   }
+  assert.equal(stop("Done: the login works.\n\n**Changes**\n- the form\n\n**Tests**\n- 3 pass"), null);
+  // Lo que se cuenta con palabras no se adivina con una lista de frases: lo dice writing.md.
+  assert.equal(stop("Completado: todo se probó; antes estaba sin probar."), null);
+});
+
+test("estado: los títulos de bloque son los de writing.md, ni uno más", () => {
+  const { LANGUAGES } = require("../../scripts/lib/language");
+  const rule = fs.readFileSync(path.join(__dirname, "../../assets/templates/docs/guidelines/writing.md"), "utf8").match(/^- Bloques con un título.*$/m)[0];
+  // La guía nombra los títulos de cada idioma, uno detrás de otro y en el mismo orden.
+  assert.deepEqual(
+    [...LANGUAGES.es.titles.split("|"), ...LANGUAGES.en.titles.split("|")],
+    [...rule.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]),
+  );
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  assert.match(closing(dir, id)("Completado: listo.\n\n**Recomendación**\n- algo")?.reason || "", /título estándar/);
 });
 
 test("estado: con código cambiado sin las pruebas ejecutadas con él no se cierra como Completado", () => {
@@ -1045,38 +1043,6 @@ test("estado: el código sin probar no se olvida con el mensaje siguiente", () =
   assert.equal(stop("Completado: el login funciona."), null);
 });
 
-test("estado: las formas de decir que algo no se probó, y las que dicen que todo se probó", () => {
-  const { saysUnverified } = require("../../scripts/lib/language");
-  for (const text of [
-    "No ejecuté las pruebas",
-    "Sin ejecutar las pruebas",
-    "Las pruebas no se ejecutaron",
-    "No comprobé el correo",
-    "No lo he comprobado",
-    "Sin comprobar en Safari",
-    "No se han probado los correos",
-    "No fue probado",
-    "El envío no está probado",
-    "No hay internet, así que quedó sin probar",
-    "I haven't tested it",
-    "It isn't tested",
-    "Tests were not run",
-    "I was unable to verify it",
-  ]) {
-    assert.equal(saysUnverified(text), true, text);
-  }
-  for (const text of [
-    "No queda nada pendiente de verificar",
-    "No hay pruebas sin verificar",
-    "Ya no falta por probar ningún caso",
-    "No queda nada sin probar",
-    "Nothing is left untested",
-    "Las pruebas se ejecutaron y pasan",
-  ]) {
-    assert.equal(saysUnverified(text), false, text);
-  }
-});
-
 test("estado: una orden de solo lectura con > no cuenta como escritura", () => {
   const dir = project();
   const id = session();
@@ -1105,16 +1071,16 @@ test("estado: un Completado incoherente se bloquea una vez más en la reescritur
   say(id, dir, "/aps:init");
   say(id, dir, "sí", "Propuesta: x.\n\n¿Lo aplico?");
   const again = (text) => run("stop", { session_id: id, cwd: dir, stop_hook_active: true, last_assistant_message: text });
-  const bad = "Completado: quedó sin probar.";
+  const bad = "Completado: listo.\n\n**Pendiente**\n- algo";
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: bad })?.decision, "block");
   assert.equal(again("Listo.\n\n**Cambios**\n- algo"), null, "en la reescritura solo se revisa Completado");
   assert.equal(again(bad)?.decision, "block");
   // Sin más bloqueos, la persona ve el aviso: el cierre falso no pasa en silencio.
   const warned = again(bad);
   assert.equal(warned?.decision, undefined);
-  assert.match(warned?.systemMessage || "", /no está completado.*sin probar/is);
-  assert.match(again("Done: untested.")?.systemMessage || "", /./);
-  assert.equal(again("Comprobar: quedó sin probar."), null);
+  assert.match(warned?.systemMessage || "", /no está completado.*Pendiente/is);
+  assert.match(again("Done: ready.\n\n**Pending**\n- something")?.systemMessage || "", /./);
+  assert.equal(again("Comprobar: falta probarlo."), null);
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: bad })?.decision, "block");
   assert.equal(again(bad)?.decision, "block");
 });

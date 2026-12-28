@@ -184,7 +184,7 @@ const MAX_SECTIONS = 6;
 const MAX_BULLET_WORDS = 25;
 const BADGE = /img\.shields\.io|badgen\.net|\/badge(\.svg|\/)/i;
 const HISTORY_TITLE = /^#{2,4} +(change ?log|changes|cambios|novedades|historial|history|news|roadmap|what'?s new)[ \t]*$/im;
-// Las promesas claras se rechazan; las frases que también valen en un uso normal ("se ha añadido un producto") solo avisan.
+// El historial y las promesas solo avisan: con palabras no se distingue todo, y lo decide writing.md.
 const PROMISE =
   /(?<!\p{L})(próximamente|en (la próxima|una futura) versión|en futuras versiones|nuevo en (la )?(versión |v)\d|coming soon|in a future (release|version)|in the next (release|version)|new in (version |v)\d)(?!\p{L})/iu;
 const MAYBE_PROMISE = /(?<!\p{L})((muy )?pronto|en breve|soon|novedades de la versión|(hemos|se ha) (añadido|agregado)|we(?: have|'ve)? added)(?!\p{L})/iu;
@@ -285,12 +285,12 @@ function readmeWarnings(text, dir) {
   for (const { title } of list)
     if (catalogIndex(title) < 0)
       warnings.push(say(`Secciones: "${title}" no está en el catálogo; confírmalo con la persona`, `Sections: "${title}" is not in the catalog; confirm it with the person`));
-  const maybe = spoken(text).match(MAYBE_PROMISE);
-  if (maybe && !PROMISE.test(spoken(text)))
+  const history = prose(text).match(HISTORY_TITLE) || spoken(text).match(PROMISE) || spoken(text).match(MAYBE_PROMISE);
+  if (history)
     warnings.push(
       say(
-        `Contenido: "${maybe[0]}" puede ser historial o una promesa: el README dice solo lo que existe hoy`,
-        `Content: "${maybe[0]}" may be history or a promise: the README only says what exists today`,
+        `Contenido: "${history[1]}" puede ser historial o una promesa: el README dice solo lo que existe hoy; los cambios van en el CHANGELOG`,
+        `Content: "${history[1]}" may be history or a promise: the README only says what exists today; changes go in the CHANGELOG`,
       ),
     );
   const shown = imageSources(text.slice(Math.max(0, text.search(/^## /m)))).filter((src) => !BADGE.test(src));
@@ -346,14 +346,6 @@ function checkReadme(text, dir) {
   const titles = list.map((s) => s.title);
   problems.push(...checkMedia(list, dir));
   problems.push(...checkSections(titles), ...checkBullets(text));
-  const history = body.match(HISTORY_TITLE) || spoken(text).match(PROMISE);
-  if (history)
-    problems.push(
-      say(
-        `Contenido: "${history[1]}" es historial o una promesa: el README dice solo lo que existe hoy; los cambios van en el CHANGELOG`,
-        `Content: "${history[1]}" is history or a promise: the README only says what exists today; changes go in the CHANGELOG`,
-      ),
-    );
   problems.push(...checkLogo(head, dir));
 
   const menu = head.match(/^\[[^\]]+\]\(#[^)]*\)(\s*·\s*\[[^\]]+\]\([^)]*\))*\s*$/m);
