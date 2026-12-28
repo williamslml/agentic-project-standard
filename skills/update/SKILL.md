@@ -38,6 +38,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    | Apartado "Preferencias" personal que junta commit, push y solicitud en una pregunta | Se propone la línea de [preferencias](../../references/process.md#preferencias); nunca se escribe sin su aprobación |
    | `AGENTS.md` sin el apartado "Qué leer según la tarea", o guías sin índice | Se añade el apartado, generado con las guías que hay, y `docs/guidelines/README.md` ([archivos](../../references/files.md)) |
    | `docs/guidelines/writing.md` sin el estado de cierre en Respuestas | Se propone añadir la frase y la tabla de la plantilla, sin cambiar el resto |
+   | Proyecto con evals y `docs/guidelines/testing.md` sin el apartado **Evals** | Se propone añadirlo desde la plantilla |
    | Lecciones sin el apartado Prueba | Se propone añadirlo en cada una, con la prueba que ya exista o el motivo por el que no se puede probar |
    | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
 

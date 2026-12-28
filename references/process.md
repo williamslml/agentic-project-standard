@@ -42,7 +42,7 @@ El ciclo de rojo, verde y refactor es de `test-driven-development`; el estándar
 
 - **Cuándo se exige,** según el nivel de ODD: en el completo la prueba va escrita antes; en el orgánico no hace falta.
 - **Un `fix` con código lleva la prueba que reproduce el error,** en el mismo commit. Lo bloquea el filtro y lo mide la auditoría en los últimos 30 commits.
-- **Los comandos de un plugin tienen su caso** en `tests/evals/`, para comprobar lo que hacen con un asistente de verdad.
+- **Los comandos de un plugin tienen su caso** en `tests/evals/`, para comprobar lo que hacen con un asistente de verdad. Cuándo se ejecutan lo dice [testing.md](../assets/templates/docs/guidelines/testing.md#evals).
 
 ### GDD: la meta antes del cambio
 

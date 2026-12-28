@@ -44,7 +44,7 @@ The red, green and refactor cycle belongs to `test-driven-development`; the stan
 
 - **When it is required,** according to the ODD level: in the full one the test is written first; in the organic one it is not needed.
 - **A `fix` with code carries the test that reproduces the error,** in the same commit. The filter blocks it and the audit measures it over the last 30 commits.
-- **A plugin's commands have their case** in `tests/evals/`, to check what they do with a real assistant.
+- **A plugin's commands have their case** in `tests/evals/`, to check what they do with a real assistant. When they run is in [testing.md](../../assets/templates/docs/guidelines/testing.md#evals).
 
 ### GDD: the goal before the change
 
