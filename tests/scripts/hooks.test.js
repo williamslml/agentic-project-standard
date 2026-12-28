@@ -52,7 +52,7 @@ function run(hook, data) {
 }
 
 function say(sessionId, dir, prompt, assistantText = "") {
-  run("prompt", { session_id: sessionId, prompt, transcript_path: transcript(dir, assistantText) });
+  run("prompt", { session_id: sessionId, cwd: dir, prompt, transcript_path: transcript(dir, assistantText) });
 }
 
 function bash(sessionId, dir, command) {
@@ -151,7 +151,7 @@ test("un documento no va a un sitio que Git ignora", () => {
 
 // La pregunta del plan, tal como la manda rules.md: acaba en punto, no en "?".
 const QUESTION = fs.readFileSync(path.join(__dirname, "..", "..", "references", "rules.md"), "utf8").match(/La pregunta: `(¿Lo aplico\?[^`]+)`/)[1];
-const PLAN = `Voy a organizar x así:\n\n**Avisos**\n- algo\n\n${QUESTION}`;
+const PLAN = `Propuesta: voy a organizar x así:\n\n**Avisos**\n- algo\n\n${QUESTION}`;
 
 test("paso plan: hasta el sí, no se cambia nada", () => {
   const dir = project({ standard: false });
@@ -239,7 +239,8 @@ test("tras el sí al plan, el resumen lleva los títulos de /aps:, no los de las
   say(id, dir, "/aps:init");
   say(id, dir, "sí, todo menos oasdiff", PLAN);
   assert.equal(write(id, dir, "src/index.js"), "deny");
-  const summary = "Organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
+  const summary =
+    "Completado: organicé x.\n\n**Documentos**\n- Creé 14 documentos.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Rota la clave.";
   assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: summary }), null);
 });
 
@@ -369,7 +370,10 @@ test("cada paso revisa su mensaje", () => {
   say(id, dir, "sí", PLAN);
   const noSummary = transcript(dir, "Organicé x.\n\n**Documentos**\n- Creé 3.");
   assert.match(run("stop", { session_id: id, transcript_path: noSummary })?.reason || "", /No hice commits/);
-  const summary = transcript(dir, "Organicé x.\n\n**Documentos**\n- Creé 3.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Haz el commit.");
+  const summary = transcript(
+    dir,
+    "Completado: organicé x.\n\n**Documentos**\n- Creé 3.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Haz el commit.",
+  );
   assert.equal(run("stop", { session_id: id, transcript_path: summary }), null);
 });
 
@@ -665,7 +669,7 @@ test("al trabajar en un proyecto con el estándar, la respuesta sigue writing.md
   say(id, dir, "arregla el login");
   const bad = transcript(dir, "Listo.\n\n**Lo que hice**\n- algo\n\n¿Sigo?\n\n¿Seguro?");
   assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: bad })?.decision, "block");
-  const good = transcript(dir, "Arreglé el login.\n\n**Cambios**\n- algo\n\n**Pruebas**\n- pasan\n\n¿Hago el commit?");
+  const good = transcript(dir, "Completado: arreglé el login.\n\n**Cambios**\n- algo\n\n**Pruebas**\n- pasan\n\n¿Hago el commit?");
   assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: good }), null);
   const other = project({ standard: false });
   assert.equal(run("stop", { session_id: session(), cwd: other, transcript_path: bad }), null);
@@ -697,9 +701,9 @@ test("la CI la espera el asistente: no pide a la persona que vuelva más tarde",
   assert.equal(stop("La CI pasó.\n\n¿Fusiono la solicitud?"), undefined);
   assert.equal(stop('Abrí la solicitud.\n\n**Siguiente**\nDentro de unos 15 minutos escribe "Sí, fusiona".'), "block");
   assert.equal(stop("Abrí la solicitud.\n\n**Pendiente**\n- En 20 minutos avísame."), "block");
-  assert.equal(stop('**Hallazgos**\n- El filtro dejaba pasar "en 20 minutos, escribe sí".'), undefined);
-  assert.equal(stop("**Cambios**\n- La tarea programada corre en 20 minutos."), undefined);
-  assert.equal(stop("Espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
+  assert.equal(stop('Completado: ya se entiende.\n\n**Hallazgos**\n- El filtro dejaba pasar "en 20 minutos, escribe sí".'), undefined);
+  assert.equal(stop("Completado: queda programada.\n\n**Cambios**\n- La tarea programada corre en 20 minutos."), undefined);
+  assert.equal(stop("Pendiente: espero la CI y te aviso cuando termine.\n\n**Pendiente**\n- El merge, cuando la CI pase."), undefined);
 });
 
 test("la guía de uso tiene sus apartados, pasos y resultado, sin código, y el README la enlaza", () => {
@@ -767,7 +771,7 @@ test("el plan de init nombra el linter que le falta al proyecto", () => {
   say(id, dir, "/aps:init");
   const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
   assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), "block");
-  assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
+  assert.equal(stop("Propuesta: voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
 });
 
 // RDD: el recibo de que las pruebas se ejecutaron con este código.
@@ -912,4 +916,195 @@ test("cada hook arranca en cualquier terminal, sin depender de que expanda varia
       assert.equal(run.status, 0, `${program}: ${command}\n${run.stderr}`);
     }
   }
+});
+
+// El estado de cierre: la primera línea dice si el trabajo está completo (writing.md, Respuestas).
+const closing = (dir, id) => (text) => run("stop", { session_id: id, cwd: dir, last_assistant_message: text });
+
+test("estado: un cierre de trabajo empieza por el estado; una respuesta a una pregunta, no", () => {
+  const dir = project();
+  const id = session();
+  const stop = closing(dir, id);
+  say(id, dir, "¿cómo funciona el login?");
+  assert.equal(stop("El login valida el correo y crea la sesión."), null);
+  for (const block of ["Cambios", "Pruebas", "Hallazgos", "Pendiente"]) {
+    assert.match(stop(`El login ya funciona.\n\n**${block}**\n- algo`)?.reason || "", /estado/, block);
+  }
+  for (const state of ["Completado", "Comprobar", "Pendiente", "Bloqueado", "Done", "Check"]) {
+    assert.equal(stop(`${state}: el login funciona.\n\n**Cambios**\n- algo`), null, state);
+  }
+  assert.equal(stop("**Completado:** el login funciona.\n\n**Cambios**\n- algo")?.decision, "block");
+});
+
+test("estado: si en el turno se escribió un archivo del proyecto, también; con el siguiente mensaje se olvida", () => {
+  const dir = project();
+  const id = session();
+  const stop = closing(dir, id);
+  say(id, dir, "corrige la nota");
+  written(id, temp("aps-fuera-"), "nota.txt", "x");
+  assert.equal(stop("La nota está en otra carpeta."), null);
+  written(id, dir, "docs/nota.md", "# Nota\n");
+  assert.match(stop("Corregí la nota.")?.reason || "", /estado/);
+  assert.equal(stop("Completado: la nota está corregida."), null);
+  assert.match(stop("Propuesta: corregir la nota.\n\n¿Sigo?")?.reason || "", /Propuesta/);
+  assert.equal(stop("Bloqueado: la nota está corregida y falta tu sí para subirla.\n\n¿La subo?"), null);
+  say(id, dir, "¿qué dice la nota?", "Completado: la nota está corregida.");
+  assert.equal(stop("Dice hola."), null);
+});
+
+test("estado: con algo pendiente o sin probar no se cierra como Completado", () => {
+  const dir = project();
+  const id = session();
+  const stop = closing(dir, id);
+  say(id, dir, "arregla el login");
+  assert.equal(stop("Completado: el login funciona.\n\n**Pendiente**\n- El correo de aviso.")?.decision, "block");
+  for (const text of ["el login funciona, pero quedó sin probar en móvil.", "no pude verificar el envío del correo.", "el envío no se ha probado."]) {
+    assert.equal(stop(`Completado: ${text}`)?.decision, "block", text);
+    assert.equal(stop(`Comprobar: ${text}`), null, text);
+  }
+  assert.equal(stop("Done: the login works, but the email is untested.")?.decision, "block");
+  for (const text of [
+    "Completado: el filtro ya rechaza «sin probar».",
+    'Completado: el mensaje "sin verificar" ya no aparece.',
+    "Completado: la etiqueta `sin probar` se muestra bien.",
+    "Completado: todo se probó y no queda nada sin verificar.",
+    "Completado: el ejemplo se ve así.\n\n```\nsin probar\n```",
+  ]) {
+    assert.equal(stop(text), null, text);
+  }
+});
+
+test("estado: con código cambiado sin las pruebas ejecutadas con él no se cierra como Completado", () => {
+  const done = "Completado: el login funciona.";
+  const dir = receiptProject();
+  const id = session();
+  say(id, dir, "arregla el login");
+  written(id, dir, "docs/nota.md", "# Nota\n");
+  assert.equal(closing(dir, id)(done), null, "solo documentos");
+  written(id, dir, "src/login.js", "module.exports = 2;\n");
+  assert.match(closing(dir, id)(done)?.reason || "", /npm test/);
+  assert.equal(closing(dir, id)("Comprobar: el login está arreglado; falta ejecutar las pruebas."), null);
+  ran(id, dir, "npm test");
+  assert.equal(closing(dir, id)(done), null);
+
+  const without = receiptProject({ tests: false });
+  const other = session();
+  say(other, without, "arregla el login");
+  written(other, without, "src/login.js", "module.exports = 2;\n");
+  assert.equal(closing(without, other)(done), null, "sin comando Probar");
+});
+
+test("estado: en /aps:, el plan es una Propuesta, el resumen lleva estado y el informe de audit no", () => {
+  const dir = project();
+  const id = session();
+  const stop = closing(dir, id);
+  say(id, dir, "/aps:init");
+  assert.match(stop("Voy a organizar x así:\n\n¿Lo aplico?")?.reason || "", /Propuesta/);
+  assert.equal(stop("Completado: voy a organizar x así:\n\n¿Lo aplico?")?.decision, "block");
+  assert.equal(stop("Propuesta: voy a organizar x así:\n\n¿Lo aplico?"), null);
+  say(id, dir, "sí", "Propuesta: voy a organizar x así:\n\n¿Lo aplico?");
+  const summary = "organicé x.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Revisa.";
+  assert.match(stop(summary)?.reason || "", /estado/);
+  assert.equal(stop(`Completado: ${summary}`), null);
+  say(id, dir, "/aps:audit");
+  assert.equal(stop("Cumple 6 de 8 puntos: 75 %\n\n**Pendiente**\n- algo"), null);
+});
+
+test("estado: el código sin probar no se olvida con el mensaje siguiente", () => {
+  const dir = receiptProject();
+  const id = session();
+  const stop = closing(dir, id);
+  say(id, dir, "arregla el login");
+  written(id, dir, "src/login.js", "module.exports = 2;\n");
+  for (const next of ["sí", "gracias", "haz el commit"]) {
+    say(id, dir, next);
+    assert.match(stop("Completado: el login funciona.")?.reason || "", /npm test/, next);
+  }
+  say(id, dir, "¿qué hace el login?");
+  assert.equal(stop("Valida el correo."), null);
+  ran(id, dir, "npm test");
+  say(id, dir, "gracias");
+  assert.equal(stop("Completado: el login funciona."), null);
+});
+
+test("estado: las formas de decir que algo no se probó, y las que dicen que todo se probó", () => {
+  const { saysUnverified } = require("../../scripts/lib/language");
+  for (const text of [
+    "No ejecuté las pruebas",
+    "Sin ejecutar las pruebas",
+    "Las pruebas no se ejecutaron",
+    "No comprobé el correo",
+    "No lo he comprobado",
+    "Sin comprobar en Safari",
+    "No se han probado los correos",
+    "No fue probado",
+    "El envío no está probado",
+    "No hay internet, así que quedó sin probar",
+    "I haven't tested it",
+    "It isn't tested",
+    "Tests were not run",
+    "I was unable to verify it",
+  ]) {
+    assert.equal(saysUnverified(text), true, text);
+  }
+  for (const text of [
+    "No queda nada pendiente de verificar",
+    "No hay pruebas sin verificar",
+    "Ya no falta por probar ningún caso",
+    "No queda nada sin probar",
+    "Nothing is left untested",
+    "Las pruebas se ejecutaron y pasan",
+  ]) {
+    assert.equal(saysUnverified(text), false, text);
+  }
+});
+
+test("estado: una orden de solo lectura con > no cuenta como escritura", () => {
+  const dir = project();
+  const id = session();
+  const stop = closing(dir, id);
+  fs.writeFileSync(path.join(dir, "log.txt"), "1\n");
+  say(id, dir, "¿qué hay en el registro?");
+  for (const command of ['node -e "[1].map(x => x)"', "jq 'select(.n > 1)' d.json", 'grep -rn "a -> b" src', "awk '$1 > 5' log.txt", 'npm test > "$TMPDIR/out.log"']) {
+    ran(id, dir, command);
+    assert.equal(stop("Hay una línea."), null, command);
+  }
+  fs.writeFileSync(path.join(dir, "salida.txt"), "x\n");
+  ran(id, dir, "echo x > salida.txt");
+  assert.match(stop("Guardé la salida.")?.reason || "", /estado/);
+});
+
+test("estado: un encabezado con # también es un bloque", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "revisa el login");
+  assert.match(closing(dir, id)("Revisé el login.\n\n### Hallazgos\n- algo")?.reason || "", /estado/);
+});
+
+test("estado: un Completado incoherente se bloquea una vez más en la reescritura, y no más", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "arregla el login");
+  const again = (text) => run("stop", { session_id: id, cwd: dir, stop_hook_active: true, last_assistant_message: text });
+  const bad = "Completado: quedó sin probar.";
+  assert.equal(closing(dir, id)(bad)?.decision, "block");
+  assert.equal(again("Listo.\n\n**Cambios**\n- algo"), null, "en la reescritura solo se revisa Completado");
+  assert.equal(again(bad)?.decision, "block");
+  // Sin más bloqueos, la persona ve el aviso: el cierre falso no pasa en silencio.
+  const warned = again(bad);
+  assert.equal(warned?.decision, undefined);
+  assert.match(warned?.systemMessage || "", /no está completado.*sin probar/is);
+  assert.match(again("Done: untested.")?.systemMessage || "", /./);
+  assert.equal(again("Comprobar: quedó sin probar."), null);
+  assert.equal(closing(dir, id)(bad)?.decision, "block");
+  assert.equal(again(bad)?.decision, "block");
+});
+
+test("estado: con un bloque Pendiente, el filtro dice cuándo es Pendiente y cuándo Bloqueado", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "haz una de las dos y deja la otra para después");
+  const reason = closing(dir, id)("Completado: hice la primera.\n\n**Pendiente**\n- La segunda.")?.reason || "";
+  assert.match(reason, /"Pendiente" si puedes terminar/);
+  assert.match(reason, /"Bloqueado" solo si no puedes seguir sin algo de la persona/);
 });

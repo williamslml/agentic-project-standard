@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // PostToolUse: guarda el recibo de las pruebas (RDD) y, en un proyecto con el estándar, o mientras /aps: lo aplica, valida cada archivo que rige el estándar al escribirlo
 // (README, AGENTS.md, docs/, .github/) y avisa si Git lo ignoraría. Si algo no cumple, se lo dice a Claude para que lo corrija.
+// Además anota que en este turno se escribieron archivos del proyecto, para que stop.js exija el estado de cierre; el
+// siguiente mensaje de la persona reemplaza el estado de la sesión y lo olvida (prompt.js).
 
+const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, edits, block } = require("../lib/hook");
+const { main, input, loadState, saveState, edits, block } = require("../lib/hook");
 const { hasStandard, checkFile, ignored } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const { useLanguage, say } = require("../lib/language");
@@ -17,10 +20,24 @@ main(() => {
   const changed = edits(data);
   if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) return;
 
+  const inside = changed.map(({ file }) => path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/")).filter((rel) => !rel.startsWith("..") && !path.isAbsolute(rel));
+  // De una orden de terminal solo se adivina el destino ("x => x", "n > 1"): cuenta si es un archivo del proyecto y no lleva "$".
+  const shell = ["Bash", "PowerShell"].includes(data.tool_name) && !/^\*\*\* Begin Patch/m.test(String(data.tool_input?.command || ""));
+  const isFile = (rel) => {
+    try {
+      return fs.statSync(path.join(cwd, rel)).isFile();
+    } catch {
+      return false;
+    }
+  };
+  const project = inside.filter((rel) => (!shell || (!rel.includes("$") && isFile(rel))) && !ignored(cwd, rel));
+  if (project.length) {
+    const state = loadState(data.session_id);
+    saveState(data.session_id, { ...state, wrote: true, wroteCode: state.wroteCode || project.some(receipt.isCode) });
+  }
+
   const report = [];
-  for (const { file } of changed) {
-    const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
-    if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
+  for (const rel of inside) {
     const problems = checkFile(cwd, rel);
     const governed = /^(README|AGENTS|CLAUDE|CHANGELOG)\.md$/.test(rel) || /^(docs|\.github)\//.test(rel) || /^\.(claude|agents)\/skills\//.test(rel);
     if (governed && ignored(cwd, rel)) {

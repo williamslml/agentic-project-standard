@@ -48,6 +48,7 @@ test("evals: el proyecto viejo trae cada forma antigua que update migra", (t) =>
   assert.ok(!has("docs/guidelines/README.md"));
   assert.doesNotMatch(read("docs/lessons/fechas-en-utc.md"), /## Prueba/);
   assert.match(read(".gitignore"), /^adr\/$/m);
+  assert.doesNotMatch(read("docs/guidelines/writing.md"), /Completado/);
 });
 
 test("evals: el proyecto con fallos tiene uno de cada dueño, según el reparto", (t) => {

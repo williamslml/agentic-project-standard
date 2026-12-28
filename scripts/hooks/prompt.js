@@ -8,6 +8,7 @@
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
 
 const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, SCORE } = require("../lib/hook");
+const receipt = require("../lib/receipt");
 const { agrees, refuses, asksToApply } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
@@ -45,5 +46,7 @@ main(() => {
     }
   }
 
-  saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000) });
+  // El código cambiado sin sus pruebas no se olvida con el turno: stop.js lo necesita para no aceptar un "Completado".
+  const wroteCode = Boolean(previous.wroteCode) && receipt.missing(data.cwd || process.cwd()).length > 0;
+  saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000), wroteCode });
 });
