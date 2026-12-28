@@ -205,10 +205,21 @@ function resolvePath(dir, word, temps = true) {
 const CD = /^(?:cd|pushd|chdir|Set-Location|sl)(?:\s+-(?:LiteralPath|Path))?\s+("[^"]*"|'[^']*'|[^\s"';&|<>]+)(?:\s+\d?>\s*(?:\/dev\/null|\$null))?(?:\s+#[^"'\n]*)?$/i;
 const CHANGES_TEMPS =
   /\b(?:TMPDIR|TEMP|TMP)\s*\+?=|(?:^|[\s;&|(])(?:(?:unset|read|for|local|declare|export|typeset|mapfile|printf\s+-v)\b[^;&|\n]*\b(?:TMPDIR|TEMP|TMP)\b|(?:Remove-Item|Clear-Item)\s+env:)/;
+// ¿Hay unas comillas detrás de un # sin comillas, en la misma línea? Entonces no se sabe qué es comentario y qué no. Un #
+// entre comillas (sed 's#a#b#') es texto.
+function quoteAfterHash(text) {
+  let hash = false;
+  for (const [token] of text.matchAll(TOKEN)) {
+    if (token === "\n") hash = false;
+    else if (hash && /["']/.test(token)) return true;
+    else hash ||= !/^(["'])[\s\S]*\1$/.test(token) && token.includes("#");
+  }
+  return false;
+}
 function walk(command, cwd) {
   const text = String(command);
   const unquoted = text.replace(/"[^"]*"|'[^']*'/g, "Q");
-  const tracked = !/\\["']|`["']|\$'|<#|#[^\n]*["']/.test(text) && !/\|\||[(){}]|(?:^|[\s;&|])(?:popd|if|for|while|until|case|function)\b/.test(unquoted);
+  const tracked = !/\\["']|`["']|\$'|<#/.test(text) && !quoteAfterHash(text) && !/\|\||[(){}]|(?:^|[\s;&|])(?:popd|if|for|while|until|case|function)\b/.test(unquoted);
   const temps = !CHANGES_TEMPS.test(text);
   let dir = cwd;
   let also = [];

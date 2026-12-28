@@ -233,3 +233,13 @@ test("CI: ante cualquier duda, pregunta", () => {
   const elsewhere = fixing();
   assert.equal(chat(elsewhere.dir, { gh: "red" }).decide("git push"), "ask", "otra sesión");
 });
+
+test("raíz: un # entre comillas no es un comentario y el cd de fuera del proyecto se sigue", () => {
+  const c = chat();
+  const outside = temp("aps-fuera-").replace(/\\/g, "/");
+  const write = 'echo "- x" >> NOTAS.md';
+  for (const command of [`cd ${outside} && sed -i 's#a#b#' M.md && ${write}`, `cd ${outside} && grep -c "# uno" M.md && ${write}`]) assert.equal(c.bash(command), undefined, command);
+  // Dentro del proyecto, o sin saber si el cd corre, sigue bloqueando.
+  for (const command of [write, `sed -i 's#a#b#' M.md && ${write}`, `echo ok # "; cd ${outside}\n${write}`, `ls # cd ${outside} && echo "a"\n${write}`, `true # '\ncd ${outside} || true; ${write}`])
+    assert.equal(c.decide(command), "deny", command);
+});
