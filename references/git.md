@@ -119,7 +119,7 @@ Cuando un pedido tiene varias entregas, el asistente recomienda, al conocerlas y
 Como mucho dos confirmaciones por entrega: subir y fusionar.
 
 - **Terminado:** todo lo pedido hecho, las pruebas ejecutadas con ese código, los documentos al día y sin cambios propios sin confirmar. Antes no se propone push, solicitud ni merge; si la persona pide subir antes, se hace.
-- **El diálogo es la única pregunta.** Terminado, el asistente ejecuta `git push` tal cual y abre la solicitud; con la CI en verde, ejecuta el merge. No pregunta además en el chat. Pedir un cambio no autoriza a subirlo: sin un filtro que abra el diálogo, pregunta una vez antes.
+- **El diálogo es la única pregunta.** Terminado, el asistente ejecuta `git push` tal cual y abre la solicitud; con la CI en verde, ejecuta el merge. No pregunta además en el chat ni anuncia que falta confirmar. Solo si sabe que nada abrirá un diálogo (sin el plugin ni reglas de Codex) pregunta una vez antes de subir.
 - **Qué pregunta:** el commit no abre diálogo, salvo que no se distinga con certeza su mensaje del resto de la orden. El push abre uno y el merge, otro, que dicen qué se aprueba y qué incluyen. En Codex preguntan las reglas de `.codex/rules/git.rules`, que solo reconocen órdenes simples y solo se cargan en un proyecto de confianza: allí puede haber más diálogos.
 - **La solicitud no pregunta otra vez** si en el mismo turno se aprobó el push, terminó y la rama remota quedó en el mismo `HEAD`. Para eso se sube con `git push` sin `cd`, `git -C` ni cambio de rama, y se abre con `gh pr create` solo.
 - **Con los permisos saltados** no hay diálogo: no sube y da la orden a la persona.

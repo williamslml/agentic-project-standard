@@ -42,11 +42,12 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 
 ### Reglas
 
+- **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- Commit local sin preguntar, uno por cambio lógico. Push y solicitud, solo con todo lo pedido terminado; merge, con la CI en verde. El diálogo es la única pregunta; si no lo hay, pregunta antes. Pedir un cambio no autoriza a subirlo.
+- Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
-- Cada cambio, con su prueba. No está terminado hasta que `uv run python -m pytest` pasa. Cierra diciendo el estado (`docs/guidelines/writing.md`).
+- Cada cambio, con su prueba. No está terminado hasta que `uv run python -m pytest` pasa.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.

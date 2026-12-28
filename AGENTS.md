@@ -22,8 +22,8 @@ Estándar: agentic-project-standard 0.3.0 <!-- x-release-please-version -->. Per
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, los archivos que se copian al proyecto en `assets/templates/`, y los filtros en JavaScript en `scripts/` (validador y hooks) con su registro en `hooks/hooks.json`.
-- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript, `tests/catalog.py` para el catálogo y `tests/evals/` para los evals. Probar la skill en un proyecto: `docs/guidelines/testing.md`.
+- Código nuevo: comandos en `skills/<comando>/SKILL.md`, estándar en `references/`, lo que se copia al proyecto en `assets/templates/`, y validador y hooks en `scripts/`, registrados en `hooks/hooks.json`.
+- Pruebas: en `tests/`: `check.py`, `scripts/` (filtros), `catalog.py` y `evals/`. Probar la skill: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`, con su índice en `README.md`. Lee solo las que nombra tu fila de «Qué leer según la tarea»; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
@@ -51,11 +51,12 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 
 ### Reglas
 
+- **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español neutro, sin emojis ni voseo.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- Commit local sin preguntar, uno por cambio lógico. Push y solicitud, solo con todo lo pedido terminado; merge, con la CI en verde. El diálogo es la única pregunta; si no lo hay, pregunta antes. Pedir un cambio no autoriza a subirlo.
+- Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
-- Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan. Cierra diciendo el estado (`docs/guidelines/writing.md`).
+- Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
@@ -72,7 +73,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 - GitHub CLI: `winget install --id GitHub.cli --source winget` o `brew install gh`.
 - agent-skills: por persona, `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
 - Ponytail v5.4.0, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia. Viene con el repositorio.
-- Archify v3.5.0, por persona: cada persona la instala con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.
+- Archify v3.5.0, se instala por persona con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->
 
