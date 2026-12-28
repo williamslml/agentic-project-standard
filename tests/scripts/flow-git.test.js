@@ -360,10 +360,55 @@ test("antes de subir: también dentro de otra terminal, con etiquetas o si la pa
   const d = chat(tested);
   commit(tested, "a.py");
   for (const command of ['bash -c "git push"', "git log --grep commit; git push", "git push origin feat/fix-commit-msg"]) assert.equal(d.decide(command), "deny", command);
-  assert.equal(d.decide('git commit --allow-empty -m "docs: algo" && git push'), "ask", "un commit de verdad en la misma orden");
+  for (const command of ['git commit --allow-empty -m "docs: y" && git push', 'git push && git commit --allow-empty -m "docs: y"'])
+    assert.equal(d.decide(command), "deny", "un commit sin código no sustituye al recibo: " + command);
 });
 
 test("saltar los hooks: también con la opción abreviada", () => {
   const c = chat();
   for (const command of ['git commit --no-verif -m "docs: algo"', "git push --no-veri"]) assert.equal(c.decide(command), "deny", command);
+});
+
+test("antes de subir: se revisan todos los push y solo cuentan los commits anteriores", () => {
+  const clean = project();
+  const dir = project();
+  const c = chat(dir);
+  write(dir, "notas.txt", "cambiado\n");
+  assert.equal(c.decide(`git -C "${clean.replaceAll("\\", "/")}" push && git push`), "deny");
+  assert.equal(c.decide('git push && git commit -am "docs: y"'), "deny");
+  assert.equal(c.decide('git commit -am "docs: y" && git push'), "ask");
+});
+
+test("irreversible: publicar abreviado o con el ensayo apagado también pregunta", () => {
+  const c = chat();
+  for (const command of ["npm pub", "npm publish --dry-run false", "kubectl apply -f a.yml --dry-run none"]) assert.equal(c.decide(command), "ask", command);
+  for (const command of ["npm publish --dry-run", "npm publish --dry-run true"]) assert.equal(c.bash(command), undefined, command);
+});
+
+test("irreversible: descartar por patrón, guardados, borrados forzados y carpetas de trabajo con cambios", () => {
+  const dir = project();
+  const c = chat(dir);
+  const other = path.join(temp("aps-wt-"), "w").replaceAll("\\", "/");
+  git(dir, "worktree", "add", "-q", "-b", "feat/otra", other);
+  const commands = ["git checkout '*.txt'", "git checkout :/", "git rm -f notas.txt", "git checkout-index -f -a", `git worktree remove --force "${other}"`, "git stash clear", "git stash drop"];
+  for (const command of commands) assert.equal(c.bash(command), undefined, "sin nada que perder: " + command);
+  write(dir, "notas.txt", "guardado\n");
+  git(dir, "stash");
+  write(dir, "notas.txt", "cambiado\n");
+  write(other, "nuevo.txt", "x\n");
+  for (const command of commands) assert.equal(c.decide(command), "ask", command);
+  for (const command of ["git rm --cached -f notas.txt", "git stash list", "git stash", "git worktree list"]) assert.equal(c.bash(command), undefined, command);
+});
+
+test("irreversible en Codex: cada orden necesita su propia regla", () => {
+  const dir = project();
+  write(dir, ".codex/rules/git.rules", fs.readFileSync(RULES, "utf8"));
+  const c = chat(dir, { extra: { turn_id: "t1", prompt_id: undefined } });
+  assert.equal(c.bash("npm publish"), undefined, "lo pregunta la regla de Codex");
+  for (const command of ["npm publish; yarn publish", "npm publish && bash -c 'npm publish'"]) assert.equal(c.decide(command), "deny", command);
+});
+
+test("CI: detrás del push solo se admiten tuberías", () => {
+  for (const command of ["git push | tail -1; cat notas.txt", "git push | tail -1 && cat notas.txt", "git push | head -2 & cat notas.txt"]) assert.equal(fixing().c.decide(command), "ask", command);
+  assert.equal(fixing().c.bash("git push | tail -3 | head -1"), undefined);
 });

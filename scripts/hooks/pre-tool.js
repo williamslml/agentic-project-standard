@@ -255,6 +255,8 @@ function clearCommit(command, powershell) {
 // Una terminal que lee su entrada: bash <<'EOF', o cat <<'EOF' | bash. No el archivo al que se escribe: cat > bash <<'EOF'.
 const READS = new RegExp(`(?:^|[\\s;&|(/])${SHELL}(?<!>\\s{0,20}[^\\s;&|<>]{0,200})(?:\\.exe)?(?:\\s+-\\S+)*\\s*(?:<<|$)|${PIPED.source}`);
 // Las ramas principales del repositorio de la sesión; check() las lee antes de mirar la orden.
+// Carpetas o estados distintos que se revisan en una orden con varios push.
+const MAX_PUSHES = 5;
 let mains = ["main", "master"];
 const isMain = (name) => mains.includes(name);
 const mainPattern = () => mains.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -833,8 +835,6 @@ function check(data) {
 
   // Lo que la orden sube: se pregunta al final, cuando ya no queda ninguna regla que la bloquee.
   const pending = new Map();
-  // ¿La orden hace algún commit? Que la palabra salga en un texto no cuenta.
-  let commits = false;
 
   if (command) {
     // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
@@ -992,7 +992,6 @@ function check(data) {
       const actions = onlyShown || searches(literal) ? [] : actionsOf(literal);
       if (!actions.length) continue;
       const has = (name) => actions.some((a) => a.name === name);
-      commits ||= has("commit");
       if (step === "aplicar")
         deny(
           say(
@@ -1141,17 +1140,29 @@ function check(data) {
   const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
   // Subir pide el trabajo confirmado y, si lleva código, probado.
   if (pending.has("push") && !step) {
-    const pushes = flow.gitOrders(executed, cwd, loosen).filter((order) => order.sub === "push");
+    const ordered = flow.gitOrders(executed, cwd, loosen);
+    const pushes = ordered.filter((order) => order.sub === "push");
     // Borrar ramas o subir solo etiquetas no lleva el trabajo de la rama.
     const sends = ({ args }) => {
       const refs = args.filter((arg) => !arg.startsWith("-")).slice(1);
       return !args.some((arg) => /^(--delete|-d)$/.test(arg)) && !(refs.length && refs.every((ref) => ref.startsWith(":"))) && !(args.includes("--tags") && !refs.length);
     };
-    const push = pushes.find(sends);
-    // Si hay un push que no se sabe leer, cuenta la carpeta de la sesión.
-    if (push || !pushes.length) {
-      const at = push?.dir || cwd;
-      const included = commits ? new Set(committed(/\bcommit\s(?:[^;&|\n]*\s)?(-[a-zA-Z]*a[a-zA-Z]*|--all)(\s|$)/.test(executed))) : new Set();
+    // Todos los push de la orden, una vez por carpeta y por lo confirmado antes de cada uno en ella. Si hay un push que no
+    // se sabe leer, cuenta la carpeta de la sesión.
+    const committedIn = new Map();
+    const targets = new Map(pushes.length ? [] : [["", { at: cwd, all: null }]]);
+    for (const order of ordered) {
+      const at = order.dir || cwd;
+      if (order.sub === "commit") committedIn.set(at, committedIn.get(at) || order.args.some((arg) => arg === "--all" || /^-[a-zA-Z]*a/.test(arg)));
+      else if (order.sub === "push" && sends(order)) {
+        const all = committedIn.has(at) ? committedIn.get(at) : null;
+        targets.set(`${at}\0${all}`, { at, all });
+      }
+    }
+    // Comprobar cada carpeta cuesta: con demasiadas, el filtro agotaría su tiempo y la orden pasaría sin revisar.
+    if (targets.size > MAX_PUSHES) unless(say("Demasiados push en una orden para revisarlos: sube de uno en uno.", "Too many pushes in one command to check: push one at a time."));
+    for (const { at, all } of [...targets.values()].slice(0, MAX_PUSHES)) {
+      const included = new Set(all === null ? [] : committed(all));
       const left = flow.dirty(at).filter((file) => !included.has(file));
       if (left.length)
         unless(
@@ -1160,8 +1171,9 @@ function check(data) {
             `Nothing is pushed with uncommitted changes: ${left.slice(0, 8).join(", ")}${left.length > 8 ? "…" : ""}. If they are yours, commit them (git add <path> and git commit); if not, neither include nor delete them: name them, and the person decides whether to push without them (git.md, Flujo).`,
           ),
         );
+      // Un commit en la misma orden no sustituye al recibo: lo que ya está confirmado sube igual.
       const untested = flow.untested(at);
-      if (untested.length && !commits)
+      if (untested.length)
         unless(
           say(
             `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
@@ -1172,8 +1184,16 @@ function check(data) {
   }
   // Lo que no se puede deshacer lo decide la persona. En Codex pregunta su regla; sin ella, lo hace por su cuenta.
   if (command) {
-    for (const { name, rule } of flow.irreversible(inert(bare(executed)), cwd, loosen)) {
-      if (data.turn_id && rule && codexAsks(codexRules(cwd), rule) && simpleOrders(command).some((order) => order.startsWith(rule.join(" ")))) continue;
+    // Codex aplica cada regla a una orden suelta: cada una irreversible tiene que tener la suya.
+    const loose = data.turn_id ? simpleOrders(command) : [];
+    for (const { name, rule, words } of flow.irreversible(inert(bare(executed)), cwd, loosen)) {
+      if (data.turn_id && rule && codexAsks(codexRules(cwd), rule) && rule.every((word, i) => words[i] === word)) {
+        const at = loose.findIndex((order) => order.startsWith(rule.join(" ")));
+        if (at >= 0) {
+          loose.splice(at, 1);
+          continue;
+        }
+      }
       confirm(
         dialog
           ? say(`Apruebas "${name}": no se puede deshacer.`, `You approve "${name}": it cannot be undone.`)

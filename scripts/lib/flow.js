@@ -85,13 +85,32 @@ const some = (dir, ...args) => git(dir, ...args) !== "";
 
 // ¿Se perdería trabajo? Una orden de git que descarta cambios, borra archivos o deja commits sin rama.
 function loses({ sub, args, dir }, cwd) {
-  if (!["reset", "clean", "checkout", "switch", "restore", "branch"].includes(sub) || has(args, "--help")) return false;
+  if (!["reset", "clean", "checkout", "switch", "restore", "branch", "stash", "rm", "checkout-index", "worktree"].includes(sub) || has(args, "--help")) return false;
   const at = dir || cwd;
   const unsure = !dir || args.some((arg) => /[$`]/.test(arg));
   const dash = args.indexOf("--");
   const before = dash < 0 ? args : args.slice(0, dash);
   const after = dash < 0 ? [] : args.slice(dash + 1);
   const tracked = (...paths) => some(at, "status", "--porcelain", "--untracked-files=no", "--", ...(paths.length ? paths : ["."]));
+  if (sub === "stash") return /^(clear|drop)$/.test(args[0] || "") && (unsure || some(at, "stash", "list"));
+  if (sub === "rm") {
+    // --cached deja el archivo en disco.
+    if (!has(before, "--force", "f") || has(before, "--cached") || has(before, "--dry-run", "n")) return false;
+    return unsure || tracked(...plain(before), ...after);
+  }
+  if (sub === "checkout-index") {
+    if (!has(before, "--force", "f")) return false;
+    const paths = [...plain(before), ...after];
+    return unsure || some(at, "diff", "--name-only", "--", ...(paths.length ? paths : ["."]));
+  }
+  if (sub === "worktree") {
+    if (args[0] !== "remove" || !has(before, "--force", "f")) return false;
+    const target = plain(args)[1];
+    if (unsure || !target) return true;
+    const tree = path.resolve(at, target);
+    // Cambios, archivos sin seguimiento o commits que ninguna rama tiene.
+    return some(tree, "status", "--porcelain") || some(tree, "rev-list", "-n", "1", "HEAD", "--not", "--branches", "--remotes");
+  }
   if (sub === "reset") {
     if (!has(before, "--hard")) return false;
     const target = plain(before)[0] || "HEAD";
@@ -120,7 +139,10 @@ function loses({ sub, args, dir }, cwd) {
     if (sub === "switch" || has(before, "-b") || has(before, "-B")) return false;
     if (after.length) return unsure || (plain(before).length ? tracked(...after) : some(at, "diff", "--name-only", "--", ...after));
     // Sin --, un nombre que no es una rama ni un commit es una ruta.
-    const paths = plain(before).filter((arg) => arg === "." || (git(at, "rev-parse", "--verify", "-q", arg) === null && fs.existsSync(path.resolve(at, arg))));
+    // Un patrón (*.txt) o una ruta mágica (:/) los resuelve git, no el disco.
+    const isPath = (arg) =>
+      arg === "." || arg.startsWith(":") || (git(at, "rev-parse", "--verify", "-q", arg) === null && (fs.existsSync(path.resolve(at, arg)) || Boolean(git(at, "ls-files", "--", arg))));
+    const paths = plain(before).filter(isPath);
     // Desde un commit (git checkout HEAD archivo) se pisa también lo preparado.
     const from = plain(before).some((arg) => !paths.includes(arg));
     return paths.length > 0 && (unsure || (from ? tracked(...paths) : some(at, "diff", "--name-only", "--", ...paths)));
@@ -141,7 +163,14 @@ function loses({ sub, args, dir }, cwd) {
 // Publicar o desplegar no se deshace: pregunta siempre, salvo que sea un ensayo. Lista cerrada: `words` es la regla de
 // Codex que la cubre.
 // "publish" como palabra suelta, salvo que antes haya una orden que solo lee o ejecuta un script del proyecto.
-const publishes = (args) => args.includes("publish") && !args.slice(0, args.indexOf("publish")).some((arg) => /^(run|run-script|view|info|show|search|help|config|exec|x|test)$/.test(arg));
+// npm admite abreviarla (pub).
+const PUBLISH = /^pub(l(i(sh?)?)?)?$/;
+const publishes = (args) => {
+  const at = args.findIndex((arg) => PUBLISH.test(arg));
+  return at >= 0 && !args.slice(0, at).some((arg) => /^(run|run-script|view|info|show|search|help|config|exec|x|test)$/.test(arg));
+};
+// Un ensayo: --dry-run que no diga después que no.
+const rehearsal = (args) => args.some((arg, i) => /^--dry-run(=(?!none\b|false\b)|$)/.test(arg) && !(arg === "--dry-run" && /^(false|none)$/.test(args[i + 1] || "")));
 const releases = (args) => {
   const at = args.indexOf("release");
   const rest = args.slice(at + 1).filter((arg, i, all) => !arg.startsWith("-") && !/^(-R|--repo)$/.test(all[i - 1] || ""));
@@ -165,7 +194,7 @@ function irreversible(text, cwd, loosen) {
       const at = words.findIndex((word) => tools.includes(nameOf(word)));
       if (at < 0) continue;
       const args = words.slice(at + 1);
-      if (match(args) && !args.some((arg) => arg === "--help" || /^--dry-run(=(?!none\b|false\b)|$)/.test(arg))) found.push({ name: rule.join(" "), rule });
+      if (match(args) && !args.includes("--help") && !rehearsal(args)) found.push({ name: rule.join(" "), rule, words });
     }
   }
   return found;
@@ -249,10 +278,13 @@ function alone(command) {
   // Sin redirecciones: "git push > archivo" lo sobrescribiría sin preguntar.
   const unredirected = command.replace(/\s2>&1(?=\s|$)/g, "").trim();
   if (/[<>]/.test(unredirected)) return false;
-  const [first, ...rest] = split(unredirected).filter(({ tokens }) => tokens.join("").trim());
+  const parts = split(unredirected);
+  // Detrás del push solo tuberías: con ; o && se ejecutaría otra orden sin diálogo.
+  if (!parts.slice(0, -1).every(({ sep }) => sep === "|")) return false;
+  const [first, ...rest] = parts.filter(({ tokens }) => tokens.join("").trim());
   const text = first.tokens.join("").trim();
   if (!/^git\s+push(\s|$)/.test(text) || command.includes("#")) return false;
-  return !rest.length || (first.sep === "|" && rest.every(({ tokens }) => /^\s*(?:tail|head|cat|Select-Object)\b[\w\s.-]*$/i.test(tokens.join(""))));
+  return !rest.length || rest.every(({ tokens }) => /^\s*(?:tail|head|cat|Select-Object)\b[\w\s.-]*$/i.test(tokens.join("")));
 }
 
 // ¿Sube sin diálogo la corrección de la CI? Misma sesión, rama y remoto de un push aprobado; solicitud abierta con la CI
