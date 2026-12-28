@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "prisma": "^6.0.0",
-    "vitest": "^3.0.0",
+    "vitest": "^4.1.11",
     "typescript": "^5.0.0"
   }
 }

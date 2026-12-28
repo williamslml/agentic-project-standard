@@ -18,7 +18,7 @@
 
 ## Instalación
 
-Necesitas Node.js, npm y una base de datos PostgreSQL accesible.
+Necesitas Node.js 20 o superior, npm y una base de datos PostgreSQL accesible.
 
 ```bash
 npm install
