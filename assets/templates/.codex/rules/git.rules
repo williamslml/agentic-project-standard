@@ -16,3 +16,33 @@ prefix_rule(
     decision = "prompt",
     justification = "Merge: lo aprueba la persona",
 )
+
+prefix_rule(
+    pattern = ["npm", "publish"],
+    decision = "prompt",
+    justification = "Publicar el paquete: no se deshace y lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["gh", "release", "create"],
+    decision = "prompt",
+    justification = "Publicar una versión: no se deshace y lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["terraform", "apply"],
+    decision = "prompt",
+    justification = "Cambiar infraestructura: no se deshace y lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["kubectl", "apply"],
+    decision = "prompt",
+    justification = "Desplegar en el clúster: no se deshace y lo aprueba la persona",
+)
+
+prefix_rule(
+    pattern = ["vercel", "--prod"],
+    decision = "prompt",
+    justification = "Desplegar en producción: no se deshace y lo aprueba la persona",
+)

@@ -16,6 +16,10 @@ Reemplaza en parte los ADR [0019](0019-la-aprobacion-en-el-dialogo-de-permisos.m
 - **Respuestas:** en el trabajo normal no se reescriben. Los fallos llegan con el siguiente mensaje y un "Completado" falso avisa a la persona. Los pasos de `/aps:` siguen igual.
 - **README:** si las reglas se entregaron en el turno anterior y la persona dice que sí, no se vuelven a entregar.
 - **Lectura:** una línea que solo muestra textos literales o añade un comentario a palabras sin comillas ni variables no abre un diálogo; los bloqueos no recortan comentarios, porque un `#` no siempre lo es. Un commit con comentarios, variables o barras fuera de un texto literal sigue preguntando (en Codex se pide escribirlo sencillo), para que un mensaje no esconda otra orden. Si no es seguro que un `cd` se ejecute, cuentan las dos carpetas. En el plan y la lectura de `/aps:` se puede leer y escribir en la carpeta temporal. La rama de un commit es la del sitio donde corre (`cd`, `git -C`).
+- **Antes de subir:** el push se bloquea con archivos en seguimiento sin confirmar (los nombra) o con código sin recibo de pruebas. Se salta con `# aps:exception`.
+- **Irreversible:** `reset --hard`, `clean -f`, `checkout --`, `restore` y `branch -D` preguntan solo si se perdería trabajo; publicar y desplegar, siempre. En Codex pregunta su regla o se deniega.
+- **Diálogo del push:** anuncia la solicitud solo si la rama no tiene una abierta, y llama etiqueta a una etiqueta.
+- **Corrección de la CI:** única excepción al diálogo del push. Misma sesión, rama y remoto de un push aprobado, solicitud abierta con una comprobación en rojo, sin forzar, etiquetas ni cambios en `.github/`, y como mucho dos veces. Si no se puede comprobar, pregunta.
 
 Siguen bloqueando: commit en la rama principal, `push --force`, `--no-verify`, `git add .`, secretos, merge sin squash, sin borrar la rama o con un asunto mal escrito, el recibo de pruebas, los pasos de `/aps:`, los permisos saltados y la protección en Codex.
 
@@ -28,6 +32,8 @@ Siguen bloqueando: commit en la rama principal, `push --force`, `--no-verify`, `
 - Un commit fuera de la rama principal se hace sin diálogo del plugin, también con los permisos saltados. Los permisos propios de Claude Code siguen aplicando.
 - Un nombre o un asunto mal escrito puede llegar a la rama. El asunto que queda en `main` es el del squash, que sigue bloqueando.
 - La solicitud se abre sin que la persona vea su texto en un diálogo.
+- El filtro consulta `gh` antes del diálogo del push; sin respuesta en 3 segundos, sigue como si no supiera.
+- Los push de automatizaciones que corren fuera del equipo no pasan por los filtros.
 - En Codex se quita la regla del commit de la plantilla; un proyecto que ya la tiene sigue preguntando. El push, la solicitud y el merge preguntan como antes: allí el filtro no puede saber que el push se aprobó.
 - El diálogo es la única aprobación de una dependencia o una preferencia: no se pide antes en el chat.
 - Sin comprobar en una sesión real: el diálogo, la nota de `PreToolUse` junto a él y que `prompt_id` se conserve entre el push y la solicitud. Si falta, pregunta.

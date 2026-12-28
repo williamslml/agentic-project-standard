@@ -1,0 +1,235 @@
+// El flujo de Git: qué bloquea el push, qué anuncia su diálogo, qué pregunta por irreversible y el push de una corrección
+// de la CI. Uso: node --test tests/scripts
+
+const { test } = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync, execFileSync } = require("node:child_process");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
+const RULES = path.join(ROOT, "assets", "templates", ".codex", "rules", "git.rules");
+
+const temps = [];
+process.on("exit", () => temps.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+function temp(prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  temps.push(dir);
+  return dir;
+}
+// Un gh de mentira: responde lo que diga APS_GH_ANSWER ("none", "green", "red" o "fail").
+const GH = path.join(temp("aps-gh-"), "gh.js");
+fs.writeFileSync(
+  GH,
+  `const answer = process.env.APS_GH_ANSWER || "fail";
+if (answer === "fail") process.exit(1);
+if (answer === "none") { console.error("no pull requests found for branch"); process.exit(1); }
+console.log(JSON.stringify({ number: 7, state: "OPEN", statusCheckRollup: [{ conclusion: answer === "red" ? "FAILURE" : "SUCCESS" }] }));
+`,
+);
+
+const git = (dir, ...args) =>
+  execFileSync("git", ["-c", "user.name=prueba", "-c", "user.email=prueba@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: dir, stdio: "pipe", encoding: "utf8" });
+const write = (dir, file, text) => {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.writeFileSync(path.join(dir, file), text);
+};
+function project({ branch = "feat/algo", test: command } = {}) {
+  const dir = temp("aps-git-");
+  write(dir, "AGENTS.md", `${MARK}${command ? `\n| Probar | \`${command}\` |\n` : ""}`);
+  write(dir, "notas.txt", "uno\n");
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "add", "AGENTS.md", "notas.txt");
+  git(dir, "commit", "-q", "-m", "chore: inicio");
+  if (branch !== "main") git(dir, "switch", "-q", "-c", branch);
+  return dir;
+}
+const pushed = (dir, branch = "feat/algo") => git(dir, "update-ref", `refs/remotes/origin/${branch}`, "HEAD");
+const commit = (dir, file, text = "x\n") => {
+  write(dir, file, text);
+  git(dir, "add", file);
+  git(dir, "commit", "-q", "-m", `docs: ${file}`);
+};
+
+let sessions = 0;
+function chat(dir = project(), { gh = "fail", extra = {} } = {}) {
+  const session_id = `git-${process.pid}-${++sessions}`;
+  const base = { session_id, cwd: dir, prompt_id: "p1", ...extra };
+  let calls = 0;
+  const answer = { gh };
+  const run = (hook, data) => {
+    const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${hook}.js`)], {
+      input: JSON.stringify(data),
+      encoding: "utf8",
+      env: { ...process.env, APS_LANG: "es", APS_GH: GH, APS_GH_ANSWER: answer.gh },
+    }).stdout;
+    return out ? JSON.parse(out) : null;
+  };
+  const bash = (command, more = {}) => run("pre-tool", { ...base, tool_name: "Bash", tool_input: { command }, tool_use_id: `u${++calls}`, ...more })?.hookSpecificOutput;
+  const decide = (command, more) => bash(command, more)?.permissionDecision;
+  const reason = (command, more) => bash(command, more)?.permissionDecisionReason || "";
+  const ran = (command) => run("post-tool", { ...base, tool_name: "Bash", tool_input: { command }, tool_response: {}, tool_use_id: `u${calls}` });
+  const say = (prompt) => run("prompt", { ...base, prompt });
+  // Un push con diálogo que la persona acepta y sube.
+  const approve = (command = "git push -u origin feat/algo", branch) => {
+    assert.equal(decide(command), "ask", command);
+    pushed(dir, branch);
+    ran(command);
+  };
+  return { dir, answer, bash, decide, reason, ran, say, approve };
+}
+
+test("push: con cambios seguidos sin confirmar se bloquea y los nombra; con la excepción, pregunta", () => {
+  const c = chat();
+  write(c.dir, "notas.txt", "dos\n");
+  assert.equal(c.decide("git push"), "deny");
+  assert.match(c.reason("git push"), /notas\.txt[\s\S]*aps:exception/);
+  assert.equal(c.decide("git push # aps:exception"), "ask");
+  write(c.dir, "borrador.md", "sin seguir\n");
+  git(c.dir, "restore", "notas.txt");
+  assert.equal(c.decide("git push"), "ask", "un archivo sin seguir no bloquea");
+  write(c.dir, "notas.txt", "tres\n");
+  assert.equal(c.decide('git add notas.txt && git commit -m "docs: notas" && git push'), "ask", "lo confirma la misma orden");
+  assert.equal(c.decide("git push origin --delete fix/vieja"), "ask", "borrar una rama no sube código");
+});
+
+test("push: código sin recibo de pruebas para ese HEAD se bloquea; documentos o código probado, no", () => {
+  const dir = project({ test: "make prueba" });
+  const c = chat(dir);
+  commit(dir, "guia.md");
+  assert.equal(c.decide("git push"), "ask", "solo documentos");
+  commit(dir, "suma.py", "def suma(): pass\n");
+  assert.equal(c.decide("git push"), "deny");
+  assert.match(c.reason("git push"), /make prueba/);
+  assert.equal(c.decide("git push # aps:exception"), "ask");
+  c.ran("make prueba");
+  assert.equal(c.decide("git push"), "ask", "con recibo");
+});
+
+test("diálogo de push: anuncia la solicitud solo si no hay una abierta", () => {
+  assert.match(chat(project(), { gh: "none" }).reason("git push"), /Incluye abrir/);
+  const open = chat(project(), { gh: "green" }).reason("git push");
+  assert.doesNotMatch(open, /Incluye abrir/);
+  assert.match(open, /solicitud #7/);
+});
+
+test("diálogo de push: una etiqueta se llama etiqueta", () => {
+  const dir = project();
+  git(dir, "tag", "v1.0.0");
+  const c = chat(dir, { gh: "none" });
+  for (const command of ["git push origin v1.0.0", "git push origin refs/tags/v1.0.0"]) {
+    assert.match(c.reason(command), /la etiqueta v1\.0\.0/, command);
+    assert.doesNotMatch(c.reason(command), /rama|Incluye abrir/, command);
+  }
+  assert.match(c.reason("git push --tags"), /etiquetas/);
+  assert.match(c.reason("git push origin --delete v1.0.0"), /borrar[\s\S]*etiqueta v1\.0\.0/);
+});
+
+test("irreversible: pregunta solo si se perdería trabajo", () => {
+  const dir = project();
+  const c = chat(dir);
+  for (const command of ["git reset --hard", "git clean -fd", "git checkout -- notas.txt", "git restore notas.txt", "git checkout ."]) assert.equal(c.bash(command), undefined, `limpio: ${command}`);
+  write(dir, "notas.txt", "cambiado\n");
+  for (const command of ["git reset --hard", "git checkout -- notas.txt", "git restore notas.txt", "git checkout .", "git restore --source=HEAD notas.txt", `bash -c "git reset --hard"`])
+    assert.equal(c.decide(command), "ask", command);
+  assert.equal(c.bash("git restore --staged notas.txt"), undefined, "solo quita de lo preparado");
+  assert.equal(c.bash("git clean -fd"), undefined, "no hay nada sin seguir");
+  assert.equal(c.bash('echo "git reset --hard"'), undefined, "solo lo muestra");
+  write(dir, "suelto.txt", "x\n");
+  assert.equal(c.decide("git clean -f"), "ask");
+  assert.equal(c.bash("git clean -nf"), undefined, "un ensayo");
+  assert.equal(c.decide("git reset --hard", { permission_mode: "bypassPermissions" }), "deny");
+});
+
+test("irreversible: reset y branch -D sobre commits que no están en otra parte", () => {
+  const dir = project();
+  const c = chat(dir);
+  commit(dir, "a.md");
+  assert.equal(c.decide("git reset --hard HEAD~1"), "ask", "el commit no está en otra parte");
+  git(dir, "branch", "feat/copia");
+  assert.equal(c.bash("git reset --hard HEAD~1"), undefined, "sigue en otra rama");
+  assert.equal(c.bash("git branch -D feat/copia"), undefined, "sus commits siguen en la actual");
+  git(dir, "switch", "-q", "main");
+  git(dir, "branch", "-D", "feat/copia");
+  assert.equal(c.decide("git branch -D feat/algo"), "ask");
+  pushed(dir, "feat/algo");
+  git(dir, "update-ref", "refs/remotes/origin/feat/algo", "feat/algo");
+  assert.equal(c.bash("git branch -D feat/algo"), undefined, "está en el remoto");
+});
+
+test("irreversible: publicar y desplegar preguntan siempre; un ensayo o algo parecido, no", () => {
+  const c = chat();
+  for (const command of [
+    "npm publish",
+    "pnpm publish --access public",
+    "gh release create v2",
+    "terraform apply -auto-approve",
+    "kubectl -n web apply -f k8s/",
+    "vercel --prod",
+    "npx vercel deploy --prod",
+  ])
+    assert.equal(c.decide(command), "ask", command);
+  assert.match(c.reason("terraform apply"), /terraform apply/);
+  for (const command of ["npm publish --dry-run", "npm run publica", "terraform plan", "kubectl get pods", "kubectl apply --dry-run=client -f x.yml", "vercel", "gh release view v2"])
+    assert.equal(c.bash(command), undefined, command);
+  assert.equal(c.decide("npm publish", { permission_mode: "bypassPermissions" }), "deny");
+});
+
+test("irreversible en Codex: sin regla que pregunte, se deniega; con la plantilla, lo pregunta Codex", () => {
+  const dir = project();
+  const codex = { extra: { turn_id: "t1", prompt_id: undefined } };
+  const c = chat(dir, codex);
+  assert.equal(c.decide("npm publish"), "deny");
+  write(dir, ".codex/rules/git.rules", fs.readFileSync(RULES, "utf8"));
+  for (const command of ["npm publish", "gh release create v2", "terraform apply", "kubectl apply -f x.yml", "vercel --prod"]) assert.equal(c.bash(command), undefined, command);
+  write(dir, "notas.txt", "cambiado\n");
+  assert.equal(c.decide("git reset --hard"), "deny");
+});
+
+// Deja la rama con un push aprobado y una corrección confirmada encima.
+function fixing(gh = "red") {
+  const dir = project();
+  const c = chat(dir, { gh: "none" });
+  c.approve();
+  c.say("<task-notification>x</task-notification>");
+  commit(dir, "arreglo.md");
+  c.answer.gh = gh;
+  return { dir, c };
+}
+
+test("CI: corregir y volver a subir no pregunta, como mucho dos veces", () => {
+  const { dir, c } = fixing();
+  assert.equal(c.bash("git push"), undefined);
+  pushed(dir);
+  commit(dir, "otro.md");
+  assert.equal(c.bash("git push origin feat/algo"), undefined);
+  pushed(dir);
+  commit(dir, "tercero.md");
+  assert.equal(c.decide("git push"), "ask", "la tercera pregunta");
+});
+
+test("CI: ante cualquier duda, pregunta", () => {
+  for (const gh of ["green", "none", "fail"]) assert.equal(fixing(gh).c.decide("git push"), "ask", gh);
+  for (const command of ["git push --force", "git push --tags", "git push origin otra", "git push otro feat/algo", "git push && gh pr create --fill", "git -C ../otra push", "git push; echo x"])
+    assert.notEqual(fixing().c.bash(command), undefined, command);
+  const skipped = fixing().c;
+  assert.equal(skipped.decide("git push # aps:exception"), "ask");
+  const bypass = fixing().c;
+  assert.equal(bypass.decide("git push", { permission_mode: "bypassPermissions" }), "deny");
+  const workflow = fixing();
+  commit(workflow.dir, ".github/workflows/ci.yml", "on: push\n");
+  assert.equal(workflow.c.decide("git push"), "ask", "cambia la CI");
+  const follow = fixing();
+  git(follow.dir, "config", "push.followTags", "true");
+  assert.equal(follow.c.decide("git push"), "ask", "subiría etiquetas");
+  const dirty = fixing();
+  write(dirty.dir, "notas.txt", "sin confirmar\n");
+  assert.equal(dirty.c.decide("git push"), "deny", "los mismos bloqueos");
+  const rejected = chat(project(), { gh: "red" });
+  assert.equal(rejected.decide("git push"), "ask");
+  assert.equal(rejected.decide("git push"), "ask", "un push rechazado no abre la excepción");
+  const elsewhere = fixing();
+  assert.equal(chat(elsewhere.dir, { gh: "red" }).decide("git push"), "ask", "otra sesión");
+});

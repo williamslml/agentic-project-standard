@@ -14,6 +14,7 @@ const { main, logError, input, loadState, saveState, edits, deny, ask, note, her
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
+const flow = require("../lib/flow");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
 // Una terminal que ejecuta lo que lleva detrás entre comillas: bash -c "git push".
@@ -494,9 +495,15 @@ function plainPr(code, branch) {
 
 // Lo que la persona aprueba con el diálogo, en una línea.
 const APPROVES = {
-  push: (branch, command, code) => {
+  push: (branch, command, code, cwd) => {
+    if (/\bpush\b[^;&|\n]*\s--(follow-)?tags\b/.test(code)) return say("el push de etiquetas al remoto", "the push of tags to the remote");
     const to = receipt.pushWhat(code);
-    const names = (refs) => refs.map((ref) => (ref === "HEAD" ? branch : ref.replace("refs/heads/", ""))).join(", ");
+    const names = (refs) => refs.map((ref) => (ref === "HEAD" ? branch : ref.replace(/^refs\/(heads|tags)\//, ""))).join(", ");
+    const tags = (to ? [...to.to, ...to.drop] : []).filter((ref) => flow.isTag(cwd, ref.split(":")[0]));
+    if (tags.length && tags.length === to.to.length + to.drop.length)
+      return to.drop.length
+        ? say(`borrar del remoto la etiqueta ${names(tags)}`, `deleting tag ${names(tags)} from the remote`)
+        : say(`el push de la etiqueta ${names(tags)} al remoto`, `the push of tag ${names(tags)} to the remote`);
     if (to?.drop.length) {
       const also = to.to.length ? say(` y el push a ${names(to.to)}`, ` and the push to ${names(to.to)}`) : "";
       return say(`borrar del remoto la rama ${names(to.drop)}${also}`, `deleting branch ${names(to.drop)} from the remote${also}`);
@@ -536,8 +543,10 @@ function approval(pending, asks, data, cwd, code, advice) {
   // Codex manda turn_id en cada llamada; Claude Code, no.
   if (!data.turn_id) {
     const state = loadState(data.session_id);
+    // La corrección de la CI, con sus límites, sube sin diálogo: es la única excepción del push.
+    if (pending.size === 1 && pending.has("push") && !asks.length && !EXCEPTION_MARK.test(command) && flow.ciFix(cwd, data.session_id, command)) return;
     // El push de este turno ya se aprobó incluyendo su solicitud: no se pregunta otra vez, y vale para una.
-    if (pending.has("pr") && !pending.has("push") && receipt.pushedNow(cwd, data, state.push) && plainPr(code, receipt.branchOf(cwd))) {
+    if (pending.has("pr") && !pending.has("push") && state.push?.solo !== false && receipt.pushedNow(cwd, data, state.push) && plainPr(code, receipt.branchOf(cwd))) {
       pending.delete("pr");
       saveState(data.session_id, { ...state, push: undefined });
       if (!pending.size && !asks.length) return;
@@ -545,20 +554,24 @@ function approval(pending, asks, data, cwd, code, advice) {
     let includes = "";
     const branch = pending.has("push") ? receipt.branchOf(cwd) : "";
     if (pending.has("push")) {
-      const target = !pending.has("pr") && receipt.turnOf(data) ? receipt.pushTarget(code) : null;
+      const solo = !pending.has("pr");
+      const target = receipt.turnOf(data) ? receipt.pushTarget(code) : null;
       saveState(data.session_id, {
         ...loadState(data.session_id),
-        push: target ? { ...target, turn: receipt.turnOf(data), id: data.tool_use_id, command } : undefined,
+        push: target ? { ...target, solo, turn: receipt.turnOf(data), id: data.tool_use_id, command } : undefined,
       });
-      if (target && branch && !isMain(branch) && receipt.sameBranch(target.ref, branch)) {
-        includes = say(
-          "Incluye abrir después la solicitud de cambios, en este mismo turno, sin volver a preguntar.",
-          "It includes opening the pull request afterwards, in this same turn, without asking again.",
-        );
+      if (solo && target && branch && !isMain(branch) && receipt.sameBranch(target.ref, branch)) {
+        const pr = flow.prState(cwd, branch);
+        includes = pr.open
+          ? say(`La solicitud #${pr.number} ya está abierta: esto la actualiza.`, `Pull request #${pr.number} is already open: this updates it.`)
+          : say(
+              "Incluye abrir después la solicitud de cambios, en este mismo turno, sin volver a preguntar.",
+              "It includes opening the pull request afterwards, in this same turn, without asking again.",
+            );
       }
     }
     const what = ACTIONS.filter(({ name }) => pending.has(name))
-      .map(({ name }) => APPROVES[name](branch, command, code))
+      .map(({ name }) => APPROVES[name](branch, command, code, cwd))
       .join(say(" y ", " and "));
     ask([what && say(`Apruebas ${what}.`, `You approve ${what}.`), includes, ...asks].filter(Boolean).join(" "), advice);
   }
@@ -1097,6 +1110,43 @@ function check(data) {
           }
         }
       }
+    }
+  }
+
+  // Subir pide el trabajo confirmado y, si lleva código, probado.
+  if (pending.has("push") && !step) {
+    const push = flow.gitOrders(executed, cwd).find((order) => order.sub === "push" && !order.args.some((arg) => /^(--delete|--tags|-d|:.+)$/.test(arg)));
+    if (push) {
+      const at = push.dir || cwd;
+      const included = pending.has("commit") || /\bcommit\b/.test(executed) ? new Set(committed(/\bcommit\s(?:[^;&|\n]*\s)?(-[a-zA-Z]*a[a-zA-Z]*|--all)(\s|$)/.test(executed))) : new Set();
+      const left = flow.dirty(at).filter((file) => !included.has(file));
+      if (left.length)
+        unless(
+          say(
+            `No se sube con cambios sin confirmar: ${left.slice(0, 8).join(", ")}${left.length > 8 ? "…" : ""}. Si son tuyos, confírmalos (git add <ruta> y git commit); si no, no los incluyas ni los borres: nómbralos, y la persona decide si sube sin ellos (git.md, Flujo).`,
+            `Nothing is pushed with uncommitted changes: ${left.slice(0, 8).join(", ")}${left.length > 8 ? "…" : ""}. If they are yours, commit them (git add <path> and git commit); if not, neither include nor delete them: name them, and the person decides whether to push without them (git.md, Flujo).`,
+          ),
+        );
+      const untested = flow.untested(at);
+      if (untested.length && !/\bcommit\b/.test(executed))
+        unless(
+          say(
+            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} and try again (rules.md, Test receipt).`,
+          ),
+        );
+    }
+  }
+  // Lo que no se puede deshacer lo decide la persona. En Codex pregunta su regla; sin ella, lo hace por su cuenta.
+  if (command) {
+    const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
+    for (const { name, rule } of flow.irreversible(inert(bare(executed)), cwd, loosen)) {
+      if (data.turn_id && rule && codexAsks(codexRules(cwd), rule) && simpleOrders(command).some((order) => order.startsWith(rule.join(" ")))) continue;
+      confirm(
+        dialog
+          ? say(`Apruebas "${name}": no se puede deshacer.`, `You approve "${name}": it cannot be undone.`)
+          : say(`"${name}" no se puede deshacer y lo decide la persona.`, `"${name}" cannot be undone and the person decides.`),
+      );
     }
   }
 

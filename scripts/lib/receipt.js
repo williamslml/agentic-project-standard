@@ -194,7 +194,7 @@ function confirmPush(cwd, data, push) {
   if (!branch || !head || !sameBranch(push.ref, branch)) return undefined;
   const config = (key) => ask(cwd, "config", "--get", key);
   const remote = push.remote || config(`branch.${branch}.pushRemote`) || config("remote.pushDefault") || config(`branch.${branch}.remote`) || "origin";
-  return { turn: push.turn, branch, head, remote, ran: true };
+  return { turn: push.turn, branch, head, remote, solo: push.solo, ran: true };
 }
 
 function pushedNow(cwd, data, push) {

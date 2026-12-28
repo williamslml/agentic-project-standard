@@ -9,6 +9,7 @@ const path = require("node:path");
 const { main, input, loadState, saveState, edits, note } = require("../lib/hook");
 const { hasStandard, checkFile, ignored, readmeWarnings, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
+const flow = require("../lib/flow");
 const { useLanguage, say } = require("../lib/language");
 
 main(() => {
@@ -19,7 +20,12 @@ main(() => {
   if (["Bash", "PowerShell"].includes(data.tool_name) && hasStandard(cwd)) receipt.record(cwd, data);
   // Un push aprobado que corrió: la solicitud de este turno ya no vuelve a preguntar.
   const session = loadState(data.session_id);
-  if (session.push) saveState(data.session_id, { ...session, push: receipt.confirmPush(cwd, data, session.push) });
+  if (session.push) {
+    const push = receipt.confirmPush(cwd, data, session.push);
+    saveState(data.session_id, { ...session, push });
+    // Ese push abre además la excepción para corregir la CI de su solicitud.
+    if (push?.ran && !session.push.ran) flow.approved(cwd, data.session_id, push);
+  }
   const changed = edits(data);
   if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) return;
 

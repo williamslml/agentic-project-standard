@@ -1,0 +1,247 @@
+// El flujo de Git (ADR 0021): qué falta para poder subir, qué no se puede deshacer y cuándo la corrección de la CI sube
+// sin diálogo. Ante la duda, cada función responde lo que hace preguntar. Sin dependencias.
+
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const { DIR, split, walk, resolvePath } = require("./hook");
+const receipt = require("./receipt");
+
+// La salida de git, o null si falla: no saber no es lo mismo que no haber nada.
+const git = (dir, ...args) => {
+  try {
+    return execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024 }).trim();
+  } catch {
+    return null;
+  }
+};
+const lines = (text) =>
+  String(text || "")
+    .split("\n")
+    .filter(Boolean);
+
+// ── Lo que falta antes de subir ────────────────────────────────────────────
+
+// Los archivos en seguimiento con cambios sin confirmar. Los que no se siguen no cuentan.
+function dirty(dir) {
+  const out = git(dir, "status", "--porcelain", "--untracked-files=no");
+  return lines(out).map((line) => line.replace(/^.{1,2}\s+/, "").replace(/^.* -> /, ""));
+}
+
+// ¿Lleva código lo que se sube? Frente a la rama remota o, sin ella, la principal. Si no se puede saber, sí.
+function pushesCode(dir) {
+  const branch = receipt.branchOf(dir);
+  const base = ["@{upstream}", "origin/HEAD", "origin/main", "origin/master", "main", "master"].find((ref) => ref !== branch && git(dir, "rev-parse", "--verify", "-q", ref) !== null);
+  const changed = base ? git(dir, "diff", "--name-only", `${base}...HEAD`) : null;
+  return changed === null || lines(changed).some(receipt.isCode);
+}
+
+// Los comandos de pruebas sin recibo para el código que se va a subir.
+const untested = (dir) => (pushesCode(dir) ? receipt.missing(dir) : []);
+
+// ── Las órdenes de una línea ───────────────────────────────────────────────
+
+const WORD = /(?:[^\s"']|"(?:\\[\s\S]|[^"\\])*"|'[^']*')+/g;
+const nameOf = (word) =>
+  word
+    .replace(/^.*[\\/]/, "")
+    .replace(/\.(?:cmd|exe)$/i, "")
+    .toLowerCase();
+
+// Cada orden en sus palabras y en qué carpeta corre. `loosen` quita las comillas de lo que ejecuta otra terminal.
+function orders(text, cwd, loosen) {
+  return walk(loosen(text), cwd).map((order) => ({
+    dir: order.dir,
+    words: (order.text.match(WORD) || []).map((word) => word.replace(/^[($`{]+|[)`}]+$/g, "").replace(/^(["'])([\s\S]*)\1$/, "$2")),
+  }));
+}
+
+// Las órdenes de git: su subcomando, sus argumentos y su carpeta, con -C. `dir` es null si no se puede saber.
+function gitOrders(text, cwd, loosen = (t) => t) {
+  const found = [];
+  for (const { words, dir } of orders(text, cwd, loosen)) {
+    let i = words.findIndex((word) => nameOf(word) === "git");
+    if (i < 0) continue;
+    let at = dir;
+    for (i++; i < words.length && words[i].startsWith("-"); i++) {
+      if (words[i] === "-C") at = resolvePath(at, words[++i] || "");
+      else if (words[i] === "-c" || /^--(git-dir|work-tree|namespace)$/.test(words[i])) i++;
+    }
+    if (words[i]) found.push({ sub: words[i], args: words.slice(i + 1).filter((word) => !/^\d*[<>]/.test(word)), dir: at });
+  }
+  return found;
+}
+
+// ── Lo que no se puede deshacer ────────────────────────────────────────────
+
+const has = (args, long, short) => args.some((arg) => arg === long || arg.startsWith(`${long}=`) || (short && new RegExp(`^-[a-zA-Z]*${short}`).test(arg)));
+const plain = (args) => args.filter((arg) => !arg.startsWith("-"));
+// Hay trabajo que perder si la consulta devuelve algo, o si no se pudo hacer.
+const some = (dir, ...args) => git(dir, ...args) !== "";
+
+// ¿Se perdería trabajo? Una orden de git que descarta cambios, borra archivos o deja commits sin rama.
+function loses({ sub, args, dir }, cwd) {
+  if (!["reset", "clean", "checkout", "switch", "restore", "branch"].includes(sub) || has(args, "--help")) return false;
+  const at = dir || cwd;
+  const unsure = !dir || args.some((arg) => /[$`]/.test(arg));
+  const dash = args.indexOf("--");
+  const before = dash < 0 ? args : args.slice(0, dash);
+  const after = dash < 0 ? [] : args.slice(dash + 1);
+  const tracked = (...paths) => some(at, "status", "--porcelain", "--untracked-files=no", "--", ...(paths.length ? paths : ["."]));
+  if (sub === "reset") {
+    if (!has(before, "--hard")) return false;
+    const target = plain(before)[0] || "HEAD";
+    const branch = receipt.branchOf(at);
+    return (
+      unsure ||
+      some(at, "status", "--porcelain", "--untracked-files=no") ||
+      some(at, "rev-list", "-n", "1", "HEAD", "--not", target, "--remotes", ...(branch ? [`--exclude=${branch}`] : []), "--branches")
+    );
+  }
+  if (sub === "clean") {
+    if (!has(before, "--force", "f") || has(before, "--dry-run", "n")) return false;
+    const kept = before.filter((arg) => /^-[a-zA-Z]*[dxX]/.test(arg)).map((arg) => `-${arg.replace(/[^dxX]/g, "")}`);
+    return unsure || some(at, "clean", "-n", ...kept, "--", ...plain(before), ...after);
+  }
+  if (sub === "restore") {
+    if (has(before, "--staged", "S") && !has(before, "--worktree", "W")) return false;
+    const from = has(before, "--source", "s");
+    const valued = before.findIndex((arg) => arg === "--source" || arg === "-s");
+    const paths = [...plain(before.filter((_, i) => valued < 0 || i !== valued + 1)), ...after];
+    return unsure || (from ? tracked(...paths) : some(at, "diff", "--name-only", "--", ...paths));
+  }
+  if (sub === "checkout" || sub === "switch") {
+    if (has(before, "--force", "f") || has(before, "--discard-changes")) return unsure || tracked();
+    if (sub === "switch" || has(before, "-b") || has(before, "-B")) return false;
+    if (after.length) return unsure || (plain(before).length ? tracked(...after) : some(at, "diff", "--name-only", "--", ...after));
+    // Sin --, un nombre que no es una rama ni un commit es una ruta.
+    const paths = plain(before).filter((arg) => arg === "." || (git(at, "rev-parse", "--verify", "-q", arg) === null && fs.existsSync(path.resolve(at, arg))));
+    return paths.length > 0 && (unsure || some(at, "diff", "--name-only", "--", ...paths));
+  }
+  // branch -D: sus commits se pierden si ninguna otra rama ni el remoto los tiene.
+  if (!(has(before, "-D") || (has(before, "--delete", "d") && has(before, "--force", "f"))) || has(before, "--remotes", "r")) return false;
+  const names = plain(args);
+  return (
+    unsure ||
+    names.some(
+      (name) =>
+        git(at, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null &&
+        some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", ...names.map((n) => `--exclude=${n}`), "--branches", "--remotes"),
+    )
+  );
+}
+
+// Publicar o desplegar no se deshace: pregunta siempre, salvo que sea un ensayo. Lista cerrada: `words` es la regla de
+// Codex que la cubre.
+const ALWAYS = [
+  { tools: ["npm", "pnpm", "yarn", "bun"], words: ["npm", "publish"], match: (args) => plain(args)[0] === "publish" || (plain(args)[0] === "npm" && plain(args)[1] === "publish") },
+  { tools: ["gh"], words: ["gh", "release", "create"], match: (args) => plain(args).includes("release") && plain(args)[plain(args).indexOf("release") + 1] === "create" },
+  { tools: ["terraform"], words: ["terraform", "apply"], match: (args) => plain(args)[0] === "apply" },
+  { tools: ["kubectl"], words: ["kubectl", "apply"], match: (args) => plain(args).includes("apply") },
+  { tools: ["vercel"], words: ["vercel", "--prod"], match: (args) => args.some((arg) => arg === "--prod" || arg === "--prod=true" || arg === "--target=production") },
+];
+
+// Lo irreversible de una orden: cómo llamarlo y, si la tiene, su regla de Codex.
+function irreversible(text, cwd, loosen) {
+  const found = [];
+  for (const order of gitOrders(text, cwd, loosen)) if (loses(order, cwd)) found.push({ name: `git ${order.sub} ${order.args.join(" ")}`.trim().slice(0, 80) });
+  for (const { words } of orders(text, cwd, loosen)) {
+    for (const { tools, words: rule, match } of ALWAYS) {
+      const at = words.findIndex((word) => tools.includes(nameOf(word)));
+      if (at < 0) continue;
+      const args = words.slice(at + 1);
+      if (match(args) && !args.some((arg) => arg === "--help" || /^--dry-run(=(?!none\b|false\b)|$)/.test(arg))) found.push({ name: rule.join(" "), rule });
+    }
+  }
+  return found;
+}
+
+// ── La solicitud y la corrección de la CI ──────────────────────────────────
+
+const GH_MS = 3000;
+// La solicitud de una rama: si se sabe, si está abierta, su número y si alguna comprobación falló.
+function prState(dir, branch) {
+  const [file, first] = process.env.APS_GH ? [process.execPath, [process.env.APS_GH]] : ["gh", []];
+  try {
+    const out = execFileSync(file, [...first, "pr", "view", branch, "--json", "number,state,statusCheckRollup"], {
+      cwd: dir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GH_MS,
+    });
+    const pr = JSON.parse(out);
+    const failed = (pr.statusCheckRollup || []).some((check) => [check.conclusion, check.state].some((value) => /^(FAILURE|ERROR|TIMED_OUT|STARTUP_FAILURE)$/i.test(value || "")));
+    return { known: true, open: pr.state === "OPEN", number: pr.number, failed };
+  } catch (error) {
+    return { known: /no pull requests found/i.test(String(error.stderr || "")), open: false };
+  }
+}
+
+// El push que la persona aprobó de cada rama, y cuántas correcciones subieron después sin preguntar.
+const FIXES = 2;
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const recordFile = (dir, branch) =>
+  path.join(
+    DIR,
+    "pushes",
+    `${crypto
+      .createHash("sha1")
+      .update(`${path.resolve(git(dir, "rev-parse", "--show-toplevel") || dir)}\0${branch}`)
+      .digest("hex")}.json`,
+  );
+
+function load(dir, branch) {
+  try {
+    return JSON.parse(fs.readFileSync(recordFile(dir, branch), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function save(dir, record) {
+  fs.mkdirSync(path.join(DIR, "pushes"), { recursive: true });
+  fs.writeFileSync(recordFile(dir, record.branch), JSON.stringify(record));
+}
+
+// Un push aprobado que subió abre la excepción para corregir la CI. La cuenta de correcciones no vuelve a cero con otro sí.
+function approved(dir, session, push) {
+  if (git(dir, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) !== push.head) return;
+  const previous = load(dir, push.branch);
+  save(dir, { session, branch: push.branch, remote: push.remote, at: Date.now(), fixes: previous?.session === session ? previous.fixes : 0 });
+}
+
+// Lo que no puede acompañar al push sin diálogo: solo el push, y como mucho recortando su salida.
+function alone(command) {
+  const [first, ...rest] = split(command.trim()).filter(({ tokens }) => tokens.join("").trim());
+  const text = first.tokens.join("").trim();
+  if (!/^git\s+push(\s|$)/.test(text) || command.includes("#")) return false;
+  return !rest.length || (first.sep === "|" && rest.every(({ tokens }) => /^\s*(?:tail|head|cat|Select-Object)\b[\w\s.-]*$/i.test(tokens.join(""))));
+}
+
+// ¿Sube sin diálogo la corrección de la CI? Misma sesión, rama y remoto de un push aprobado; solicitud abierta con la CI
+// en rojo; sin forzar, etiquetas ni cambios en la propia CI; y como mucho dos veces. Si algo no se puede comprobar, no.
+function ciFix(dir, session, command) {
+  const target = alone(command) ? receipt.pushTarget(command) : null;
+  const branch = receipt.branchOf(dir);
+  if (!target || !branch || /^(main|master)$/.test(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  const record = load(dir, branch);
+  if (!record || record.session !== session || record.fixes >= FIXES || Date.now() - record.at > MAX_AGE_MS) return false;
+  const config = (key) => git(dir, "config", "--get", key);
+  const remote = target.remote || config(`branch.${branch}.pushRemote`) || config("remote.pushDefault") || config(`branch.${branch}.remote`) || "origin";
+  if (remote !== record.remote) return false;
+  if (config("push.followTags") === "true" || config("push.default") === "matching" || config(`remote.${remote}.push`) || config(`remote.${remote}.mirror`) === "true") return false;
+  const sent = `refs/remotes/${remote}/${branch}`;
+  const changed = git(dir, "merge-base", "--is-ancestor", sent, "HEAD") === null ? null : git(dir, "diff", "--name-only", sent, "HEAD");
+  if (!changed || lines(changed).some((file) => file.startsWith(".github/"))) return false;
+  const pr = prState(dir, branch);
+  if (!pr.open || !pr.failed) return false;
+  save(dir, { ...record, fixes: record.fixes + 1 });
+  return true;
+}
+
+// ¿Es una etiqueta lo que se nombra en un push?
+const isTag = (dir, ref) =>
+  ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
+
+module.exports = { dirty, untested, gitOrders, irreversible, prState, approved, ciFix, isTag };

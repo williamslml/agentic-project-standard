@@ -87,7 +87,10 @@ test("permiso: en Codex no se cuela la forma que la regla no reconoce junto a un
 test("permiso: las reglas de Codex preguntan por las tres acciones que salen del equipo", () => {
   const rules = fs.readFileSync(RULES, "utf8");
   for (const pattern of ['["git", "push"]', '["gh", "pr", "create"]', '["gh", "pr", "merge"]']) assert.ok(rules.includes(`pattern = ${pattern}`), pattern);
-  assert.equal(rules.match(/decision = "prompt"/g).length, 3);
+  // Y por lo que no se deshace: publicar y desplegar (lo demás lo mide el filtro según se pierda trabajo).
+  for (const pattern of ['["npm", "publish"]', '["gh", "release", "create"]', '["terraform", "apply"]', '["kubectl", "apply"]', '["vercel", "--prod"]'])
+    assert.ok(rules.includes(`pattern = ${pattern}`), pattern);
+  assert.equal(rules.match(/decision = "prompt"/g).length, 8);
 });
 
 test("excepción: una regla rota bloquea aunque el chat la pida, y la marca hace preguntar", () => {
