@@ -60,7 +60,7 @@ test("lectura: las guías tienen su índice, y el validador lo pide", () => {
   assert.equal(checkAll(dir)["docs/guidelines/README.md"], undefined);
 });
 
-test("lectura: un hook bloquea al escribir una guía que pasa del tope", () => {
+test("lectura: un hook anota al escribir una guía que pasa del tope", () => {
   const dir = project();
   const big = `# Código\n\n${"Una regla corta de relleno.\n\n".repeat(260)}`;
   guide(dir, "coding.md", big);
@@ -68,7 +68,7 @@ test("lectura: un hook bloquea al escribir una guía que pasa del tope", () => {
     input: JSON.stringify({ session_id: "lectura-1", cwd: dir, tool_name: "Write", tool_input: { file_path: path.join(dir, "docs", "guidelines", "coding.md") } }),
     encoding: "utf8",
   }).stdout;
-  assert.match(JSON.parse(out).reason, /el tope es 6 KB/);
+  assert.match(JSON.parse(out).hookSpecificOutput.additionalContext, /el tope es 6 KB/);
 });
 
 test("lectura: la plantilla, el repositorio y los ejemplos cumplen su propio mapa y sus topes", () => {

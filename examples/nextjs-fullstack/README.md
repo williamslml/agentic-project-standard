@@ -4,12 +4,6 @@
 
 **Aplicación Next.js para registrar reservas y verlas en una lista ordenada por fecha.**
 
-<p>
-<img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs">
-<img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
-<img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Prisma_6-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -22,11 +16,11 @@ Necesitas Node.js 20 o superior, npm y una base de datos PostgreSQL accesible.
 
 ```bash
 npm install
-cp .env.example .env   # y completa DATABASE_URL
+cp .env.example .env
 npm run dev
 ```
 
-Completa `.env` a partir de [.env.example](.env.example).
+Antes de `npm run dev`, completa `DATABASE_URL` en `.env`: [.env.example](.env.example) explica cada variable.
 
 ## Uso
 
@@ -35,8 +29,6 @@ Abre `http://localhost:3000` y ves la lista de reservas, ordenadas por fecha. Pa
 Sin `guest` o `date`, responde 400. Para consultarlas paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Seguridad
-
-La conexión a la base de datos se lee de la variable `DATABASE_URL` y nunca entra en el repositorio.
 
 | Dato | Lugar |
 |---|---|

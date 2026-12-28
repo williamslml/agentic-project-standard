@@ -8,7 +8,7 @@ Which templates are created depending on what is detected, and how they are fill
 
 | Template | When |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `readme-style.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
 | `docs/guidelines/dependencies.md` | Code |
 | `.codex/rules/git.rules` | Always: in Codex, it asks before uploading. The summary says to trust the project and restart Codex |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
@@ -65,17 +65,15 @@ Also:
 | `{{ARCHIFY_LANGUAGE}}` | `ts` (also for JavaScript), `py`, `java`, `go`, `rust`, `c` or `cpp` |
 | `{{ARCHIFY_VERSION}}` | The latest Archify tag (`gh release view --repo tt-a1i/archify --json tagName`), the same one recorded in `{{TOOLS}}` |
 | `{{CI_SETUP}}` | The language's `actions/setup-*` steps, complete (`- name:`, `uses:` and `with:`), pinned as `{{ACTION:...}}` and with the indentation of the other steps (six spaces); if they are not needed, the placeholder and its blank line are removed |
-| `{{READING_MAP}}` | The rows of "Qué leer según la tarea" in `AGENTS.md`, `\| Tarea \| Lee \|`, with the guides the project has: any change (`docs/preferences.md` and the index of `docs/lessons/`), code, new dependency, Git, a document or an answer, secrets, API, interface, production, a documents-only change (organic level) and a high-risk change. A row without guides is removed, and every guide of the project appears in some row |
+| `{{READING_MAP}}` | The rows of "Qué leer según la tarea" in `AGENTS.md`, `\| Tarea \| Lee \|`, with the guides the project has: any change (`docs/preferences.md` and the index of `docs/lessons/`), code, new dependency, Git, the README, a document or an answer (the README row has `readme-style.md` and `writing.md`), secrets, API, interface, production, a documents-only change (organic level) and a high-risk change. A row without guides is removed, and every guide of the project appears in some row |
 | `{{GUIDES_INDEX}}` | One row per guide of `docs/guidelines/README.md`: `\| [coding](coding.md) \| When writing or changing code \|`, following the pattern of the Applies column of `docs/lessons/README.md` |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | The name and a sentence on what it is and what it is for, without sales adjectives |
-| `{{BADGES}}` | License, platform and compatibility badges, in the [shields.io](https://shields.io) format the project already uses or `for-the-badge`. Each one in HTML, one per line, because they go inside `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">` |
 | `{{REQUIREMENTS}}` | All the requirements in one sentence: system, language and version, services and accounts |
 | `{{SETUP_COMMANDS}}` | All the commands, in order, to get it working from scratch: clone, install, configure and run |
 | `{{USAGE_EXAMPLE}}` | A real usage example in one or two sentences, and what happens next |
-| `{{PARTS}}` | The rows of the Part and Content table: screens, commands, modules or routes, depending on the project. With a user guide, the table is replaced by the sentence that links it |
 | `{{SECURITY_PRINCIPLE}}`, `{{SECURITY_DATA}}`, `{{SECURITY_LIMITS}}` | The security principle in one paragraph, the rows of the Data and Location table, and what the project does **not** do |
 | `{{TEST_COMMANDS}}` | The test commands, one per line, each with its comment (`npm test  # servidor`) |
-| `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`); without a license, the line and its badge are removed |
+| `{{LICENSE}}` | The license with its link (`[MIT](LICENSE)`); without a license, the line is removed |
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | The rows of those tables, taken from the project: main folders, domain terms, entities, design tokens and test types |
 | `{{RUNBOOKS}}` | One row per runbook created: `\| [deploy](deploy.md) \| When to use it \| Nunca \|` |
 | `{{ARCHITECTURE_DIAGRAM}}`, `{{MODULES}}` | The Mermaid module diagram (from Archify, or by hand from the imports) and one row per module with its responsibility |
@@ -88,9 +86,9 @@ When filling in:
 
 - **No `{{...}}` placeholder is left unreplaced.** A table-rows placeholder without data becomes a `Por definir` row with as many cells as columns. In the README, the table, block or line without data is removed (such as Tests without commands).
 - **`<!-- -->` comments are kept.**
-- **In the README**, the Security section is removed if the project does not handle data, credentials or permissions (along with its menu link), and so is the `.env.example` sentence if that file does not exist. If the project uses another example file, such as `.dev.vars.example`, that one is named.
+- **In the README**, the Security section is removed if the project does not handle data, credentials or permissions and has no risks (along with its menu link), and so is the `.env.example` sentence if that file does not exist. If the project uses another example file, such as `.dev.vars.example`, that one is named.
 - **A link to a file that is not created** becomes its name without a link, such as `.env.example` and `rotate-secrets.md` in `security.md`, or `incident-response.md` in `deploy.md`.
-- **The Usage section** can be named as its content requires (Operation, Commands…), always with one word and with its menu link changed the same way.
+- **The sections** are chosen from the catalog in `docs/guidelines/readme-style.md`: **Usage** becomes **Commands** or **Examples** if the project calls for it, with its menu link changed the same way.
 - **The logo**, if the project has its own, replaces the header title as [documents.md](documents.md#readme) says.
 - **`docs/architecture.md`** is generated with Archify, or by hand from the imports if Archify cannot run, with a notice to regenerate it.
 
@@ -123,14 +121,14 @@ A single `.gitignore` at the root, with the common block of [the template](../..
 
 ## Existing README
 
-If the project already has a README and it does not follow the structure and voice of [documents.md](documents.md#readme), the plan includes **"README: reorganized"**:
+If the project already has a README and it does not follow `docs/guidelines/readme-style.md` or the format of [documents.md](documents.md#readme), the plan includes **"README: reorganized"**:
 
-- **Nothing is lost:** each part of its content goes to the section where it belongs (commands to Installation, examples and screenshots to Operation, folders to Development). Repeated content is merged and whatever does not fit is reported.
+- **Nothing useful is lost:** each piece of information goes to its catalog section. Repeated content is merged, risk warnings go to Security and whatever does not fit is reported.
 - **Nothing is made up:** what is missing is not written, and the summary says so.
 - **Only what adds value:** whatever does not fit in the README sections (limits, frequently asked questions, details) moves to the `docs/` document that already covers that topic (the specification, a guide or a runbook) with a link, or is removed if it is already in another document. The agentic-project-standard badge left by earlier versions is removed.
 - **Shown in full:** the new README is shown in the same single plan confirmation. If the person does not want it, the README stays as it was.
 
-A README follows the standard only if it meets every point of [documents.md](documents.md#readme); what can be measured, with `validate.js readme`. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
+A README follows the standard only if it meets `readme-style.md` and every point of [documents.md](documents.md#readme); what can be measured, with `validate.js readme`. If it meets them, it is not touched. If it fails one, even if the change is small, the plan proposes reorganizing it and shows it: nothing in the README changes without being shown.
 
 ## Misplaced documents
 

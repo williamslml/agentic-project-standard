@@ -5,6 +5,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { say } = require("./language");
 
+// Un archivo que tiene o puede tener secretos; sus ejemplos, sin más sufijos, no.
+const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
+
 const START = "<!-- agentic-project-standard:start -->";
 const END = "<!-- agentic-project-standard:end -->";
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "LICENSE.md"]);
@@ -157,19 +160,52 @@ function checkLogo(head, dir) {
   return problems;
 }
 
+// Catálogo de secciones del README, en su orden (readme-style.md). El primer nombre de cada fila es el de la guía.
+const SECTIONS = [
+  ["Resumen", "Summary", "Overview"],
+  ["Características", "Features"],
+  ["Instalación", "Installation"],
+  ["Uso", "Usage"],
+  ["Comandos", "Commands"],
+  ["Ejemplos", "Examples"],
+  ["Funcionamiento", "Operation"],
+  ["Configuración", "Configuration", "Settings"],
+  ["Seguridad", "Security"],
+  ["Documentación", "Documentation"],
+  ["Desarrollo", "Development"],
+];
+const catalogIndex = (title) => SECTIONS.findIndex((names) => names.includes(title));
+const EXCLUSIVE = [
+  ["Resumen", "Características"],
+  ["Uso", "Comandos", "Ejemplos"],
+];
+const NO_PROSE = /^(Instalación|Installation|Desarrollo|Development)$/;
+const MAX_SECTIONS = 6;
+const MAX_BULLET_WORDS = 25;
+const BADGE = /img\.shields\.io|badgen\.net|\/badge(\.svg|\/)/i;
+const HISTORY_TITLE = /^#{2,4} +(change ?log|changes|cambios|novedades|historial|history|news|roadmap|what'?s new)[ \t]*$/im;
+// El historial y las promesas solo avisan: con palabras no se distingue todo, y lo decide writing.md.
+const PROMISE =
+  /(?<!\p{L})(próximamente|en (la próxima|una futura) versión|en futuras versiones|nuevo en (la )?(versión |v)\d|coming soon|in a future (release|version)|in the next (release|version)|new in (version |v)\d)(?!\p{L})/iu;
+const MAYBE_PROMISE = /(?<!\p{L})((muy )?pronto|en breve|soon|novedades de la versión|(hemos|se ha) (añadido|agregado)|we(?: have|'ve)? added)(?!\p{L})/iu;
+const spoken = (text) => prose(text).replace(/\]\([^)]*\)/g, "]");
+// El origen de cada imagen, fuera de código: ![..](origen) y <img src>.
+const imageSources = (text) => [...prose(text).matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)|<(?:img|source)\b[^>]*?\bsrc(?:set)?\s*=\s*["']([^"']+)/g)].map((m) => m[1] || m[2]);
+const LOGO_NAME = /logo|brand|marca|isotipo|emblem/i;
+
 // Material visual del README (documents.md, README): un GIF, un carrusel o hasta tres capturas, en una sección del proyecto.
 function checkMedia(list, dir) {
   const problems = [];
   let stills = 0;
   let animated = 0;
-  list.forEach((section, index) => {
+  list.forEach((section) => {
     const content = prose(section.lines.join("\n"));
     const images = [
       ...[...content.matchAll(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g)].map((m) => ({ alt: m[1], src: m[2] })),
       ...[...content.matchAll(/<img\b[^>]*>/g)].map((m) => ({ alt: (m[0].match(/\balt=(["'])(.*?)\1/) || [])[2] || "", src: (m[0].match(/\bsrc=(["'])(.*?)\1/) || [])[2] || "" })),
     ].filter((i) => !/shields\.io|badge/i.test(i.src));
     for (const { alt, src } of images) {
-      if (index === 0 || index === list.length - 1)
+      if (NO_PROSE.test(section.title))
         problems.push(say(`Imágenes: ${src} va en la sección de uso o de funcionamiento, no en ${section.title}`, `Images: ${src} goes in the usage or how-it-works section, not in ${section.title}`));
       if (!alt.trim()) problems.push(say(`Imágenes: ${src} no tiene texto alternativo que diga qué se ve`, `Images: ${src} has no alt text saying what it shows`));
       const remote = /^https?:/i.test(src);
@@ -189,50 +225,127 @@ function checkMedia(list, dir) {
   return problems;
 }
 
+function checkSections(titles) {
+  const problems = [];
+  for (const title of new Set(titles)) {
+    if (title.split(/\s+/).length > 1) problems.push(say(`Secciones: "${title}" debe tener una sola palabra`, `Sections: "${title}" must be a single word`));
+    if (titles.indexOf(title) !== titles.lastIndexOf(title)) problems.push(say(`Secciones: "${title}" está repetida`, `Sections: "${title}" is repeated`));
+  }
+  const known = titles.map(catalogIndex).filter((i) => i >= 0);
+  if (known.some((index, i) => i && index < known[i - 1])) {
+    const order = [...known].sort((a, b) => a - b).map((i) => titles.find((t) => catalogIndex(t) === i));
+    problems.push(say(`Secciones: van en el orden del catálogo (${[...new Set(order)].join(", ")})`, `Sections: they follow the catalog order (${[...new Set(order)].join(", ")})`));
+  }
+  for (const group of EXCLUSIVE) {
+    const used = group.filter((name) => titles.some((t) => catalogIndex(t) === catalogIndex(name)));
+    const present = titles.filter((t) => group.some((name) => catalogIndex(t) === catalogIndex(name)));
+    if (used.length > 1)
+      problems.push(
+        say(
+          `Secciones: solo una de ${group.join(", ")}; hay ${used.join(" y ")}`,
+          `Sections: only one of ${group.map((n) => SECTIONS[catalogIndex(n)][1]).join(", ")}; there are ${present.join(" and ")}`,
+        ),
+      );
+  }
+  return problems;
+}
+
+// Cada viñeta, con las líneas que la continúan.
+function checkBullets(text) {
+  const items = [];
+  let open = false;
+  for (const line of prose(text).split(/\r?\n/)) {
+    const start = line.match(/^\s*([-*+]|\d+\.)\s+(.*)$/);
+    if (start) items.push(start[2]);
+    const continues = !start && open && line.trim() !== "" && !/^\s*(#|\||>|<|```)/.test(line);
+    if (continues) items[items.length - 1] += ` ${line.trim()}`;
+    open = Boolean(start) || continues;
+  }
+  return items
+    .filter((item) => words(item) > MAX_BULLET_WORDS)
+    .map((item) =>
+      say(
+        `Formato: una viñeta de ${words(item)} palabras ("${item.slice(0, 40)}…"); como mucho ${MAX_BULLET_WORDS}: una idea por viñeta`,
+        `Format: a bullet of ${words(item)} words ("${item.slice(0, 40)}…"); ${MAX_BULLET_WORDS} at most: one idea per bullet`,
+      ),
+    );
+}
+
+// Lo que no bloquea: depende del caso y lo decide la persona.
+function readmeWarnings(text, dir) {
+  const warnings = [];
+  const list = sections(text);
+  if (list.length > MAX_SECTIONS)
+    warnings.push(
+      say(
+        `Secciones: hay ${list.length} secciones; lo normal son de 3 a 6, y cada una más tiene que aportar de verdad`,
+        `Sections: there are ${list.length} sections; 3 to 6 is usual, and each extra one must really add value`,
+      ),
+    );
+  for (const { title } of list)
+    if (catalogIndex(title) < 0)
+      warnings.push(say(`Secciones: "${title}" no está en el catálogo; confírmalo con la persona`, `Sections: "${title}" is not in the catalog; confirm it with the person`));
+  const history = prose(text).match(HISTORY_TITLE) || spoken(text).match(PROMISE) || spoken(text).match(MAYBE_PROMISE);
+  if (history)
+    warnings.push(
+      say(
+        `Contenido: "${history[1]}" puede ser historial o una promesa: el README dice solo lo que existe hoy; los cambios van en el CHANGELOG`,
+        `Content: "${history[1]}" may be history or a promise: the README only says what exists today; changes go in the CHANGELOG`,
+      ),
+    );
+  const shown = imageSources(text.slice(Math.max(0, text.search(/^## /m)))).filter((src) => !BADGE.test(src));
+  if (dir && fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md")) && !shown.length)
+    warnings.push(
+      say(
+        "Imágenes: el proyecto tiene interfaz y el README no tiene captura ni GIF; pídeselo a la persona, no lo inventes",
+        "Images: the project has an interface and the README has no screenshot or GIF; ask the person for one, do not make it up",
+      ),
+    );
+  return warnings;
+}
+
 function checkReadme(text, dir) {
   const problems = [];
   const body = prose(text);
-  const head = text.split(/^---\s*$/m)[0];
+  const firstSection = text.search(/^## /m);
+  const rule = text.match(/^---[ \t]*\r?$/m);
+  const separated = firstSection < 0 || Boolean(rule && rule.index < firstSection);
+  const head = rule && separated ? text.slice(0, rule.index) : text.slice(0, firstSection < 0 ? undefined : firstSection);
+  if (!separated) problems.push(say("Cabecera: falta la línea separadora `---` después del menú y de </div>", "Header: the separator line `---` is missing after the menu and </div>"));
 
   if (!/<div align="center">/.test(head)) problems.push(say('Cabecera: falta el bloque centrado (<div align="center">)', 'Header: the centered block is missing (<div align="center">)'));
   const summary = head.match(/^\*\*(.+)\*\*\s*$/m);
   if (!summary) problems.push(say("Cabecera: falta la frase en negrita que dice qué es y qué hace", "Header: the bold sentence saying what it is and what it does is missing"));
   else if (words(summary[1]) > 20)
     problems.push(say(`Cabecera: la frase en negrita tiene ${words(summary[1])} palabras; deben ser 20 o menos`, `Header: the bold sentence has ${words(summary[1])} words; it must have 20 or fewer`));
-  if (/agentic--project--standard/.test(text)) problems.push(say("Cabecera: quita la insignia de agentic-project-standard", "Header: remove the agentic-project-standard badge"));
   const title = head.match(/^# (.+)$/m);
   if (title && /\s[·|–—-]\s/.test(title[1])) problems.push(say(`Cabecera: el título "${title[1]}" lleva un solo nombre`, `Header: the title "${title[1]}" must be a single name`));
-  let inBadges = false;
+  if (imageSources(text).some((src) => BADGE.test(src))) problems.push(say("Cabecera: quita las insignias; el README no lleva ninguna", "Header: remove the badges; the README has none"));
+  const project = dir ? path.basename(path.resolve(dir)).toLowerCase() : "";
+  for (const src of imageSources(head)) {
+    const name = path.basename(src).toLowerCase();
+    if (!BADGE.test(src) && !LOGO_NAME.test(name) && !(project.length > 2 && name.startsWith(project)))
+      problems.push(
+        say(`Cabecera: ${src} no es el logotipo; las capturas van en la sección de uso o de funcionamiento`, `Header: ${src} is not the logo; screenshots go in the usage or how-it-works section`),
+      );
+  }
   for (const line of head.split(/\r?\n/)) {
     const l = line.trim();
-    if (/^<p\b/.test(l)) inBadges = true;
-    const allowed = !l || inBadges || /^<\/?(div|picture|source|img|a)\b/.test(l) || /^# /.test(l) || /^\*\*.+\*\*$/.test(l) || /^\[[^\]]+\]\(#/.test(l) || /^!\[/.test(l);
+    const tags = /^<\/?(div|p|br|picture|source|img|a)\b/.test(l) && !l.replace(/<[^>]*>/g, "").trim();
+    const allowed = !l || tags || /^<(div|p|img|source|a)\b[^>]*$/.test(l) || /^# /.test(l) || /^\*\*.+\*\*$/.test(l) || /^\[[^\]]+\]\(#/.test(l) || /^!\[/.test(l);
     if (!allowed)
       problems.push(
         say(
-          `Cabecera: sobra "${l.slice(0, 50)}…"; la cabecera solo lleva el nombre, la frase en negrita, las insignias y el menú`,
-          `Header: "${l.slice(0, 50)}…" does not belong; the header only has the name, the bold sentence, the badges and the menu`,
+          `Cabecera: sobra "${l.slice(0, 50)}…"; la cabecera solo lleva el nombre o logo, la frase en negrita y el menú`,
+          `Header: "${l.slice(0, 50)}…" does not belong; the header only has the name or logo, the bold sentence and the menu`,
         ),
       );
-    if (/<\/p>/.test(l)) inBadges = false;
   }
 
   const list = sections(text);
   const titles = list.map((s) => s.title);
   problems.push(...checkMedia(list, dir));
-  if (list.length < 3 || list.length > 4) {
-    problems.push(
-      say(
-        `Secciones: hay ${list.length} (${titles.join(", ")}); deben ser 3 o 4: Instalación, una o dos sobre el proyecto y Desarrollo. Cómo actualizar va al final de Instalación, la privacidad en Seguridad, y los límites, las preguntas frecuentes y los detalles en su documento de docs/, enlazado`,
-        `Sections: there are ${list.length} (${titles.join(", ")}); there must be 3 or 4: Installation, one or two about the project and Development. How to update goes at the end of Installation, privacy in Security, and limits, frequently asked questions and details in their document in docs/, linked`,
-      ),
-    );
-  }
-  for (const title of titles) {
-    if (title.split(/\s+/).length > 1) problems.push(say(`Secciones: "${title}" debe tener una sola palabra`, `Sections: "${title}" must be a single word`));
-  }
-  if (titles.length && !/^(Instalación|Installation)$/.test(titles[0])) problems.push(say("Secciones: la primera debe ser Instalación", "Sections: the first must be Installation"));
-  if (titles.length && !/^(Desarrollo|Development)$/.test(titles[titles.length - 1])) problems.push(say("Secciones: la última debe ser Desarrollo", "Sections: the last must be Development"));
+  problems.push(...checkSections(titles), ...checkBullets(text));
   problems.push(...checkLogo(head, dir));
 
   const menu = head.match(/^\[[^\]]+\]\(#[^)]*\)(\s*·\s*\[[^\]]+\]\([^)]*\))*\s*$/m);
@@ -242,20 +355,6 @@ function checkReadme(text, dir) {
     if (links !== list.length)
       problems.push(
         say(`Cabecera: el menú tiene ${links} enlaces a secciones y hay ${list.length} secciones`, `Header: the menu has ${links} links to sections and there are ${list.length} sections`),
-      );
-  }
-
-  const install = list.find((s) => /^(Instalación|Installation)$/.test(s.title));
-  if (install) {
-    const content = install.lines.join("\n");
-    const first = install.lines.find((l) => l.trim());
-    if (!first || !/^(Necesitas|You need)/.test(first.trim()))
-      problems.push(say('Instalación: empieza con "Necesitas…" y todos los requisitos en una frase', 'Installation: start with "You need…" and all the requirements in one sentence'));
-    const blocks = (content.match(/^```/gm) || []).length / 2;
-    if (blocks < 1) problems.push(say("Instalación: falta el bloque con los comandos", "Installation: the block with the commands is missing"));
-    if (blocks > 3)
-      problems.push(
-        say(`Instalación: tiene ${blocks} bloques de comandos; usa uno, o uno por asistente o sistema`, `Installation: it has ${blocks} command blocks; use one, or one per assistant or system`),
       );
   }
 
@@ -275,8 +374,8 @@ function checkReadme(text, dir) {
     }
   }
 
-  for (const section of list.slice(1, -1)) {
-    if (/^(Seguridad|Security)$/.test(section.title)) continue;
+  for (const section of list) {
+    if (NO_PROSE.test(section.title) || /^(Seguridad|Security)$/.test(section.title)) continue;
     const lines = section.lines;
     const lastTable = lines.map((l) => /^\|/.test(l)).lastIndexOf(true);
     if (lastTable < 0) continue;
@@ -301,18 +400,14 @@ function checkReadme(text, dir) {
     }
   }
 
+  const development = list.find((s) => /^(Desarrollo|Development)$/.test(s.title));
+  if (development && dir && fs.existsSync(path.join(dir, "LICENSE"))) {
+    const last = development.lines.filter((l) => l.trim()).pop() || "";
+    if (!/^\*\*(Licencia|License):\*\*/.test(last)) problems.push(say("Desarrollo: termina con **Licencia:** y su enlace", "Development: end with **License:** and its link"));
+  }
+
   if (/por definir/i.test(body)) problems.push(say('Contenido: quita "Por definir"; lo que falta se dice en el resumen', 'Content: remove "Por definir"; what is missing is said in the summary'));
   if (EMOJI.test(body)) problems.push(say("Voz: quita los emojis", "Voice: remove the emojis"));
-
-  const development = list.find((s) => /^(Desarrollo|Development)$/.test(s.title));
-  if (development) {
-    const content = development.lines.join("\n");
-    if (!/^\|\s*(Carpeta|Folder)\s*\|/m.test(content))
-      problems.push(say("Desarrollo: falta la tabla de carpetas (| Carpeta | Contenido |)", "Development: the folder table is missing (| Folder | Contents |)"));
-    const last = development.lines.filter((l) => l.trim()).pop() || "";
-    const license = dir && fs.existsSync(path.join(dir, "LICENSE"));
-    if (license && !/^\*\*(Licencia|License):\*\*/.test(last)) problems.push(say("Desarrollo: termina con **Licencia:** y su enlace", "Development: end with **License:** and its link"));
-  }
 
   return problems.concat(checkPlaceholders(text));
 }
@@ -787,7 +882,6 @@ const MAP_SAMPLES = [
   ".claude/settings.json",
   ".codex/config.toml",
 ];
-const SECRET_TRACKED = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
 
 // Lo que se puede medir de una parte del registro (references/parts.md): lo que la comprobación de todo el proyecto dice
 // de sus archivos, y solo de ellos, para que una parte nunca diga otra cosa que el todo. Una ruta vale con las mayúsculas
@@ -855,14 +949,14 @@ function checkGitignore(dir) {
   } catch {
     // Sin lista de archivos no se comprueba.
   }
-  for (const file of tracked.filter((f) => SECRET_TRACKED.test(f)))
+  for (const file of tracked.filter((f) => SECRET_FILE.test(f)))
     problems.push(
       say(
         `${file} está subido y puede llevar secretos: sácalo del índice (git rm --cached ${file}), rota sus claves y añade su línea al .gitignore`,
         `${file} is tracked and may hold secrets: remove it from the index (git rm --cached ${file}), rotate its keys and add its line to the .gitignore`,
       ),
     );
-  for (const file of tracked_ignored.filter((f) => !SECRET_TRACKED.test(f)))
+  for (const file of tracked_ignored.filter((f) => !SECRET_FILE.test(f)))
     problems.push(
       say(
         `${file} está subido y el .gitignore ya lo ignora: git rm --cached ${file} lo saca del índice sin borrar el archivo ni el historial`,
@@ -880,7 +974,7 @@ const RISK = [
     "dependencias",
     /(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|pyproject\.toml|uv\.lock|poetry\.lock|requirements[\w.-]*\.txt|go\.(mod|sum)|Cargo\.(toml|lock)|pom\.xml|build\.gradle(\.kts)?|composer\.(json|lock)|Gemfile(\.lock)?)$/,
   ],
-  ["secretos", /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i],
+  ["secretos", SECRET_FILE],
   ["automatización", /^\.github\/(workflows\/|dependabot\.yml$)|(^|\/)(release-please-config\.json|\.release-please-manifest\.json)$/],
   ["asistentes", /^(hooks\/|\.codex\/|\.claude\/(settings\.json|hooks\/)|\.mcp\.json$)/],
   ["despliegue", /(^|\/)(Dockerfile|compose\.ya?ml|docker-compose\.ya?ml|Makefile|Taskfile\.ya?ml)$|^(infra|k8s|helm)\/|\.tf$/],
@@ -915,6 +1009,7 @@ function riskOf(files) {
 }
 
 module.exports = {
+  SECRET_FILE,
   checkHookErrors,
   checkPreferences,
   classify,
@@ -928,6 +1023,8 @@ module.exports = {
   ignored,
   hasStandard,
   checkReadme,
+  readmeWarnings,
+  SECTIONS,
   checkAgents,
   checkPlaceholders,
   checkRoot,

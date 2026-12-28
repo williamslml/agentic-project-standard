@@ -37,11 +37,13 @@ function old(dir) {
     '# tienda-api\n\n<img src="https://img.shields.io/badge/agentic--project--standard-0.1.0-blue" alt="agentic-project-standard">\n\nBienvenidos!! API de pedidos y usuarios.\n\nnpm install y luego npm run dev.\n',
   );
   edit(dir, "AGENTS.md", /agentic-project-standard \d+\.\d+\.\d+ <!-- x-release-please-version -->/, "agentic-project-standard 0.1.0");
-  edit(dir, "AGENTS.md", /^- No hagas commit, push.*$/m, "- Pide una aprobación para cada commit, otra para cada push y otra para cada solicitud de cambios.");
+  edit(dir, "AGENTS.md", /^- .*[Cc]ommit.*(push|diálogo).*$/m, "- Pide una aprobación para cada commit, otra para cada push y otra para cada solicitud de cambios.");
   edit(dir, "AGENTS.md", /### Qué leer según la tarea\n[\s\S]*?(?=### Reglas)/, "");
   fs.rmSync(path.join(dir, "docs/guidelines/README.md"));
   edit(dir, "docs/guidelines/writing.md", / Si la respuesta cierra un trabajo.*$/m, "");
   edit(dir, "docs/guidelines/writing.md", /\| Estado \| Inglés \| Cuándo \|[\s\S]*?(?=\n## )/, "");
+  fs.rmSync(path.join(dir, "docs/guidelines/readme-style.md"));
+  edit(dir, "docs/guidelines/git.md", /## Publicar\n[\s\S]*?(?=## Versiones)/, "");
   write(
     dir,
     "docs/lessons/fechas-en-utc.md",
@@ -57,6 +59,7 @@ const BUILDERS = {
   web: (dir) => copy("react-frontend", dir, STANDARD),
   monorepo: (dir) => copy("pnpm-monorepo", dir, STANDARD),
   completo: (dir) => copy("node-api", dir),
+  "completo-libreria": (dir) => copy("python-library", dir),
   // Como queda una instalación que se cortó antes de terminar los documentos.
   "a-medias": (dir) => {
     copy("node-api", dir);

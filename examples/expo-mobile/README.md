@@ -4,11 +4,6 @@
 
 **App móvil que muestra tu próximo evento.**
 
-<p>
-<img alt="Plataforma: Android | iOS" src="https://img.shields.io/badge/plataforma-Android%20%7C%20iOS-555555?style=for-the-badge">
-<img alt="Expo SDK 53" src="https://img.shields.io/badge/Expo%20SDK-53-000020?style=for-the-badge">
-</p>
-
 [Instalación](#instalación) · [Funcionamiento](#funcionamiento) · [Desarrollo](#desarrollo)
 
 </div>

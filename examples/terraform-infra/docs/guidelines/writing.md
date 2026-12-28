@@ -29,8 +29,8 @@ Un documento del proyecto dice qué se hace aquí, con un ejemplo; no es un info
 Lo que el asistente responde en el chat:
 
 - Una primera línea con lo esencial. Si la respuesta cierra un trabajo (código, documentos, investigación o configuración), empieza por su estado en texto plano y dice qué funciona o qué falta: `Completado: el inicio de sesión funciona y las 12 pruebas pasan.`
-- Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**.
-- Si hay que decidir algo, una sola pregunta al final, sola en su línea.
+- Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**. En una respuesta en inglés: **Changes**, **Tests**, **Findings**, **Warnings**, **Risks**, **Pending** y **Next**.
+- Si hace falta algo de la persona (una decisión, un dato o un sí), va en una sola pregunta o petición, sola en la última línea, también con estado Bloqueado: nada detrás, ni avisos.
 - El nivel de detalle (breve, normal o detallado) y el idioma de las respuestas los elige la persona en sus preferencias. Breve nunca recorta el plan de un comando `/aps:`, las advertencias de seguridad ni las preguntas de aprobación.
 
 | Estado | Inglés | Cuándo |
@@ -42,7 +42,8 @@ Lo que el asistente responde en el chat:
 | Propuesta | Proposal | No cambió nada y espera el sí de la persona |
 
 - Si valen varios, manda el primero de esta lista: Bloqueado, Pendiente, Comprobar y Completado.
-- Preguntar al final por el commit, el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
+- Con algo sin probar nunca es Completado: es Comprobar, o el que mande, y dice qué falta probar.
+- Que quede por aprobar el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
 - Lo que la persona dejó para después tampoco: si lo anotas en **Pendiente**, el estado es Pendiente.
 - Si ya cambiaste archivos y lo pedido no puede terminar sin un sí, es Bloqueado, no Propuesta.
 - Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea.

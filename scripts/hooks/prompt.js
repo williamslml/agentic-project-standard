@@ -6,15 +6,29 @@
 //   issues   → tras el sí al informe: solo se abren los issues que ofreció.
 // Con qué paso empieza cada comando y qué puede hacer después lo dice la tabla COMMANDS de lib/hook.js.
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
+// Fuera de ellos, al primer pedido de trabajo recuerda cómo se cierra (writing.md, Respuestas) y la regla del proyecto
+// para subir al terminar (git.md, Flujo).
 
-const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, SCORE } = require("../lib/hook");
+const fs = require("node:fs");
+const path = require("node:path");
+const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
-const { agrees, refuses, asksToApply } = require("../lib/language");
+const { hasStandard } = require("../lib/standard");
+const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
 const NOTICE_HEADER = /^\[SYSTEM NOTIFICATION - NOT USER INPUT\][\s\S]*?(?=<(task-notification|ci-monitor-event)\b)/;
 const NOTICE = /<(task-notification|ci-monitor-event)\b[^>]*>[\s\S]*?<\/\1>/g;
+
+// Solo se recuerda lo que el proyecto tiene escrito: sin esa regla, decir que la persona lo pidió sería falso.
+function hasPushRule(dir) {
+  try {
+    return hasStandard(dir) && /^- \*\*Subir:\*\*.*El diálogo es la única pregunta/m.test(fs.readFileSync(path.join(dir, "docs", "guidelines", "git.md"), "utf8"));
+  } catch {
+    return false;
+  }
+}
 
 main(() => {
   const data = input();
@@ -48,5 +62,50 @@ main(() => {
 
   // El código cambiado sin sus pruebas no se olvida con el turno: stop.js lo necesita para no aceptar un "Completado".
   const wroteCode = Boolean(previous.wroteCode) && receipt.missing(data.cwd || process.cwd()).length > 0;
-  saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000), wroteCode });
+  // Las reglas del README ya entregadas en el turno anterior valen para el sí que las sigue (ADR 0021).
+  const readme = previous.readme === "entregado" && agrees(prompt) ? "aprobado" : undefined;
+  // Cada recordatorio, una vez por sesión. Una pregunta no es un pedido de trabajo. El del push, además, solo donde abrirá
+  // un diálogo: no en Codex (lo pregunta su regla), ni con los permisos saltados o en modo plan.
+  const cwd = data.cwd || process.cwd();
+  const work = !aps && !/^[/¿]|\?$/.test(prompt);
+  const stateRule = work && !previous.stateRule && hasStandard(cwd);
+  const remind = work && !previous.pushRule && !data.turn_id && !/^(bypassPermissions|plan|dontAsk)$/.test(data.permission_mode || "") && hasPushRule(cwd);
+  saveState(data.session_id, {
+    aps,
+    step,
+    prompt,
+    prevAssistant: answered.slice(-4000),
+    wroteCode,
+    readme,
+    stateRule: previous.stateRule || stateRule,
+    pushRule: previous.pushRule || remind,
+  });
+  const notes = [];
+  if (stateRule || remind || previous.notes?.length) useLanguage({ dir: cwd, prompt });
+  if (stateRule) {
+    const states = say(LANGUAGES.es.states, LANGUAGES.en.states).split("|");
+    const [, check, , blocked] = states;
+    notes.push(
+      say(
+        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}.`,
+        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}.`,
+      ),
+    );
+  }
+  if (remind)
+    notes.push(
+      say(
+        "Petición permanente de este proyecto, ya hecha por la persona (git.md, Flujo): al terminar todo lo pedido, ejecuta git push y abre la solicitud sin preguntarlo en el chat; el diálogo de la aplicación es la confirmación. Con el trabajo a medias, no.",
+        "Standing request of this project, already made by the person (git.md, Flujo): when everything asked for is finished, run git push and open the pull request without asking in the chat; the application's dialog is the confirmation. Not while the work is unfinished.",
+      ),
+    );
+  // Lo que stop.js vio en el trabajo normal llega ahora, sin haber obligado a repetir la respuesta.
+  if (previous.notes?.length)
+    notes.push(
+      `${say(
+        "Sobre una respuesta anterior (no la repitas ni la reescribas; aplícalo desde ahora):",
+        "About an earlier reply (do not repeat or rewrite it; apply this from now on):",
+      )}\n- ${previous.notes.join("\n- ")}`,
+    );
+  if (notes.length) note(notes.join("\n\n"), "UserPromptSubmit");
 });

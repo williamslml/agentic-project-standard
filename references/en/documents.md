@@ -13,9 +13,9 @@ The templates are in `assets/templates/` of this skill. Each `docs/` folder has 
 
 ## README
 
-Like the READMEs of [agentic-project-standard](https://github.com/williamslml/agentic-project-standard) and [gtm-tracking-agent](https://github.com/williamslml/gtm-tracking-agent). Each point has a name, the one used by `/aps:audit readme` and `validate.js readme`:
+What goes in, how it is written, the sections and the flow are in each project's [readme-style.md](../../assets/templates/docs/guidelines/readme-style.md) guide, their only owner: it also applies outside the commands. Only the format is here. Each point has a name, the one used by `/aps:audit readme` and `validate.js readme`:
 
-1. **Header:** centered and only this: the logo or a single name; a sentence in bold of 20 words or fewer that says what it is and what it does (`A desktop application that…`); the badges; the menu, with one link per section and, if the README has a translation, one to it at the end (`Español`); and a separator line. A description in another language goes in the repository description, not in the header.
+1. **Header:** the one in the guide. If the README has a translation, the menu links to it at the end (`Español`). A description in another language goes in the repository description, not in the header.
 2. **Logo:** only if it applies. It applies if all these conditions are met; if one fails, it does not appear and the header carries the name:
    - It belongs to the project: it is in the repository and Git does not ignore it.
    - It is not generic: not from the framework, the template or the generator, nor an app icon.
@@ -25,20 +25,16 @@ Like the READMEs of [agentic-project-standard](https://github.com/williamslml/ag
    - With a version for dark backgrounds (`logo-dark`, `logo-oscuro`…), in a `<picture>` with `<source media="(prefers-color-scheme: dark)">`; without it, in an `<img>`.
    - It is looked for in `docs/images/`, `assets/`, `public/`, `static/`, `.github/` and the root: images with "logo", "brand", "marca" or "isotipo" in the name, or that start with the project name.
    - Generic ones from the framework or generator do not count: `vite.svg`, `react.svg`, `next.svg`, `favicon.ico`, `logo192.png` and similar.
-3. **Sections:** three or four `##` with standard one-word titles, in this order: **Installation**; one or two about the project, from **Usage**, **Operation**, **Configuration**, **Commands**, **Examples**, **Documentation** and **Security** (if none fits what the project offers, one word that names it, such as **Standard** or **Catalog**); and **Development**. In Spanish: Instalación, Uso, Funcionamiento, Configuración, Comandos, Ejemplos, Documentación, Seguridad and Desarrollo.
-4. **Installation:** "You need…" with all the requirements in one sentence and a block with the commands, or one per assistant or system, each with a line saying which one (`bash`, or `powershell` if the project only works on Windows). Then, if needed, one or two sentences on first use and how to update. Another way to install, such as a deploy button, goes in one sentence with its button.
-5. **Project:** each section about the project has a real example in one or two sentences (or a short code block, if it is a library or a command), a two-column table whose rows are of the same kind (or a commands table, with one column per assistant or system) and, if it adds something, a single closing sentence under 30 words. In Security, the closing is the limits and the link to the details. The section that links the user guide has no table.
-
-   **Visual material, optional.** Only with an interface and if the person wants it. It goes in the usage or how-it-works section, after its example sentence, and is one of these three:
+3. **Sections:** those of the guide. In an English README they are `Summary`, `Features`, `Installation`, `Usage`, `Commands`, `Examples`, `Operation`, `Configuration`, `Security`, `Documentation` and `Development`.
+4. **Content:** that of the guide. `Por definir` is not written: what is missing is left out and the summary says so.
+5. **Language:** that of the guide.
+6. **Tables:** each cell is a single sentence, without steps, under 30 words not counting code. After a table there is, at most, one closing sentence under 30 words.
+7. **Images:** only with an interface. They go in the usage or how-it-works section, and are one of these three:
    - **GIF:** one task from start to finish, about 15 seconds.
    - **Carousel:** an animated image (GIF or WebP) that cycles through several screenshots. GitHub runs no scripts, so there is no carousel with buttons.
    - **Screenshots:** up to three, side by side.
 
-   The files go in `docs/images/`, weigh 5 MB or less and carry alternative text saying what is shown. The person provides them: the skill does not run the project or invent screens. With no files, nothing is added.
-6. **Development:** the folder table, automated tests in a block with a comment per command (without them, `testing.md` is linked), a link to the architecture or to what is pending, and `**License:**` at the end. If needed, one-line sentences that link to other guides: how to contribute, how to report a security problem or how to test something specific.
-7. **Tables:** in every README table, each cell is a single sentence, without steps, under 30 words not counting code.
-8. **Content:** nothing else. How to update goes at the end of Installation; privacy, in Security; limits, frequently asked questions and details, in their document in `docs/`, linked. `Por definir` is not written either: what is missing is left out of the README and the summary says so.
-9. **Voice:** that of [writing.md](../../assets/templates/docs/guidelines/writing.md), in a single language, the project's.
+   The files go in `docs/images/`, weigh 5 MB or less and carry alternative text saying what is shown. The person provides them: the skill does not run the project or invent screens. With no files, they are asked for and nothing is added.
 
 ## CHANGELOG
 
@@ -97,6 +93,7 @@ This standard does not say how a change is specified or planned, but it does say
 | `coding.md` | Naming, errors and what is forbidden | Always |
 | `security.md` | Secrets, inputs, access and data; the threat model if there is personal data or payments | Always |
 | `writing.md` | Voice and form of texts: documents, assistant replies, issues and interface copy | Always |
+| `readme-style.md` | What goes in the README, its sections and its flow | Always |
 | `dependencies.md` | When a dependency is added, how it is chosen, how its versions are pinned and how it is updated | Code |
 | `testing.md` | What is tested, test types and tools | Always |
 | `git.md` | Branches, commits, pull requests, merge and versions of the project (the standard's [git.md](git.md)) | Always |

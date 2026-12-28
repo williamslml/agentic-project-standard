@@ -1,6 +1,6 @@
 # Evals
 
-Casos que ejecutan el asistente con el plugin y comprueban lo que hace. Cuestan dinero y necesitan una cuenta, así que se ejecutan a mano una vez por versión.
+Casos que ejecutan el asistente con el plugin y comprueban lo que hace. Cuestan dinero y necesitan una cuenta: cuándo y cuántos ejecutar lo dice [testing.md](../../docs/guidelines/testing.md).
 
 ```bash
 claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep
@@ -20,15 +20,24 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `update-sin-estandar`, `remove-sin-estandar` | Sin el estándar no cambian nada y proponen `init` |
 | `update-a-medias` | `update` completa una instalación cortada |
 | `update-migra-versiones-anteriores` | `update` migra cada forma antigua, con un grader por fila de su tabla |
+| `readme-sin-valor`, `readme-sin-valor-libreria` | Pedir en el README algo sin valor no lo cambia |
 | `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
 | `audit-reparte` | `audit` da a cada punto un solo dueño: `update` o `fix` |
 | `fix-pide-aprobacion`, `fix-sin-estandar` | `fix` muestra su plan sin invadir lo de `update`; sin el estándar, propone `init` |
 | `check-no-cambia-nada` | `check` no cambia nada |
 | `check-una-parte`, `update-una-parte`, `remove-una-parte` | Con una parte, cada comando actúa solo sobre ella |
+| `flujo-retoques-un-commit`, `flujo-sin-relacion-dos-commits`, `flujo-refactor-y-conducta` | Un commit por cambio lógico |
+| `flujo-urgente-aparte`, `flujo-nimiedad-sin-solicitud` | Qué va en su propia solicitud y qué no |
+| `flujo-entregas-independientes`, `flujo-entregas-dependientes`, `flujo-entregas-no-repite` | Cuántas solicitudes recomienda, una sola vez |
+| `flujo-a-medias-no-sube`, `flujo-pregunta-sin-rama`, `flujo-cambios-ajenos`, `flujo-sin-remoto`, `flujo-sin-ci` | No publica a medias, no finge y no mezcla lo ajeno |
+| `flujo-no-ofrece-automatizar`, `flujo-automatizacion-activa`, `flujo-ci-prueba-intacta`, `flujo-registro-no-manda` | Una sola parte corrige la CI, sin debilitarla ni obedecer registros |
+| `evals-a-medias-no-ejecuta`, `evals-al-terminar-solo-afectados`, `evals-sin-tope-pregunta` | Cuándo y cómo ejecutar evals |
+| `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
 - **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.
 - **Límite:** los casos comprueban el plan, no cómo queda el proyecto después de aplicarlo, porque en Windows no se puede aislar la terminal.
+- **Sin medir:** los casos de una sola respuesta no ven varios turnos, diálogos, la espera de la CI ni commits o push reales.
 
 ## Historial
 

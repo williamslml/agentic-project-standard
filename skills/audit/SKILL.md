@@ -21,7 +21,7 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 | Necesidades | Documentos y herramientas que el proyecto ya necesita y no tiene (hay `Dockerfile` y falta `deploy.md`; hay rutas HTTP y falta el contrato) |
 | Secretos | Secretos o configuración escritos en el código; `.env` u otros secretos versionados; `.env.example` |
 | Estructura | Perfil reconocible; nombres estándar de carpetas; código nuevo fuera de su ubicación; `.editorconfig`; `.gitignore` (`validate.js gitignore`): secretos y archivos personales ignorados, ninguna ruta del mapa oculta y nada subido que ahora se ignora |
-| Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en el README y en `AGENTS.md`; de los últimos 30 commits, cada `fix` que cambia código lleva su prueba (TDD); los cambios de alto riesgo de la lista de `docs/guidelines/testing.md` llegaron con prueba (ODD) |
+| Pruebas | Ubicación y nombres según el lenguaje; tipos separados; comando en `AGENTS.md`; de los últimos 30 commits, cada `fix` que cambia código lleva su prueba (TDD); los cambios de alto riesgo de la lista de `docs/guidelines/testing.md` llegaron con prueba (ODD) |
 | Documentos | README que cumple cada punto de [README](#readme); bloque de `AGENTS.md`, con su mapa de lectura al día y sin pasar de 8 KB; índices al día, también el de las guías, y ninguna guía de más de 6 KB (`validate.js`); guías con todos sus apartados o `Por definir`; runbooks sin comprobar en más de seis meses (uno nuevo, con `Verified` en `Nunca`, cumple durante los seis meses que le da el formato del `README.md` de su carpeta); arquitectura que no coincide con los módulos |
 | Aprendizaje | Lecciones con 3 o más apariciones sin convertir en regla; reglas adoptadas sin su lección; lecciones sin su prueba o eval, ni el motivo por el que no se puede probar (`validate.js`) |
 | Git | Últimas 30 ramas y commits (más que al detectar, para ver la tendencia): formato, asuntos que cuentan el efecto, firmas de IA, merges por defecto, tags. En GitHub, los ajustes y las etiquetas; los issues abiertos por pendientes llevan el campo Evaluación completo y los de mejora, su Meta medible (GDD) |
@@ -29,7 +29,7 @@ Solo se lee: no se cambia ni se ejecuta nada. Vale con o sin el estándar instal
 
 ## README
 
-Con `/aps:audit readme`, cada punto de [documents.md](../../references/documents.md#readme) es una fila, con su nombre: Cabecera, Logotipo, Secciones, Instalación, Proyecto, Desarrollo, Tablas, Contenido y Voz. Lo que se puede medir lo da `node <raíz del plugin>/scripts/validate.js readme .`; el resto se revisa con criterio. En la auditoría completa, el README es un solo punto, que cumple si cumple todos, y su Acción dice cuáles fallan.
+Con `/aps:audit readme`, cada punto de [documents.md](../../references/documents.md#readme) es una fila, con su nombre: Cabecera, Logotipo, Secciones, Contenido, Lenguaje, Tablas e Imágenes. Secciones, Contenido y Lenguaje se revisan contra `docs/guidelines/readme-style.md` (sin ella, contra la de la plantilla). Lo que se puede medir lo da `node <raíz del plugin>/scripts/validate.js readme .`; el resto se revisa con criterio. En la auditoría completa, el README es un solo punto, que cumple si cumple todos, y su Acción dice cuáles fallan.
 
 **Puntuación:** los puntos que se cumplen sobre los que aplican (los "No aplica" y los que no se pudieron comprobar no cuentan), en porcentaje.
 

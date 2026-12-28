@@ -27,6 +27,8 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0017](0017-registro-unico-de-partes.md) | Un registro único de partes, que todos los comandos reciben igual, y una tabla de comandos en los hooks | Accepted |
 | [0018](0018-un-dueno-por-punto.md) | Un comando para corregir, y un solo dueño para cada punto que no se cumple | Accepted |
 | [0019](0019-la-aprobacion-en-el-dialogo-de-permisos.md) | La aprobación se da en el diálogo de permisos, no con frases | Accepted |
+| [0020](0020-reglas-del-readme-al-escribirlo.md) | Las reglas del README se entregan al ir a escribirlo, sin otro diálogo | Accepted |
+| [0021](0021-menos-interrupciones-sin-bajar-la-guardia.md) | Se pregunta solo lo que sale del equipo y la forma se avisa; reemplaza en parte 0019 y 0020 | Accepted |
 
 ## Reemplazadas
 

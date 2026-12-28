@@ -365,7 +365,7 @@ test("hooks: /aps:fix pregunta antes de escribir y, tras el sí, trabaja con las
   assert.equal(write(id, dir, "src/config.js"), "allow");
   assert.equal(bash("npm test"), "allow");
   // Lo que sube pregunta a la persona, y lo que las reglas del proyecto protegen sigue bloqueado.
-  assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "ask");
+  assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "allow");
   assert.equal(bash("git push"), "ask");
   assert.equal(bash("npm install lodash"), "ask");
   assert.equal(write(id, dir, "NOTAS.md"), "ask");

@@ -34,7 +34,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 | Código nuevo o cambiado | `docs/guidelines/coding.md` y `docs/guidelines/testing.md` |
 | Una dependencia nueva | `docs/guidelines/dependencies.md` |
 | Git, ramas, commits o solicitudes | `docs/guidelines/git.md` |
-| Un documento o una respuesta | `docs/guidelines/writing.md` |
+| README, documento o respuesta | `docs/guidelines/readme-style.md` y `docs/guidelines/writing.md` |
 | Secretos, permisos o datos personales | `docs/guidelines/security.md` |
 | La interfaz | `docs/guidelines/frontend.md` y `docs/guidelines/design.md` |
 | Un cambio solo de documentos (nivel orgánico) | `docs/guidelines/writing.md` y el documento que cambia |
@@ -42,11 +42,12 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 
 ### Reglas
 
+- **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- No hagas commit, push, solicitud de cambios ni merge sin que la persona lo pida para ese cambio: lo haces en local, muestras qué cambió y propones en una sola pregunta el commit, el push y la solicitud, nombrando cada uno. La aprobación vale solo para lo que nombraste; el merge se pregunta aparte.
+- Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
-- Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa. Cierra diciendo el estado (`docs/guidelines/writing.md`).
+- Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.

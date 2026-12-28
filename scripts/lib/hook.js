@@ -15,13 +15,14 @@ const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 //   linter  → su plan nombra el linter que le falta al proyecto.
 //   summary → su resumen dice que no hubo commits y termina con Siguiente.
 //   score   → su informe empieza con la puntuación.
+//   files   → su informe lleva un bloque por archivo: sus títulos no son los estándar.
 const COMMANDS = {
   init: { enters: "plan", linter: true, summary: true },
   update: { enters: "plan", linter: true, summary: true },
   remove: { enters: "plan", summary: true },
   fix: { enters: "plan", frees: true },
   audit: { enters: "lectura", issues: true, score: true },
-  check: { enters: "lectura" },
+  check: { enters: "lectura", files: true },
 };
 // La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos".
 const SCORE = /cumple \d+ de \d+ puntos/i;
@@ -115,7 +116,7 @@ function edits(data) {
     return file ? [{ file, content }] : [];
   }
   const patch = typeof args.command === "string" ? args.command : typeof args.patch === "string" ? args.patch : "";
-  if ((tool === "Bash" || tool === "PowerShell") && !/^\*\*\* Begin Patch/m.test(patch)) return shellWrites(patch);
+  if ((tool === "Bash" || tool === "PowerShell") && !/^\*\*\* Begin Patch/m.test(patch)) return shellWrites(patch, data.cwd);
   if (tool !== "apply_patch" && !/^\*\*\* Begin Patch/m.test(patch)) return [];
   const result = [];
   let current = null;
@@ -131,6 +132,15 @@ function edits(data) {
   return result;
 }
 
+// ¿Hay un comentario? Un << escrito en él no abre nada: las líneas siguientes se ejecutan.
+// Tampoco el que está entre comillas, salvo dentro de $(…): "$(cat <<'EOF'.
+const unquoted = (text) => text.replace(/"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, "Q");
+const commented = (text) => /(?:^|\s)#/.test(unquoted(text));
+const opens = (before) => !commented(before) && (!/["']/.test(unquoted(before)) || before.includes("$("));
+const hereString = (line) => {
+  const found = line.match(/(?<![^\s=(,;|])@['"]\s*$/);
+  return Boolean(found) && opens(line.slice(0, found.index));
+};
 // Separa los heredocs (<<'EOF' … EOF) y los here-strings de PowerShell (@' … '@) del resto de la orden: cada uno con la línea
 // que lo abre y su contenido.
 function heredocs(command) {
@@ -150,8 +160,8 @@ function heredocs(command) {
     }
     kept.push(line);
     const heredoc = line.match(/(?<!<|\(\([^)]{0,99})<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/);
-    if (heredoc) open = { line, end: heredoc[2], body: [] };
-    else if (/@['"]\s*$/.test(line)) open = { line, end: /@'\s*$/.test(line) ? "'@" : '"@', body: [] };
+    if (heredoc && opens(line.slice(0, heredoc.index))) open = { line, end: heredoc[2], body: [] };
+    else if (hereString(line)) open = { line, end: /@'\s*$/.test(line) ? "'@" : '"@', body: [] };
     if (open) found.push(open);
   }
   return { rest: kept.join("\n"), found: found.map(({ line, body }) => ({ line, body: body.join("\n") })) };
@@ -159,26 +169,117 @@ function heredocs(command) {
 // Su contenido son datos que recibe un comando, no comandos: no debe contar como escrituras ni como git commit.
 const withoutHeredocs = (command) => heredocs(command).rest;
 
+// Una orden de terminal en sus órdenes, sin partir lo que va entre comillas: cada una con sus piezas y el separador que la
+// sigue. No recorta comentarios: un # no siempre lo es (${x:- #}, <# #>), y esconder texto escondería órdenes.
+// Una barra fuera de comillas lleva su carácter: así unas comillas escapadas no se releen una y otra vez.
+const TOKEN = /\\[\s\S]?|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|&&|\|\||(?<![<>])&(?![>&\d])|[;|\n]|[^"';&|\n\\]+|[\s\S]/g;
+const SEPARATOR = /^(?:&&|\|\||&|;|\||\n)$/;
+function split(command) {
+  const orders = [{ tokens: [], sep: "" }];
+  for (const [token] of String(command).matchAll(TOKEN)) {
+    if (!SEPARATOR.test(token)) orders[orders.length - 1].tokens.push(token);
+    else {
+      orders[orders.length - 1].sep = token;
+      orders.push({ tokens: [], sep: "" });
+    }
+  }
+  return orders;
+}
+
+// La ruta que nombra una orden, desde la carpeta en la que corre; null si no se puede saber (variables, comodines).
+// Una variable de la carpeta temporal solo vale si tiene valor y la orden no la cambia (`temps`).
+function resolvePath(dir, word, temps = true) {
+  let target = String(word)
+    .replace(/["']/g, "")
+    .replace(/^\/tmp(?=$|[\\/])/, () => os.tmpdir());
+  if (temps) target = target.replace(/^(?:\$\{?(TMPDIR|TEMP|TMP)\}?|\$env:(TEMP|TMP))(?=$|[\\/])/i, (all, name, env) => process.env[name || env] || all);
+  target = target.replace(/^(?:~|\$HOME)(?=$|[\\/])/, () => os.homedir());
+  if (!target || target === "-" || /[$`*?%]/.test(target)) return null;
+  // Git Bash escribe C:\ como /c/.
+  if (process.platform === "win32") target = target.replace(/^\/([a-zA-Z])(?=$|\/)/, "$1:");
+  return dir || path.isAbsolute(target) ? path.resolve(dir || "", target) : null;
+}
+
+// En qué carpeta corre cada orden, siguiendo los cd. `dir` es null si no es seguro (subshells, condiciones, cd sin una ruta
+// clara) y `also` son las carpetas en las que además podría correr: quien pide aplica lo más estricto.
+const CD = /^(?:cd|pushd|chdir|Set-Location|sl)(?:\s+-(?:LiteralPath|Path))?\s+("[^"]*"|'[^']*'|[^\s"';&|<>]+)(?:\s+\d?>\s*(?:\/dev\/null|\$null))?(?:\s+#[^"'\n]*)?$/i;
+const CHANGES_TEMPS =
+  /\b(?:TMPDIR|TEMP|TMP)\s*\+?=|(?:^|[\s;&|(])(?:(?:unset|read|for|local|declare|export|typeset|mapfile|printf\s+-v)\b[^;&|\n]*\b(?:TMPDIR|TEMP|TMP)\b|(?:Remove-Item|Clear-Item)\s+env:)/;
+// ¿Hay unas comillas detrás de un # sin comillas, en la misma línea? Entonces no se sabe qué es comentario y qué no. Un #
+// entre comillas (sed 's#a#b#') es texto.
+function quoteAfterHash(text) {
+  let hash = false;
+  for (const [token] of text.matchAll(TOKEN)) {
+    if (token === "\n") hash = false;
+    else if (hash && /["']/.test(token)) return true;
+    else hash ||= !/^(["'])[\s\S]*\1$/.test(token) && token.includes("#");
+  }
+  return false;
+}
+function walk(command, cwd) {
+  const text = String(command);
+  const unquoted = text.replace(/"[^"]*"|'[^']*'/g, "Q");
+  const tracked = !/\\["']|`["']|\$'|<#/.test(text) && !quoteAfterHash(text) && !/\|\||[(){}]|(?:^|[\s;&|])(?:popd|if|for|while|until|case|function)\b/.test(unquoted);
+  const temps = !CHANGES_TEMPS.test(text);
+  let dir = cwd;
+  let also = [];
+  // Un cd que cuelga de la orden anterior, o a una carpeta que aún no existe, solo vale mientras todo vaya unido con &&.
+  let ifJoined = false;
+  let previous = "";
+  // Tras un # en la misma línea, lo que sigue puede ser un comentario.
+  let comment = false;
+  const orders = [];
+  for (const { tokens, sep } of split(text)) {
+    const order = tokens.join("").trim();
+    if (order) {
+      orders.push({ text: order, dir, also, sep, temps });
+      if (/^(?:cd|pushd|chdir|Set-Location|sl)(?![\w-])/i.test(order)) {
+        const word = (order.match(CD) || [])[1] || "";
+        const sure = tracked && !comment && previous !== "|" && previous !== "||" && sep !== "|" && sep !== "&" ? resolvePath(dir, word, temps) : null;
+        const possible = sure || resolvePath(dir || cwd, word, temps);
+        if (!sure && possible) also = [...also, possible];
+        else if (previous !== "&&") also = [];
+        dir = sure;
+        ifJoined = Boolean(sure) && (previous === "&&" || !fs.statSync(sure, { throwIfNoEntry: false })?.isDirectory());
+      }
+    }
+    if (ifJoined && sep && sep !== "&&") [also, dir, ifJoined] = [[...also, dir], null, false];
+    // Tras && o |, un salto de línea o un comentario no terminan la orden: la siguiente sigue colgando de la anterior.
+    if (sep !== "\n" || (order && !order.startsWith("#"))) previous = sep;
+    comment = sep !== "\n" && (comment || tokens.some((token) => !/^["']/.test(token) && token.includes("#")));
+  }
+  return orders;
+}
+
 // Los archivos que escribe un comando de terminal (bash o PowerShell), lo mejor posible: redirecciones,
 // Set-Content, Out-File, New-Item, tee, touch y el destino de cp, mv, Copy-Item o Move-Item. Así Codex,
-// que suele escribir desde la terminal, pasa por los mismos filtros que una edición.
-function shellWrites(command) {
+// que suele escribir desde la terminal, pasa por los mismos filtros que una edición. Tras un cd, una ruta relativa es de allí.
+function shellWrites(command, cwd) {
   const targets = [];
   const clean = (t) => t.replace(/^["']|["']$/g, "");
-  for (const segment of withoutHeredocs(command).split(/&&|\|\||;|\n/)) {
+  let at = { dir: null, also: [] };
+  // Sin saber la carpeta, cuentan la de la sesión y las demás posibles.
+  const add = (target) => {
+    const relative = cwd && !/^[$~&]|^[\\/]|^\w:|^(?:nul|NUL)$/.test(target);
+    targets.push(relative && at.dir && at.dir !== cwd ? path.join(at.dir, target) : target);
+    if (relative && !at.dir) targets.push(...at.also.map((folder) => path.join(folder, target)));
+  };
+  const segments = walk(withoutHeredocs(command), cwd || "").flatMap((order) => order.text.split(/&&|\|\||;|\n/).map((segment) => [segment, order]));
+  for (const [segment, order] of segments) {
+    at = order;
     const s = segment.trim();
-    for (const m of s.matchAll(/(?:^|[^2&>])>>?\s*("[^"]+"|'[^']+'|[^\s|;&<>]+)/g)) targets.push(clean(m[1]));
+    for (const m of s.matchAll(/(?:^|[^2&>])>>?\s*("[^"]+"|'[^']+'|[^\s|;&<>]+)/g)) add(clean(m[1]));
     const ps = s.match(/\b(Set-Content|Add-Content|Out-File|New-Item)\b(.*)$/i);
     if (ps) {
       const named = ps[2].match(/-(?:LiteralPath|Path|FilePath)\s+("[^"]+"|'[^']+'|\S+)/i);
       const positional = ps[2].match(/^\s+("[^"]+"|'[^']+'|[^-\s]\S*)/);
       const target = named || positional;
-      if (target) targets.push(clean(target[1]));
+      if (target) add(clean(target[1]));
     }
     const tee = s.match(/\b(?:tee|touch)\s+(?:-a\s+)?("[^"]+"|'[^']+'|\S+)/);
-    if (tee) targets.push(clean(tee[1]));
+    if (tee) add(clean(tee[1]));
     const copy = s.match(/\b(?:cp|mv|copy|move|Copy-Item|Move-Item)\b(?:\s+-\S+)*\s+("[^"]+"|'[^']+'|\S+)\s+(?:-Destination\s+)?("[^"]+"|'[^']+'|\S+)\s*$/i);
-    if (copy) targets.push(clean(copy[2]));
+    if (copy) add(clean(copy[2]));
   }
   return [...new Set(targets)].filter((t) => t && !/^(\/dev\/null|\$null|nul|NUL)$/.test(t) && !t.startsWith("&")).map((file) => ({ file, content: "" }));
 }
@@ -220,14 +321,21 @@ function deny(reason) {
 }
 
 // La aplicación muestra su diálogo de permiso con el motivo y la orden: aprueba la persona, no una frase del chat.
-function ask(reason) {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: short(reason) } }));
+function ask(reason, context) {
+  const extra = context ? { additionalContext: short(context) } : {};
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: short(reason), ...extra } }));
   process.exit(0);
 }
 
 function block(reason) {
   logBlock("block", reason);
   process.stdout.write(JSON.stringify({ decision: "block", reason: short(reason) }));
+  process.exit(0);
+}
+
+// Contexto para el asistente, sin bloquearlo ni decidir nada.
+function note(context, hookEventName = "PostToolUse") {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName, additionalContext: short(context) } }));
   process.exit(0);
 }
 
@@ -254,10 +362,14 @@ module.exports = {
   commandOf,
   asks,
   ask,
+  note,
   DIR,
   heredocs,
   withoutHeredocs,
   shellWrites,
+  split,
+  walk,
+  resolvePath,
   main,
   logError,
   input,

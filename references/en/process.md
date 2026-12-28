@@ -9,7 +9,7 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | A hard-to-reverse decision is made (framework, database, structure, public contract) | An ADR in `docs/adr/` and its line in the index | — |
 | The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
-| How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
+| How it is installed, used or tested changes | `README.md`, if how it is installed or used changes, and the `AGENTS.md` block | — |
 | A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed; it is kept in an issue with its label and its Evaluación field and, if it is decided to solve it, in a line of `docs/roadmap.md` that links the issue | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
@@ -34,7 +34,7 @@ This section is the standard's complete methodology. `AGENTS.md` and the guides 
 
 - **Two levels.** The **full** one is that of the `AGENTS.md` rules: its own branch from the main one, a test written first and seen failing, and a pull request with its template. The **organic** one is the exception: a change whose files are all documents or text goes on the open branch and needs no new test.
 - **The high-risk list is closed** and lives in each project's testing guide ([testing.md](../../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). What is not listed is low risk; when in doubt, the level is full.
-- **Never relaxed:** approval of the commit, the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
+- **Never relaxed:** approval of the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
 - **With the history modes** of [git.md](git.md#history): per change, an organic one goes on the open branch and a full one opens its own if it is large; per day, everything goes on the day's branch and the level only decides whether the test is needed.
 - **The commit filter enforces it:** a `feat` or a `fix` that changes code with no test at all is blocked; skipping it is decided by the person in the dialog ([Skipping a rule](rules.md#skipping-a-rule)). It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
 
@@ -44,7 +44,7 @@ The red, green and refactor cycle belongs to `test-driven-development`; the stan
 
 - **When it is required,** according to the ODD level: in the full one the test is written first; in the organic one it is not needed.
 - **A `fix` with code carries the test that reproduces the error,** in the same commit. The filter blocks it and the audit measures it over the last 30 commits.
-- **A plugin's commands have their case** in `tests/evals/`, to check what they do with a real assistant.
+- **A plugin's commands have their case** in `tests/evals/`, to check what they do with a real assistant. When they run is in [testing.md](../../assets/templates/docs/guidelines/testing.md#evals).
 
 ### GDD: the goal before the change
 
@@ -100,7 +100,7 @@ There are two kinds, and each has its place:
 
 - **What prevails:** in what belongs to the project, `AGENTS.md`; in how each person works, their preferences.
 - **The skill reads them:** `/aps:init` and `/aps:update` look for the "Preferencias" section of the personal instructions. If it carries a history mode, they propose it for the project instead of "por cambio".
-- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant proposes recording it where it belongs, project or personal, and never writes it without their approval.
+- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant proposes recording it where it belongs, project or personal, and never writes it without their approval. It is asked once: in Claude Code it is the dialog when writing it, not beforehand in the chat.
 - **Response preferences:** a closed set, so that a filter can check it; nothing like "whatever the person wants". `Detalle`: breve, normal or detallado (normal by default). `Idioma`: español or inglés (the person's own by default). Personal ones go in the "Preferencias" section (`- Detalle: breve.`); in `docs/preferences.md` only what the team decides to share, and `validate.js` checks its values.
 - **Breve** is the first line with the state and the result and only the blocks that change what the person does (**Avisos**, **Riesgos**, **Pendiente** and **Siguiente**), with **Cambios** and **Pruebas** on one line each. **Detallado** adds the why of each change and the evidence of the tests. With "breve" there is no need to install short-answer tools ([catalog](catalog.md#reviewed-and-excluded)).
 - **Breve never trims** the plan of `init`, `update`, `fix` and `remove`, the security warnings (secrets, deletions) or the approval questions: those messages are written for someone who does not know the standard ([Messages](rules.md#messages)). The standard titles, the single question at the end and the **Siguiente** block of the summary hold at all three levels, and the format filter checks them the same.
@@ -111,7 +111,7 @@ There are two kinds, and each has its place:
 ## Preferencias
 
 - Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
-- Aprobación: una sola pregunta para el commit, el push y la solicitud de cambios; el merge, aparte.
+- Aprobación: el commit local se hace sin preguntar; una confirmación para el push con su solicitud y otra para el merge.
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
 ```
@@ -154,4 +154,4 @@ The standard's automations use GitHub Actions. On GitLab, Bitbucket or another s
 
 - **Documents are updated in the same change** that makes them incorrect ([documents.md](documents.md)).
 - **In names, documents and structure, this standard prevails** over any skill ([catalog.md](catalog.md#who-decides-on-each-topic)).
-- **The assistant uploads nothing without approval:** commit, push, pull request and merge, as [git.md](git.md#merge) says.
+- **The assistant uploads nothing without approval:** push, pull request and merge, as [git.md](git.md#publishing) says. The local commit is not asked about.

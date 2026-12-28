@@ -4,10 +4,6 @@
 
 **Modelo de regresión logística que predice la baja de clientes a partir de su antigüedad y su gasto mensual.**
 
-<p>
-<img src="https://img.shields.io/badge/python-%3E%3D3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11 o superior">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -25,23 +21,15 @@ mkdir -p models
 uv run python -m train.train
 ```
 
-Completa `.env` a partir de [.env.example](.env.example).
+Las variables de `.env` están explicadas en [.env.example](.env.example).
 
 ## Uso
 
 Ejecuta `uv run python -m train.train`: lee el CSV de clientes, calcula las variables y entrena el modelo, que queda guardado en `models/churn.joblib`.
 
-| Parte | Contenido |
-|---|---|
-| `ingest/load.py` | Lee el CSV de clientes de `DATA_PATH` |
-| `features/build.py` | Calcula las variables del modelo: antigüedad en años y gasto mensual |
-| `train/train.py` | Entrena la regresión logística con la columna `churned` y la guarda en `models/` |
-| `evaluate/report.py` | Calcula el AUC de unas predicciones |
-| `notebooks/exploracion.ipynb` | Exploración de las bajas |
-
 ## Seguridad
 
-Los datos de clientes y los modelos entrenados se quedan en tu equipo: no se suben al repositorio.
+Los datos de clientes y los modelos entrenados se quedan en tu equipo.
 
 | Dato | Lugar |
 |---|---|

@@ -55,6 +55,7 @@ Una fila por parte. Una ruta que acaba en `/` es una carpeta, con todo lo que co
 | seguridad | security | `docs/guidelines/security.md` | Documento |
 | pruebas | testing | `docs/guidelines/testing.md` | Documento |
 | git | — | `docs/guidelines/git.md` | Documento |
+| guía del readme | readme-style | `docs/guidelines/readme-style.md` | Documento |
 | escritura | writing | `docs/guidelines/writing.md` | Documento |
 | dependencias | dependencies | `docs/guidelines/dependencies.md` | Documento |
 | api | — | `docs/guidelines/api.md` | Documento |
