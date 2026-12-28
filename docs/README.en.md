@@ -52,7 +52,7 @@ In your project folder, type `/aps:init`: the assistant shows you the plan, asks
 | Remove | `/aps:remove` | `$aps:remove` |
 | Only one part | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
-They never touch your code or commit, and they create only what the project needs today; see the [examples](../examples), one per profile.
+Only `/aps:fix` touches your code, after your yes; no command commits without asking, and the standard adds only what you need today: see the [examples](../examples), one per profile.
 
 ## Standard
 
