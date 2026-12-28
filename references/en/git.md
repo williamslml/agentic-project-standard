@@ -105,6 +105,17 @@ The cases in the table illustrate the criterion; they are not a closed list.
 
 - **Before the merge:** the CI green and a review. With a team, by another person, and the protected branch asks for one approval; working alone, by another assistant session, and the protected branch asks for zero, because nobody can approve their own changes.
 
+### How many pull requests
+
+When a request has several deliveries, the assistant recommends, once it knows them and in a few lines, how many there are, how many pull requests, why and how many confirmations that means.
+
+- **The criterion:** apart what someone would want to review, release or revert on its own, and the urgent one first; together what does not work alone or nobody would revert alone. Each pull request leaves the target branch working.
+- **Dependencies:** if a delivery depends on another not yet merged, it says so and publishes nothing that does not work without it.
+- **It is not a question:** it carries on that way unless the person prefers otherwise; if they decide something else, it does it and does not insist.
+- **No repeating:** with a single delivery it says nothing, and it only speaks again if something changes the recommendation.
+- **It only asks** if it cannot tell whether they depend on each other and what gets published depends on that.
+- **The project's history mode and preferences** come before the recommendation. Pushing and merging still ask for confirmation on each pull request.
+
 ## Publishing
 
 At most two confirmations per delivery: push and merge.

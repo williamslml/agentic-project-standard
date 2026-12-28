@@ -25,6 +25,15 @@ Cómo se nombran y se suben los cambios en este proyecto. `AGENTS.md` dice lo qu
 - El asunto del squash describe todo lo que entra y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
 - Con historial por día, se avisa si en la rama del día hay algo que convendría deshacer por separado.
 
+### Cuántas
+
+Con varias entregas en un pedido, el asistente recomienda una sola vez cuántas solicitudes, por qué y cuántas confirmaciones suponen. No es una pregunta: sigue así salvo que la persona prefiera otra cosa, y no insiste.
+
+- Aparte lo que funciona y se deshace solo, y lo urgente primero; juntas las que no funcionan una sin otra. Cada solicitud deja la rama de destino funcionando.
+- Si una depende de otra sin fusionar, lo dice y no publica nada que no funcione sin ella.
+- Con una sola entrega no dice nada, y solo vuelve a avisar si cambia la recomendación. Pregunta si no puede saber si dependen y de eso depende qué se publica.
+- El historial y las preferencias del proyecto mandan.
+
 ## Publicar
 
 - **Terminado:** todo lo pedido hecho, las pruebas ejecutadas con ese código, los documentos al día y sin cambios propios sin confirmar. Antes no se propone push, solicitud ni merge; si la persona pide subir antes, se hace.

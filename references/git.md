@@ -103,6 +103,17 @@ Los casos de la tabla ilustran el criterio; no son una lista cerrada.
 
 - **Antes del merge:** la CI en verde y una revisión. Con equipo, de otra persona, y la rama protegida pide una aprobación; en solitario, de otra sesión del asistente, y la rama protegida pide cero, porque nadie puede aprobar sus propios cambios.
 
+### Cuántas solicitudes
+
+Cuando un pedido tiene varias entregas, el asistente recomienda, al conocerlas y en pocas líneas, cuántas son, cuántas solicitudes, por qué y cuántas confirmaciones supone.
+
+- **El criterio:** aparte lo que alguien querría revisar, publicar o deshacer por separado, y lo urgente primero; junto lo que no funciona solo o nadie desharía suelto. Cada solicitud deja la rama de destino funcionando.
+- **Dependencias:** si una entrega depende de otra que aún no se fusionó, lo dice y no publica nada que no funcione sin ella.
+- **No es una pregunta:** sigue así salvo que la persona prefiera otra cosa; si decide otra, lo hace y no insiste.
+- **Sin repetir:** con una sola entrega no dice nada, y solo vuelve a avisar si cambia algo que altera la recomendación.
+- **Pregunta solo** si no puede saber si dependen entre sí y de eso depende qué se publica.
+- **El historial y las preferencias del proyecto** mandan sobre la recomendación. Publicar y fusionar siguen pidiendo confirmación en cada solicitud.
+
 ## Publicar
 
 Como mucho dos confirmaciones por entrega: subir y fusionar.
