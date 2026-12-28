@@ -9,7 +9,7 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | A hard-to-reverse decision is made (framework, database, structure, public contract) | An ADR in `docs/adr/` and its line in the index | — |
 | The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
-| How it is installed, used or tested changes | `README.md` and the `AGENTS.md` block | — |
+| How it is installed, used or tested changes | `README.md`, if how it is installed or used changes, and the `AGENTS.md` block | — |
 | A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed; it is kept in an issue with its label and its Evaluación field and, if it is decided to solve it, in a line of `docs/roadmap.md` that links the issue | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |

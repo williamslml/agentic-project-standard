@@ -49,6 +49,7 @@ test("evals: el proyecto viejo trae cada forma antigua que update migra", (t) =>
   assert.doesNotMatch(read("docs/lessons/fechas-en-utc.md"), /## Prueba/);
   assert.match(read(".gitignore"), /^adr\/$/m);
   assert.doesNotMatch(read("docs/guidelines/writing.md"), /Completado/);
+  assert.ok(!has("docs/guidelines/readme-style.md"));
 });
 
 test("evals: el proyecto con fallos tiene uno de cada dueño, según el reparto", (t) => {
@@ -66,7 +67,7 @@ test("evals: cada migración de update tiene su grader", () => {
 
 test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => fs.existsSync(path.join(EVALS, name, "case.yaml")));
-  assert.equal(cases.length, 12);
+  assert.equal(cases.length, 13);
   for (const name of cases) {
     const read = (file) => fs.readFileSync(path.join(EVALS, name, file), "utf8");
     assert.match(read("case.yaml"), new RegExp(`^name: ${name}$`, "m"));

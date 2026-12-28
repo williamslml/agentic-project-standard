@@ -4,11 +4,6 @@
 
 **Panel web que muestra los pedidos de una API con su cliente y su total.**
 
-<p>
-<img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
-<img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -21,11 +16,11 @@ Necesitas Node.js 20 o superior con npm, y la URL de la API de pedidos.
 
 ```bash
 npm install
-cp .env.example .env   # y rellena VITE_API_URL
+cp .env.example .env
 npm run dev
 ```
 
-Completa `.env` a partir de [.env.example](.env.example).
+Antes de `npm run dev`, completa `VITE_API_URL` en `.env`: [.env.example](.env.example) explica cada variable.
 
 ## Uso
 
@@ -35,14 +30,14 @@ Para hacerlo paso a paso, sigue la [guía de uso](docs/user-guide.md).
 
 ## Seguridad
 
-El panel no guarda credenciales ni datos: lee los pedidos de la API cada vez que se abre. Todo lo que empieza por `VITE_` se incluye en el paquete del navegador y cualquiera puede verlo, así que ahí nunca va un secreto.
+Todo lo que empieza por `VITE_` se incluye en el paquete del navegador y cualquiera puede verlo, así que ahí nunca va un secreto.
 
 | Dato | Lugar |
 |---|---|
 | URL de la API | `VITE_API_URL` en `.env` |
 | Pedidos (cliente y total) | Solo en memoria del navegador, mientras la página está abierta |
 
-El panel no autentica a quien lo usa ni comprueba permisos. Los detalles están en [security.md](docs/guidelines/security.md).
+El panel no guarda credenciales ni autentica a quien lo usa ni comprueba permisos. Los detalles están en [security.md](docs/guidelines/security.md).
 
 ## Desarrollo
 

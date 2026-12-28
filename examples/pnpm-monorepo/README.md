@@ -4,9 +4,6 @@
 
 **Monorepo con una API, una web y una librería compartida que da formato a importes en euros.**
 
-<p>
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)
 
 </div>
@@ -23,8 +20,6 @@ cd plataforma
 pnpm install
 pnpm -r --parallel dev
 ```
-
-Completa `.env` a partir de [.env.example](.env.example).
 
 ## Uso
 

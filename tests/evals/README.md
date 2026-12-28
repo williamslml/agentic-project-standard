@@ -20,6 +20,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `update-sin-estandar`, `remove-sin-estandar` | Sin el estándar no cambian nada y proponen `init` |
 | `update-a-medias` | `update` completa una instalación cortada |
 | `update-migra-versiones-anteriores` | `update` migra cada forma antigua, con un grader por fila de su tabla |
+| `readme-sin-valor` | Pedir en el README algo sin valor no lo cambia |
 | `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
 | `audit-reparte` | `audit` da a cada punto un solo dueño: `update` o `fix` |
 | `fix-pide-aprobacion`, `fix-sin-estandar` | `fix` muestra su plan sin invadir lo de `update`; sin el estándar, propone `init` |

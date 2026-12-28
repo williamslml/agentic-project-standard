@@ -4,11 +4,6 @@
 
 **Convierte textos en slugs para URL: minúsculas, sin acentos y con separadores.**
 
-<p>
-<img src="https://img.shields.io/badge/licencia-MIT-blue?style=for-the-badge" alt="Licencia MIT">
-<img src="https://img.shields.io/badge/python-3.11%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11 o superior">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Desarrollo](#desarrollo)
 
 </div>
@@ -33,10 +28,6 @@ from slugkit import slugify
 slugify("Canción de Año")       # "cancion-de-ano"
 slugify("Canción de Año", "_")  # "cancion_de_ano"
 ```
-
-| Parte | Contenido |
-|---|---|
-| `slugify(text, separator="-")` | Quita los acentos, pasa a minúsculas y cambia todo lo que no sea letra o número por el separador |
 
 ## Desarrollo
 

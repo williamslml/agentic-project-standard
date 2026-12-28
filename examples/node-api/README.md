@@ -4,10 +4,6 @@
 
 **Una API que gestiona los pedidos y los usuarios de una tienda en línea.**
 
-<p>
-  <img src="https://img.shields.io/badge/node-22_o_superior-22c55e?style=for-the-badge" alt="Node.js 22 o superior">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -28,16 +24,11 @@ cp .env.example .env
 npm run dev
 ```
 
-Completa `.env` a partir de [.env.example](.env.example).
+Completa `.env`: [.env.example](.env.example) explica cada variable.
 
 ## Uso
 
-Pide la lista de pedidos con `curl http://localhost:3000/orders` y recibes un JSON con todos los pedidos. El contrato completo está en [openapi.json](docs/api/openapi.json).
-
-| Parte | Contenido |
-|---|---|
-| `/orders` | Pedidos: listar |
-| `/users` | Usuarios: listar |
+Pide la lista de pedidos con `curl http://localhost:3000/orders` y recibes un JSON con todos los pedidos. `/users` lista los usuarios. El contrato completo está en [openapi.json](docs/api/openapi.json).
 
 ## Seguridad
 

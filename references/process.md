@@ -7,7 +7,7 @@ El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y 
 | Se toma una decisión difícil de revertir (framework, base de datos, estructura, contrato público) | Un ADR en `docs/adr/` y su línea en el índice | — |
 | Cambian los módulos o sus dependencias | `docs/architecture.md`, por el asistente | Archify, si el proyecto tiene módulos; en la CI, su análisis avisa de desvíos |
 | Cambia la API | `docs/api/openapi.json`, regenerado en el mismo cambio; la CI comprueba que coincide | Spectral y oasdiff |
-| Cambia cómo se instala, se usa o se prueba | `README.md` y el bloque de `AGENTS.md` | — |
+| Cambia cómo se instala, se usa o se prueba | `README.md`, si cambia cómo se instala o se usa, y el bloque de `AGENTS.md` | — |
 | Aparece un problema, una idea o una herramienta que no se resuelve en este cambio | Se evalúa antes de descartarlo o aplazarlo; queda en un issue con su etiqueta y su campo Evaluación y, si se decide resolverlo, en una línea de `docs/roadmap.md` que enlaza el issue | GitHub CLI |
 | Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
 | Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |

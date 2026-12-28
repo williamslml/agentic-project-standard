@@ -69,7 +69,7 @@ Las claves que necesite un servidor MCP se leen de variables de entorno, nunca s
 ## Configuración y secretos
 
 - **Los secretos nunca entran en el repositorio,** ni "de prueba". Se leen de variables de entorno o del gestor de secretos de la plataforma.
-- **`.env.example`** en la raíz lista cada variable que necesita el proyecto, sin valores reales, con un comentario que dice para qué sirve. El README remite a él en Instalación.
+- **`.env.example`** en la raíz lista cada variable que necesita el proyecto, sin valores reales, con un comentario que dice para qué sirve. Si hace falta para empezar, el README remite a él en Instalación.
 - **`.env`** (con los valores de cada persona) va en `.gitignore` desde el primer commit.
 - **La configuración que no es secreta** y cambia por entorno vive en `config/`, un archivo por entorno (`development`, `staging`, `production`).
 
@@ -171,7 +171,7 @@ Cada carpeta de `docs/` con documentos que se van sumando (`adr/`, `lessons/`, `
 - **Las pruebas no dependen del orden ni de otras pruebas,** y dejan todo como estaba.
 - **Sin red real ni servicios externos en las unitarias:** se simulan.
 - **Un error corregido lleva una prueba que lo reproduce,** para que no vuelva ([git.md](git.md#commits)).
-- **El comando para ejecutarlas** está en el README y en `AGENTS.md`, y la CI lo ejecuta en cada solicitud de cambios.
+- **El comando para ejecutarlas** está en `AGENTS.md`, y la CI lo ejecuta en cada solicitud de cambios. El README lo lleva en Desarrollo solo si otras personas pueden modificar el proyecto.
 
 **Cobertura.** La CI la mide y la muestra en cada solicitud de cambios, para ver qué código queda sin probar. No se fija un porcentaje mínimo obligatorio: empuja a escribir pruebas que no comprueban nada.
 

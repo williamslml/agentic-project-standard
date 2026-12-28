@@ -5,7 +5,7 @@
 // Sale con 1 si hay algo que corregir, y lo lista; con 2 si no conoce la parte.
 
 const path = require("node:path");
-const { checkAll, checkPart, measures, checkRoot, checkGitignore, checkHookErrors } = require("./lib/standard");
+const { checkAll, checkPart, measures, checkRoot, checkGitignore, checkHookErrors, readmeWarnings, read } = require("./lib/standard");
 const { parts, findPart } = require("./lib/parts");
 const { checkTools } = require("./lib/tools");
 const { useLanguage, say } = require("./lib/language");
@@ -48,13 +48,22 @@ if (wanted && !special[wanted.part.name] && !Object.keys(checked).length && !wan
   process.exit(0);
 }
 
+// Los avisos del README no bloquean: se listan y el código de salida no cambia.
+const readme = !wanted || wanted.routes.some((route) => route.toLowerCase() === "readme.md") ? read(path.join(dir, "README.md")) : null;
+const warnings = readme === null ? [] : readmeWarnings(readme, dir);
+const warn = () => {
+  if (warnings.length) console.log(`${say("Avisos (no bloquean):", "Warnings (not blocking):")}\nREADME.md:\n${warnings.map((w) => `  - ${w}`).join("\n")}`);
+};
+
 const found = Object.entries(checked).filter(([, problems]) => problems.length);
 if (!found.length) {
   console.log(say("Todo correcto.", "All good."));
+  warn();
   process.exit(0);
 }
 for (const [file, problems] of found) {
   console.log(`${file}:`);
   for (const p of problems) console.log(`  - ${p}`);
 }
+warn();
 process.exit(1);

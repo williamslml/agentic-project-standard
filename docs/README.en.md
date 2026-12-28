@@ -7,12 +7,7 @@
 
 **A project organization standard for software built with AI coding agents.**
 
-<p>
-  <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="MIT license">
-  <img src="https://img.shields.io/badge/compatibility-Claude_Code_and_Codex-0ea5e9?style=for-the-badge" alt="Compatible with Claude Code and Codex">
-</p>
-
-[Installation](#installation) · [Usage](#usage) · [Standard](#standard) · [Development](#development) · [Español](../README.md)
+[Installation](#installation) · [Commands](#commands) · [Documentation](#documentation) · [Development](#development) · [Español](../README.md)
 
 </div>
 
@@ -38,9 +33,9 @@ codex plugin add aps@agentic-project-standard
 
 Then, in Codex, approve the plugin filters with `/hooks`.
 
-## Usage
+## Commands
 
-In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project.
+In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command commits without asking.
 
 | Action | Claude | Codex |
 |---|---|---|
@@ -52,11 +47,11 @@ In your project folder, type `/aps:init`: the assistant shows you the plan, asks
 | Remove | `/aps:remove` | `$aps:remove` |
 | Only one part | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
-Only `/aps:fix` touches your code, after your yes; no command commits without asking, and the standard adds only what you need today: see the [examples](../examples), one per profile.
+The standard adds only what you need today, as the [examples](../examples) show, one per profile.
 
-## Standard
+## Documentation
 
-The standard and its templates are written in Spanish; file, folder and key names follow standard English conventions. For example, [Documents](../references/en/documents.md#readme) says what a README looks like: three or four sections, addressing you and with no blanks left to fill.
+The standard and its templates are written in Spanish; file, folder and key names follow standard English conventions.
 
 | Document | Content |
 |---|---|

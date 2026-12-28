@@ -7,12 +7,7 @@
 
 **Un estándar de organización para proyectos que se desarrollan con asistentes de IA.**
 
-<p>
-  <img src="https://img.shields.io/badge/licencia-MIT-22c55e?style=for-the-badge" alt="Licencia MIT">
-  <img src="https://img.shields.io/badge/compatibilidad-Claude_Code_y_Codex-0ea5e9?style=for-the-badge" alt="Compatible con Claude Code y Codex">
-</p>
-
-[Instalación](#instalación) · [Uso](#uso) · [Estándar](#estándar) · [Desarrollo](#desarrollo) · [English](docs/README.en.md)
+[Instalación](#instalación) · [Comandos](#comandos) · [Documentación](#documentación) · [Desarrollo](#desarrollo) · [English](docs/README.en.md)
 
 </div>
 
@@ -38,9 +33,9 @@ codex plugin add aps@agentic-project-standard
 
 Después, en Codex, aprueba los filtros del plugin con `/hooks`.
 
-## Uso
+## Comandos
 
-En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto.
+En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto. Solo `/aps:fix` toca tu código, tras tu sí. Ningún comando hace commits sin preguntar.
 
 | Acción | Claude | Codex |
 |---|---|---|
@@ -52,11 +47,9 @@ En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan
 | Retirar | `/aps:remove` | `$aps:remove` |
 | Solo una parte | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
-Solo `/aps:fix` toca tu código, tras tu sí; ninguno hace commits sin preguntar, y el estándar añade solo lo que necesitas hoy: mira los [ejemplos](examples), uno por perfil.
+El estándar añade solo lo que necesitas hoy, como muestran los [ejemplos](examples), uno por perfil.
 
-## Estándar
-
-Por ejemplo, [Documentos](references/documents.md#readme) dice cómo es un README: tres o cuatro secciones, de tú y sin huecos sin rellenar.
+## Documentación
 
 | Documento | Contenido |
 |---|---|

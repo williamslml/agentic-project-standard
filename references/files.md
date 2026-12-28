@@ -6,7 +6,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 
 | Plantilla | Cuándo |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `readme-style.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
 | `docs/guidelines/dependencies.md` | Código |
 | `.codex/rules/git.rules` | Siempre: en Codex, pregunta antes de subir. El resumen avisa de confiar en el proyecto y reiniciar Codex |
 | `CHANGELOG.md` | Fuera de GitHub (en GitHub lo crea release-please) |
@@ -63,17 +63,15 @@ Además:
 | `{{ARCHIFY_LANGUAGE}}` | `ts` (también para JavaScript), `py`, `java`, `go`, `rust`, `c` o `cpp` |
 | `{{ARCHIFY_VERSION}}` | La última etiqueta de Archify (`gh release view --repo tt-a1i/archify --json tagName`), la misma que se anota en `{{TOOLS}}` |
 | `{{CI_SETUP}}` | Los pasos `actions/setup-*` del lenguaje, completos (`- name:`, `uses:` y `with:`), fijados como `{{ACTION:...}}` y con la sangría de los demás pasos (seis espacios); si no hacen falta, la marca y su línea en blanco se quitan |
-| `{{READING_MAP}}` | Las filas de "Qué leer según la tarea" de `AGENTS.md`, `\| Tarea \| Lee \|`, con las guías que el proyecto tiene: cualquier cambio (`docs/preferences.md` y el índice de `docs/lessons/`), código, dependencia nueva, Git, documento o respuesta, secretos, API, interfaz, producción, un cambio solo de documentos (nivel orgánico) y un cambio de alto riesgo. Una fila sin guías se quita, y cada guía del proyecto aparece en alguna fila |
+| `{{READING_MAP}}` | Las filas de "Qué leer según la tarea" de `AGENTS.md`, `\| Tarea \| Lee \|`, con las guías que el proyecto tiene: cualquier cambio (`docs/preferences.md` y el índice de `docs/lessons/`), código, dependencia nueva, Git, README, documento o respuesta (la fila del README lleva `readme-style.md` y `writing.md`), secretos, API, interfaz, producción, un cambio solo de documentos (nivel orgánico) y un cambio de alto riesgo. Una fila sin guías se quita, y cada guía del proyecto aparece en alguna fila |
 | `{{GUIDES_INDEX}}` | Una fila por guía de `docs/guidelines/README.md`: `\| [coding](coding.md) \| Al escribir o cambiar código \|`, con el patrón de la columna Aplica de `docs/lessons/README.md` |
 | `{{PROJECT_NAME}}`, `{{PROJECT_SUMMARY}}` | El nombre y una frase con qué es y para qué sirve, sin adjetivos de venta |
-| `{{BADGES}}` | Insignias de licencia, plataforma y compatibilidad, con el formato de [shields.io](https://shields.io) que ya use el proyecto o `for-the-badge`. Cada una en HTML, una por línea, porque van dentro de `<p>`: `<img src="https://img.shields.io/badge/..." alt="...">` |
 | `{{REQUIREMENTS}}` | Todos los requisitos en una frase: sistema, lenguaje y versión, servicios y cuentas |
 | `{{SETUP_COMMANDS}}` | Todos los comandos, en orden, para dejarlo funcionando desde cero: clonar, instalar, configurar y ejecutar |
 | `{{USAGE_EXAMPLE}}` | Un ejemplo real de uso en una o dos frases, y qué pasa después |
-| `{{PARTS}}` | Las filas de la tabla Parte y Contenido: pantallas, comandos, módulos o rutas, según el proyecto. Con guía de uso, la tabla se cambia por la frase que la enlaza |
 | `{{SECURITY_PRINCIPLE}}`, `{{SECURITY_DATA}}`, `{{SECURITY_LIMITS}}` | El principio de seguridad en un párrafo, las filas de la tabla Dato y Lugar, y lo que el proyecto **no** hace |
 | `{{TEST_COMMANDS}}` | Los comandos de pruebas, uno por línea, cada uno con su comentario (`npm test  # servidor`) |
-| `{{LICENSE}}` | La licencia con su enlace (`[MIT](LICENSE)`); sin licencia, la línea y su insignia se quitan |
+| `{{LICENSE}}` | La licencia con su enlace (`[MIT](LICENSE)`); sin licencia, la línea se quita |
 | `{{STRUCTURE}}`, `{{GLOSSARY}}`, `{{ENTITIES}}`, `{{DESIGN_TOKENS}}`, `{{TESTING_TYPES}}` | Las filas de esas tablas, sacadas del proyecto: carpetas principales, términos del dominio, entidades, tokens de diseño y tipos de prueba |
 | `{{RUNBOOKS}}` | Una fila por runbook creado: `\| [deploy](deploy.md) \| Cuándo usarlo \| Nunca \|` |
 | `{{ARCHITECTURE_DIAGRAM}}`, `{{MODULES}}` | El diagrama Mermaid de módulos (de Archify, o a mano desde los imports) y una fila por módulo con su responsabilidad |
@@ -88,7 +86,7 @@ Al rellenar:
 - **Los comentarios `<!-- -->` se dejan.**
 - **En el README** se quitan la sección Seguridad si el proyecto no maneja datos, credenciales ni permisos (y su enlace del menú), y la frase de `.env.example` si no existe. Si el proyecto usa otro archivo de ejemplo, como `.dev.vars.example`, se nombra ese.
 - **Un enlace a un archivo que no se crea** se cambia por su nombre sin enlace, como `.env.example` y `rotate-secrets.md` en `security.md`, o `incident-response.md` en `deploy.md`.
-- **La sección Uso** puede llamarse como pida su contenido (Funcionamiento, Comandos…), siempre con una palabra y con su enlace del menú cambiado igual.
+- **Las secciones** se eligen del catálogo de `docs/guidelines/readme-style.md`: **Uso** pasa a **Comandos** o **Ejemplos** si el proyecto lo pide, con su enlace del menú cambiado igual.
 - **El logotipo**, si el proyecto tiene uno propio, sustituye al título de la cabecera como dice [documents.md](documents.md#readme).
 - **`docs/architecture.md`** se genera con Archify, o a mano desde los imports si Archify no puede ejecutarse, avisando de regenerarlo.
 
@@ -121,14 +119,14 @@ Un solo `.gitignore` en la raíz, con el bloque común de [la plantilla](../asse
 
 ## README existente
 
-Si el proyecto ya tiene README y no sigue la estructura y la voz de [documents.md](documents.md#readme), el plan incluye **"README: se reorganiza"**:
+Si el proyecto ya tiene README y no sigue `docs/guidelines/readme-style.md` ni el formato de [documents.md](documents.md#readme), el plan incluye **"README: se reorganiza"**:
 
-- **No se pierde nada:** cada parte de su contenido pasa a la sección que le corresponde (los comandos a Instalación, los ejemplos y capturas a Funcionamiento, las carpetas a Desarrollo). Lo repetido se junta y lo que no encaja se dice.
+- **No se pierde nada útil:** cada dato pasa a la sección del catálogo que le corresponde. Lo repetido se junta, las advertencias de riesgo van a Seguridad y lo que no encaja se dice.
 - **No se inventa:** lo que falta no se escribe, y el resumen lo dice.
 - **Solo lo que aporta:** lo que no cabe en las secciones del README (límites, preguntas frecuentes, detalles) pasa al documento de `docs/` que ya trate ese tema (la especificación, una guía o un runbook) con un enlace, o se quita si ya está en otro documento. La insignia de agentic-project-standard que dejaron versiones anteriores se quita.
 - **Se enseña completo:** el README nuevo se muestra en la misma confirmación única del plan. Si la persona no lo quiere, el README se queda como estaba.
 
-Un README sigue el estándar solo si cumple cada punto de [documents.md](documents.md#readme); lo que se puede medir, con `validate.js readme`. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
+Un README sigue el estándar solo si cumple `readme-style.md` y cada punto de [documents.md](documents.md#readme); lo que se puede medir, con `validate.js readme`. Si los cumple, no se toca. Si falla en uno, aunque el cambio sea pequeño, el plan propone reorganizarlo y lo muestra: nada del README se cambia sin enseñarlo.
 
 ## Documentos fuera de lugar
 

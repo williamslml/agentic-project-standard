@@ -231,6 +231,12 @@ function block(reason) {
   process.exit(0);
 }
 
+// Contexto para el asistente después de una herramienta, sin bloquearlo.
+function note(context) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: short(context) } }));
+  process.exit(0);
+}
+
 // Un aviso que ve la persona, sin bloquear nada (Claude Code y Codex muestran `systemMessage`).
 function warn(message) {
   logBlock("warn", message);
@@ -254,6 +260,7 @@ module.exports = {
   commandOf,
   asks,
   ask,
+  note,
   DIR,
   heredocs,
   withoutHeredocs,

@@ -31,7 +31,8 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    |---|---|
    | Archify copiada en `.claude/skills/archify/` y `.agents/skills/archify/` | Se instala por persona y `architecture.yml` la descarga en su versión ([herramientas](../../references/tools.md)): se borran las dos copias del proyecto y el flujo se cambia por el de la plantilla |
    | Insignia de agentic-project-standard en el README | Se quita |
-   | README que no cumple cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
+   | Sin `docs/guidelines/readme-style.md` | Se crea desde la plantilla, con su fila en el índice de las guías y en «README, documento o respuesta» del mapa de `AGENTS.md` |
+   | README que no cumple `readme-style.md` o cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
    | Regla de `AGENTS.md` que pide una aprobación por acción | La del bloque actual: una sola pregunta para el commit, el push y la solicitud |
    | `AGENTS.md` sin el apartado "Qué leer según la tarea", o guías sin índice | Se añade el apartado, generado con las guías que hay, y `docs/guidelines/README.md` ([archivos](../../references/files.md)) |
    | `docs/guidelines/writing.md` sin el estado de cierre en Respuestas | Se propone añadir la frase y la tabla de la plantilla, sin cambiar el resto |

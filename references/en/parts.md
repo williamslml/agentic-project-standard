@@ -57,6 +57,7 @@ One row per part. A path that ends in `/` is a folder, with everything it contai
 | seguridad | security | `docs/guidelines/security.md` | Document |
 | pruebas | testing | `docs/guidelines/testing.md` | Document |
 | git | — | `docs/guidelines/git.md` | Document |
+| guía del readme | readme-style | `docs/guidelines/readme-style.md` | Document |
 | escritura | writing | `docs/guidelines/writing.md` | Document |
 | dependencias | dependencies | `docs/guidelines/dependencies.md` | Document |
 | api | — | `docs/guidelines/api.md` | Document |

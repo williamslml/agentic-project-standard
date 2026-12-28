@@ -71,7 +71,7 @@ The keys an MCP server needs are read from environment variables, never written 
 ## Configuration and secrets
 
 - **Secrets never enter the repository,** not even "test" ones. They are read from environment variables or from the platform's secret manager.
-- **`.env.example`** in the root lists every variable the project needs, without real values, with a comment saying what it is for. The README points to it in Installation.
+- **`.env.example`** in the root lists every variable the project needs, without real values, with a comment saying what it is for. If it is needed to get started, the README points to it in Installation.
 - **`.env`** (with each person's values) goes in `.gitignore` from the first commit.
 - **Non-secret configuration** that changes per environment lives in `config/`, one file per environment (`development`, `staging`, `production`).
 
@@ -173,7 +173,7 @@ Each `docs/` folder with documents that accumulate (`adr/`, `lessons/`, `specs/`
 - **Tests do not depend on order or on other tests,** and leave everything as it was.
 - **No real network or external services in unit tests:** they are mocked.
 - **A fixed bug comes with a test that reproduces it,** so it does not return ([git.md](git.md#commits)).
-- **The command to run them** is in the README and in `AGENTS.md`, and the CI runs it on every pull request.
+- **The command to run them** is in `AGENTS.md`, and the CI runs it on every pull request. The README has it in Development only if other people can modify the project.
 
 **Coverage.** The CI measures it and shows it on every pull request, to see which code remains untested. No mandatory minimum percentage is set: it pushes people to write tests that check nothing.
 

@@ -4,10 +4,6 @@
 
 **{{PROJECT_SUMMARY}}**
 
-<p>
-{{BADGES}}
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -22,15 +18,11 @@ Necesitas {{REQUIREMENTS}}.
 {{SETUP_COMMANDS}}
 ```
 
-Completa `.env` a partir de [.env.example](.env.example).
+Completa `.env`: [.env.example](.env.example) explica cada variable.
 
 ## Uso
 
 {{USAGE_EXAMPLE}}
-
-| Parte | Contenido |
-|---|---|
-{{PARTS}}
 
 ## Seguridad
 

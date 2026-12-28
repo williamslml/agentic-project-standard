@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, logError, input, loadState, edits, deny, ask, heredocs, withoutHeredocs } = require("../lib/hook");
+const { main, logError, input, loadState, saveState, edits, deny, ask, heredocs, withoutHeredocs } = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
 const receipt = require("../lib/receipt");
@@ -402,6 +402,21 @@ function approval(pending, asks, data, cwd) {
       );
     }
   }
+}
+
+// El README de la raíz (ADR 0020): el primer intento tras cada mensaje de la persona entrega sus reglas y no escribe; el
+// siguiente pasa. prompt.js rehace el estado con cada mensaje, así que la marca se olvida sola. Con un plan /aps: aprobado
+// no actúa: la persona ya dijo que sí.
+function readmeGate(step, changed, data, state, cwd) {
+  if (step || state.readme) return;
+  if (!changed.some(({ file }) => path.relative(cwd, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;
+  saveState(data.session_id, { ...state, readme: true });
+  deny(
+    say(
+      "Antes de escribir el README: 1) decide si aporta valor a quien lee (decidir, instalar o usar el proyecto); si no, no lo toques y dilo; si dudas, pregunta. 2) Ponlo en su sección, corto, y revisa el README entero. 3) Muestra cómo queda y espera el sí de la persona. Reglas completas: docs/guidelines/readme-style.md. Con el sí, o si ya lo dio a este texto, repite el cambio y pasa.",
+      "Before writing the README: 1) decide whether it adds value for the reader (choosing, installing or using the project); if not, leave it alone and say so; if in doubt, ask. 2) Put it in its section, keep it short, and review the whole README. 3) Show how it will look and wait for the person's yes. Full rules: docs/guidelines/readme-style.md. With their yes, or if they already approved this text, repeat the change and it goes through.",
+    ),
+  );
 }
 
 // Si el filtro falla o se queda sin tiempo con una orden que sube algo, no la deja pasar.
@@ -896,6 +911,7 @@ function check(data) {
       );
     }
   }
+  readmeGate(step, changed, data, state, cwd);
   approval(pending, asks, data, cwd);
 }
 

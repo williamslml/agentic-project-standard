@@ -23,7 +23,7 @@ Estándar: agentic-project-standard 0.3.0 <!-- x-release-please-version -->. Per
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
 - Código nuevo: cada comando en `skills/<comando>/SKILL.md`, el estándar y las reglas comunes en `references/`, los archivos que se copian al proyecto en `assets/templates/`, y los filtros en JavaScript en `scripts/` (validador y hooks) con su registro en `hooks/hooks.json`.
-- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript, `tests/catalog.py` para el catálogo y `tests/evals/` para los casos de evaluación de la skill. Cómo probar la skill en un proyecto: `docs/guidelines/testing.md`.
+- Pruebas: `tests/check.py`, `tests/scripts/` para los filtros en JavaScript, `tests/catalog.py` para el catálogo y `tests/evals/` para los evals. Probar la skill en un proyecto: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`, con su índice en `README.md`. Lee solo las que nombra tu fila de «Qué leer según la tarea»; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
@@ -41,7 +41,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 | Código nuevo o cambiado | `docs/guidelines/coding.md` y `docs/guidelines/testing.md` |
 | Una dependencia nueva | `docs/guidelines/dependencies.md` |
 | Git, ramas, commits o solicitudes | `docs/guidelines/git.md` |
-| Un documento o una respuesta | `docs/guidelines/writing.md` |
+| README, documento o respuesta | `docs/guidelines/readme-style.md` y `docs/guidelines/writing.md` |
 | Secretos, permisos o datos personales | `docs/guidelines/security.md` |
 | Producción, despliegue o incidentes | `docs/runbooks/README.md` |
 | Un cambio solo de documentos (nivel orgánico) | `docs/guidelines/writing.md` y el documento que cambia |

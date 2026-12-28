@@ -6,8 +6,8 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, saveState, edits, block } = require("../lib/hook");
-const { hasStandard, checkFile, ignored } = require("../lib/standard");
+const { main, input, loadState, saveState, edits, block, note } = require("../lib/hook");
+const { hasStandard, checkFile, ignored, readmeWarnings, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const { useLanguage, say } = require("../lib/language");
 
@@ -50,5 +50,9 @@ main(() => {
     }
     if (problems.length) report.push(say(`${rel} no cumple el estándar:\n- ${problems.join("\n- ")}`, `${rel} does not meet the standard:\n- ${problems.join("\n- ")}`));
   }
-  if (report.length) block(say(`${report.join("\n\n")}\n\nCorrígelo antes de seguir.`, `${report.join("\n\n")}\n\nFix it before continuing.`));
+  // Los avisos del README llegan al asistente sin bloquearlo.
+  const warnings = inside.includes("README.md") ? readmeWarnings(read(path.join(cwd, "README.md")) || "", cwd) : [];
+  const notes = warnings.length ? say(`Avisos de README.md (no bloquean):\n- ${warnings.join("\n- ")}`, `README.md warnings (not blocking):\n- ${warnings.join("\n- ")}`) : "";
+  if (report.length) block([...report, notes, say("Corrígelo antes de seguir.", "Fix it before continuing.")].filter(Boolean).join("\n\n"));
+  if (notes) note(notes);
 });

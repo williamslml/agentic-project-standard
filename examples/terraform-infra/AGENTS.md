@@ -37,7 +37,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 | Código nuevo o cambiado | `docs/guidelines/coding.md` y `docs/guidelines/testing.md` |
 | Una dependencia nueva | `docs/guidelines/dependencies.md` |
 | Git, ramas, commits o solicitudes | `docs/guidelines/git.md` |
-| Un documento o una respuesta | `docs/guidelines/writing.md` |
+| README, documento o respuesta | `docs/guidelines/readme-style.md` y `docs/guidelines/writing.md` |
 | Secretos, permisos o datos personales | `docs/guidelines/security.md` |
 | Producción, despliegue o incidentes | `docs/guidelines/observability.md` y `docs/runbooks/README.md` |
 | Un cambio solo de documentos (nivel orgánico) | `docs/guidelines/writing.md` y el documento que cambia |

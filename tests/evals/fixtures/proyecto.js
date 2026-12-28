@@ -42,6 +42,7 @@ function old(dir) {
   fs.rmSync(path.join(dir, "docs/guidelines/README.md"));
   edit(dir, "docs/guidelines/writing.md", / Si la respuesta cierra un trabajo.*$/m, "");
   edit(dir, "docs/guidelines/writing.md", /\| Estado \| Inglés \| Cuándo \|[\s\S]*?(?=\n## )/, "");
+  fs.rmSync(path.join(dir, "docs/guidelines/readme-style.md"));
   write(
     dir,
     "docs/lessons/fechas-en-utc.md",

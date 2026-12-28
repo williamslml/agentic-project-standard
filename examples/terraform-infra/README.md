@@ -4,10 +4,6 @@
 
 **Infraestructura en AWS con Terraform: un bucket S3 versionado de recursos para los entornos staging y prod.**
 
-<p>
-<img alt="Terraform" src="https://img.shields.io/badge/terraform-AWS%20~%3E%206.0-7B42BC?style=for-the-badge&logo=terraform">
-</p>
-
 [Instalación](#instalación) · [Uso](#uso) · [Seguridad](#seguridad) · [Desarrollo](#desarrollo)
 
 </div>
@@ -29,15 +25,9 @@ terraform -chdir=envs/staging plan
 
 Cada entorno se aplica por separado desde su carpeta: `terraform -chdir=envs/staging apply` crea o actualiza el bucket `assets-staging-ejemplo` con el versionado activado, y guarda el estado en `s3://tfstate-ejemplo/staging/terraform.tfstate`. Los pasos completos están en [deploy.md](docs/runbooks/deploy.md).
 
-| Parte | Contenido |
-|---|---|
-| `envs/staging/` | Entorno de pruebas: bucket `assets-staging-ejemplo` |
-| `envs/prod/` | Producción: bucket `assets-prod-ejemplo` |
-| `modules/bucket/` | Bucket S3 con versionado; recibe `name` y devuelve `arn` |
-
 ## Seguridad
 
-Las credenciales de AWS nunca están en el código: Terraform las toma del entorno de quien lo ejecuta. Cada entorno tiene su propio estado.
+Las credenciales de AWS nunca están en el código.
 
 | Dato | Lugar |
 |---|---|
