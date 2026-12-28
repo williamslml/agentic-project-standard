@@ -135,4 +135,72 @@ function commitFiles(cwd, command, all) {
   return [...files];
 }
 
-module.exports = { isCode, testCommands, codeHash, exitCodeOf, record, missing, commitFiles };
+// El recibo del push (ADR 0021): la solicitud no vuelve a preguntar si en el mismo turno se aprobó un push que terminó y
+// la referencia remota apunta al HEAD de entonces. No se fía del código de salida: una tubería o un ; lo esconden.
+const turnOf = (data) => (data.prompt_id ? `${data.prompt_id}/${data.agent_id || ""}` : "");
+const SAFE_FLAG = /^(-u|--set-upstream|-q|--quiet|-v|--verbose|--progress|--no-progress|--porcelain)$/;
+
+// Las palabras del único push de una orden escrito tal cual, o null.
+function pushArgs(code) {
+  const orders = code.split(/&&|\|\||;|\n|\|/).filter((order) => /\bpush\b/.test(order) && /\bgit\b/.test(order));
+  if (orders.length !== 1) return null;
+  const plain = orders[0]
+    .trim()
+    .replace(/\s+\d*>>?\s*(?:&\d|[\w./-]+)/g, "")
+    .replace(/\s*&$/, "")
+    .replace(/\s*#.*$/, "");
+  const match = plain.match(/^git\s+push((?:\s+[\w./:+-]+)*)$/);
+  return match ? match[1].split(/\s+/).filter(Boolean) : null;
+}
+const ELSEWHERE = /(?:^|[\s;&|(])(?:cd|pushd|popd|chdir|set-location|git\s+switch|git\s+checkout)(?:\s|$)|\bgit\s+-/i;
+
+// Qué sube una orden con un solo push, o null: otra carpeta, otra rama o una opción que no sube la actual.
+function pushTarget(code) {
+  const words = ELSEWHERE.test(code) ? null : pushArgs(code);
+  if (!words) return null;
+  const names = words.filter((word) => !word.startsWith("-"));
+  if (names.length > 2 || words.some((word) => word.startsWith("-") && !SAFE_FLAG.test(word))) return null;
+  return { remote: names[0] || "", ref: names[1] || "" };
+}
+
+// Lo que un push borra (`drop`) y sube (`to`; vacío, la rama actual), para decirlo en el diálogo; null si no se sabe.
+function pushWhat(code) {
+  const words = ELSEWHERE.test(code) ? null : pushArgs(code);
+  if (!words) return null;
+  const flags = words.filter((word) => word.startsWith("-"));
+  const removes = flags.some((flag) => flag === "-d" || flag === "--delete");
+  if (flags.some((flag) => !SAFE_FLAG.test(flag) && !/^(-d|--delete|-f|--force.*)$/.test(flag))) return null;
+  const refs = words.filter((word) => !word.startsWith("-")).slice(1);
+  if (removes) return { drop: refs, to: [] };
+  return { drop: refs.filter((ref) => ref.startsWith(":")).map((ref) => ref.slice(1)), to: refs.filter((ref) => !ref.startsWith(":")) };
+}
+
+const sameBranch = (ref, branch) => ["", branch, "HEAD", `HEAD:${branch}`, `${branch}:${branch}`].includes(ref);
+const ask = (cwd, ...args) => {
+  try {
+    return git(cwd, args).trim();
+  } catch {
+    return "";
+  }
+};
+const branchOf = (cwd) => ask(cwd, "symbolic-ref", "--short", "HEAD");
+const headOf = (cwd) => ask(cwd, "rev-parse", "--verify", "-q", "HEAD");
+
+// Tras correr la orden aprobada: la rama y el HEAD que se subían.
+function confirmPush(cwd, data, push) {
+  if (!push || push.ran || push.id !== data.tool_use_id || push.turn !== turnOf(data) || push.command !== data.tool_input?.command) return push;
+  const branch = branchOf(cwd);
+  const head = headOf(cwd);
+  if (!branch || !head || !sameBranch(push.ref, branch)) return undefined;
+  const config = (key) => ask(cwd, "config", "--get", key);
+  const remote = push.remote || config(`branch.${branch}.pushRemote`) || config("remote.pushDefault") || config(`branch.${branch}.remote`) || "origin";
+  return { turn: push.turn, branch, head, remote, ran: true };
+}
+
+function pushedNow(cwd, data, push) {
+  if (!push?.ran || !turnOf(data) || push.turn !== turnOf(data)) return false;
+  if (branchOf(cwd) !== push.branch || headOf(cwd) !== push.head) return false;
+  return ask(cwd, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) === push.head;
+}
+
+module.exports = { isCode, testCommands, codeHash, exitCodeOf, record, missing, commitFiles, turnOf, pushTarget, pushWhat, sameBranch, branchOf, confirmPush, pushedNow };

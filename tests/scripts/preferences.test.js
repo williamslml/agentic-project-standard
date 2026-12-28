@@ -10,6 +10,7 @@ const { checkFile, checkPreferences } = require("../../scripts/lib/standard");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const HOOKS = path.join(ROOT, "scripts", "hooks");
+const { loadState } = require("../../scripts/lib/hook");
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
 const BASE = "- Ramas: troncal.\n- Historial: por cambio.\n";
 
@@ -28,7 +29,6 @@ function run(hook, data) {
 }
 let sessions = 0;
 const session = () => `pref-${process.pid}-${++sessions}`;
-const stop = (dir, text) => run("stop", { session_id: session(), cwd: dir, last_assistant_message: text });
 
 test("preferencias: Detalle e Idioma son un conjunto cerrado", () => {
   assert.deepEqual(checkPreferences(`${BASE}- Detalle: breve.\n- Idioma: español.\n`), []);
@@ -52,9 +52,14 @@ test("preferencias: una respuesta breve sigue el formato del hook, y breve no ex
   const dir = project();
   const brief =
     "Completado: corregí el login.\n\n**Cambios**\n- El correo con + ya se acepta.\n\n**Siguiente**\nRevisa el cambio con git status.\n\n¿Hago el commit, subo la rama y abro la solicitud?";
-  assert.equal(stop(dir, brief), null);
-  assert.equal(stop(dir, "Corregí el login.\n\n**Siguiente**\nRevisa el cambio.\n\n¿Hago el commit?\n¿Y el push?")?.decision, "block");
-  assert.equal(stop(dir, "Corregí el login.\n\n**Resumen corto**\n- Listo.")?.decision, "block");
+  const notes = (text) => {
+    const id = session();
+    run("stop", { session_id: id, cwd: dir, last_assistant_message: text });
+    return (loadState(id).notes || []).join("\n");
+  };
+  assert.equal(notes(brief), "");
+  assert.match(notes("Corregí el login.\n\n**Siguiente**\nRevisa el cambio.\n\n¿Hago el commit?\n¿Y el push?"), /2 preguntas/);
+  assert.match(notes("Corregí el login.\n\n**Resumen corto**\n- Listo."), /Resumen corto/);
 });
 
 test("preferencias: una preferencia personal solo se escribe con la aprobación de la persona", () => {

@@ -45,13 +45,13 @@ const FIX = '"fix(login): aceptar correos con +"';
 // [comando, mensaje de la persona, resultado]
 const COMMANDS = [
   // Sin que la persona lo pida, lo que sube o cambia algo se bloquea, con cualquier forma de llamar a git.
-  [`git commit -m ${FIX}`, "arregla el login", "ask"],
-  [`git -C . commit -m ${FIX}`, "arregla el login", "ask"],
-  [`git -C "C:\\Users\\ana\\mi proyecto" commit -m ${FIX}`, "arregla el login", "ask"],
-  [`git -c user.name=ana -c core.editor=true commit -m ${FIX}`, "arregla el login", "ask"],
-  [`cd sub && git commit -m ${FIX}`, "arregla el login", "ask"],
+  [`git commit -m ${FIX}`, "arregla el login", "allow"],
+  [`git -C . commit -m ${FIX}`, "arregla el login", "allow"],
+  [`git -C "C:\\Users\\ana\\mi proyecto" commit -m ${FIX}`, "arregla el login", "allow"],
+  [`git -c user.name=ana -c core.editor=true commit -m ${FIX}`, "arregla el login", "allow"],
+  [`cd sub && git commit -m ${FIX}`, "arregla el login", "allow"],
   [`git add src/a.js; git commit -m ${FIX}`, "arregla el login", "deny"],
-  [`git commit -F - <<'EOF'\nfix(login): aceptar correos con +\nEOF`, "arregla el login", "ask"],
+  [`git commit -F - <<'EOF'\nfix(login): aceptar correos con +\nEOF`, "arregla el login", "allow"],
   ["git push -u origin feat/prueba", "arregla el login", "ask"],
   ["git -C ../otro push origin feat/prueba", "arregla el login", "ask"],
   ['gh pr create --title "fix(login): aceptar correos" --body "x"', "arregla el login", "ask"],
@@ -77,16 +77,16 @@ const COMMANDS = [
   ["gh pr checks 3 --watch", "arregla el login", "allow"],
   ["Get-ChildItem -Recurse | Select-String 'git commit'", "arregla el login", "allow"],
   // Pedido de forma explícita, pasa con cualquier forma de llamar a git.
-  [`git -C . commit -m ${FIX}`, "haz el commit", "ask"],
-  [`git commit -m 'fix(login): aceptar correos con +'`, "haz el commit", "ask"],
-  [`git commit -m "fix(login): aceptar correos" -m "cuerpo\\ncon dos líneas"`, "haz el commit", "ask"],
-  [`git commit -F - <<'EOF'\nfix(login): aceptar correos con +\nEOF`, "haz el commit", "ask"],
+  [`git -C . commit -m ${FIX}`, "haz el commit", "allow"],
+  [`git commit -m 'fix(login): aceptar correos con +'`, "haz el commit", "allow"],
+  [`git commit -m "fix(login): aceptar correos" -m "cuerpo\\ncon dos líneas"`, "haz el commit", "allow"],
+  [`git commit -F - <<'EOF'\nfix(login): aceptar correos con +\nEOF`, "haz el commit", "allow"],
   [`git commit -m @'\nfix(login): aceptar correos con +\n'@`, "haz el commit", "ask"],
   ["git push -u origin feat/prueba", "súbelo", "ask"],
   ["git push -u origin feat/prueba", "haz push", "ask"],
   // Pedir una acción no autoriza otra.
   ["git push -u origin feat/prueba", "haz el commit", "ask"],
-  [`git commit -m ${FIX}`, "sube la rama", "ask"],
+  [`git commit -m ${FIX}`, "sube la rama", "allow"],
   ['gh pr merge 3 --squash --delete-branch --subject "fix(login): aceptar correos"', "haz el commit y súbelo", "ask"],
 ];
 
@@ -100,7 +100,15 @@ test("corpus de comandos: el filtro decide igual con cada forma de escribir git"
   assert.deepEqual(wrong, []);
 });
 
-// [lo que dijo la persona, lo que preguntó el asistente antes, si el commit pasa]
+// El commit no abre diálogo: se ve que el filtro lo reconoce porque en la rama principal lo bloquea, escrito como sea.
+test("corpus de comandos: cada forma de escribir un commit se reconoce", () => {
+  const dir = project();
+  execFileSync("git", ["symbolic-ref", "HEAD", "refs/heads/main"], { cwd: dir });
+  const commits = COMMANDS.filter(([command]) => /^git(\s+-[cC]\s+("[^"]*"|\S+))*\s+commit\b/.test(command) && !/(--git-dir|-C "C:)/.test(command));
+  assert.ok(commits.length > 8, `${commits.length}`);
+  for (const [command, prompt] of commits) assert.equal(verdict(dir, command, prompt), "deny", command);
+});
+
 test("vocabulario: cada idioma define lo mismo y los filtros no llevan palabras propias", () => {
   const { LANGUAGES } = require("../../scripts/lib/language");
   const names = Object.keys(LANGUAGES);
@@ -149,22 +157,22 @@ test("dependencias: un comando hecho para agotar el tiempo se decide al momento"
 test("idioma: los filtros y el validador hablan el idioma de la preferencia, del mensaje o del proyecto", () => {
   const dir = project();
   const home = temp("aps-idioma-");
-  const commit = { cwd: dir, tool_name: "Bash", tool_input: { command: `git commit -m ${FIX}` } };
+  const push = { cwd: dir, tool_name: "Bash", tool_input: { command: "git push" } };
   const reason = (prompt, env) => {
     const id = `idioma-${process.pid}-${++sessions}`;
     hook("prompt", { session_id: id, prompt }, env);
-    return hook("pre-tool", { ...commit, session_id: id }, env).hookSpecificOutput.permissionDecisionReason;
+    return hook("pre-tool", { ...push, session_id: id }, env).hookSpecificOutput.permissionDecisionReason;
   };
   const env = { ...process.env, APS_HOME: home, APS_LANG: "" };
   // Sin preferencia, manda el idioma del mensaje de la persona.
-  assert.match(reason("arregla el fallo del login que no funciona", env), /Confirma /);
-  assert.match(reason("please fix the login bug in the parser", env), /Confirm /);
-  assert.doesNotMatch(reason("please fix the login bug in the parser", env), /Confirma |Revisa/);
+  assert.match(reason("arregla el fallo del login que no funciona", env), /Apruebas /);
+  assert.match(reason("please fix the login bug in the parser", env), /You approve /);
+  assert.doesNotMatch(reason("please fix the login bug in the parser", env), /Apruebas |Revisa/);
   // La preferencia personal manda sobre el mensaje, y APS_LANG sobre todo.
   fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(home, ".claude", "CLAUDE.md"), "## Preferencias\n\n- Idioma: inglés.\n");
-  assert.match(reason("arregla el fallo del login que no funciona", env), /Confirm /);
-  assert.match(reason("please fix the login bug in the parser", { ...env, APS_LANG: "es" }), /Confirma /);
+  assert.match(reason("arregla el fallo del login que no funciona", env), /You approve /);
+  assert.match(reason("please fix the login bug in the parser", { ...env, APS_LANG: "es" }), /Apruebas /);
 
   // El validador no tiene mensaje de la persona: usa la preferencia y, si no, el idioma del proyecto.
   fs.rmSync(path.join(home, ".claude"), { recursive: true });

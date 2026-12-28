@@ -31,6 +31,8 @@ Lo que el asistente responde en el chat:
 - Una primera línea con lo esencial. Si la respuesta cierra un trabajo (código, documentos, investigación o configuración), empieza por su estado en texto plano y dice qué funciona o qué falta: `Completado: el inicio de sesión funciona y las 12 pruebas pasan.`
 - Bloques con un título de una palabra, en este orden y solo los que tengan algo: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**.
 - Si hay que decidir algo, una sola pregunta al final, sola en su línea.
+- Un cierre cabe en una pantalla y dice el estado, lo hecho y el siguiente paso. Se entiende sin conocer el estándar.
+- Si algo tarda, como la CI, se avisa y se sigue solo: no se pide a la persona que vuelva.
 - El nivel de detalle (breve, normal o detallado) y el idioma de las respuestas los elige la persona en sus preferencias. Breve nunca recorta el plan de un comando `/aps:`, las advertencias de seguridad ni las preguntas de aprobación.
 
 | Estado | Inglés | Cuándo |

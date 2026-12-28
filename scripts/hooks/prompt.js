@@ -7,9 +7,9 @@
 // Con qué paso empieza cada comando y qué puede hacer después lo dice la tabla COMMANDS de lib/hook.js.
 // El comando sigue en curso solo mientras la persona responde a una pregunta suya; cualquier otro mensaje lo cierra.
 
-const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, SCORE } = require("../lib/hook");
+const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
-const { agrees, refuses, asksToApply } = require("../lib/language");
+const { agrees, refuses, asksToApply, useLanguage, say } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
@@ -48,5 +48,18 @@ main(() => {
 
   // El código cambiado sin sus pruebas no se olvida con el turno: stop.js lo necesita para no aceptar un "Completado".
   const wroteCode = Boolean(previous.wroteCode) && receipt.missing(data.cwd || process.cwd()).length > 0;
-  saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000), wroteCode });
+  // Las reglas del README ya entregadas en el turno anterior valen para el sí que las sigue (ADR 0021).
+  const readme = previous.readme === "entregado" && agrees(prompt) ? "aprobado" : undefined;
+  saveState(data.session_id, { aps, step, prompt, prevAssistant: answered.slice(-4000), wroteCode, readme });
+  // Lo que stop.js vio en el trabajo normal llega ahora, sin haber obligado a repetir la respuesta.
+  if (previous.notes?.length) {
+    useLanguage({ dir: data.cwd || process.cwd(), prompt });
+    note(
+      `${say(
+        "Sobre una respuesta anterior (no la repitas ni la reescribas; aplícalo desde ahora):",
+        "About an earlier reply (do not repeat or rewrite it; apply this from now on):",
+      )}\n- ${previous.notes.join("\n- ")}`,
+      "UserPromptSubmit",
+    );
+  }
 });

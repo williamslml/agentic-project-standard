@@ -30,7 +30,7 @@ Corrige solo los puntos cuyo dueño es `/aps:fix` en el [reparto](../../referenc
    - En su rama, creada como dice `git.md`, sin perder los cambios sin confirmar.
    - Un punto cada vez. Si cambia código, primero su prueba, que debe fallar, y después el cambio más pequeño que la hace pasar. Mover o renombrar no pide prueba nueva: pasan las que hay.
    - Un valor secreto pasa a una variable de entorno, con su nombre en `.env.example` (si no existe, se crea con esa variable), y se avisa de que hay que renovarlo.
-   - Una dependencia nueva se propone y espera su aprobación. Si no hay con qué probar, se propone la herramienta y ese punto queda pendiente.
+   - Una dependencia nueva se nombra con su motivo y se aprueba una sola vez, en el diálogo al instalarla, sin pedir otro sí en el chat (en Codex, la instala la persona). Si no hay con qué probar, se propone la herramienta y ese punto queda pendiente.
    - Entre dos formas de corregir un punto, la que menos cambia: no se suben versiones ni se reordena lo que no falla.
    - Lo que el plan no mostraba no se corrige: se anota.
 5. **Comprobar:** ejecutar los comandos de la fila **Probar** de `AGENTS.md` y `node <raíz del plugin>/scripts/validate.js todo .`, y revisar otra vez los puntos corregidos. De lo que liste el validador, se corrige lo que causó el cambio; el resto se deja a su dueño.

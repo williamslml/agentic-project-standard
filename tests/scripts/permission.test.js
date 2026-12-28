@@ -41,7 +41,6 @@ const MERGE = 'gh pr merge 72 --squash --delete-branch --subject "feat: algo"';
 test("permiso: cada acción abre el diálogo, que la nombra", () => {
   const dir = project();
   for (const [command, label] of [
-    ['git commit -m "docs: algo"', "el commit"],
     [PUSH, "el push"],
     [PR, "abrir la solicitud de cambios"],
     [MERGE, "el merge"],
@@ -55,7 +54,7 @@ test("permiso: cada acción abre el diálogo, que la nombra", () => {
 test("permiso: varias acciones en una orden se preguntan una vez y se nombran todas", () => {
   const out = hook(project(), `git commit -m "docs: algo" && ${PUSH} && ${PR}`);
   assert.equal(out.permissionDecision, "ask");
-  for (const label of ["el commit", "el push", "abrir la solicitud"]) assert.ok(out.permissionDecisionReason.includes(label), label);
+  for (const label of ["el push", "abrir la solicitud"]) assert.ok(out.permissionDecisionReason.includes(label), label);
 });
 
 test("permiso: una regla rota bloquea, sin llegar a preguntar", () => {
@@ -85,10 +84,10 @@ test("permiso: en Codex no se cuela la forma que la regla no reconoce junto a un
   assert.equal(decision(dir, `${PUSH}; git -C otra push origin x`, codex), "deny");
 });
 
-test("permiso: las reglas de Codex preguntan por las cuatro acciones", () => {
+test("permiso: las reglas de Codex preguntan por las tres acciones que salen del equipo", () => {
   const rules = fs.readFileSync(RULES, "utf8");
-  for (const pattern of ['["git", "commit"]', '["git", "push"]', '["gh", "pr", "create"]', '["gh", "pr", "merge"]']) assert.ok(rules.includes(`pattern = ${pattern}`), pattern);
-  assert.equal(rules.match(/decision = "prompt"/g).length, 4);
+  for (const pattern of ['["git", "push"]', '["gh", "pr", "create"]', '["gh", "pr", "merge"]']) assert.ok(rules.includes(`pattern = ${pattern}`), pattern);
+  assert.equal(rules.match(/decision = "prompt"/g).length, 3);
 });
 
 test("excepción: una regla rota bloquea aunque el chat la pida, y la marca hace preguntar", () => {

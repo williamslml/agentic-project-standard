@@ -4,7 +4,8 @@
 //   plan     → títulos estándar y una sola pregunta, al final.
 //   aplicar  → el resumen dice que no hubo commits y termina con Siguiente.
 //   lectura  → el informe empieza con la puntuación.
-// Si no cumple, pide a Claude que lo reescriba una vez.
+// En un comando /aps:, si no cumple, pide a Claude que lo reescriba una vez. En el trabajo normal nunca: anota los fallos para
+// el siguiente mensaje y, si un "Completado" es falso, avisa a la persona (ADR 0021).
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -118,12 +119,14 @@ main(() => {
   // Un encabezado con # no vale como título, pero su contenido es un bloque: la reescritura también lleva estado.
   const blocks = [...prose.matchAll(/^#{1,6}\s+(.+?):?\s*$/gm)].map((m) => m[1]);
   const problems = [];
+  const command = commandOf(state.aps);
   for (const line of lines) {
     const title = line.match(/^\s*(?:\d+\.\s*)?\*\*([^*]+?)\*\*\s*(?:\(.*\))?:?\s*$/) || line.match(/^\s*\*\*([^*]+?):\*\*/);
     if (!title) continue;
     const name = title[1].replace(/:$/, "").trim();
     blocks.push(name);
-    if (/\d/.test(name) || /cumple/i.test(name)) continue;
+    // Un bloque por archivo (/aps:check) no es un título estándar.
+    if (/\d/.test(name) || /cumple/i.test(name) || (state.step === "lectura" && command.files)) continue;
     if (/^\s*\d+\./.test(line)) problems.push(say(`"${line.trim()}": los bloques no van numerados`, `"${line.trim()}": blocks must not be numbered`));
     const allowed = working ? WORK_TITLES : [...TITLES, ...AREAS];
     if (name.split(/\s+/).length > 1 || !allowed.includes(name)) {
@@ -137,7 +140,7 @@ main(() => {
   }
   // En la reescritura no se revisa el formato otra vez: solo que "Completado" no contradiga lo demás. Se bloquea como mucho
   // una vez más (el contador evita el bucle) y, si sigue igual, se avisa a la persona.
-  if (active) {
+  if (active && !working) {
     const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, text: prose, blocks }) : [];
     if (!incoherent.length) return;
     if (state.retried) {
@@ -169,7 +172,6 @@ main(() => {
   const last = lines.filter((l) => l.trim()).pop() || "";
   if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim()))
     problems.push(say("la pregunta va al final del plan, sola en su línea", "the question goes at the end of the plan, alone on its line"));
-  const command = commandOf(state.aps);
   if (state.step === "plan" && command.linter && /¿Lo aplico\?/.test(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
     if (linter && !linter.test(prose))
@@ -196,8 +198,24 @@ main(() => {
     problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));
   }
 
+  if (working) {
+    if (!problems.length) return;
+    saveState(data.session_id, { ...loadState(data.session_id), notes: [...new Set([...(state.notes || []), ...problems])] });
+    const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, text: prose, blocks }) : [];
+    if (incoherent.length) {
+      const why = incoherent.map((problem) => problem.why).join("; ");
+      warn(
+        say(
+          `Aviso: esto no está completado, aunque la respuesta lo diga: ${why}. Qué hacer: pide que lo termine o lo pruebe antes de darlo por hecho.`,
+          `Warning: this is not done, even if the reply says so: ${why}. What to do: ask for it to be finished or tested before counting on it.`,
+        ),
+      );
+    }
+    return;
+  }
+
   if (problems.length) {
-    const owner = working ? say("Respuestas, en docs/guidelines/writing.md", "Respuestas, in docs/guidelines/writing.md") : say("Mensajes, en references/rules.md", "Messages, in references/rules.md");
+    const owner = say("Mensajes, en references/rules.md", "Messages, in references/rules.md");
     block(
       say(
         `El mensaje no sigue el formato de ${owner}. Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`,

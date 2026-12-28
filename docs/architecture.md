@@ -40,7 +40,7 @@ flowchart LR
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
 | `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
-| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code y Codex en `scripts/hooks/`, con las reglas comunes en `scripts/lib/`. La aprobación para subir la pide el diálogo de la aplicación o, en Codex, `.codex/rules/` |
+| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code y Codex en `scripts/hooks/`, con las reglas comunes en `scripts/lib/`. La aprobación para subir y fusionar la pide el diálogo de la aplicación o, en Codex, `.codex/rules/`. `scripts/lib/receipt.js` recuerda las pruebas que pasaron y el push aprobado, con el que la solicitud no pregunta otra vez |
 | `hooks/hooks.json` | Registra los hooks en Claude Code y en Codex: antes de cada herramienta, después de escribir, al recibir un mensaje y al terminar |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |

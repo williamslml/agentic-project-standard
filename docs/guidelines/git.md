@@ -17,6 +17,7 @@ Cómo se nombran y se suben los cambios en este proyecto. Las reglas que el asis
 ## Solicitudes
 
 - Una por funcionalidad o arreglo completo, no una por cada paso, con su plantilla.
+- El commit no abre diálogo; el push y el merge, uno cada uno. Se sube con `git push` tal cual y la solicitud se abre en el mismo turno, para no preguntar dos veces.
 - El asistente espera la CI y, al terminar, avisa y pregunta por el merge; no pide a la persona que vuelva más tarde.
 - Antes del merge: la CI en verde y una revisión contra `docs/guidelines/`, de otra persona o, si se trabaja en solitario, de otra sesión del asistente.
 

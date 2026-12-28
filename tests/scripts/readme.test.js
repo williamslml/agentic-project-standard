@@ -210,10 +210,13 @@ test("filtro del README: el primer intento de cada mensaje entrega las reglas y 
   assert.equal(first.permissionDecision, "deny");
   assert.match(first.permissionDecisionReason, /valor[\s\S]*espera[\s\S]*docs\/guidelines\/readme-style\.md/);
   assert.equal(output("Edit", { file_path: path.join(dir, "README.md") }), undefined);
+  // Con el sí a lo que se mostró, las reglas ya entregadas valen (ADR 0021).
   say("sí");
-  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "deny");
   assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
   say("y otra cosa");
+  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "deny");
+  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
+  say("y una más");
   assert.equal(edit("docs/README.md"), "allow");
   assert.equal(edit("src/a.js"), "allow");
   assert.equal(edit(), "deny");

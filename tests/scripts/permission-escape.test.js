@@ -28,10 +28,10 @@ function project(rules) {
   return dir;
 }
 let sessions = 0;
-function hook(dir, command, extra = {}) {
+function hook(dir, command, extra = {}, more = {}) {
   const data = { session_id: `escape-${process.pid}-${++sessions}`, cwd: dir, tool_name: "Bash", tool_input: { command }, ...extra };
   // Los fallos que se provocan aquí no deben acabar en el registro real de errores.
-  const env = { ...process.env, APS_LANG: "es", APS_HOME: dir, TMPDIR: dir, TEMP: dir, TMP: dir };
+  const env = { ...process.env, APS_LANG: "es", APS_HOME: dir, TMPDIR: dir, TEMP: dir, TMP: dir, ...more };
   const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", "pre-tool.js")], { input: JSON.stringify(data), encoding: "utf8", env }).stdout;
   return out ? JSON.parse(out).hookSpecificOutput : { permissionDecision: "allow" };
 }
@@ -80,15 +80,20 @@ test("permisos saltados: el bloqueo dice qué regla se rompió", () => {
 });
 
 test("marca: dentro de un mensaje no cuenta", () => {
-  assert.equal(decision(project(), 'git commit -m "Explicar la marca # aps:exception"'), "deny");
+  assert.equal(decision(project(), 'git add . ; git commit -m "docs: explicar la marca # aps:exception"'), "deny");
 });
 
 test("un fallo del filtro no deja subir sin preguntar", () => {
   const dir = project(RULES);
-  fs.mkdirSync(path.join(dir, ".github", "pull_request_template.md"), { recursive: true });
+  // El fallo provocado: un reloj que salta agota el presupuesto del filtro, como una orden que no acaba de revisarse.
+  const broken = path.join(dir, "reloj.js");
+  fs.writeFileSync(broken, "let now = Date.now(); Date.now = () => (now += 10000);\n");
+  const env = { NODE_OPTIONS: `--require "${broken.replace(/\\/g, "/")}"` };
   const create = 'gh pr create --title "feat: algo" --body "x"';
-  assert.equal(decision(dir, create), "ask");
-  assert.equal(decision(dir, create, CODEX), "deny");
+  const out = hook(dir, create, {}, env);
+  assert.equal(out.permissionDecision, "ask");
+  assert.match(out.permissionDecisionReason, /no pudo comprobar/);
+  assert.equal(hook(dir, create, CODEX, env).permissionDecision, "deny");
 });
 
 test("una orden con cientos de líneas no agota el tiempo del filtro antes de preguntar", () => {

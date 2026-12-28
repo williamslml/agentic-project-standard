@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // PostToolUse: guarda el recibo de las pruebas (RDD) y, en un proyecto con el estándar, o mientras /aps: lo aplica, valida cada archivo que rige el estándar al escribirlo
-// (README, AGENTS.md, docs/, .github/) y avisa si Git lo ignoraría. Si algo no cumple, se lo dice a Claude para que lo corrija.
+// (README, AGENTS.md, docs/, .github/) y avisa si Git lo ignoraría. Si algo no cumple, se lo anota a Claude sin bloquear.
 // Además anota que en este turno se escribieron archivos del proyecto, para que stop.js exija el estado de cierre; el
 // siguiente mensaje de la persona reemplaza el estado de la sesión y lo olvida (prompt.js).
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, saveState, edits, block, note } = require("../lib/hook");
+const { main, input, loadState, saveState, edits, note } = require("../lib/hook");
 const { hasStandard, checkFile, ignored, readmeWarnings, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const { useLanguage, say } = require("../lib/language");
@@ -17,6 +17,9 @@ main(() => {
   useLanguage({ dir: cwd, prompt: loadState(data.session_id).prompt });
   // RDD: una ejecución de las pruebas del proyecto deja su recibo con el código de ese momento.
   if (["Bash", "PowerShell"].includes(data.tool_name) && hasStandard(cwd)) receipt.record(cwd, data);
+  // Un push aprobado que corrió: la solicitud de este turno ya no vuelve a preguntar.
+  const session = loadState(data.session_id);
+  if (session.push) saveState(data.session_id, { ...session, push: receipt.confirmPush(cwd, data, session.push) });
   const changed = edits(data);
   if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) return;
 
@@ -53,6 +56,8 @@ main(() => {
   // Los avisos del README llegan al asistente sin bloquearlo.
   const warnings = inside.includes("README.md") ? readmeWarnings(read(path.join(cwd, "README.md")) || "", cwd) : [];
   const notes = warnings.length ? say(`Avisos de README.md (no bloquean):\n- ${warnings.join("\n- ")}`, `README.md warnings (not blocking):\n- ${warnings.join("\n- ")}`) : "";
-  if (report.length) block([...report, notes, say("Corrígelo antes de seguir.", "Fix it before continuing.")].filter(Boolean).join("\n\n"));
-  if (notes) note(notes);
+  // Un fallo de forma no detiene el trabajo: llega como nota (ADR 0021).
+  if (report.length) report.push(say("No bloquea: corrígelo en este mismo trabajo, sin preguntar.", "Not blocking: fix it as part of this task, without asking."));
+  const all = [...report, notes].filter(Boolean).join("\n\n");
+  if (all) note(all);
 });
