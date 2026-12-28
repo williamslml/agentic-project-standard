@@ -36,10 +36,11 @@ test("un bloqueo queda anotado en el registro local, sin el comando ni el comien
   const hook = (name, data) => spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${name}.js`)], { input: JSON.stringify(data), encoding: "utf8", env });
   hook("prompt", { session_id: "logs-1", prompt: "arregla el login" });
   hook("pre-tool", { session_id: "logs-1", cwd: dir, tool_name: "Bash", tool_input: { command: 'git commit -m "fix(login): aceptar correos"' } });
+  hook("pre-tool", { session_id: "logs-1", cwd: dir, tool_name: "Bash", tool_input: { command: "git push --force" } });
   hook("pre-tool", { session_id: "logs-1", cwd: dir, tool_name: "Write", tool_input: { file_path: path.join(dir, "src", "clave.js"), content: `const clave = "${secret}";\n` } });
   const lines = fs.readFileSync(log("bloqueos.log"), "utf8").trim().split("\n");
-  assert.equal(lines.length, 2);
-  assert.match(lines[0], /^\d{4}-\d\d-\d\dT[\d:.]+Z pre-tool\.js deny: Falta la aprobación de la persona para el commit/);
+  assert.equal(lines.length, 2, "preguntar no es bloquear: el commit no se anota");
+  assert.match(lines[0], /^\d{4}-\d\d-\d\dT[\d:.]+Z pre-tool\.js deny: No se reescribe la historia publicada/);
   assert.doesNotMatch(lines.join("\n"), /fix\(login\)|sk-ant/, "no guarda el comando ni el secreto");
 });
 
