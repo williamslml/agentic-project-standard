@@ -8,7 +8,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Siempre |
 | `docs/guidelines/dependencies.md` | Código |
-| `.codex/rules/git.rules` | Siempre: en Codex, pregunta antes de subir |
+| `.codex/rules/git.rules` | Siempre: en Codex, pregunta antes de subir. El resumen avisa de confiar en el proyecto y reiniciar Codex |
 | `CHANGELOG.md` | Fuera de GitHub (en GitHub lo crea release-please) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` y `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
 | `.github/workflows/architecture.yml` | GitHub y Módulos |

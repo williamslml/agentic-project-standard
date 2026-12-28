@@ -29,16 +29,20 @@ const SCORE = /cumple \d+ de \d+ puntos/i;
 const commandOf = (name) => (Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : { enters: "plan" });
 
 // Ejecuta el hook. Si falla por un error propio, lo anota y deja seguir: un filtro roto no bloquea a nadie.
+function logError(error) {
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    fs.appendFileSync(path.join(DIR, "errores.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])}: ${error.stack || error}\n`);
+  } catch {
+    // Ni siquiera se puede anotar: se deja seguir igual.
+  }
+}
+
 function main(fn) {
   try {
     fn();
   } catch (error) {
-    try {
-      fs.mkdirSync(DIR, { recursive: true });
-      fs.appendFileSync(path.join(DIR, "errores.log"), `${new Date().toISOString()} ${path.basename(process.argv[1])}: ${error.stack || error}\n`);
-    } catch {
-      // Ni siquiera se puede anotar: se deja seguir igual.
-    }
+    logError(error);
   }
   process.exit(0);
 }
@@ -248,6 +252,7 @@ module.exports = {
   withoutHeredocs,
   shellWrites,
   main,
+  logError,
   input,
   loadState,
   saveState,

@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, input, loadState, edits, deny, ask, heredocs, withoutHeredocs } = require("../lib/hook");
+const { main, logError, input, loadState, edits, deny, ask, heredocs, withoutHeredocs } = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf } = require("../lib/standard");
 const receipt = require("../lib/receipt");
@@ -309,7 +309,10 @@ const SECRET_VALUE =
   /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|gho_[A-Za-z0-9]{36}|sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----)/;
 
 // La marca con la que el asistente repite una orden para que la persona decida si se salta la regla.
-const EXCEPTION_MARK = /#\s*aps:exception\b/;
+// Al final de la línea: dentro de un mensaje entre comillas no cuenta.
+const EXCEPTION_MARK = /#\s*aps:exception\s*$/m;
+// El filtro tiene 10 segundos, y uno que los agota deja pasar: a la mitad, deja de revisar y pregunta.
+const BUDGET_MS = 5000;
 // Codex no deja que un filtro pregunte: preguntan sus reglas, del proyecto o de la persona. Solo reconocen la orden
 // escrita tal cual, sin opciones antes del subcomando.
 const CODEX_RULES = { commit: ["git", "commit"], push: ["git", "push"], pr: ["gh", "pr", "create"], merge: ["gh", "pr", "merge"] };
@@ -335,52 +338,87 @@ function codexRules(cwd) {
     .replace(/#.*$/gm, "");
 }
 
+function codexAsks(rules, words) {
+  const listed = words.map((word) => `"${word}"`).join(String.raw`\s*,\s*`);
+  const pattern = new RegExp(String.raw`pattern\s*=\s*\[\s*${listed}\s*\]`);
+  return rules
+    .split(/\bprefix_rule\s*\(/)
+    .slice(1)
+    .some((rule) => pattern.test(rule) && /\bdecision\s*=\s*["'](?:prompt|forbidden)["']/.test(rule));
+}
+
+// Codex solo parte en órdenes, para aplicar sus reglas, un texto simple: palabras y comillas literales unidas por ; && ||.
+// Con redirecciones, tuberías, variables, otra terminal u otras líneas, la regla no la ve. Devuelve las órdenes, o ninguna.
+function simpleOrders(command) {
+  const bare = command
+    .trim()
+    .replace(/'[^']*'|"(?:[^"$`\\]|\\[^"$`])*"/g, "Q")
+    .replace(/&&|\|\|/g, ";");
+  return /["'$`\\<>(){}#*?~@|&\r\n]/.test(bare) ? [] : bare.split(";").map((order) => order.trim());
+}
+
 // La aprobación: con las reglas del estándar cumplidas, la persona confirma cada orden que sube algo.
 function approval(pending, asks, data, cwd) {
   if (!pending.size && !asks.length) return;
-  const actions = ACTIONS.filter(({ name }) => pending.has(name));
-  // Codex manda turn_id en cada llamada; Claude Code, no.
-  if (!data.turn_id) {
-    if (data.permission_mode === "bypassPermissions")
-      deny(
+  if (data.permission_mode === "bypassPermissions")
+    deny(
+      [
         say(
           "Con los permisos saltados no hay diálogo que confirme. Cambia de modo de permisos o hazlo por tu cuenta.",
           "With permissions bypassed there is no dialog to confirm. Change the permission mode or do it yourself.",
         ),
-      );
+        ...asks,
+      ].join(" "),
+    );
+  const actions = ACTIONS.filter(({ name }) => pending.has(name));
+  // Codex manda turn_id en cada llamada; Claude Code, no.
+  if (!data.turn_id) {
     const labels = actions.map((a) => say(...a.label)).join(", ");
     const what = labels ? say(`Confirma ${labels}.`, `Confirm ${labels}.`) : say("Confirma.", "Confirm.");
     ask([what, ...asks, say("Revisa antes de aceptar.", "Check before accepting.")].join(" "));
   }
   const rules = codexRules(cwd);
+  const orders = simpleOrders(String((data.tool_input || {}).command || ""));
   for (const { name, run } of actions) {
     const words = CODEX_RULES[name];
     const command = words.join(" ");
-    const listed = words.map((word) => `"${word}"`).join(String.raw`\s*,\s*`);
-    if (!new RegExp(String.raw`pattern\s*=\s*\[\s*${listed}\s*\]`).test(rules)) {
+    if (!codexAsks(rules, words)) {
       deny(
         say(
-          `En Codex la aprobación la piden las reglas de .codex/rules/ y falta la de "${command}". Propón /aps:update.`,
-          `In Codex the approval is requested by the rules in .codex/rules/, and the one for "${command}" is missing. Suggest /aps:update.`,
+          `En Codex la aprobación la piden las reglas de .codex/rules/ y falta una que pregunte por "${command}". Propón /aps:update.`,
+          `In Codex the approval is requested by the rules in .codex/rules/, and one that asks for "${command}" is missing. Suggest /aps:update.`,
         ),
       );
     }
-    const plain = new RegExp(String.raw`(?:^|[;&|]\s*)${words.join(String.raw`\s+`)}(?![\w-])`, "g");
-    // Cada vez que la línea hace la acción, tiene que ir escrita tal cual.
-    const count = (line, pattern) => [...line.matchAll(pattern)].length;
-    if (pending.get(name).some((line) => count(line, plain) < count(line, new RegExp(run.source, "g")))) {
+    // Cada vez que la orden hace la acción, tiene que ir escrita tal cual y en una orden simple.
+    const plain = new RegExp(String.raw`^${words.join(String.raw`\s+`)}(?![\w-])`);
+    const done = pending.get(name).reduce((total, line) => total + [...line.matchAll(new RegExp(run.source, "g"))].length, 0);
+    if (orders.filter((order) => plain.test(order)).length < done) {
       deny(
         say(
-          `Escribe la orden tal cual ("${command} …"), sin nada delante ni en medio: así la regla de Codex la reconoce y pregunta.`,
-          `Write the command as is ("${command} …"), with nothing before or in between: that way the Codex rule recognizes it and asks.`,
+          `Escribe la orden tal cual ("${command} …"), sola o unida con ; o &&, sin redirecciones, tuberías, variables ni otra terminal: así la regla de Codex la reconoce y pregunta.`,
+          `Write the command as is ("${command} …"), alone or joined with ; or &&, with no redirections, pipes, variables or another shell: that way the Codex rule recognizes it and asks.`,
         ),
       );
     }
   }
 }
 
-main(() => {
-  const data = input();
+// Si el filtro falla o se queda sin tiempo con una orden que sube algo, no la deja pasar.
+function unchecked(data) {
+  const command = String((data.tool_input || {}).command || "");
+  if (!["Bash", "PowerShell"].includes(data.tool_name) || !ACTIONS.some((a) => a.run.test(command))) return;
+  if (!loadState(data.session_id).aps && !hasStandard(data.cwd || process.cwd())) return;
+  const reason = say(
+    "El filtro no pudo comprobar las reglas de esta orden (el error está en aps-hooks/errores.log).",
+    "The filter could not check the rules for this command (the error is in aps-hooks/errores.log).",
+  );
+  if (data.turn_id || data.permission_mode === "bypassPermissions") deny(reason);
+  ask(reason);
+}
+
+function check(data) {
+  const started = Date.now();
   const cwd = data.cwd || process.cwd();
   const state = loadState(data.session_id);
   useLanguage({ dir: cwd, prompt: state.prompt });
@@ -568,6 +606,7 @@ main(() => {
       );
     }
     for (const [index, s] of segments.entries()) {
+      if (Date.now() - started > BUDGET_MS) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const code = lines[index].trim();
       const packages = step ? [] : packagesOf(s);
       if (packages.length) {
@@ -858,4 +897,14 @@ main(() => {
     }
   }
   approval(pending, asks, data, cwd);
+}
+
+main(() => {
+  const data = input();
+  try {
+    check(data);
+  } catch (error) {
+    logError(error);
+    unchecked(data);
+  }
 });

@@ -11,9 +11,10 @@ El filtro decidía si la persona había aprobado un commit, un push, una solicit
 El filtro no lee el chat para aprobar: la aprobación la da la persona en un diálogo.
 
 - Ante una orden que sube algo y cumple las reglas, responde `ask` y Claude Code muestra su diálogo con la orden.
-- En Codex, donde un filtro no puede preguntar, preguntan las reglas de `.codex/rules/git.rules`. Si faltan, o la orden va escrita de una forma que no reconocen, el filtro la bloquea.
+- En Codex, donde un filtro no puede preguntar, preguntan las reglas de `.codex/rules/git.rules`. El filtro solo deja pasar órdenes simples (sin redirecciones, tuberías, variables ni otra terminal) y con una regla que pregunte; lo demás lo bloquea.
 - Una regla rota bloquea. Para saltarla, el asistente repite la orden terminada en `# aps:exception` y decide la persona en el mismo diálogo.
 - Con los permisos saltados (`bypassPermissions`) se bloquea todo lo que habría que preguntar.
+- Si el filtro falla o se queda sin tiempo con una orden que sube algo, pregunta; en Codex, la bloquea.
 
 ## Alternativas
 - Más frases y más excepciones: es lo que se intentó y no converge.
@@ -21,6 +22,8 @@ El filtro no lee el chat para aprobar: la aprobación la da la persona en un di�
 - Permisos `ask` en la configuración de Claude Code: un plugin no puede distribuirlos.
 
 ## Consecuencias
+- Riesgo aceptado: el filtro no puede saber si Codex cargó las reglas. En un proyecto sin confianza, o en una sesión abierta antes de crearlas, una orden simple sube sin preguntar. Tras `init` o `update` hay que confiar en el proyecto y reiniciar Codex.
+- Modifica lo que los ADR 0011, 0012 y 0016 dicen sobre aprobar y saltar reglas con frases.
 - Aprueba la persona viendo la orden exacta: las condiciones, los destinos y las excepciones ya no se adivinan.
 - Hay un clic por orden. El commit, el push y la solicitud pueden ir en una sola orden y se preguntan una vez; en Codex, una por regla.
 - Se retiran la aprobación y las excepciones por frases, con sus corpus. El sí a un plan de `/aps:` sigue leyendo frases: en Codex no hay diálogo que lo sustituya.

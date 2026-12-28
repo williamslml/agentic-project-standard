@@ -93,7 +93,7 @@ Cómo probarlo:
 ## Merge
 
 - **Solo con la aprobación de la persona.** El asistente hace los cambios en local y los muestra; el commit, el push, la solicitud de cambios y el merge los hace cuando la persona lo pide para ese cambio. Pedir un cambio no autoriza a subirlo.
-- **La confirma en un diálogo.** El filtro no interpreta frases: ante cada orden que sube algo, la aplicación muestra su diálogo de permiso y la persona la acepta o la rechaza. En Codex lo piden las reglas de `.codex/rules/git.rules`, que solo reconocen la orden escrita tal cual (`git push …`).
+- **La confirma en un diálogo.** El filtro no interpreta frases: ante cada orden que sube algo, la aplicación muestra su diálogo de permiso y la persona la acepta o la rechaza. En Codex lo piden las reglas de `.codex/rules/git.rules`, que solo reconocen órdenes simples (`git push …`, sin redirecciones ni variables) y solo se cargan en un proyecto de confianza, al abrir la sesión.
 - **Una pregunta para subir.** Al terminar, el asistente propone en una sola pregunta el commit, el push y la solicitud de cambios, nombrando cada uno (`¿Hago el commit, subo la rama y abro la solicitud?`). La aprobación vale solo para las acciones nombradas y para ese cambio. El merge se pregunta aparte, cuando la CI pasa.
 - **Siempre squash:** cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.

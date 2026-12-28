@@ -10,7 +10,7 @@ Which templates are created depending on what is detected, and how they are fill
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `.editorconfig`, `docs/architecture.md`, `docs/glossary.md`, `docs/preferences.md`, `docs/adr/`, `docs/lessons/`, `docs/guidelines/README.md`, `docs/guidelines/coding.md`, `security.md`, `testing.md`, `git.md`, `writing.md` | Always |
 | `docs/guidelines/dependencies.md` | Code |
-| `.codex/rules/git.rules` | Always: in Codex, it asks before uploading |
+| `.codex/rules/git.rules` | Always: in Codex, it asks before uploading. The summary says to trust the project and restart Codex |
 | `CHANGELOG.md` | Outside GitHub (on GitHub, release-please creates it) |
 | `.github/pull_request_template.md`, `.github/dependabot.yml`, `.github/workflows/ci.yml` and `release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | GitHub |
 | `.github/workflows/architecture.yml` | GitHub and Modules |
