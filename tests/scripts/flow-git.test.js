@@ -25,8 +25,12 @@ fs.writeFileSync(
   GH,
   `const answer = process.env.APS_GH_ANSWER || "fail";
 if (answer === "fail") process.exit(1);
+if (process.argv[3] === "list") {
+  console.log(answer === "base" ? '[{"number":9}]' : "[]");
+  process.exit(0);
+}
 if (answer === "none") { console.error("no pull requests found for branch"); process.exit(1); }
-console.log(JSON.stringify({ number: 7, state: "OPEN", statusCheckRollup: [{ conclusion: answer === "red" ? "FAILURE" : "SUCCESS" }] }));
+console.log(JSON.stringify({ number: 7, state: "OPEN", statusCheckRollup: [{ conclusion: answer === "green" ? "SUCCESS" : "FAILURE" }] }));
 `,
 );
 
@@ -189,10 +193,10 @@ test("irreversible en Codex: sin regla que pregunte, se deniega; con la plantill
 });
 
 // Deja la rama con un push aprobado y una corrección confirmada encima.
-function fixing(gh = "red") {
-  const dir = project();
+function fixing(gh = "red", branch = "feat/algo") {
+  const dir = project({ branch });
   const c = chat(dir, { gh: "none" });
-  c.approve();
+  c.approve(`git push -u origin ${branch}`, branch);
   c.say("<task-notification>x</task-notification>");
   commit(dir, "arreglo.md");
   c.answer.gh = gh;
@@ -242,4 +246,52 @@ test("raíz: un # entre comillas no es un comentario y el cd de fuera del proyec
   // Dentro del proyecto, o sin saber si el cd corre, sigue bloqueando.
   for (const command of [write, `sed -i 's#a#b#' M.md && ${write}`, `echo ok # "; cd ${outside}\n${write}`, `ls # cd ${outside} && echo "a"\n${write}`, `true # '\ncd ${outside} || true; ${write}`])
     assert.equal(c.decide(command), "deny", command);
+});
+
+test("rama principal: la del repositorio bloquea igual que main y master", () => {
+  const remote = project({ branch: "main" });
+  git(remote, "branch", "-m", "trunk");
+  git(remote, "update-ref", "refs/remotes/origin/trunk", "HEAD");
+  git(remote, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk");
+  const local = project({ branch: "main" });
+  git(local, "branch", "-m", "linea");
+  git(local, "config", "init.defaultBranch", "linea");
+  for (const [dir, name] of [
+    [remote, "trunk"],
+    [local, "linea"],
+  ]) {
+    const c = chat(dir);
+    assert.equal(c.decide('git commit -m "docs: algo"'), "deny", name);
+    assert.equal(c.bash(`git switch -c fix/arreglar-algo ${name} && git commit -m "docs: algo"`), undefined, name);
+    assert.doesNotMatch(c.reason(`git push origin ${name}`), /Incluye abrir/);
+  }
+  const feature = chat();
+  assert.equal(feature.bash('git commit -m "docs: algo"'), undefined);
+});
+
+test("secretos: solo los ejemplos sin más sufijos se pueden añadir", () => {
+  const c = chat();
+  for (const file of [".env.example.local", ".env.sample.prod", ".env.template.bak", ".env.local"]) assert.equal(c.decide(`git add ${file}`), "deny", file);
+  for (const file of [".env.example", ".env.sample", "app/.env.template"]) assert.equal(c.bash(`git add ${file}`), undefined, file);
+});
+
+test("búsquedas: un patrón que nombra cómo saltar los hooks no es una orden", () => {
+  const c = chat();
+  for (const command of ['rg -n "usa git commit --no-verify" docs', "grep -rn 'git push --no-verify' . | head -5", 'git grep "git commit -n --no-verify"'])
+    assert.equal(c.bash(command), undefined, command);
+  for (const command of [
+    'git commit --no-verify -m "docs: algo"',
+    'grep x f; git commit --no-verify -m "docs: algo"',
+    'grep -o "git push --no-verify" f | bash',
+    'rg --pre "x git push --no-verify" x',
+    'rg "$(git push --no-verify)" .',
+    'bash -c "git push --no-verify"',
+  ])
+    assert.equal(c.decide(command), "deny", command);
+});
+
+test("CI: en una rama que puede ser permanente, pregunta", () => {
+  for (const branch of ["develop", "release/1.2", "staging", "produccion", "entorno/pruebas"]) assert.equal(fixing("red", branch).c.decide("git push"), "ask", branch);
+  assert.equal(fixing("base").c.decide("git push"), "ask", "otra solicitud apunta a esta rama");
+  assert.equal(fixing("red", "fix/total-negativo").c.bash("git push"), undefined);
 });

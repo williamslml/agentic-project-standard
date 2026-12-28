@@ -19,7 +19,7 @@ Reemplaza en parte los ADR [0019](0019-la-aprobacion-en-el-dialogo-de-permisos.m
 - **Antes de subir:** el push se bloquea con archivos en seguimiento sin confirmar (los nombra) o con código sin recibo de pruebas. Se salta con `# aps:exception`.
 - **Irreversible:** `reset --hard`, `clean -f`, `checkout --`, `restore` y `branch -D` preguntan solo si se perdería trabajo; publicar y desplegar, siempre. En Codex pregunta su regla o se deniega.
 - **Diálogo del push:** anuncia la solicitud solo si la rama no tiene una abierta, y llama etiqueta a una etiqueta.
-- **Corrección de la CI:** única excepción al diálogo del push. Misma sesión, rama y remoto de un push aprobado, solicitud abierta con una comprobación en rojo, sin forzar, etiquetas ni cambios en `.github/`, y como mucho dos veces. Si no se puede comprobar, pregunta.
+- **Corrección de la CI:** única excepción al diálogo del push. Solo en una rama de trabajo (`<tipo>/<efecto>`) a la que no apunte otra solicitud: cualquier otra puede ser permanente. Misma sesión, rama y remoto de un push aprobado, solicitud abierta con una comprobación en rojo, sin forzar, etiquetas ni cambios en `.github/`, y como mucho dos veces. Si no se puede comprobar, pregunta.
 
 Siguen bloqueando: commit en la rama principal, `push --force`, `--no-verify`, `git add .`, secretos, merge sin squash, sin borrar la rama o con un asunto mal escrito, el recibo de pruebas, los pasos de `/aps:`, los permisos saltados y la protección en Codex.
 

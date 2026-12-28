@@ -32,7 +32,8 @@ function dirty(dir) {
 // ¿Lleva código lo que se sube? Frente a la rama remota o, sin ella, la principal. Si no se puede saber, sí.
 function pushesCode(dir) {
   const branch = receipt.branchOf(dir);
-  const base = ["@{upstream}", "origin/HEAD", "origin/main", "origin/master", "main", "master"].find((ref) => ref !== branch && git(dir, "rev-parse", "--verify", "-q", ref) !== null);
+  const mains = receipt.mainBranches(dir);
+  const base = ["@{upstream}", "origin/HEAD", ...mains.map((name) => `origin/${name}`), ...mains].find((ref) => ref !== branch && git(dir, "rev-parse", "--verify", "-q", ref) !== null);
   const changed = base ? git(dir, "diff", "--name-only", `${base}...HEAD`) : null;
   return changed === null || lines(changed).some(receipt.isCode);
 }
@@ -161,22 +162,31 @@ function irreversible(text, cwd, loosen) {
 
 const GH_MS = 3000;
 // La solicitud de una rama: si se sabe, si está abierta, su número y si alguna comprobación falló.
-function prState(dir, branch) {
+const gh = (dir, args) => {
   const [file, first] = process.env.APS_GH ? [process.execPath, [process.env.APS_GH]] : ["gh", []];
+  return JSON.parse(execFileSync(file, [...first, ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: GH_MS }));
+};
+function prState(dir, branch) {
   try {
-    const out = execFileSync(file, [...first, "pr", "view", branch, "--json", "number,state,statusCheckRollup"], {
-      cwd: dir,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: GH_MS,
-    });
-    const pr = JSON.parse(out);
+    const pr = gh(dir, ["pr", "view", branch, "--json", "number,state,statusCheckRollup"]);
     const failed = (pr.statusCheckRollup || []).some((check) => [check.conclusion, check.state].some((value) => /^(FAILURE|ERROR|TIMED_OUT|STARTUP_FAILURE)$/i.test(value || "")));
     return { known: true, open: pr.state === "OPEN", number: pr.number, failed };
   } catch (error) {
     return { known: /no pull requests found/i.test(String(error.stderr || "")), open: false };
   }
 }
+
+// ¿Apunta a esta rama otra solicitud abierta? Entonces otros parten de ella. Si no se puede saber, se cuenta que sí.
+function mayBeBase(dir, branch) {
+  try {
+    return gh(dir, ["pr", "list", "--base", branch, "--state", "open", "--json", "number"]).length > 0;
+  } catch {
+    return true;
+  }
+}
+
+// Solo una rama de trabajo como las de git.md sube sin diálogo: cualquier otra puede ser permanente.
+const WORK_BRANCH = /^(?:(?:feat|fix|refactor|docs|test|chore|perf|ci|build)\/[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 // El push que la persona aprobó de cada rama, y cuántas correcciones subieron después sin preguntar.
 const FIXES = 2;
@@ -224,7 +234,7 @@ function alone(command) {
 function ciFix(dir, session, command) {
   const target = alone(command) ? receipt.pushTarget(command) : null;
   const branch = receipt.branchOf(dir);
-  if (!target || !branch || /^(main|master)$/.test(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  if (!target || !branch || !WORK_BRANCH.test(branch) || receipt.mainBranches(dir).includes(branch) || !receipt.sameBranch(target.ref, branch)) return false;
   const record = load(dir, branch);
   if (!record || record.session !== session || record.fixes >= FIXES || Date.now() - record.at > MAX_AGE_MS) return false;
   const config = (key) => git(dir, "config", "--get", key);
@@ -235,7 +245,7 @@ function ciFix(dir, session, command) {
   const changed = git(dir, "merge-base", "--is-ancestor", sent, "HEAD") === null ? null : git(dir, "diff", "--name-only", sent, "HEAD");
   if (!changed || lines(changed).some((file) => file.startsWith(".github/"))) return false;
   const pr = prState(dir, branch);
-  if (!pr.open || !pr.failed) return false;
+  if (!pr.open || !pr.failed || mayBeBase(dir, branch)) return false;
   save(dir, { ...record, fixes: record.fixes + 1 });
   return true;
 }

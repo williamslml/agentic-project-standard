@@ -184,6 +184,15 @@ const ask = (cwd, ...args) => {
   }
 };
 const branchOf = (cwd) => ask(cwd, "symbolic-ref", "--short", "HEAD");
+// Las ramas principales: main y master, la que marque el remoto y, sin él, la de init.defaultBranch si existe.
+function mainBranches(cwd) {
+  const remote = ask(cwd, "for-each-ref", "--format=%(symref)", "refs/remotes/*/HEAD")
+    .split("\n")
+    .map((ref) => ref.replace(/^refs\/remotes\/[^/]+\//, ""));
+  const set = ask(cwd, "config", "--get", "init.defaultBranch");
+  const local = set && ask(cwd, "rev-parse", "--verify", "-q", `refs/heads/${set}`) ? [set] : [];
+  return [...new Set(["main", "master", ...remote, ...(remote.some(Boolean) ? [] : local)].filter(Boolean))];
+}
 const headOf = (cwd) => ask(cwd, "rev-parse", "--verify", "-q", "HEAD");
 
 // Tras correr la orden aprobada: la rama y el HEAD que se subían.
@@ -203,4 +212,4 @@ function pushedNow(cwd, data, push) {
   return ask(cwd, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) === push.head;
 }
 
-module.exports = { isCode, testCommands, codeHash, exitCodeOf, record, missing, commitFiles, turnOf, pushTarget, pushWhat, sameBranch, branchOf, confirmPush, pushedNow };
+module.exports = { isCode, testCommands, codeHash, exitCodeOf, record, missing, commitFiles, turnOf, pushTarget, pushWhat, sameBranch, branchOf, mainBranches, confirmPush, pushedNow };

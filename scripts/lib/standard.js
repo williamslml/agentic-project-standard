@@ -5,6 +5,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { say } = require("./language");
 
+// Un archivo que tiene o puede tener secretos; sus ejemplos, sin más sufijos, no.
+const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
+
 const START = "<!-- agentic-project-standard:start -->";
 const END = "<!-- agentic-project-standard:end -->";
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "LICENSE.md"]);
@@ -887,7 +890,6 @@ const MAP_SAMPLES = [
   ".claude/settings.json",
   ".codex/config.toml",
 ];
-const SECRET_TRACKED = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
 
 // Lo que se puede medir de una parte del registro (references/parts.md): lo que la comprobación de todo el proyecto dice
 // de sus archivos, y solo de ellos, para que una parte nunca diga otra cosa que el todo. Una ruta vale con las mayúsculas
@@ -955,14 +957,14 @@ function checkGitignore(dir) {
   } catch {
     // Sin lista de archivos no se comprueba.
   }
-  for (const file of tracked.filter((f) => SECRET_TRACKED.test(f)))
+  for (const file of tracked.filter((f) => SECRET_FILE.test(f)))
     problems.push(
       say(
         `${file} está subido y puede llevar secretos: sácalo del índice (git rm --cached ${file}), rota sus claves y añade su línea al .gitignore`,
         `${file} is tracked and may hold secrets: remove it from the index (git rm --cached ${file}), rotate its keys and add its line to the .gitignore`,
       ),
     );
-  for (const file of tracked_ignored.filter((f) => !SECRET_TRACKED.test(f)))
+  for (const file of tracked_ignored.filter((f) => !SECRET_FILE.test(f)))
     problems.push(
       say(
         `${file} está subido y el .gitignore ya lo ignora: git rm --cached ${file} lo saca del índice sin borrar el archivo ni el historial`,
@@ -980,7 +982,7 @@ const RISK = [
     "dependencias",
     /(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|pyproject\.toml|uv\.lock|poetry\.lock|requirements[\w.-]*\.txt|go\.(mod|sum)|Cargo\.(toml|lock)|pom\.xml|build\.gradle(\.kts)?|composer\.(json|lock)|Gemfile(\.lock)?)$/,
   ],
-  ["secretos", /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i],
+  ["secretos", SECRET_FILE],
   ["automatización", /^\.github\/(workflows\/|dependabot\.yml$)|(^|\/)(release-please-config\.json|\.release-please-manifest\.json)$/],
   ["asistentes", /^(hooks\/|\.codex\/|\.claude\/(settings\.json|hooks\/)|\.mcp\.json$)/],
   ["despliegue", /(^|\/)(Dockerfile|compose\.ya?ml|docker-compose\.ya?ml|Makefile|Taskfile\.ya?ml)$|^(infra|k8s|helm)\/|\.tf$/],
@@ -1015,6 +1017,7 @@ function riskOf(files) {
 }
 
 module.exports = {
+  SECRET_FILE,
   checkHookErrors,
   checkPreferences,
   classify,

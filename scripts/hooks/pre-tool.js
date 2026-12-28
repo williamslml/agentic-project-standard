@@ -12,7 +12,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { main, logError, input, loadState, saveState, edits, deny, ask, note, heredocs, withoutHeredocs, shellWrites, split, walk, resolvePath, DIR } = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
-const { hasStandard, ignored, historyMode, branchMode, riskOf, read } = require("../lib/standard");
+const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 
@@ -121,6 +121,19 @@ function inert(text) {
       return order + sep;
     })
     .join("");
+}
+
+// Una línea que solo busca (grep, rg, git grep o log) y como mucho recorta el resultado: su patrón no ejecuta nada. Sin
+// redirecciones, sustituciones ni opciones que corran un programa.
+const SEARCH = /^\s*(?:grep|egrep|fgrep|rg|findstr|Select-String|sls|git(?:\s+-C\s+[^\s"']+)?\s+(?:grep|log))(?=\s)/i;
+const TRIM = /^\s*(?:head|tail|wc|sort|uniq|Select-Object)\b[\w\s.-]*$/i;
+function searches(line) {
+  const orders = split(line).map(({ tokens, sep }) => ({ text: tokens.join(""), bare: tokens.filter((token) => !/^["']/.test(token)).join(""), sep }));
+  return (
+    orders.length > 0 &&
+    orders.every(({ text, bare, sep }, i) => (i ? SEARCH.test(text) || TRIM.test(text) : SEARCH.test(text)) && (!sep || sep === "|") && !/[<>`#]|\$\(/.test(bare)) &&
+    !/\$\(|`|\s--pre\b|\s-O|--open-files-in-pager/.test(line)
+  );
 }
 
 // ¿La ruta está en la carpeta temporal del sistema, fuera del proyecto y del estado de los filtros?
@@ -241,18 +254,26 @@ function clearCommit(command, powershell) {
 }
 // Una terminal que lee su entrada: bash <<'EOF', o cat <<'EOF' | bash. No el archivo al que se escribe: cat > bash <<'EOF'.
 const READS = new RegExp(`(?:^|[\\s;&|(/])${SHELL}(?<!>\\s{0,20}[^\\s;&|<>]{0,200})(?:\\.exe)?(?:\\s+-\\S+)*\\s*(?:<<|$)|${PIPED.source}`);
-const isMain = (name) => ["main", "master"].includes(name);
+// Las ramas principales del repositorio de la sesión; check() las lee antes de mirar la orden.
+let mains = ["main", "master"];
+const isMain = (name) => mains.includes(name);
+const mainPattern = () => mains.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 // La rama a la que cambia la orden antes de un punto: "git switch main && git pull && git switch -c fix/x", también con
 // su salida redirigida (2>&1). `sure`, si para llegar hasta ahí el cambio tuvo que salir bien (todo unido con &&).
 // `apart`, si crea la rama en una línea anterior y nada indica que pueda no crearse o que la orden vuelva a otra rama: la
 // línea solo crea la rama (sin punto de partida, que puede no existir), se ejecuta siempre (no cuelga de la línea anterior
 // ni va entre comillas) y después no hay otro cambio de rama. Falta saber que la rama no existe: lo comprueba quien llama.
-const MOVE =
-  /(?:^|[\s;&|(])git\s+(?:switch|checkout)\s+(?:(?:-q|--quiet)\s+)?(-[cCbB]\s+|--create\s+)?["']?([\w./-]+)["']?(\s+(?:origin\/)?(?:main|master))?(?:\s*\d*>>?\s*(?:&\d|[\w./-]+))*\s*(?=$|[;&|\n])/g;
+const moves = (text) =>
+  text.matchAll(
+    new RegExp(
+      String.raw`(?:^|[\s;&|(])git\s+(?:switch|checkout)\s+(?:(?:-q|--quiet)\s+)?(-[cCbB]\s+|--create\s+)?["']?([\w./-]+)["']?(\s+(?:origin\/)?(?:${mainPattern()}))?(?:\s*\d*>>?\s*(?:&\d|[\w./-]+))*\s*(?=$|[;&|\n])`,
+      "g",
+    ),
+  );
 const LOOSE = /[;|]|(?<![&>])&(?!&)/;
 const even = (text, quote) => text.split(quote).length % 2 === 1;
 function movedTo(before) {
-  const [move] = [...before.matchAll(MOVE)].reverse();
+  const [move] = [...moves(before)].reverse();
   if (!move || !(move[1] || isMain(move[2]))) return null;
   const [line, ...later] = before.slice(move.index + move[0].length).split("\n");
   if (!later.length) return { to: move[2], sure: !LOOSE.test(line) };
@@ -410,7 +431,6 @@ const CHANGES =
   /(^|[^2&])>>?\s*(?!&|\/dev\/null|\$null|nul\b)\S|(?:^|[\s;&|(])(rm|mv|cp|mkdir|rmdir|touch|ln|chmod|tee|sed\s+-i|del|copy|move|ren)(?=\s|$)|\b(New-Item|Remove-Item|Copy-Item|Move-Item|Rename-Item|Set-Content|Add-Content|Out-File|Clear-Content)\b|\bgit\s+(mv|rm|add|commit|push|checkout|switch|restore|reset|stash(?!\s+(?:list|show)\b)|clone|merge|rebase|tag\s+(?!-l\b|--list\b|-n\d*\b)\S|branch\s+-[dDmM])|\b(claude|codex)\s+plugin\s+(install|add|update|uninstall|remove|marketplace\s+(add|upgrade|remove))\b|\bgh\s+(api\s+[^\n]*-X\s*(PUT|PATCH|POST|DELETE)|label\s+create|repo\s+edit|issue\s+create|pr\s+(create|merge)|auth\s+switch|config\s+set)\b/i;
 const BRANCH_TYPES = "feat|fix|refactor|docs|test|chore|perf|ci|build";
 const EMPTY_WORDS = /(^|-)(tmp|temp|final|nuevo|nueva|cambios|wip|varios|test\d*)(-|$)/;
-const SECRET_FILE = /(^|\/)(\.env(\.(?!example|sample|template)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
 const SECRET_VALUE =
   /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|gho_[A-Za-z0-9]{36}|sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----)/;
 
@@ -647,6 +667,7 @@ function check(data) {
   useLanguage({ dir: cwd, prompt: state.prompt });
   const step = state.aps ? state.step || "plan" : null;
   if (!step && !hasStandard(cwd)) return;
+  mains = receipt.mainBranches(cwd);
 
   const tool = data.tool_name;
   const args = data.tool_input || {};
@@ -957,7 +978,7 @@ function check(data) {
           .slice(created.index + 1, created.index + NEAR)
           .replace(/\d*>>?\s*(?:&\d|[\w./-]+)/g, "")
           .split(/[;&|]/, 1)[0];
-        if (from && !isMain(from) && !/\s(main|master|origin\/main|origin\/master)\s*$/.test(own)) {
+        if (from && !isMain(from) && !new RegExp(String.raw`\s(?:origin\/)?(?:${mainPattern()})\s*$`).test(own)) {
           unless(
             say(
               `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si el cambio es pequeño, sigue en ${from}; si es grande, vuelve a main y crea la rama allí.`,
@@ -966,7 +987,7 @@ function check(data) {
           );
         }
       }
-      const actions = onlyShown ? [] : actionsOf(literal);
+      const actions = onlyShown || searches(literal) ? [] : actionsOf(literal);
       if (!actions.length) continue;
       const has = (name) => actions.some((a) => a.name === name);
       if (step === "aplicar")
