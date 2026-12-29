@@ -129,11 +129,22 @@ function load(cwd) {
   }
 }
 
+// ¿Quedan las pruebas corriendo detrás? Entonces aún no se sabe cómo terminan. Cuenta lo que pide la herramienta, lo que
+// responde y un & suelto que alcance al comando: ni &&, ni los de una redirección, ni los de un texto entre comillas.
+function inBackground(data, command, test) {
+  if (data.tool_input?.run_in_background || data.tool_response?.backgroundTaskId) return true;
+  const rest = command
+    .slice(command.indexOf(test) + test.length)
+    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, "")
+    .replace(/&&|\d*>&\d*-?|&>>?/g, " ");
+  return /^[^;\n]*&/.test(rest);
+}
+
 // Anota que un comando de pruebas terminó bien con el código de ahora.
 function record(cwd, data) {
   const wanted = testCommands(cwd);
   const command = String(data.tool_input?.command || "");
-  const matched = wanted.filter((c) => command.includes(c));
+  const matched = wanted.filter((c) => command.includes(c) && !inBackground(data, command, c));
   if (!matched.length) return;
   const code = exitCodeOf(data.tool_response);
   if (code !== undefined && code !== 0) return;

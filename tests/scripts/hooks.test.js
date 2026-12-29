@@ -851,6 +851,21 @@ test("RDD: una ejecución fallida no da recibo, y un cambio de documentos no lo 
   assert.equal(bash(id, dir, 'git commit -m "docs: anotar el paso 3"'), "allow");
 });
 
+test("RDD: unas pruebas lanzadas en segundo plano no dan recibo: aún no se sabe cómo terminan", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  const post = (tool_input, tool_response = { stdout: "", stderr: "", interrupted: false }) => run("post-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input, tool_response });
+  post({ command: "npm test", run_in_background: true });
+  // La aplicación también manda al fondo lo que tarda demasiado.
+  post({ command: "npm test" }, { backgroundTaskId: "b1", stdout: "", stderr: "", interrupted: false });
+  for (const command of ["npm test &", "npm test > salida.txt 2>&1 &", "npm test && echo listo &", "npm test & wait", 'bash -c "npm test" &']) post({ command });
+  assert.equal(bash(id, dir, commit), "deny");
+  post({ command: 'npm test 2>&1 && echo "a & b" &> salida.txt; npm run servidor &' });
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
 test("RDD: sin comando de pruebas en AGENTS.md, el recibo no se pide", () => {
   const dir = receiptProject({ tests: false });
   const id = session();
