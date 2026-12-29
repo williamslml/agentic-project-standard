@@ -52,11 +52,13 @@ const nameOf = (word) =>
     .replace(/\.(?:cmd|exe)$/i, "")
     .toLowerCase();
 
+const wordsOf = (text) => (text.match(WORD) || []).map((word) => word.replace(/^[($`{]+|[)`}]+$/g, "").replace(/^(["'])([\s\S]*)\1$/, "$2"));
+
 // Cada orden en sus palabras y en qué carpeta corre. `loosen` quita las comillas de lo que ejecuta otra terminal.
 function orders(text, cwd, loosen) {
   return walk(loosen(text), cwd).map((order) => ({
     dir: order.dir,
-    words: (order.text.match(WORD) || []).map((word) => word.replace(/^[($`{]+|[)`}]+$/g, "").replace(/^(["'])([\s\S]*)\1$/, "$2")),
+    words: wordsOf(order.text),
   }));
 }
 
@@ -331,4 +333,4 @@ function ciFix(dir, session, command) {
 const isTag = (dir, ref) =>
   ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
 
-module.exports = { dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };
+module.exports = { wordsOf, nameOf, dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };

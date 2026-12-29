@@ -168,3 +168,88 @@ test("al recibir un pedido en una permanente o en una rama integrada, se recuerd
   git(dir, "switch", "-q", "-c", "fix/precio-nuevo");
   assert.doesNotMatch(ask("pon el precio en euros"), /git switch -c/);
 });
+
+test("salida pedida por la persona: la confirma un diálogo y vale solo para ese pedido", () => {
+  const dir = project();
+  const session_id = `permiso-${process.pid}`;
+  const base = { session_id, cwd: dir };
+  const allow = `node "${path.join(ROOT, "scripts", "allow-permanent.js")}"`;
+  const run = (name, tool_name, tool_input, more = {}) => hook(name, { ...base, tool_name, tool_input, ...more });
+  const writes = () => run("pre-tool", "Write", { file_path: path.join(dir, "precio.txt"), content: "x" })?.permissionDecision || "pasa";
+  assert.match(run("pre-tool", "Write", { file_path: path.join(dir, "precio.txt"), content: "x" }).permissionDecisionReason, /allow-permanent\.js/);
+  const out = run("pre-tool", "Bash", { command: allow }, { tool_use_id: "u1" });
+  assert.equal(out.permissionDecision, "ask");
+  assert.match(out.permissionDecisionReason, /main/);
+  assert.equal(writes(), "deny", "aún sin aprobar");
+  run("post-tool", "Bash", { command: allow }, { tool_use_id: "u1", tool_response: {} });
+  assert.equal(writes(), "pasa");
+  hook("prompt", { ...base, prompt: "ahora otra cosa" });
+  assert.equal(writes(), "deny", "otro pedido");
+  for (const more of [{ permission_mode: "bypassPermissions" }, { turn_id: "t1" }]) assert.equal(run("pre-tool", "Bash", { command: allow }, more).permissionDecision, "deny");
+  // Sin diálogo del filtro no hay permiso, aunque la orden corra.
+  run("post-tool", "Bash", { command: allow }, { tool_use_id: "u9", tool_response: {} });
+  assert.equal(writes(), "deny");
+  assert.equal(spawnSync(process.execPath, [path.join(ROOT, "scripts", "allow-permanent.js")]).status, 0);
+});
+
+test("traer con un refspec el trabajo de otra rama a la principal lo decide la persona", () => {
+  const dir = project();
+  git(dir, "remote", "add", "origin", "git@example.invalid:equipo/repo.git");
+  for (const command of ["git fetch . fix/precio:main", "git fetch origin fix/precio:main", "git pull . fix/precio:main"]) assert.equal(bash(dir, command), "ask", command);
+  for (const command of ["git fetch origin", "git fetch origin main:main", "git fetch . origin/main:main", "git fetch git@example.invalid:equipo/repo.git"])
+    assert.equal(bash(dir, command), "pasa", command);
+});
+
+test("escribir en la principal con git o editando en el sitio se deniega; en lo ignorado o fuera, no", () => {
+  const dir = project();
+  save(dir, "datos/a.txt", "a\n");
+  for (const command of [
+    "git rm precio.txt",
+    "git mv precio.txt costo.txt",
+    "git apply cambio.patch",
+    "git stash pop",
+    "git checkout HEAD~1 -- precio.txt",
+    "git restore --source HEAD~1 precio.txt",
+    "rm precio.txt",
+    "mv precio.txt costo.txt",
+    "sed -i 's/uno/1/' precio.txt",
+    "perl -pi -e 's/uno/1/' precio.txt",
+    "cd datos && rm a.txt",
+    "Remove-Item precio.txt",
+  ])
+    assert.equal(bash(dir, command), "deny", command);
+  for (const command of [
+    "rm -rf local/cache",
+    "git apply --check cambio.patch",
+    "git restore --staged precio.txt",
+    "git stash list",
+    "sed -n 1p precio.txt",
+    "echo 'rm precio.txt'",
+    "git log -- precio.txt",
+  ])
+    assert.equal(bash(dir, command), "pasa", command);
+});
+
+test("crear la rama en la misma orden solo vale para lo que viene después, unido con &&", () => {
+  const dir = project();
+  assert.equal(bash(dir, "git fetch && git switch -c fix/precio-nuevo && echo x > precio.txt"), "pasa");
+  for (const command of [
+    "echo x > precio.txt && git switch -c fix/precio-nuevo",
+    "git switch -c fix/precio-nuevo; echo x > precio.txt",
+    "git switch -c fix/precio-nuevo && git switch main && echo x > precio.txt",
+    'echo "git switch -c fix/precio-nuevo && listo" > precio.txt',
+  ])
+    assert.equal(bash(dir, command), "deny", command);
+});
+
+test("commit en una rama ya integrada: se bloquea como la escritura", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "feat/precio-en-euros");
+  save(dir, "euros.txt", "eur\n");
+  git(dir, "switch", "-q", "main");
+  git(dir, "merge", "-q", "--no-ff", "-m", "merge", "feat/precio-en-euros");
+  git(dir, "switch", "-q", "feat/precio-en-euros");
+  const out = call(dir, "Bash", { command: 'git commit -m "docs: otra cosa"' });
+  assert.equal(out?.permissionDecision, "deny");
+  assert.match(out.permissionDecisionReason, /ya se integró en main/);
+});

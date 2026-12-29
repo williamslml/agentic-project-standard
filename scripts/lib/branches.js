@@ -228,7 +228,17 @@ function brings({ sub, args }, current, remotes) {
   if (sub === "rebase") return words.length && (args.includes("--onto") || !own(words[0])) ? [words[1] || current] : [];
   if (sub === "cherry-pick" || sub === "revert") return words.length ? [current] : [];
   if (sub === "am") return [current];
-  if (sub === "pull") return words.slice(1).some((ref) => ref !== current && !own(ref)) ? [current] : [];
+  if (sub === "pull" || sub === "fetch") {
+    // Un refspec origen:destino escribe su destino, sea cual sea la rama actual.
+    const into = words
+      .slice(1)
+      .filter((ref) => ref.includes(":"))
+      .map((ref) => ref.split(":").map(short))
+      .filter(([from, to]) => from && to && from !== to && !mirrors(from.replace(/^refs\/remotes\//, ""), to))
+      .map(([, to]) => to);
+    const merges = sub === "pull" && words.slice(1).some((ref) => ref !== current && !own(ref));
+    return [...new Set([...(merges ? [current] : []), ...into])];
+  }
   if (sub === "reset") return words[0] && !own(words[0]) && args.some((arg) => /^--(hard|soft|keep|merge)$/.test(arg)) ? [current] : [];
   if ((sub === "branch" && flag("f", "--force") && !flag("dDmMr", "--delete", "--move", "--remotes")) || (sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) {
     const [name, start = current] = words;
@@ -244,4 +254,37 @@ function brings({ sub, args }, current, remotes) {
   return sub === "update-ref" && words[0] ? [short(words[0])] : [];
 }
 
-module.exports = { closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN };
+// Lo que una orden cambia sin redirigir su salida; las redirecciones y las copias las dice shellWrites. Es la única lista.
+// `paths`, lo que nombra; `any`, cambia archivos sin nombrarlos; `loss`, solo cuenta si Git ya los sigue. `name` es el
+// programa y `git`, su orden si es git. Lo que no está aquí (otro programa que escriba) queda para el bloqueo del commit.
+// Una orden sin nada de esto no escribe: así una línea enorme no se recorre orden por orden.
+const MAY_WRITE =
+  />|\b(set-content|add-content|out-file|new-item|tee|touch|cp|mv|copy|move|copy-item|move-item|ren|rename-item|rm|rmdir|unlink|del|erase|ri|remove-item|truncate|clear-content|sed|perl|apply|stash|restore|checkout)\b/i;
+const REMOVES = /^(rm|rmdir|unlink|del|erase|ri|remove-item|truncate|clear-content|mv|move|move-item|ren|rename-item)$/;
+function rewrites(name, args, git) {
+  const plain = (list) => list.filter((arg) => !arg.startsWith("-") && !/[<>]/.test(arg));
+  const has = (pattern) => args.some((arg) => pattern.test(arg));
+  if (git) {
+    const at = args.indexOf("--");
+    if (git === "rm" || git === "mv") return { paths: plain(args) };
+    if (git === "apply") return has(/^--(check|stat|numstat|summary|cached)$/) ? null : { any: true };
+    if (git === "stash") return /^(pop|apply)$/.test(args[0]) ? { any: true } : null;
+    // Sin otro origen, restaurar solo deshace lo que está sin confirmar.
+    if (git === "restore") {
+      if (!has(/^(--source|-s)/) || (has(/^(--staged|-S)$/) && !has(/^(--worktree|-W)$/))) return null;
+      return { paths: plain(args.filter((arg, i) => !/^(--source|-s)$/.test(args[i - 1] || ""))) };
+    }
+    if (git !== "checkout" || has(/^-[bB]$/)) return null;
+    const refs = plain(at < 0 ? args : args.slice(0, at));
+    const paths = at < 0 ? refs.slice(1) : refs.length ? args.slice(at + 1) : [];
+    return paths.length ? { paths } : null;
+  }
+  if (REMOVES.test(name)) return { paths: plain(args), loss: true };
+  // Los editores en sitio: sed -i y perl -i.
+  if (!/^(sed|perl)$/.test(name) || !has(/^(--in-place|-[a-zA-Z]*i)/)) return null;
+  const scripted = has(/^-[a-zA-Z]*[ef]$/);
+  const files = plain(args.filter((arg, i) => !/^-[a-zA-Z]*[ef]$/.test(args[i - 1] || "")));
+  return { paths: scripted ? files : files.slice(1) };
+}
+
+module.exports = { MAY_WRITE, rewrites, closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN };

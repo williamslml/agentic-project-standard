@@ -18,6 +18,9 @@ main(() => {
   useLanguage({ dir: cwd, prompt: loadState(data.session_id).prompt });
   // RDD: una ejecución de las pruebas del proyecto deja su recibo con el código de ese momento.
   if (["Bash", "PowerShell"].includes(data.tool_name) && hasStandard(cwd)) receipt.record(cwd, data);
+  // La persona aprobó en el diálogo trabajar en la permanente y la orden corrió.
+  const { permit, ...rest } = loadState(data.session_id);
+  if (permit && !permit.granted && permit.id && permit.id === data.tool_use_id) saveState(data.session_id, { ...rest, permit: { ...permit, granted: true } });
   // Un push aprobado que corrió: la solicitud de este turno ya no vuelve a preguntar.
   const session = loadState(data.session_id);
   if (session.push) {
