@@ -58,6 +58,18 @@ No idea, tool or problem is dropped or postponed without evaluating it first. Th
 - **Pending:** an issue with its label and the **Evaluación** field filled in. If it is decided to solve it, it goes into `docs/roadmap.md` linking its issue.
 - **Out:** it is closed with the reason and the date. A tool goes to [Reviewed and excluded](catalog.md#reviewed-and-excluded); a decision about direction, to Discarded in `docs/roadmap.md`.
 
+## Judgment before fixed cases
+
+The standard and the assistant build judgment: what is wanted, why and how to decide. A rule that only serves one exact scenario fails in all the others.
+
+- **Examples illustrate.** The phrases, case tables and situations of a rule or a request are not a closed list, and they are not copied as cases. Between two solutions, the one that solves the general case wins, in any project, programming language and human language.
+- **What belongs to the project is read from the project:** branches, files, folders, tools, commands and language. They are not taken for granted; if they cannot be known, the person is asked.
+- **What needs judgment goes into a rule or a skill,** not into a list of words in a filter. A filter that can only guess warns and does not block.
+- **What protects stays fixed:** blocks, secrets, steps that require approval and whatever must always give the same result. It lives in a single place, with its test and the reason it is fixed, and it is not copied into the skills.
+- **A fixed list is a floor, not the limit.** A command, a programming language or a tool that is not on it is treated with the same judgment: if something can be lost, published or deployed, ask first.
+- **Generalizing never relaxes** a block or a permission: the person decides that.
+- **It is checked with new cases:** tests and evals use situations the rules do not name.
+
 ## Reading
 
 What the assistant reads at the start costs context, so it reads the minimum and knows where the rest is.

@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.3.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`: los comandos en `skills/`, el estándar y las reglas que comparten en `references/`, y las plantillas en `assets/templates/`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.3.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
@@ -58,6 +58,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
+- Criterio antes que casos fijos: los ejemplos ilustran y lo del proyecto se lee de él. Ante un caso no previsto que pueda perder, publicar o desplegar algo, pregunta.
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta el índice de `docs/lessons/` (su `README.md`) y abre solo las lecciones que aplican; cuándo registrar una lección está ahí.
@@ -69,10 +70,10 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 ### Herramientas del proyecto
 
 - release-please: CHANGELOG, versión y publicación (`.github/workflows/release-please.yml`).
-- Dependabot: mantiene al día las acciones de GitHub y las dependencias de npm (`.github/dependabot.yml`).
+- Dependabot: acciones de GitHub y dependencias de npm (`.github/dependabot.yml`).
 - GitHub CLI: `winget install --id GitHub.cli --source winget` o `brew install gh`.
 - agent-skills: por persona, `claude plugin marketplace add addyosmani/agent-skills` y `claude plugin install agent-skills@addy-agent-skills` (en Codex, `codex plugin marketplace add addyosmani/agent-skills` y `codex plugin add agent-skills@agent-skills`).
-- Ponytail v5.4.0, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia. Viene con el repositorio.
+- Ponytail v5.4.0, en el proyecto: `.claude/skills/ponytail/` y `.agents/skills/ponytail/`, con su licencia.
 - Archify v3.5.0, se instala por persona con `/aps:update` en `~/.claude/skills/archify/` y `~/.agents/skills/archify/`. La CI la descarga en `.github/workflows/architecture.yml`.
 - aps, este estándar: `claude plugin marketplace add williamslml/agentic-project-standard` y `claude plugin install aps@agentic-project-standard` (en Codex, `codex plugin marketplace add williamslml/agentic-project-standard` y `codex plugin add aps@agentic-project-standard`, y aprobar sus hooks con `/hooks`).
 <!-- agentic-project-standard:end -->

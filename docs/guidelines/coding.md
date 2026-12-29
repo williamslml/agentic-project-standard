@@ -12,6 +12,12 @@ Las reglas de este repositorio: Markdown, filtros en JavaScript (`scripts/`) y c
 - Ruff revisa y formatea `tests/` con la configuración de `ruff.toml`; la CI lo comprueba en cada solicitud de cambios.
 - Los filtros en JavaScript usan solo Node.js 18 o superior, sin paquetes, en CommonJS.
 
+## Criterio
+
+- La regla completa, en [process.md](../../references/process.md#criterio-antes-que-casos-fijos). Lo que hoy queda fijo y por qué, en el [ADR 0024](../adr/0024-criterio-antes-que-casos-fijos.md).
+- Una lista fija nueva lleva el motivo en un comentario a su lado, su prueba y una sola definición.
+- Un caso de eval nuevo usa una situación que ninguna skill ni regla nombre.
+
 ## Errores
 
 - `tests/check.py` y `scripts/validate.js` no se detienen en el primer problema: los reúnen todos, los imprimen con su archivo y terminan con código 1.
