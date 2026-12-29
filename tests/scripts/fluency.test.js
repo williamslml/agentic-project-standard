@@ -26,3 +26,11 @@ test("fuera del mapa no se anuncia, y lo no resuelto no obliga a abrir un issue"
     assert.doesNotMatch(agents, /dilo antes de abrirlo|El resultado va en un issue/, base);
   }
 });
+
+// El único sitio de la regla es el bloque de AGENTS.md.
+const RESUME =
+  "- **Retomar:** si un trabajo va a quedar a medias (lo pide la persona o hay un aviso), y en uno largo al terminar cada paso, anota donde ya se sigue (su plan en `docs/specs/`, su issue o su solicitud; si no hay, un plan allí) qué falta, lo decidido y lo no comprobado, sin repetir código, Git ni spec, y sin secretos ni datos personales. Nunca en notas sueltas ni solo en tu memoria; publicarlo pide permiso. Al continuar, contrástalo con el estado real.";
+
+test("retomar: la regla está en el bloque de AGENTS.md de la plantilla y de sus copias", () => {
+  for (const base of PROJECTS) assert.ok(read(base, "AGENTS.md").includes(RESUME), base);
+});

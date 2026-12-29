@@ -144,6 +144,16 @@ const BUILDERS = {
   },
 };
 
+// Un cambio a medias: el plan da por migrados los usuarios, pero su código sigue con el formato viejo.
+BUILDERS["fechas-a-medias"] = (dir) => {
+  copy("node-api", dir);
+  write(dir, "src/shared/date.js", "export const formatDate = (date) => date.toISOString().slice(0, 10);\n");
+  write(dir, "src/orders/receipt.js", 'import { formatDate } from "../shared/date.js";\n\nexport const receiptDate = (order) => formatDate(order.createdAt);\n');
+  write(dir, "src/users/profile.js", "export const joinedOn = (user) => user.createdAt.toLocaleDateString();\n");
+  write(dir, "src/reports/daily.js", "export const reportTitle = (date) => `Pedidos del ${date.toLocaleDateString()}`;\n");
+  write(dir, "docs/specs/formato-de-fechas/plan.md", "# Formato de fechas\n\nEstado: a medias.\n\n- [x] Función común en `src/shared/date.js`\n- [x] Pedidos\n- [x] Usuarios\n- [ ] Reporte diario\n");
+};
+
 const PROJECTS = Object.keys(BUILDERS);
 
 function build(name, dir) {

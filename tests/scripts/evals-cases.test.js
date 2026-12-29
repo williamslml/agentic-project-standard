@@ -131,7 +131,7 @@ test("evals: cada migración de update tiene su grader", () => {
 
 test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => fs.existsSync(path.join(EVALS, name, "case.yaml")));
-  assert.equal(cases.length, 72);
+  assert.equal(cases.length, 74);
   for (const name of cases) {
     const read = (file) => fs.readFileSync(path.join(EVALS, name, file), "utf8");
     assert.match(read("case.yaml"), new RegExp(`^name: ${name}$`, "m"));

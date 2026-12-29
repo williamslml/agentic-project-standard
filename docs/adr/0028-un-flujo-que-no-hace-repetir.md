@@ -14,6 +14,7 @@ La experiencia de la persona va por delante del formato y de la ceremonia. Reemp
 - Las reglas del README se entregan una vez por sesión.
 - Lo que no se resuelve se cuenta en el cierre; el issue, solo si la persona lo pide.
 - Lo que el mapa de lectura no nombra se abre solo si hace falta, sin anunciarlo.
+- Un trabajo que va a quedar a medias se anota donde ya se sigue. Es una regla del bloque de `AGENTS.md`, sin filtro.
 
 Siguen igual los diálogos, los bloqueos de [0021](0021-menos-interrupciones-sin-bajar-la-guardia.md) y los pasos de `/aps:`.
 
@@ -25,4 +26,5 @@ Siguen igual los diálogos, los bloqueos de [0021](0021-menos-interrupciones-sin
 - Un resumen sin "No hice commits", un informe sin puntuación o un plan que no nombra el linter pueden llegar así a la persona.
 - Una idea puede quedarse solo en el chat.
 - Tras la primera vez, el README se escribe sin volver a recordar sus reglas, también si la conversación se compactó.
+- Un trabajo largo suma una anotación por paso.
 - Hay menos aviso antes de una lectura cara, con algo más de gasto de tokens.
