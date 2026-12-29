@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { main, input, loadState, saveState, edits, note } = require("../lib/hook");
-const { hasStandard, checkFile, ignored, readmeWarnings, read } = require("../lib/standard");
+const { hasStandard, checkFile, ignored, readmeWarnings, wordingWarnings, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 const { useLanguage, say } = require("../lib/language");
@@ -59,9 +59,16 @@ main(() => {
     }
     if (problems.length) report.push(say(`${rel} no cumple el estándar:\n- ${problems.join("\n- ")}`, `${rel} does not meet the standard:\n- ${problems.join("\n- ")}`));
   }
-  // Los avisos del README llegan al asistente sin bloquearlo.
-  const warnings = inside.includes("README.md") ? readmeWarnings(read(path.join(cwd, "README.md")) || "", cwd) : [];
-  const notes = warnings.length ? say(`Avisos de README.md (no bloquean):\n- ${warnings.join("\n- ")}`, `README.md warnings (not blocking):\n- ${warnings.join("\n- ")}`) : "";
+  // Los avisos llegan al asistente sin bloquearlo: los del README y los de redacción de cada documento.
+  const notes = inside
+    .filter((rel) => /^(README|AGENTS|CLAUDE)\.md$|^(docs|\.github)\/.*\.md$/.test(rel))
+    .map((rel) => {
+      const text = read(path.join(cwd, rel)) || "";
+      const warnings = [...(rel === "README.md" ? readmeWarnings(text, cwd) : []), ...wordingWarnings(text)];
+      return warnings.length ? say(`Avisos de ${rel} (no bloquean):\n- ${warnings.join("\n- ")}`, `${rel} warnings (not blocking):\n- ${warnings.join("\n- ")}`) : "";
+    })
+    .filter(Boolean)
+    .join("\n\n");
   // Un fallo de forma no detiene el trabajo: llega como nota (ADR 0021).
   if (report.length) report.push(say("No bloquea: corrígelo en este mismo trabajo, sin preguntar.", "Not blocking: fix it as part of this task, without asking."));
   const all = [...report, notes].filter(Boolean).join("\n\n");

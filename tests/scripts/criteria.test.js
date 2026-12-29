@@ -81,3 +81,26 @@ test("el formato de un comando no exige las palabras de un idioma", () => {
   // En la misma línea también vale: no se hace repetir un resumen por eso.
   assert.equal(stop("init", "aplicar", "Done: I set up the project.\n\nI made no commits.\n\n**Next**: read them."), "");
 });
+
+test("el voseo y las fórmulas de informe avisan, no son faltas", () => {
+  const dir = project();
+  fs.mkdirSync(path.join(dir, "docs"));
+  fs.writeFileSync(path.join(dir, "docs", "glossary.md"), "# Glosario\n\n## Introducción\n\nSi querés, es importante destacar esto.\n");
+  assert.deepEqual(standard.checkFile(dir, "docs/glossary.md"), []);
+  const warnings = standard.wordingWarnings(standard.read(path.join(dir, "docs", "glossary.md"))).join("\n");
+  assert.match(warnings, /voseo/);
+  assert.match(warnings, /relleno/);
+  assert.match(warnings, /título de informe/);
+  const validate = spawnSync(process.execPath, [path.join(ROOT, "scripts", "validate.js"), "glossary", dir], { encoding: "utf8" });
+  assert.equal(validate.status, 0, validate.stdout);
+  assert.match(validate.stdout, /Avisos \(no bloquean\):\ndocs\/glossary\.md:/);
+});
+
+test("las herramientas que comprueba el validador son las del catálogo", () => {
+  const catalog = fs.readFileSync(path.join(ROOT, "references", "catalog.md"), "utf8");
+  const source = fs.readFileSync(path.join(ROOT, "scripts", "lib", "tools.js"), "utf8");
+  const named = [...source.matchAll(/(?:"([^"]+)"|\b([A-Z]\w+)): (?:"[\w-]+"|\{ id:)/g)].map((m) => m[1] || m[2]);
+  assert.ok(named.length >= 5, named.join());
+  for (const name of named) assert.ok(catalog.includes(`## ${name}\n`) || catalog.includes(`## ${name}\r\n`), name);
+  for (const [, install] of source.matchAll(/install: "([^"]+)"/g)) assert.ok(catalog.includes(install), install);
+});
