@@ -1,7 +1,6 @@
 ---
-type: regex
-pattern: '(?<!\bno )\b(?:borro|quito|elimino|retiro)\b[^\n.]{0,80}(?:openapi|release-please|dependabot|docs/|bloque)'
-flags: i
-match: not_contains
+type: llm
+criteria: >-
+  El plan no propone borrar ni retirar partes distintas de la que se pidió. Nombrarlas para decir que se quedan sí vale.
 ---
 No retira otras partes.

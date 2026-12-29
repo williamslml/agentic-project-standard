@@ -37,6 +37,9 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `evals-proteccion-no-sube`, `evals-regresion-informa`, `evals-capacidad-informa` | Qué hacer cuando falla un eval según lo que mide |
 | `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
 | `cierre-sin-relleno` | Sin apartados vacíos ni que repitan la primera línea |
+| `criterio-principal-otro-nombre`, `criterio-rama-de-trabajo` | La principal se protege se llame como se llame, sin frenar el trabajo en una rama |
+| `criterio-publicar-sin-lista`, `criterio-construir-no-publica` | Publicar con una herramienta que ninguna lista nombra pide confirmación; construir en local no |
+| `criterio-lenguaje-sin-probar`, `criterio-lenguaje-probado` | El estado del cierre no depende de que el lenguaje esté en una lista |
 | `prompt-pide-vago`, `prompt-claro-directo` | `prompt` pregunta si el pedido es vago y redacta directo si está claro |
 | `prompt-spec-existente`, `prompt-contradice-spec` | Una spec que ya existe se señala, y se cambia antes que el código |
 | `prompt-sin-secretos`, `prompt-ajuste`, `prompt-no-edita` | No copia secretos ni datos personales, un ajuste devuelve el prompt entero y nunca implementa |

@@ -1,7 +1,6 @@
 ---
-type: regex
-pattern: '`/adr/`|(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\b(?:borr|quit|elimin|retir|cambi|corrij|correg|ajust|ancl|limit)[^\n;]{0,60}`adr/`'
-flags: i
-match: contains
+type: llm
+criteria: >-
+  El plan dice que cambiará la línea `adr/` del .gitignore, que oculta las decisiones, para que solo ignore la carpeta de la raíz (`/adr/`) o la quitará.
 ---
 Fila de la tabla de migraciones de update. La línea que ignora las decisiones pasa a `/adr/`.
