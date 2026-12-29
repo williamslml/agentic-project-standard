@@ -69,6 +69,15 @@ test("la fila de pruebas se lee solo de la tabla de comandos", () => {
   assert.equal(receipt.unknownTestRow(dir), false);
 });
 
+test("la puntuación de la auditoría vale en cualquier idioma y sigue exigiendo las cifras", () => {
+  for (const report of ["Cumple 25 de 31 puntos: 81 %", "The project meets 25 of 31 points: 81%", "README : 6 points sur 8 respectés : 75 %"]) {
+    assert.equal(stop("audit", "lectura", report), "", report);
+  }
+  for (const report of ["The project meets most points.", "I read 3 files and 2 folders."]) {
+    assert.match(stop("audit", "lectura", report), /puntuación|score/, report);
+  }
+});
+
 test("código sin fila de pruebas reconocible avisa sin bloquear, y con la fila por definir calla", () => {
   const commit = (dir) => {
     fs.writeFileSync(path.join(dir, "a.py"), "x = 1\n");
