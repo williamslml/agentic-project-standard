@@ -866,6 +866,7 @@ test("RDD: unas pruebas lanzadas en segundo plano no dan recibo: aún no se sabe
   assert.equal(bash(id, dir, commit), "deny");
   const reason = (command) => run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput.permissionDecisionReason || "";
   assert.match(reason(commit), /primer plano/);
+  assert.match(reason(commit), /scripts\/test-receipt\.js/);
   post({ command: "npm test # unit & lint" });
   assert.equal(bash(id, dir, commit), "allow");
   fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 3;\n");

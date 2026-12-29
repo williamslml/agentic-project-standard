@@ -167,7 +167,11 @@ function record(cwd, data) {
   const code = exitCodeOf(data.tool_response);
   if (code !== undefined && code !== 0) return;
   const hash = codeHash(cwd);
-  if (!hash) return;
+  if (hash) save(cwd, hash, matched);
+}
+
+// Anota los comandos que terminaron bien con ese código.
+function save(cwd, hash, matched) {
   const current = load(cwd);
   const commands = current.hash === hash ? current.commands : {};
   for (const c of matched) commands[c] = Date.now();
@@ -278,4 +282,22 @@ function pushedNow(cwd, data, push) {
   return ask(cwd, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) === push.head;
 }
 
-module.exports = { isCode, testCommands, unknownTestRow, codeHash, exitCodeOf, record, missing, commitFiles, turnOf, pushTarget, pushWhat, sameBranch, branchOf, mainBranches, confirmPush, pushedNow };
+module.exports = {
+  isCode,
+  testCommands,
+  unknownTestRow,
+  codeHash,
+  exitCodeOf,
+  record,
+  save,
+  missing,
+  commitFiles,
+  turnOf,
+  pushTarget,
+  pushWhat,
+  sameBranch,
+  branchOf,
+  mainBranches,
+  confirmPush,
+  pushedNow,
+};

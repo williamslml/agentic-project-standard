@@ -702,6 +702,9 @@ function unchecked(data) {
   ask(`${reason} ${say("Revisa la orden antes de aceptar.", "Check the command before accepting.")}`);
 }
 
+const script = (name) => path.join(__dirname, "..", name).split(path.sep).join("/");
+const RECEIPT = script("test-receipt.js");
+
 function check(data) {
   const started = Date.now();
   const cwd = data.cwd || process.cwd();
@@ -1178,8 +1181,8 @@ function check(data) {
           if (untested.length) {
             unless(
               say(
-                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y en primer plano, y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground, and try again (rules.md, Test receipt).`,
+                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} en primer plano. Si tardan, en segundo plano node "${RECEIPT}"; espera su resultado y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground. If they are slow, run node "${RECEIPT}" in the background, wait for its result and try again (rules.md, Test receipt).`,
               ),
             );
           }
@@ -1345,8 +1348,8 @@ function check(data) {
       if (untested.length)
         unless(
           say(
-            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y en primer plano, y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground, and try again (rules.md, Test receipt).`,
+            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} en primer plano. Si tardan, en segundo plano node "${RECEIPT}"; espera su resultado y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground. If they are slow, run node "${RECEIPT}" in the background, wait for its result and try again (rules.md, Test receipt).`,
           ),
         );
     }
