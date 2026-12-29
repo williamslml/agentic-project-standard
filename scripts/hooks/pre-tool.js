@@ -532,10 +532,10 @@ function mergeWords(code) {
   const text = code.split(/\s+merge(?=\s|$)/)[1] || "";
   const all = text.match(/(?:[^\s"';&|]|"(?:\\[\s\S]|[^"\\])*"|'[^']*')+|[;&|]/g) || [];
   const end = all.findIndex((word) => /^[;&|]$/.test(word));
-  const words = (end < 0 ? all : all.slice(0, end)).filter((word) => !/^\d*[<>]/.test(word));
-  const flags = words.filter((word) => word.startsWith("-"));
-  const selector = words.find((word, i) => !word.startsWith("-") && !MERGE_VALUED.test(words[i - 1] || ""));
-  return { flags, selector: selector?.replace(/^(["'])([\s\S]*)\1$/, "$2") };
+  // Sin comillas, que la terminal quita: "--delete-branch" borra igual. El valor de una opción no es otra opción.
+  const words = (end < 0 ? all : all.slice(0, end)).filter((word) => !/^\d*[<>]/.test(word)).map((word) => word.replace(/"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'/g, "$1$2"));
+  const own = words.filter((word, i) => !MERGE_VALUED.test(words[i - 1] || ""));
+  return { flags: own.filter((word) => word.startsWith("-")), selector: own.find((word) => !word.startsWith("-")) };
 }
 // Lo que borra o reescribe: la forma larga, o su letra entre las cortas que van juntas, antes de la que ya lleva valor.
 const mergeFlag = (flags, long, short) => flags.some((flag) => flag === long || (flag.startsWith(`${long}=`) && !/=false$/.test(flag)) || new RegExp(`^-[^-tbFAR=]*${short}`).test(flag));
@@ -1178,8 +1178,8 @@ function check(data) {
           if (untested.length) {
             unless(
               say(
-                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} and try again (rules.md, Test receipt).`,
+                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y en primer plano, y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground, and try again (rules.md, Test receipt).`,
               ),
             );
           }
@@ -1251,23 +1251,35 @@ function check(data) {
     };
     const remotes = list(["remote"]);
     // Las ramas a las que se puede cambiar: las locales y las que un remoto tiene con ese nombre.
-    const known = new Set(list(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]).map((ref) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")));
+    const refs = list(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]);
+    const known = new Set(refs.map((ref) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")));
+    const heads = new Set(refs.filter((ref) => ref.startsWith("refs/heads/")).map((ref) => ref.slice("refs/heads/".length)));
     const context = { remotes, all: model.map((row) => row.name) };
     const text = inert(bare(executed));
     const hit = new Set(layout.apiEndangered(text, isMain));
-    let on = branch(cwd);
+    // Las ramas en las que puede correr cada orden. La que no se puede saber cuenta como permanente.
+    let on = [branch(cwd)];
+    const permanent = (name) => name === layout.UNKNOWN || isMain(name);
     for (const order of flow.gitOrders(text, cwd, loosen)) {
-      const here = order.dir && path.relative(order.dir, cwd) ? branch(order.dir) : on;
-      for (const name of layout.endangered(order, isMain, here, context)) hit.add(name);
-      on = layout.switched(order, (name) => known.has(name)) || on;
+      const same = order.dir && !path.relative(order.dir, cwd);
+      const here = same ? on : [order.dir ? branch(order.dir) : layout.UNKNOWN];
+      for (const current of here) for (const name of layout.endangered(order, permanent, current, context)) hit.add(name);
+      // Un commit suelto o una ruta dejan la rama como está.
+      const stays = (name, sub) => list(["rev-parse", "--verify", "-q", `${name}^{commit}`]).length > 0 || (sub === "checkout" && fs.existsSync(path.resolve(cwd, name)));
+      if (same) on = layout.switched(order, on, { exists: (name) => known.has(name), local: (name) => heads.has(name), stays });
     }
     if (hit.size) {
-      const names = [...hit].join(", ");
+      const names = [...hit].filter((name) => name !== layout.UNKNOWN).join(", ");
       unless(
-        say(
-          `${names}: una rama permanente no se borra ni se reescribe. Haz el cambio en una rama de trabajo (git switch -c <tipo>/<efecto> <permanente>) y entra con su solicitud (git.md, Modelo de ramas).`,
-          `${names}: a permanent branch is neither deleted nor rewritten. Make the change on a work branch (git switch -c <type>/<effect> <permanent>) and bring it in with a pull request (git.md, Branch model).`,
-        ),
+        names
+          ? say(
+              `${names}: una rama permanente no se borra ni se reescribe. Haz el cambio en una rama de trabajo (git switch -c <tipo>/<efecto> <permanente>) y entra con su solicitud (git.md, Modelo de ramas).`,
+              `${names}: a permanent branch is neither deleted nor rewritten. Make the change on a work branch (git switch -c <type>/<effect> <permanent>) and bring it in with a pull request (git.md, Branch model).`,
+            )
+          : say(
+              "No se puede saber en qué rama correría, y podría reescribir una permanente. Cambia de rama en una orden aparte y repite esta (git.md, Modelo de ramas).",
+              "The branch this would run on cannot be known, and it could rewrite a permanent one. Switch branches in a separate command and repeat this one (git.md, Branch model).",
+            ),
       );
     }
   }
@@ -1313,8 +1325,8 @@ function check(data) {
       if (untested.length)
         unless(
           say(
-            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} and try again (rules.md, Test receipt).`,
+            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y en primer plano, y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground, and try again (rules.md, Test receipt).`,
           ),
         );
     }

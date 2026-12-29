@@ -303,3 +303,32 @@ test("modelo: un comodín que alcanza ramas de trabajo no vale", () => {
     ["release*"],
   );
 });
+
+test("merge: una opción entre comillas cuenta igual, y el diálogo dice que borra", () => {
+  const promote = chat(project(), { refs: "acumulado>estable" });
+  for (const option of ['"--delete-branch"', "'-d'", '--delete"-branch"']) assert.equal(promote.decide(`gh pr merge 3 --merge ${option}`), "deny", option);
+  assert.equal(promote.decide('gh pr merge 3 "--merge"'), "ask");
+});
+
+test("permanentes: si no se puede saber en qué rama queda la orden, se trata como permanente", () => {
+  const c = chat(project());
+  git(c.dir, "branch", "fix/otra-vieja");
+  git(c.dir, "update-ref", "refs/remotes/origin/acumulado", "HEAD");
+  git(c.dir, "branch", "-D", "acumulado");
+  for (const before of ["git switch --track origin/acumulado", "git checkout -t origin/acumulado", "git checkout -", "git switch -", 'git switch "$RAMA"'])
+    assert.equal(c.decide(`${before}; git reset --hard HEAD~1`), "deny", before);
+  // Crear la que ya existe falla: se sigue donde se estaba.
+  const on = chat(project({ on: "acumulado" }));
+  git(on.dir, "branch", "fix/ya-existe");
+  for (const before of ["git switch -c fix/ya-existe", "git checkout -b fix/ya-existe"]) assert.equal(on.decide(`${before}; git reset --hard HEAD~1`), "deny", before);
+  for (const before of ["git checkout -qb fix/nueva-rama", "git switch --create fix/nueva-rama", "git switch fix/ya-existe"])
+    assert.notEqual(on.decide(`${before} && git reset --hard HEAD~1`), "deny", before);
+});
+
+test("permanentes: --prune de ramas nombradas y las opciones con valor de rebase no son otra rama", () => {
+  const c = chat(project());
+  assert.notEqual(c.decide("git push --prune origin fix/total-negativo"), "deny");
+  assert.equal(c.decide("git push --prune origin"), "deny");
+  assert.equal(c.decide("git push --prune origin 'refs/heads/*'"), "deny");
+  for (const command of ["git rebase --whitespace fix acumulado", "git rebase --empty drop acumulado"]) assert.equal(c.decide(command), "pasa", command);
+});

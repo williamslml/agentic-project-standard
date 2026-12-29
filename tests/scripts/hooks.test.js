@@ -861,7 +861,17 @@ test("RDD: unas pruebas lanzadas en segundo plano no dan recibo: aún no se sabe
   // La aplicación también manda al fondo lo que tarda demasiado.
   post({ command: "npm test" }, { backgroundTaskId: "b1", stdout: "", stderr: "", interrupted: false });
   for (const command of ["npm test &", "npm test > salida.txt 2>&1 &", "npm test && echo listo &", "npm test & wait", 'bash -c "npm test" &']) post({ command });
+  for (const command of ["{ npm test; } &", "(cd . && npm test) &", "{\n  npm test\n} > salida.txt &", "if true; then npm test; fi &"]) post({ command });
+  for (const command of ["Start-Job { npm test }", 'Start-Process pwsh -ArgumentList "-c npm test"', "nohup npm test"]) post({ command });
   assert.equal(bash(id, dir, commit), "deny");
+  const reason = (command) => run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput.permissionDecisionReason || "";
+  assert.match(reason(commit), /primer plano/);
+  post({ command: "npm test # unit & lint" });
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 3;\n");
+  post({ command: "(npm test); (npm run servidor) &" });
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 4;\n");
   post({ command: 'npm test 2>&1 && echo "a & b" &> salida.txt; npm run servidor &' });
   assert.equal(bash(id, dir, commit), "allow");
 });

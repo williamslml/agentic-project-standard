@@ -129,15 +129,33 @@ function load(cwd) {
   }
 }
 
+// Lo que lanza aparte: no se sabe cómo termina.
+const LAUNCHERS = /(?:^|[\s;&|({])(?:Start-Job|Start-ThreadJob|Start-Process|sajb|saps|nohup|setsid)(?=\s)/i;
+
 // ¿Quedan las pruebas corriendo detrás? Entonces aún no se sabe cómo terminan. Cuenta lo que pide la herramienta, lo que
-// responde y un & suelto que alcance al comando: ni &&, ni los de una redirección, ni los de un texto entre comillas.
+// responde, lo que las lanza aparte y un & suelto que alcance al comando o al grupo que lo encierra: ni &&, ni los de una
+// redirección, un comentario o un texto entre comillas.
 function inBackground(data, command, test) {
   if (data.tool_input?.run_in_background || data.tool_response?.backgroundTaskId) return true;
+  const at = command.indexOf(test);
+  if (LAUNCHERS.test(command.slice(0, at))) return true;
   const rest = command
-    .slice(command.indexOf(test) + test.length)
+    .slice(at + test.length)
     .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, "")
-    .replace(/&&|\d*>&\d*-?|&>>?/g, " ");
-  return /^[^;\n]*&/.test(rest);
+    .replace(/(^|\s)#[^\n]*/g, "$1")
+    .replace(/&&|\d*>&\d*-?|&>>?|\$\{[^}\n]*\}/g, " ")
+    .replace(/\b(fi|done|esac)\b/g, "}");
+  let depth = 0;
+  let reaches = true;
+  for (const char of rest) {
+    if (char === "(" || char === "{") depth++;
+    else if (char === ")" || char === "}") {
+      if (depth) depth--;
+      else reaches = true;
+    } else if ((char === ";" || char === "\n") && !depth) reaches = false;
+    else if (char === "&" && !depth && reaches) return true;
+  }
+  return false;
 }
 
 // Anota que un comando de pruebas terminó bien con el código de ahora.
