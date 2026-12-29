@@ -33,7 +33,7 @@ Where this document says "the main branch" as the origin or destination of a cha
 - **It is found out in the project before asking:** the branches and their activity, the merge history, the CI and the documents. The assistant confirms it once and writes it down; if it changes, it updates what is written. If the documents say one thing and the history another, or the role of a branch is not clear (such as one nobody updates), it says so and asks.
 - **What works is respected.** A risk or something simpler is said once, with what it gains and what it costs, and the person decides. With no model, the simplest one that covers the need is proposed: if an environment or a tag is enough, it says so before creating a permanent branch, and creates it if the person wants it.
 
-`docs/preferences.md` holds `Ramas: según modelo` and one row per permanent branch; work branches are not listed. `*` stands for any text after a fixed start.
+`docs/preferences.md` holds `Ramas: según modelo` and one row per permanent branch; work branches are not listed. `*` stands for any text after a fixed start that does not reach work branches.
 
 ```markdown
 | Rama | Papel | Origen | Destino | Representa |

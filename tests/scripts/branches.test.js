@@ -31,10 +31,12 @@ const GH = path.join(temp("aps-gh-"), "gh.js");
 fs.writeFileSync(
   GH,
   `const refs = process.env.APS_GH_REFS;
-if (process.argv.includes("headRefName,baseRefName")) {
-  if (!refs) process.exit(1);
-  const [headRefName, baseRefName] = refs.split(">");
-  console.log(JSON.stringify({ headRefName, baseRefName }));
+// "origen>destino", con "fork:" delante si viene de otro repositorio. Solo responde al número que se pide en APS_GH_PR.
+if (process.argv.join(" ").includes("headRefName,baseRefName")) {
+  const asked = process.argv[4] === "--json" ? "" : process.argv[4];
+  if (!refs || (process.env.APS_GH_PR && asked !== process.env.APS_GH_PR)) process.exit(1);
+  const [headRefName, baseRefName] = refs.replace(/^fork:/, "").split(">");
+  console.log(JSON.stringify({ headRefName, baseRefName, isCrossRepository: refs.startsWith("fork:") }));
 } else if (process.argv[3] === "list") console.log("[]");
 else console.log(JSON.stringify({ number: 7, state: "OPEN", statusCheckRollup: [{ conclusion: "FAILURE" }] }));
 `,
@@ -61,7 +63,7 @@ function project({ mode = "según modelo", rows = INTEGRATION, names = ["acumula
 }
 
 let sessions = 0;
-function chat(dir, { refs = "" } = {}) {
+function chat(dir, { refs = "", pr = "" } = {}) {
   const session_id = `ramas-${process.pid}-${++sessions}`;
   const base = { session_id, cwd: dir, prompt_id: "p1" };
   let calls = 0;
@@ -69,7 +71,7 @@ function chat(dir, { refs = "" } = {}) {
     const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${hook}.js`)], {
       input: JSON.stringify(data),
       encoding: "utf8",
-      env: { ...process.env, APS_LANG: "es", APS_GH: GH, APS_GH_REFS: refs },
+      env: { ...process.env, APS_LANG: "es", APS_GH: GH, APS_GH_REFS: refs, APS_GH_PR: pr },
     }).stdout;
     return out ? JSON.parse(out) : null;
   };
@@ -78,7 +80,7 @@ function chat(dir, { refs = "" } = {}) {
   const reason = (command) => bash(command)?.permissionDecisionReason || "";
   const ran = (command) => run("post-tool", { ...base, tool_name: "Bash", tool_input: { command }, tool_response: {}, tool_use_id: `u${calls}` });
   const note = (command) => bash(command)?.additionalContext || "";
-  return { bash, decide, reason, ran, note };
+  return { bash, decide, reason, ran, note, dir };
 }
 
 test("modelo: se lee con sus papeles y patrones; sin declararlo, no hay modelo", () => {
@@ -222,4 +224,82 @@ test("troncal: el merge y los diálogos, como siempre", () => {
   const c = chat(project({ mode: "troncal", main: "main", names: [] }));
   assert.equal(c.decide("gh pr merge 3 --merge"), "deny");
   assert.match(c.reason('gh pr merge 3 --squash --delete-branch --subject "fix: total en cero"'), /entra en la rama principal y se borra su rama/);
+});
+
+const SUBJECT = '--subject "fix: total en cero"';
+
+test("merge: se lee la solicitud que se fusiona, no la de la rama actual", () => {
+  // Solo la 9 es una promoción; sin número, el gh de mentira no responde por ella.
+  const c = chat(project(), { refs: "acumulado>estable", pr: "9" });
+  assert.equal(c.decide('gh pr merge "9" --merge'), "ask");
+  assert.equal(c.decide("gh pr merge '9' --merge"), "ask");
+  // Sin número, solo vale cuando nada corre antes: cualquier orden puede haber cambiado de rama.
+  const current = chat(project(), { refs: "fix/total-negativo>acumulado" });
+  assert.equal(current.decide(`gh pr merge --squash --delete-branch ${SUBJECT}`), "ask");
+  for (const before of ["gh pr checkout 9", "git switch acumulado", "./cambiar-de-rama.sh"])
+    assert.equal(current.decide(`${before} && gh pr merge --squash --delete-branch ${SUBJECT}`), "deny", before);
+  for (const command of ["gh pr merge 9 -Rotro/repo --merge", "gh pr merge 9 -R otro/repo --merge", "gh pr merge 9 --repo=otro/repo --merge", "GH_REPO=otro/repo gh pr merge 9 --merge"])
+    assert.equal(chat(project(), { refs: "acumulado>estable" }).decide(command), "deny", command);
+});
+
+test("merge: desde un fork no es una promoción, y entre permanentes tampoco vale squash", () => {
+  const fork = chat(project(), { refs: "fork:acumulado>estable" });
+  assert.equal(fork.decide("gh pr merge 3 --merge"), "deny");
+  assert.equal(fork.decide(`gh pr merge 3 --squash ${SUBJECT}`), "ask");
+  assert.equal(fork.decide(`gh pr merge 3 --squash --delete-branch ${SUBJECT}`), "deny", "la rama local de ese nombre");
+  const promote = chat(project(), { refs: "acumulado>estable" });
+  assert.equal(promote.decide(`gh pr merge 3 --squash ${SUBJECT}`), "deny");
+  assert.equal(promote.decide(`gh pr merge 3 --merge --subject "chore: -r y -d en el asunto"`), "ask", "el asunto no es una opción");
+});
+
+test("permanentes: cuenta la rama que una orden escribe, aunque no la nombre como origen", () => {
+  const c = chat(project());
+  for (const command of [
+    "git branch -M fix/total-negativo acumulado",
+    "git branch -C fix/total-negativo acumulado",
+    "git branch -c -f fix/total-negativo acumulado",
+    "git branch -M acumulado",
+    "git worktree add -B acumulado ../otra fix/total-negativo",
+    "git fetch . +fix/total-negativo:acumulado",
+    "git fetch -f . fix/total-negativo:refs/heads/acumulado",
+    "git push --mirror origin",
+    "git push --prune origin refs/heads/fix/*:refs/heads/*",
+    "gh api -X DELETE repos/o/r/git/refs/heads/acumulado",
+    "gh api --method=DELETE 'repos/o/r/git/refs/heads/estable'",
+    "gh api -XPATCH repos/o/r/git/refs/heads/acumulado -F force=true",
+    "gh api repos/o/r/branches/acumulado/rename -f new_name=x",
+  ])
+    assert.equal(c.decide(command), "deny", command);
+  for (const command of [
+    "git fetch origin acumulado:acumulado",
+    "git worktree add ../otra acumulado",
+    "gh api repos/o/r/git/refs/heads/acumulado",
+    "gh api -X DELETE repos/o/r/git/refs/heads/fix/vieja",
+  ])
+    assert.notEqual(c.decide(command), "deny", command);
+});
+
+test("permanentes: un checkout de un archivo o de una rama que no existe no cambia la rama actual", () => {
+  const c = chat(project({ on: "acumulado" }));
+  for (const before of ["git checkout AGENTS.md", "git switch no-existe", "git checkout no-existe"]) assert.equal(c.decide(`${before}; git reset --hard HEAD~1`), "deny", before);
+  assert.equal(c.decide("git switch estable; git switch -c fix/otra-cosa; git reset HEAD~1"), "pasa");
+});
+
+test("permanentes: ponerse al día con su remoto no es reescribir, y el valor de una opción no es la rama", () => {
+  const c = chat(project({ on: "acumulado" }));
+  git(c.dir, "remote", "add", "upstream", "https://example.invalid/origen.git");
+  for (const command of ["git rebase origin/acumulado", "git rebase upstream/acumulado", "git rebase @{u}", "git reset --hard upstream/acumulado"]) assert.notEqual(c.decide(command), "deny", command);
+  assert.equal(c.decide("git reset --hard fix/acumulado"), "deny", "una rama local con ese final no es su remoto");
+  const work = chat(project());
+  for (const command of ["git rebase -X theirs acumulado", 'git rebase --exec "npm test" acumulado', "git rebase -s ort --onto estable acumulado"]) assert.equal(work.decide(command), "pasa", command);
+  assert.equal(work.decide("git rebase -X theirs estable acumulado"), "deny");
+});
+
+test("modelo: un comodín que alcanza ramas de trabajo no vale", () => {
+  const rows = table("f* | entorno | — | — | x", "release* | versión | — | — | versiones");
+  const model = branches.model(project({ rows }), ["main"]);
+  assert.deepEqual(
+    model.map((row) => row.name),
+    ["release*"],
+  );
 });

@@ -12,7 +12,8 @@ const DECLARED = /^- Ramas: según modelo\./m;
 const HEADER = /^\|\s*Rama\s*\|\s*Papel\s*\|/;
 // Una fila no puede abarcar las ramas de trabajo (git.md): con ella se borrarían las reglas que las protegen. Un comodín
 // pide un comienzo fijo.
-const WORK = /^(?:feat|fix|refactor|docs|test|chore|perf|ci|build)\//;
+const TYPES = ["feat", "fix", "refactor", "docs", "test", "chore", "perf", "ci", "build"];
+const WORK = new RegExp(`^(?:${TYPES.join("|")})/`);
 const NAME = /^[\w.-][\w./-]*(?:\*[\w./-]*)?$/;
 
 const cell = (text) => text.trim().replace(/`/g, "");
@@ -31,7 +32,9 @@ function rows(text) {
   return found;
 }
 
-const valid = (row) => NAME.test(row.name) && !WORK.test(row.name) && ROLES.includes(row.role);
+// Con comodín, su comienzo fijo tampoco puede ser el de un <tipo>/: "f*" abarcaría feat/ y fix/.
+const wide = (name) => name.includes("*") && TYPES.some((type) => `${type}/`.startsWith(name.split("*")[0]));
+const valid = (row) => NAME.test(row.name) && !WORK.test(row.name) && !wide(row.name) && ROLES.includes(row.role);
 
 const pattern = (row) => row.name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[\\w./-]*");
 
@@ -67,31 +70,78 @@ function model(dir, mains) {
 }
 
 const UNDO = /^--(abort|continue|skip|quit|edit-todo|show-current-patch)$/;
+// Las opciones de rebase cuyo valor va en la palabra siguiente: no es una rama.
+const REBASE_VALUED = /^(--onto|--exec|-x|--strategy|-s|--strategy-option|-X)$/;
 
-// Las ramas permanentes que una orden de git borraría o reescribiría. `current` es la rama en la que corre.
-function endangered({ sub, args }, permanent, current) {
+// Las ramas permanentes que una orden de git borraría o reescribiría. `current` es la rama en la que corre; `remotes`, los
+// remotos del repositorio; `all`, las ramas del modelo, para lo que alcanza a las que no se nombran.
+function endangered({ sub, args }, permanent, current, { remotes = [], all = [] } = {}) {
   const plain = args.filter((arg) => !arg.startsWith("-"));
-  const flag = (short, ...long) => args.some((arg) => long.includes(arg) || new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg));
+  const flag = (short, ...long) => args.some((arg) => long.includes(arg) || (short && new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg)));
+  // Ponerse al día con su propio remoto no la reescribe.
+  // Las llaves de @{u} pueden llegar sin cerrar al partir la orden en palabras.
+  const own = (ref) => ["@u", "@upstream", ...remotes.map((remote) => `${remote}/${current}`)].includes(ref.replace(/[{}]/g, ""));
   let names = [];
   if (sub === "branch" && !flag("r", "--remotes")) {
+    const forced = flag("fMC", "--force");
     if (flag("dD", "--delete")) names = plain;
-    else if (flag("mM", "--move")) names = plain.length > 1 ? [plain[0]] : [current];
-    else if (flag("f", "--force")) names = plain.slice(0, 1);
+    else if (flag("mM", "--move")) {
+      // La que se renombra desaparece; la del nombre nuevo se pisa solo si se fuerza.
+      const [from, to] = plain.length > 1 ? plain : [current, plain[0]];
+      names = forced ? [from, to] : [from];
+    } else if (flag("cC", "--copy")) names = forced ? [plain.length > 1 ? plain[1] : plain[0]] : [];
+    else if (forced) names = plain.slice(0, 1);
   } else if ((sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) names = plain.slice(0, 1);
-  else if (sub === "push") {
+  else if (sub === "worktree" && args[0] === "add") {
+    const at = args.findIndex((arg) => arg.startsWith("-B"));
+    if (at >= 0) names = [args[at].slice(2) || args[at + 1]];
+  } else if (sub === "fetch" || sub === "pull") {
+    // Un refspec forzado escribe su destino; sin forzar, solo avanza.
+    const force = flag("f", "--force");
+    names = plain.filter((ref) => ref.includes(":") && (force || ref.startsWith("+"))).map((ref) => ref.slice(ref.indexOf(":") + 1));
+  } else if (sub === "push") {
     const refs = plain.slice(1);
-    names = flag("d", "--delete") ? refs : refs.filter((ref) => ref.startsWith(":")).map((ref) => ref.slice(1));
+    // --mirror y --prune borran en el remoto lo que no se nombra.
+    if (flag("", "--mirror", "--prune")) names = all;
+    else names = flag("d", "--delete") ? refs : refs.filter((ref) => ref.startsWith(":")).map((ref) => ref.slice(1));
   } else if (sub === "rebase" && !args.some((arg) => UNDO.test(arg))) {
-    // Con la rama escrita al final (git rebase base rama), es ella; --onto lleva delante su propio valor.
-    const own = plain.filter((arg) => arg !== args[args.indexOf("--onto") + 1] || !args.includes("--onto"));
-    names = [own.length > 1 ? own.at(-1) : current];
+    // Con la rama escrita al final (git rebase base rama), es ella; con --root no hay base delante.
+    const words = args.filter((arg, i) => !arg.startsWith("-") && !REBASE_VALUED.test(args[i - 1] || ""));
+    const named = words[args.includes("--root") ? 0 : 1];
+    const synced = !named && !args.includes("--onto") && !args.includes("--root") && (!words.length || own(words[0]));
+    names = synced ? [] : [named || current];
   } else if (sub === "reset" && !args.includes("--")) {
     // Mover la rama atrás o a otra la reescribe; ponerla como su remoto o quitar algo de lo preparado, no.
     const to = plain[0];
-    const same = !to || ["HEAD", "@{u}", "@{upstream}", `origin/${current}`].includes(to);
+    const same = !to || to === "HEAD" || own(to);
     if (to && (/[~^]/.test(to) || (!same && args.some((arg) => /^--(hard|soft|keep|merge)$/.test(arg))))) names = [current];
   } else if (sub === "update-ref") names = plain.slice(0, 1);
-  return names.map((name) => name.replace(/^refs\/heads\//, "")).filter((name) => name && permanent(name));
+  return names.map((name) => String(name || "").replace(/^refs\/heads\//, "")).filter((name) => name && permanent(name));
 }
 
-module.exports = { ROLES, DECLARED, rows, valid, pattern, find, model, endangered };
+// La rama en la que queda la orden tras un git switch o checkout que puede salir bien; null si no cambia: restaura
+// archivos o nombra una que no existe.
+function switched({ sub, args }, exists) {
+  if (!["switch", "checkout"].includes(sub) || args.includes("--")) return null;
+  const plain = args.filter((arg) => !arg.startsWith("-"));
+  const creates = args.some((arg) => /^(-[cCbB]|--create|--force-create|--orphan)$/.test(arg));
+  if (creates) return plain[0] || null;
+  return plain.length === 1 && exists(plain[0]) ? plain[0] : null;
+}
+
+// La rama permanente que una llamada a la API borra, renombra o mueve.
+function apiEndangered(command, permanent) {
+  return command
+    .split(/[;&|\n]+/)
+    .filter((order) => /(?:^|[\s(/])gh(?:\.exe)?\s+api\s/.test(order))
+    .flatMap((order) => {
+      const words = order.replace(/["']/g, "");
+      const method = words.match(/(?:\s-X\s*|\s--method(?:=|\s+))([A-Za-z]+)/)?.[1];
+      // Con campos y sin método, gh envía POST.
+      const writes = method ? !/^(get|head)$/i.test(method) : /\s(-f|-F|--field|--raw-field|--input)[\s=]?/.test(words);
+      const name = words.match(/\/git\/refs\/heads\/([^\s?]+)|\/branches\/([^\s?]+?)\/rename(?=[\s?]|$)/);
+      return writes && name && permanent(name[1] || name[2]) ? [name[1] || name[2]] : [];
+    });
+}
+
+module.exports = { ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered };

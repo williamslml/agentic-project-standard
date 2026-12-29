@@ -526,17 +526,27 @@ function plainPr(code, branch) {
   return true;
 }
 
-// Las ramas de la solicitud que fusiona una línea, o null: por gh api, en otro repositorio, desde otra carpeta o, sin
-// número, tras cambiar de rama no se puede saber.
+// Las opciones de un merge, sin las que llevan el texto del squash, y la solicitud que nombra, sin comillas.
 const MERGE_VALUED = /^(--subject|-t|--body|-b|--body-file|-F|--author-email|-A|--match-head-commit)$/;
-const mergeOptions = (code) => code.split(/\s+merge(?=\s|$)/)[1]?.split(/[;&|]/)[0] || "";
+function mergeWords(code) {
+  const text = code.split(/\s+merge(?=\s|$)/)[1] || "";
+  const all = text.match(/(?:[^\s"';&|]|"(?:\\[\s\S]|[^"\\])*"|'[^']*')+|[;&|]/g) || [];
+  const end = all.findIndex((word) => /^[;&|]$/.test(word));
+  const words = (end < 0 ? all : all.slice(0, end)).filter((word) => !/^\d*[<>]/.test(word));
+  const flags = words.filter((word) => word.startsWith("-"));
+  const selector = words.find((word, i) => !word.startsWith("-") && !MERGE_VALUED.test(words[i - 1] || ""));
+  return { flags, selector: selector?.replace(/^(["'])([\s\S]*)\1$/, "$2") };
+}
+// Lo que borra o reescribe: la forma larga, o su letra entre las cortas que van juntas, antes de la que ya lleva valor.
+const mergeFlag = (flags, long, short) => flags.some((flag) => flag === long || (flag.startsWith(`${long}=`) && !/=false$/.test(flag)) || new RegExp(`^-[^-tbFAR=]*${short}`).test(flag));
+// Las ramas de la solicitud que fusiona una línea, o null: por gh api, en otro repositorio, desde otra carpeta o, sin
+// número, con algo delante que puede haber cambiado de rama, no se puede saber.
 function mergeRefs(cwd, code, command) {
   // Con dos merges en una línea no se sabe qué borra cada uno.
   if ((code.match(/\bpr\s+merge\b/g) || []).length > 1) return null;
-  if (VIA_API.test(code) || /\s(-R|--repo)\b/.test(code) || /(?:^|[\s;&|(])(cd|pushd|chdir|[sS]et-[lL]ocation)\s/.test(command)) return null;
-  const words = mergeOptions(code).match(/"[^"]*"|'[^']*'|\S+/g) || [];
-  const selector = words.find((word, i) => !word.startsWith("-") && !/^["']/.test(word) && !MERGE_VALUED.test(words[i - 1] || ""));
-  if (!selector && /\bgit\s+(switch|checkout)\b/.test(command)) return null;
+  const { selector } = mergeWords(code);
+  if (VIA_API.test(code) || /\s(-[a-zA-Z]*R|--repo\b)/.test(code) || /\bGH_(REPO|HOST)\b/.test(command) || /(?:^|[\s;&|(])(cd|pushd|chdir|[sS]et-[lL]ocation)\s/.test(command)) return null;
+  if (!selector && !/^\s*gh\s+pr\s+merge(?=\s|$)/.test(command)) return null;
   return flow.prRefs(cwd, selector);
 }
 
@@ -1093,7 +1103,8 @@ function check(data) {
       // la historia, y nunca se borra una permanente.
       const refs = has("merge") && model ? mergeRefs(cwd, code, command) : null;
       const keeps = Boolean(refs) && isMain(refs.head);
-      const promotes = Boolean(refs) && Boolean(declared(refs.head)) && Boolean(declared(refs.base)) && refs.head !== refs.base;
+      // La rama de un fork no es de este proyecto: su solicitud no es una promoción.
+      const promotes = Boolean(refs) && !refs.fork && Boolean(declared(refs.head)) && Boolean(declared(refs.base)) && refs.head !== refs.base;
       if (has("merge") && model) {
         if (!refs)
           unless(
@@ -1103,8 +1114,8 @@ function check(data) {
             ),
           );
         // Solo las opciones del merge, no las de otra orden de la línea.
-        const options = mergeOptions(code);
-        const drops = /--delete-branch(?!=false)|(?:^|\s)-[a-zA-Z]*d[a-zA-Z]*(?=\s|=|$)/.test(options);
+        const { flags } = mergeWords(code);
+        const drops = mergeFlag(flags, "--delete-branch", "d");
         const to = refs && declared(refs.base);
         const means = to?.means ? ` (${to.means})` : "";
         merges.push(
@@ -1122,15 +1133,16 @@ function check(data) {
               `${refs.head} is a permanent branch and is not deleted: repeat the merge without --delete-branch (git.md, Branch model).`,
             ),
           );
-        if (promotes && (/(?:^|\s)(--rebase|-[a-zA-Z]*r[a-zA-Z]*)(?=\s|$)/.test(options) || !/(?:^|\s)(--merge|--squash|-[a-zA-Z]*[ms][a-zA-Z]*)(?=\s|$)/.test(options)))
+        const squashes = mergeFlag(flags, "--squash", "s") || mergeFlag(flags, "--rebase", "r");
+        if (promotes && (squashes || !mergeFlag(flags, "--merge", "m")))
           unless(
             say(
-              "Entre dos ramas permanentes se conserva la historia: gh pr merge <número> --merge, sin --rebase (git.md, Modelo de ramas).",
-              "Between two permanent branches the history is kept: gh pr merge <number> --merge, without --rebase (git.md, Branch model).",
+              "Entre dos ramas permanentes se conserva la historia: gh pr merge <número> --merge, sin --squash ni --rebase (git.md, Modelo de ramas).",
+              "Between two permanent branches the history is kept: gh pr merge <number> --merge, without --squash or --rebase (git.md, Branch model).",
             ),
           );
       }
-      if (has("merge") && !(promotes && !/--squash\b/.test(s))) {
+      if (has("merge") && !promotes) {
         if (!keeps && !/--delete-branch\b|\s-d\b/.test(s))
           unless(say("La rama se borra al fusionar: añade --delete-branch (git.md, Merge).", "The branch is deleted on merge: add --delete-branch (git.md, Merge)."));
         if (!/--squash\b/.test(s))
@@ -1228,19 +1240,35 @@ function check(data) {
   const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
   // Una rama permanente del modelo no se borra ni se reescribe.
   if (model && command) {
+    const list = (args) => {
+      try {
+        return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+          .split(/\r?\n/)
+          .filter(Boolean);
+      } catch {
+        return [];
+      }
+    };
+    const remotes = list(["remote"]);
+    // Las ramas a las que se puede cambiar: las locales y las que un remoto tiene con ese nombre.
+    const known = new Set(list(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]).map((ref) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")));
+    const context = { remotes, all: model.map((row) => row.name) };
+    const text = inert(bare(executed));
+    const hit = new Set(layout.apiEndangered(text, isMain));
     let on = branch(cwd);
-    for (const order of flow.gitOrders(inert(bare(executed)), cwd, loosen)) {
+    for (const order of flow.gitOrders(text, cwd, loosen)) {
       const here = order.dir && path.relative(order.dir, cwd) ? branch(order.dir) : on;
-      const hit = layout.endangered(order, isMain, here);
-      if (hit.length)
-        unless(
-          say(
-            `${hit.join(", ")} es una rama permanente: no se borra ni se reescribe. Haz el cambio en una rama de trabajo (git switch -c <tipo>/<efecto> ${hit[0]}) y entra con su solicitud (git.md, Modelo de ramas).`,
-            `${hit.join(", ")} is a permanent branch: it is neither deleted nor rewritten. Make the change on a work branch (git switch -c <type>/<effect> ${hit[0]}) and bring it in with a pull request (git.md, Branch model).`,
-          ),
-        );
-      const to = ["switch", "checkout"].includes(order.sub) && order.args.filter((arg) => !arg.startsWith("-"))[0];
-      if (to && !order.args.includes("--")) on = to;
+      for (const name of layout.endangered(order, isMain, here, context)) hit.add(name);
+      on = layout.switched(order, (name) => known.has(name)) || on;
+    }
+    if (hit.size) {
+      const names = [...hit].join(", ");
+      unless(
+        say(
+          `${names}: una rama permanente no se borra ni se reescribe. Haz el cambio en una rama de trabajo (git switch -c <tipo>/<efecto> <permanente>) y entra con su solicitud (git.md, Modelo de ramas).`,
+          `${names}: a permanent branch is neither deleted nor rewritten. Make the change on a work branch (git switch -c <type>/<effect> <permanent>) and bring it in with a pull request (git.md, Branch model).`,
+        ),
+      );
     }
   }
   // Subir pide el trabajo confirmado y, si lleva código, probado.

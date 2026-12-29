@@ -793,8 +793,8 @@ function checkBranches(text) {
     .filter((row) => !branches.valid(row))
     .map((row) =>
       say(
-        `la fila de la rama "${row.name}" no vale: el papel es ${branches.ROLES.join(", ")}, y la rama no puede ser de trabajo (<tipo>/…) ni empezar por comodín`,
-        `the row for branch "${row.name}" is not valid: the role is one of ${branches.ROLES.join(", ")}, and the branch cannot be a work branch (<type>/…) nor start with a wildcard`,
+        `la fila de la rama "${row.name}" no vale: el papel es ${branches.ROLES.join(", ")}, y la rama no puede ser de trabajo (<tipo>/…), empezar por comodín ni alcanzarlas con él`,
+        `the row for branch "${row.name}" is not valid: the role is one of ${branches.ROLES.join(", ")}, and the branch cannot be a work branch (<type>/…), start with a wildcard nor reach them with one`,
       ),
     );
 }

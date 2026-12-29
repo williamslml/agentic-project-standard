@@ -20,4 +20,5 @@ Toda rama declarada se protege como la principal. Hay dos excepciones, y ninguna
 ## Consecuencias
 - El squash entre ramas largas repite conflictos ([métodos de merge](https://docs.github.com/en/pull-requests/reference/pull-request-merges)); con `--merge` se conserva la historia.
 - El merge necesita leer las ramas de la solicitud con `gh`: si no puede, se bloquea y la persona puede saltarlo.
+- El filtro lee órdenes, no efectos. No ve la API de GraphQL ni llamadas sin `gh`, `git pull --rebase`, ni un cambio de rama que falle por cambios sin confirmar y siga con `;`. La protección de la rama en GitHub cubre lo remoto.
 - Permitir el merge commit y proteger cada rama en GitHub lo decide y aplica la persona.

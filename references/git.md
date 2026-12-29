@@ -31,7 +31,7 @@ Donde este documento dice "la principal" como origen o destino de un cambio, en 
 - **Se averigua en el proyecto antes de preguntar:** las ramas y su actividad, el historial de fusiones, la CI y los documentos. El asistente lo confirma una sola vez y lo escribe; si cambia, actualiza lo escrito. Si los documentos dicen una cosa y el historial otra, o no está claro el papel de una rama (como una que nadie actualiza), lo dice y pregunta.
 - **Se respeta lo que funciona.** Un riesgo o algo más simple se dice una vez, con lo que gana y lo que cuesta, y decide la persona. Sin modelo, se propone lo más simple que cubra la necesidad: si basta un entorno o una etiqueta, se dice antes de crear una rama permanente, y se crea si la persona la quiere.
 
-En `docs/preferences.md` va `Ramas: según modelo` y una fila por rama permanente; las de trabajo no se listan. `*` vale por cualquier texto tras un comienzo fijo.
+En `docs/preferences.md` va `Ramas: según modelo` y una fila por rama permanente; las de trabajo no se listan. `*` vale por cualquier texto tras un comienzo fijo que no alcance las ramas de trabajo.
 
 ```markdown
 | Rama | Papel | Origen | Destino | Representa |

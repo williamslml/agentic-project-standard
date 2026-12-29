@@ -229,8 +229,9 @@ function askPr(dir, branch) {
 // De qué rama a qué rama va una solicitud, o null si no se puede saber.
 function prRefs(dir, selector) {
   try {
-    const { headRefName, baseRefName } = gh(dir, ["pr", "view", ...(selector ? [selector] : []), "--json", "headRefName,baseRefName"]);
-    return headRefName && baseRefName ? { head: headRefName, base: baseRefName } : null;
+    const pr = gh(dir, ["pr", "view", ...(selector ? [selector] : []), "--json", "headRefName,baseRefName,isCrossRepository"]);
+    const { headRefName: head, baseRefName: base, isCrossRepository: fork } = pr;
+    return head && base ? { head, base, fork: Boolean(fork) } : null;
   } catch {
     return null;
   }
