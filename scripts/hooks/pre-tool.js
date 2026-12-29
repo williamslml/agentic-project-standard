@@ -1063,8 +1063,8 @@ function check(data) {
         if (from && !isMain(from) && !new RegExp(String.raw`\s(?:origin\/)?(?:${mainPattern()})\s*$`).test(own)) {
           unless(
             say(
-              `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si el cambio es pequeño, sigue en ${from}; si es grande, vuelve a main y crea la rama allí.`,
-              `Branches start from the up-to-date main branch (git.md, Ramas), and you are now on ${from}. If the change is small, stay on ${from}; if it is large, go back to main and create the branch there.`,
+              `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si sirve al mismo propósito, sigue en ${from}; si se revisaría o desharía aparte, vuelve a main y crea la rama allí.`,
+              `Branches start from the up-to-date main branch (git.md, Ramas), and you are now on ${from}. If it serves the same purpose, stay on ${from}; if it would be reviewed or reverted apart, go back to main and create the branch there.`,
             ),
           );
         }

@@ -74,7 +74,7 @@ main(() => {
   const work = !aps && !/^[/¿]|\?$/.test(prompt);
   const stateRule = work && !previous.stateRule && hasStandard(cwd);
   const remind = work && !previous.pushRule && !data.turn_id && !/^(bypassPermissions|plan|dontAsk)$/.test(data.permission_mode || "") && hasPushRule(cwd);
-  // Cada pedido de trabajo empieza en su rama. Se recuerda una vez por rama cerrada, y una por sesión en las demás.
+  // Cada propósito tiene su rama. Se recuerda una vez por rama cerrada, y una por sesión en las demás.
   const at = work && hasStandard(cwd) ? branches.closed(cwd, receipt.mainBranches(cwd)) : null;
   const key = at ? `${at.name}>${at.into || ""}` : work && hasStandard(cwd) ? "abierta" : undefined;
   const branchRule = Boolean(key) && !(previous.branchRules || []).includes(key);
@@ -99,8 +99,8 @@ main(() => {
             `You are on ${at.name}${at.into ? `, already merged into ${at.into}` : ", a permanent branch"}. If this request changes files, before touching anything create its branch from an up-to-date ${at.into || at.name}, without asking: git switch -c <type>/<effect> (git.md, Branches).`,
           )
         : say(
-            "Si este pedido es un trabajo nuevo, distinto del de la rama actual, empieza en su propia rama (git.md, Ramas); los ajustes del trabajo sin terminar siguen en ella.",
-            "If this request is new work, different from that of the current branch, it starts on its own branch (git.md, Branches); adjustments to the unfinished work stay on it.",
+            "Una rama reúne un solo propósito (git.md, Ramas): si este pedido se revisaría o desharía aparte del de la rama actual, empieza en otra desde la principal; si le sirve, sigue en ella. Decídelo y dilo en una línea.",
+            "A branch holds a single purpose (git.md, Branches): if this request would be reviewed or reverted apart from that of the current branch, it starts on another one from main; if it serves it, it stays. Decide and say so in one line.",
           ),
     );
   if (stateRule) {

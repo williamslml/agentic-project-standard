@@ -54,10 +54,13 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
 - **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
-- **Todo trabajo nuevo empieza creando su rama,** desde su permanente de origen actualizada, antes de tocar ningún archivo y sin preguntar, también si es pequeño o solo de documentos. Los ajustes de un trabajo sin terminar siguen en su rama.
-- **En una permanente nunca se trabaja,** ni en una rama cuyo trabajo ya se integró. Meter trabajo en una permanente sin solicitud (merge, cherry-pick, rebase, reset o push desde otra) no lo hace el asistente por su cuenta: si la persona lo pide, lo aprueba en el diálogo. Ponerla al día con su remoto no cuenta.
+- **La rama principal no se edita,** ni ninguna otra permanente; con otros [modelos](#modelo-de-ramas), "principal" es la rama de origen del modelo. Meter trabajo en una permanente sin solicitud (merge, cherry-pick, rebase, reset o push desde otra) no lo hace el asistente por su cuenta: si la persona lo pide, lo aprueba en el diálogo. Ponerla al día con su remoto no cuenta. Si la persona pide expresamente cambiar algo en una permanente, lo confirma en un diálogo que vale para ese pedido.
+- **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio.
+- **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
+- **Una rama ya fusionada o cerrada no se reutiliza;** una que crece o envejece se integra por partes.
+- **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia; si las partes no funcionan solas, salen en una sola solicitud.
+- **El asistente decide,** lo dice en una línea y solo pregunta si no puede saber si las cosas van juntas. Con historial por día, la rama es la del día.
 - **Cortas:** salen de la rama principal y se borran después del merge.
-- **Ramas según el historial:** cuántas ramas se abren depende del modo de [Historial](#historial) del proyecto.
 
 | Mal | Bien |
 |---|---|
@@ -71,7 +74,7 @@ La persona elige cómo quiere el historial de la rama principal, y queda anotado
 
 | Modo | Ramas | Principal |
 |---|---|---|
-| Por cambio | Una rama por trabajo; sus ajustes, mientras no esté terminado, van en ella, cada uno en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
+| Por cambio | Las de [Ramas](#ramas): una por propósito, cada cambio en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
 | Por día | Una rama por día (`chore/dia-AAAA-MM-DD`), con un commit por cambio | Al final del día, una sola solicitud con squash: un commit por día |
 
 - **En los dos modos,** el detalle de cada commit se conserva en su solicitud de cambios, y la rama principal no se reescribe.
@@ -122,7 +125,7 @@ Los casos de la tabla ilustran el criterio; no son una lista cerrada.
 
 - **Título:** el asunto del commit principal, con el mismo formato.
 - **Completas:** una funcionalidad o un arreglo entero, con su código, sus pruebas y sus documentos. Dentro de la rama van los commits que hagan falta; no se abre una solicitud por cada paso, porque al fusionar con squash cada solicitud deja un commit en la rama principal y el historial debe leerse como una lista de cosas terminadas.
-- **Aparte lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado,** en su rama y su solicitud. Un retoque del trabajo sin terminar que nadie desharía solo va en su rama. Con historial por día, se avisa si la rama del día junta algo que convendría deshacer por separado.
+- **Una por propósito** ([Ramas](#ramas)): lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado es otro. Con historial por día, se avisa si la rama del día junta algo que convendría deshacer por separado.
 - **El asunto del squash describe todo lo que entra** y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
 - **Descripción** con la plantilla del proyecto, [`pull_request_template.md`](../assets/templates/.github/pull_request_template.md): por qué, qué cambia, qué no cambia, cómo probarlo y riesgos.
 

@@ -36,7 +36,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    | README que no cumple `readme-style.md` o cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
    | Regla de `AGENTS.md` que pide permiso para el commit o junta commit, push y solicitud en una pregunta | La del bloque actual: commit sin preguntar, y el diálogo como única pregunta para subir y para fusionar |
    | `docs/guidelines/git.md` sin las reglas de publicar y de automatizaciones | Se proponen sus apartados **Commits**, **Solicitudes**, **Publicar** y **Automatizaciones** desde la plantilla, sin quitar lo del equipo |
-   | Reglas del proyecto que dejan el trabajo nuevo en la rama principal o en la rama abierta | La de [git.md](../../references/git.md#ramas): cada trabajo nuevo crea su rama y en una permanente no se trabaja |
+   | Reglas del proyecto que dejan trabajar en la rama principal, o que abren o reutilizan ramas sin mirar el propósito | La de [git.md](../../references/git.md#ramas): la principal no se edita y cada rama reúne un propósito |
    | Apartado "Preferencias" personal que junta commit, push y solicitud en una pregunta | Se propone la línea de [preferencias](../../references/process.md#preferencias); nunca se escribe sin su aprobación |
    | `AGENTS.md` sin el apartado "Qué leer según la tarea", o guías sin índice | Se añade el apartado, generado con las guías que hay, y `docs/guidelines/README.md` ([archivos](../../references/files.md)) |
    | `docs/guidelines/writing.md` sin el estado de cierre en Respuestas | Se propone añadir la frase y la tabla de la plantilla, sin cambiar el resto |

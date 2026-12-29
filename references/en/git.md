@@ -56,10 +56,13 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **The description states the effect**, in 2 to 5 words: what someone will notice when it is done.
 - **Lowercase, numbers and hyphens**, without spaces, accents, `ñ` or symbols. Fewer than 50 characters.
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
-- **All new work starts by creating its branch,** from its up-to-date permanent source branch, before touching any file and without asking, even if it is small or only documents. Adjustments to unfinished work stay on its branch.
-- **Nobody works on a permanent branch,** nor on a branch whose work is already merged. The assistant never brings work into a permanent branch without a pull request on its own (merge, cherry-pick, rebase, reset or push from another): if the person asks for it, they approve it in the dialog. Bringing it up to date with its remote does not count.
+- **The main branch is not edited,** nor any other permanent one; with other [models](#branch-model), "main" is the model's source branch. The assistant never brings work into a permanent branch without a pull request on its own (merge, cherry-pick, rebase, reset or push from another): if the person asks for it, they approve it in the dialog. Bringing it up to date with its remote does not count. If the person expressly asks to change something on a permanent branch, they confirm it in a dialog that is valid for that request.
+- **A branch holds a single purpose:** what is reviewed, integrated and reverted together. What serves that purpose goes on the open branch, one commit per change.
+- **What would be reviewed or reverted apart goes on a new branch** from the up-to-date main one, without dragging unfinished work along (if there is any, in another worktree). If it depends on something not merged, it waits or is stacked on that branch and merged afterwards.
+- **A branch already merged or closed is not reused;** one that grows or ages is merged in parts.
+- **Several agents write at once** only if they share no files, each on its own branch and worktree from the same base. A coordinator joins, tests and cleans up; if the parts do not work on their own, they go out in a single pull request.
+- **The assistant decides,** says so in one line and only asks if it cannot know whether the things belong together. With the daily history, the branch is the day's.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
-- **Branches by history mode:** how many branches are opened depends on the project's [History](#history) mode.
 
 | Bad | Good |
 |---|---|
@@ -73,7 +76,7 @@ The person chooses how they want the main branch history, and it is recorded in 
 
 | Mode | Branches | Main |
 |---|---|---|
-| Per change | One branch per piece of work; its adjustments, while unfinished, go on it, each in its own commit | One commit per pull request, with squash: the trail of each large change remains |
+| Per change | Those of [Branches](#branches): one per purpose, each change in its commit | One commit per pull request, with squash: a trace of each big change stays |
 | Per day | One branch per day (`chore/dia-AAAA-MM-DD`), with one commit per change | At the end of the day, a single pull request with squash: one commit per day |
 
 - **In both modes,** the detail of each commit is kept in its pull request, and the main branch is not rewritten.
@@ -124,7 +127,7 @@ The cases in the table illustrate the criterion; they are not a closed list.
 
 - **Title:** the subject of the main commit, with the same format.
 - **Complete:** an entire feature or fix, with its code, its tests and its documents. The branch holds as many commits as needed; a pull request is not opened for each step, because when merging with squash each pull request leaves one commit on the main branch and the history should read as a list of finished things.
-- **What someone would want to revert, release or note in the CHANGELOG on its own goes apart,** in its own branch and pull request. A touch-up of unfinished work that nobody would revert alone goes on its branch. With the daily history, it warns if the branch of the day holds something better reverted on its own.
+- **One per purpose** ([Branches](#branches)): what someone would want to revert, release or note in the CHANGELOG on its own is another one. With the daily history, say so if the day's branch holds something that would be better reverted apart.
 - **The squash subject describes everything that goes in** and its type decides the version: never a `feat` or a breaking change under `docs` or `chore`.
 - **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 

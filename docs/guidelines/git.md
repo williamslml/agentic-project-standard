@@ -6,8 +6,10 @@ Cómo se nombran y publican los cambios.
 
 - Desarrollo troncal: `main` lista y ramas cortas con squash; con versiones, además `release/X.Y`, solo arreglos. Con `Ramas: según modelo` (`docs/preferences.md`), la principal es la de ese papel, y toda permanente se cuida así.
 - `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
-- El tipo es el de los commits. Salen de la principal y se borran tras el merge.
-- Según el historial de `docs/preferences.md`: por cambio, una por trabajo, sus ajustes en ella, cada uno en su commit; por día, una por día, que se fusiona al final.
+- El tipo, el de los commits. Se borra tras el merge.
+- La principal no se edita. Una rama, un propósito: lo que se revisa, integra y deshace junto, un commit por cambio. Lo demás va en otra desde la principal al día, sin trabajo a medias (o en otro worktree); si depende de algo sin fusionar, espera o se apila. Ya fusionada, no se reutiliza; si crece o envejece, se integra por partes.
+- Varios agentes escriben a la vez solo sin archivos comunes, cada uno en su rama y worktree; uno junta, prueba y limpia.
+- El asistente decide y lo dice en una línea; pregunta solo si no sabe si van juntas. Por día, la rama es la del día.
 
 ## Commits
 
@@ -21,15 +23,15 @@ Cómo se nombran y publican los cambios.
 
 ## Solicitudes
 
-- Una por funcionalidad o arreglo completo, con su plantilla. Lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado va en su rama y su solicitud; un retoque del trabajo sin terminar va en su rama.
+- Una por propósito, con su plantilla.
 - El asunto del squash describe todo lo que entra y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
-- Con historial por día, se avisa si en la rama del día hay algo que convendría deshacer por separado.
+- Por día, se avisa si la rama junta algo que convendría deshacer aparte.
 
 ### Cuántas
 
 Con varias entregas en un pedido, el asistente recomienda una sola vez cuántas solicitudes, por qué y cuántas confirmaciones suponen (dos por solicitud: subirla y fusionarla). No es una pregunta: sigue así salvo que la persona prefiera otra cosa, y no insiste.
 
-- Las partes de una misma funcionalidad no son varias entregas. Aparte lo que funciona y se deshace solo, y lo urgente primero; juntas las que no funcionan una sin otra. Cada solicitud deja la rama de destino funcionando.
+- Lo urgente, primero; cada una deja el destino funcionando.
 - Si una depende de otra sin fusionar, lo dice y no publica nada que no funcione sin ella.
 - Con una sola entrega calla; avisa de nuevo solo si cambia la recomendación. Pregunta si no puede saber si dependen y de eso depende qué se publica.
 - El historial y las preferencias del proyecto mandan.
