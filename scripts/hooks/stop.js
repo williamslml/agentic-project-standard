@@ -37,7 +37,7 @@ function missingLinter(cwd) {
 }
 
 const EMOJI = /\p{Extended_Pictographic}/u;
-// Con un bloque de estos (Cambios, Pruebas, Hallazgos o Pendiente), la respuesta cierra un trabajo.
+// Solo el bloque Cambios cierra un trabajo: con Pruebas, Hallazgos o Pendiente también se responde una pregunta (ADR 0028).
 const PENDING = 5;
 const NO_COMMITS = new RegExp(
   Object.values(LANGUAGES)
@@ -46,7 +46,7 @@ const NO_COMMITS = new RegExp(
   "i",
 );
 const blockNames = (at) => Object.keys(LANGUAGES).map((language) => titlesOf(language)[at]);
-const CLOSING_BLOCKS = [0, 1, 2, PENDING].flatMap(blockNames);
+const CLOSING_BLOCKS = blockNames(0);
 // El último título de writing.md, en negrita donde sea.
 const NEXT_BLOCK = new RegExp(`\\*\\*(?:${blockNames(6).join("|")}):?\\*\\*`);
 // Las posiciones en `states` de lib/language.js.

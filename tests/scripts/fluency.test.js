@@ -34,3 +34,18 @@ const RESUME =
 test("retomar: la regla está en el bloque de AGENTS.md de la plantilla y de sus copias", () => {
   for (const base of PROJECTS) assert.ok(read(base, "AGENTS.md").includes(RESUME), base);
 });
+
+test("sin estado al solo responder: lo dice writing.md y lo migra update", () => {
+  for (const base of PROJECTS)
+    assert.ok(
+      read(base, "docs", "guidelines", "writing.md").includes(
+        "El estado depende de si entregas un trabajo, no de haber leído archivos o ejecutado órdenes: la respuesta a una pregunta no lo lleva, aunque haya obligado a revisar el proyecto. Una investigación encargada es un trabajo y su entrega lo lleva.",
+      ),
+      base,
+    );
+  assert.ok(
+    read("skills", "update", "SKILL.md").includes(
+      "| `docs/guidelines/writing.md` que no dice que responder una pregunta va sin estado, o que deja preguntar lo que se puede averiguar | Se proponen las frases de Respuestas de la plantilla, sin cambiar el resto |",
+    ),
+  );
+});

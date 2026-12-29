@@ -45,6 +45,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    | Plantilla de solicitudes que no marca sus apartados obligatorios | Se propone la marca `<!-- aps:required -->` de la plantilla bajo los apartados que toda solicitud necesita para revisarse, según lo que pide cada uno y no según su título; el resto y los textos del equipo no cambian |
    | Proyecto con evals y `docs/guidelines/testing.md` sin el apartado **Evals** | Se propone añadirlo desde la plantilla |
    | Apartado de evals que busca que todo salga en verde, repite por sistema o trata igual cualquier fallo | Se propone la regla de la plantilla (cada caso una vez, y solo una protección que falla bloquea), sin quitar lo del equipo |
+   | `docs/guidelines/writing.md` que no dice que responder una pregunta va sin estado, o que deja preguntar lo que se puede averiguar | Se proponen las frases de Respuestas de la plantilla, sin cambiar el resto |
    | Lecciones sin el apartado Prueba | Se propone añadirlo en cada una, con la prueba que ya exista o el motivo por el que no se puede probar |
    | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
 

@@ -49,7 +49,7 @@ Lo que el asistente responde en el chat:
 - Que quede por aprobar el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
 - Lo que la persona dejó para después tampoco: si lo anotas en **Pendiente**, el estado es Pendiente.
 - Si ya cambiaste archivos y lo pedido no puede terminar sin un sí, es Bloqueado, no Propuesta.
-- Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea, y la entrega de `/aps:prompt` no lleva estado.
+- El estado depende de si entregas un trabajo, no de haber leído archivos o ejecutado órdenes: la respuesta a una pregunta no lo lleva, aunque haya obligado a revisar el proyecto. Una investigación encargada es un trabajo y su entrega lo lleva. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea, y la entrega de `/aps:prompt` no lleva estado.
 
 ## Interfaz
 

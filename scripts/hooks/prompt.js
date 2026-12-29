@@ -108,8 +108,8 @@ main(() => {
     const [, check, , blocked] = states;
     notes.push(
       say(
-        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}. Lo que necesites de la persona se pide una sola vez, en la última línea y sin nada detrás.`,
-        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}. Whatever you need from the person is asked once, on the last line, with nothing after it.`,
+        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}. Responder una pregunta no es un cierre, aunque hayas leído archivos o ejecutado órdenes: va sin estado. Lo que necesites de la persona se pide una sola vez, en la última línea y sin nada detrás.`,
+        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}. Answering a question is not a closing, even if you read files or ran commands: it has no state. Whatever you need from the person is asked once, on the last line, with nothing after it.`,
       ),
     );
   }

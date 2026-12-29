@@ -987,8 +987,12 @@ test("estado: un cierre de trabajo empieza por el estado; una respuesta a una pr
   const stop = closing(dir, id);
   say(id, dir, "¿cómo funciona el login?");
   assert.equal(stop("El login valida el correo y crea la sesión."), null);
-  for (const block of ["Cambios", "Pruebas", "Hallazgos", "Pendiente"]) {
+  for (const block of ["Cambios", "Changes"]) {
     assert.match(stop(`El login ya funciona.\n\n**${block}**\n- algo`)?.reason || "", /estado/, block);
+  }
+  // Con estos se responde una pregunta que obligó a revisar: no es un cierre.
+  for (const block of ["Pruebas", "Hallazgos", "Pendiente"]) {
+    assert.equal(stop(`El login valida el correo.\n\n**${block}**\n- algo`), null, block);
   }
   for (const state of ["Completado", "Comprobar", "Pendiente", "Bloqueado", "Done", "Check"]) {
     assert.equal(stop(`${state}: el login funciona.\n\n**Cambios**\n- algo`), null, state);
@@ -1119,7 +1123,7 @@ test("estado: un encabezado con # también es un bloque", () => {
   const dir = project();
   const id = session();
   say(id, dir, "revisa el login");
-  assert.match(closing(dir, id)("Revisé el login.\n\n### Hallazgos\n- algo")?.reason || "", /estado/);
+  assert.match(closing(dir, id)("Revisé el login.\n\n### Cambios\n- algo")?.reason || "", /estado/);
 });
 
 test("estado: en /aps:, un Completado falso avisa a la persona y nunca hace reescribir", () => {
