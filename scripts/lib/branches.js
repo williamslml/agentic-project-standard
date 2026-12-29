@@ -176,11 +176,17 @@ const lines = (text) =>
 // primero y no está en la línea de ninguna permanente (una rama recién creada sí lo está). Tras un squash, fusionarla no
 // cambiaría nada. Un fast-forward no se distingue de una rama nueva, y sin traer los cambios del remoto no se ve: entonces
 // no se dice que esté integrada.
-function integrated(dir, permanent) {
-  const refs = lines(git(dir, "for-each-ref", "--format=%(refname)", "refs/remotes", "refs/heads")).filter(
-    (ref) => !ref.endsWith("/HEAD") && permanent(ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")),
-  );
-  const head = git(dir, "rev-parse", "HEAD");
+function integrated(dir, permanent, head) {
+  // Las que apuntan al mismo commit (la local y la del remoto) dan la misma respuesta: se mira la primera. Cada llamada a
+  // git cuesta, y un filtro sin tiempo deja pasar.
+  const seen = new Set();
+  const refs = [];
+  for (const line of lines(git(dir, "for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes", "refs/heads"))) {
+    const [commit, ref] = line.split(" ");
+    if (ref.endsWith("/HEAD") || seen.has(commit) || !permanent(ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, ""))) continue;
+    seen.add(commit);
+    refs.push(ref);
+  }
   let own = null;
   for (const ref of refs) {
     let done = false;
@@ -203,13 +209,14 @@ function integrated(dir, permanent) {
 // Por qué en esta carpeta no se puede trabajar: su rama es permanente ({ name }) o ya se integró ({ name, into }); o null.
 // Sin commits, sin rama o resolviendo un merge que la persona aprobó, se puede.
 function closed(dir, mains) {
-  if (git(dir, "rev-parse", "--verify", "-q", "HEAD") === null) return null;
+  const head = git(dir, "rev-parse", "--verify", "-q", "HEAD");
+  if (head === null) return null;
   const name = git(dir, "symbolic-ref", "--short", "-q", "HEAD");
   if (!name || ["MERGE_HEAD", "CHERRY_PICK_HEAD"].some((ref) => git(dir, "rev-parse", "--verify", "-q", ref) !== null)) return null;
   const found = model(dir, mains);
   const permanent = (branch) => mains.includes(branch) || Boolean(find(found, branch));
   if (permanent(name)) return { name };
-  const into = integrated(dir, permanent);
+  const into = integrated(dir, permanent, head);
   return into ? { name, into } : null;
 }
 
