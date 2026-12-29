@@ -16,6 +16,7 @@ const LANGUAGES = {
     // El estado con el que empieza un cierre (writing.md, Respuestas), en este orden. tests/check.py los compara con la tabla.
     states: "Completado|Comprobar|Pendiente|Bloqueado|Propuesta",
     // La fila de la tabla de comandos de AGENTS.md que trae las pruebas, y lo que dice si aún no hay comando.
+    commandColumn: "Comandos?",
     testRow: "Probar",
     undefinedCommand: "por definir",
     // La línea del resumen de un comando /aps: que dice que no hubo commits.
@@ -125,6 +126,7 @@ const LANGUAGES = {
   },
   en: {
     states: "Done|Check|Pending|Blocked|Proposal",
+    commandColumn: "Commands?",
     testRow: "Test",
     undefinedCommand: "to be defined|tbd",
     noCommits: "no commits|I (?:have not|haven't|did not|didn't) commit(?:ted)?",

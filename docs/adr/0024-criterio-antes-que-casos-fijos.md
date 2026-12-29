@@ -33,4 +33,5 @@ Lo que queda fijo:
 ## Consecuencias
 - El voseo y las fórmulas de informe avisan y ya no son faltas.
 - Un proyecto con la tabla de comandos en inglés pasa a exigir el recibo.
+- Un cambio en `.sql` pasa a pedir el recibo.
 - Un lenguaje fuera de la lista no pide recibo: lo cubre la regla, no el filtro.

@@ -54,6 +54,21 @@ test("la fila de pruebas se reconoce en cualquiera de los idiomas del filtro", (
   assert.deepEqual(receipt.testCommands(project("| Pruebas | `docs/guidelines/testing.md` |\n| Tests | `docs/x.md` |")), []);
 });
 
+test("la fila de pruebas se lee solo de la tabla de comandos", () => {
+  const conventions = "| Tipo | Patrón |\n|---|---|\n| Test | `*.spec.ts` |\n\n";
+  const dir = project();
+  const write = (text) => fs.writeFileSync(path.join(dir, "AGENTS.md"), `${MARK}${text}`);
+  write(conventions);
+  assert.deepEqual(receipt.testCommands(dir), []);
+  write(`${conventions}| Action | Command |\n|---|---|\n| Test | \`mix test\` |\n`);
+  assert.deepEqual(receipt.testCommands(dir), ["mix test"]);
+  write(`${conventions}### Comandos\n\n| Acción | Ejecuta |\n|---|---|\n| Probar | \`mix test\` |\n`);
+  assert.deepEqual(receipt.testCommands(dir), ["mix test"]);
+  // Sin tabla de comandos, el mapa de lectura no es motivo de aviso.
+  write("| Tarea | Lee |\n|---|---|\n| Cualquier cambio | `docs/preferences.md` |\n");
+  assert.equal(receipt.unknownTestRow(dir), false);
+});
+
 test("código sin fila de pruebas reconocible avisa sin bloquear, y con la fila por definir calla", () => {
   const commit = (dir) => {
     fs.writeFileSync(path.join(dir, "a.py"), "x = 1\n");

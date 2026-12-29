@@ -28,12 +28,17 @@ function git(cwd, args) {
 }
 
 // La fila de pruebas de la tabla de comandos de AGENTS.md, con su nombre en cada idioma del filtro (lib/language.js).
+// Es la tabla de comandos la que tiene una columna de comando o va bajo el título de comandos: una tabla de otra cosa
+// (convenciones, mapa de lectura) puede tener una fila "Test" que no es una orden.
 const named = (key) =>
   Object.values(LANGUAGES)
     .map((language) => language[key])
     .join("|");
 const TEST_ROW = new RegExp(String.raw`^\|\s*(?:${named("testRow")})\s*\|`, "i");
+const COMMAND_HEADER = new RegExp(String.raw`\|\s*(?:${named("commandColumn")})\s*(?=\|)`, "i");
+const COMMAND_TITLE = new RegExp(String.raw`^#+\s*(?:${named("commandColumn")})\s*$`, "i");
 const UNDEFINED = new RegExp(`^(?:${named("undefinedCommand")})$`, "i");
+
 function agentsLines(cwd) {
   try {
     return fs.readFileSync(path.join(cwd, "AGENTS.md"), "utf8").split(/\r?\n/);
@@ -42,17 +47,34 @@ function agentsLines(cwd) {
   }
 }
 
+// Las filas de las tablas de comandos; vacío si no hay ninguna.
+function commandRows(lines) {
+  const rows = [];
+  let title = "";
+  let inside = null;
+  for (const line of lines) {
+    if (line.startsWith("#")) title = line;
+    if (!line.startsWith("|")) inside = null;
+    else if (inside === null) inside = COMMAND_TITLE.test(title) || COMMAND_HEADER.test(line);
+    if (inside) rows.push(line);
+  }
+  return rows;
+}
+
 // Sus comandos; vacío si no hay fila o está por definir.
 function testCommands(cwd) {
-  const row = agentsLines(cwd).find((line) => TEST_ROW.test(line));
+  const lines = agentsLines(cwd);
+  // La fila "Probar" del estándar vale aunque la tabla no se reconozca: reconocer menos quitaría el recibo.
+  const row = commandRows(lines).find((line) => TEST_ROW.test(line)) || lines.find((line) => /^\|\s*Probar\s*\|/.test(line));
   if (!row) return [];
   return [...row.slice(row.indexOf("|", 1) + 1).matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter((c) => c && !UNDEFINED.test(c));
 }
 
-// Hay una tabla con comandos, pero ninguna fila se reconoce como la de pruebas: el recibo no puede pedir nada, y se dice.
+// Hay una tabla de comandos, pero ninguna fila se reconoce como la de pruebas: el recibo no puede pedir nada, y se dice.
 function unknownTestRow(cwd) {
   const lines = agentsLines(cwd);
-  return !lines.some((line) => TEST_ROW.test(line)) && lines.some((line) => /^\|[^|]+\|[^|]*`[^`]+`/.test(line));
+  const rows = commandRows(lines);
+  return !testCommands(cwd).length && !rows.some((line) => TEST_ROW.test(line)) && rows.some((line) => /^\|[^|]+\|[^|]*`[^`]+`/.test(line));
 }
 
 // El hash de todo el código del proyecto (versionado o sin versionar y no ignorado), o null si no se puede calcular.
