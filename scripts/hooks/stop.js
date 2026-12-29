@@ -4,8 +4,8 @@
 //   plan     → títulos estándar y una sola pregunta, al final.
 //   aplicar  → el resumen dice que no hubo commits y termina con Siguiente.
 //   lectura  → el informe empieza con la puntuación.
-// En un comando /aps:, si no cumple, pide a Claude que lo reescriba una vez. En el trabajo normal nunca: anota los fallos para
-// el siguiente mensaje y, si un "Completado" es falso, avisa a la persona (ADR 0021).
+// Nunca hace reescribir: anota los fallos para el siguiente mensaje y, si un "Completado" es falso, avisa a la persona. Solo
+// pide algo más si la pregunta de un plan no quedó al final, y entonces solo la pregunta (ADR 0028).
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -81,8 +81,7 @@ function stateProblems({ state, cwd, text, first, blocks, working }) {
   return found === DONE ? [...problems, ...doneProblems({ state, cwd, blocks }).map(explain)] : problems;
 }
 
-// Lo que desmiente un "Completado": por qué, para la persona, y qué estado toca, para el asistente. Es lo único que se revisa
-// otra vez en la reescritura: algo sin probar no se cierra así.
+// Lo que desmiente un "Completado": por qué, para la persona, y qué estado toca, para el asistente.
 function doneProblems({ state, cwd, blocks }) {
   const problems = [];
   if (blockNames(PENDING).some((name) => blocks.includes(name)))
@@ -111,7 +110,8 @@ main(() => {
   useLanguage({ dir: data.cwd || process.cwd(), prompt: state.prompt });
   const working = !state.aps && hasStandard(data.cwd || process.cwd());
   const active = Boolean(data.stop_hook_active);
-  if ((!state.aps && !working) || !text) return;
+  // La respuesta al pedido de la pregunta no es un mensaje completo: no se revisa.
+  if ((!state.aps && !working) || !text || (active && state.plan)) return;
 
   const lines = outsideFences(text);
   const prose = lines.join("\n");
@@ -142,33 +142,13 @@ main(() => {
       );
     }
   }
-  // En la reescritura no se revisa el formato otra vez: solo que "Completado" no contradiga lo demás. Se bloquea como mucho
-  // una vez más (el contador evita el bucle) y, si sigue igual, se avisa a la persona.
-  if (active && !working) {
-    const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, blocks }) : [];
-    if (!incoherent.length) return;
-    if (state.retried) {
-      const why = incoherent.map((problem) => problem.why).join("; ");
-      warn(say(`Aviso: esto no está completado, aunque la respuesta lo diga: ${why}.`, `Warning: this is not done, even if the reply says so: ${why}.`));
-    }
-    saveState(data.session_id, { ...state, retried: true });
-    block(
-      say(
-        `La primera línea no puede ser "Completado". Reescríbelo con el estado que toca:\n- ${incoherent.map(explain).join("\n- ")}`,
-        `The first line cannot be "Done". Rewrite it with the right state:\n- ${incoherent.map(explain).join("\n- ")}`,
-      ),
-    );
-  }
-  if (state.retried) saveState(data.session_id, { ...state, retried: false });
-
   const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
   if (questions.length > 1) problems.push(say(`hay ${questions.length} preguntas; deja una sola, al final`, `there are ${questions.length} questions; keep only one, at the end`));
   if (EMOJI.test(command.reserved ? prose : text)) problems.push(say("quita los emojis", "remove the emojis"));
   if (/^#{1,6}\s/m.test(prose)) problems.push(say("usa títulos en negrita, no encabezados con #", "use bold titles, not # headings"));
 
   const last = lines.filter((l) => l.trim()).pop() || "";
-  if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim()))
-    problems.push(say("la pregunta va al final del plan, sola en su línea", "the question goes at the end of the plan, alone on its line"));
+  const misplaced = state.step === "plan" && questions.length > 0 && !/\?\s*\**\s*$/.test(last.trim());
   if (state.step === "plan" && command.linter && asksToApply(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
     if (linter && !linter.test(prose))
@@ -194,28 +174,25 @@ main(() => {
     problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));
   }
 
-  if (working) {
-    if (!problems.length) return;
-    saveState(data.session_id, { ...loadState(data.session_id), notes: [...new Set([...(state.notes || []), ...problems])] });
-    const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, blocks }) : [];
-    if (incoherent.length) {
-      const why = incoherent.map((problem) => problem.why).join("; ");
-      warn(
-        say(
-          `Aviso: esto no está completado, aunque la respuesta lo diga: ${why}. Qué hacer: pide que lo termine o lo pruebe antes de darlo por hecho.`,
-          `Warning: this is not done, even if the reply says so: ${why}. What to do: ask for it to be finished or tested before counting on it.`,
-        ),
-      );
-    }
-    return;
-  }
-
-  if (problems.length) {
-    const owner = say("Mensajes, en references/rules.md", "Messages, in references/rules.md");
+  // Sin la pregunta al final, el sí no se podría atar al plan. El plan se guarda: la pregunta se le suma, no lo reemplaza.
+  if (misplaced && !active) {
+    saveState(data.session_id, { ...loadState(data.session_id), plan: text.slice(-4000) });
     block(
       say(
-        `El mensaje no sigue el formato de ${owner}. Reescríbelo entero, sin hacer nada más:\n- ${problems.join("\n- ")}`,
-        `The message does not follow the format of ${owner}. Rewrite it in full, without doing anything else:\n- ${problems.join("\n- ")}`,
+        "La pregunta del plan no quedó al final y el sí no se podría atar a él. Escribe solo la pregunta, en la última línea; no repitas el plan.",
+        "The plan's question is not at the end, so the yes could not be tied to it. Write only the question, on the last line; do not repeat the plan.",
+      ),
+    );
+  }
+  if (!problems.length) return;
+  saveState(data.session_id, { ...loadState(data.session_id), notes: [...new Set([...(state.notes || []), ...problems])] });
+  const incoherent = stateOf(first) === DONE ? doneProblems({ state, cwd, blocks }) : [];
+  if (incoherent.length) {
+    const why = incoherent.map((problem) => problem.why).join("; ");
+    warn(
+      say(
+        `Aviso: esto no está completado, aunque la respuesta lo diga: ${why}. Qué hacer: pide que lo termine o lo pruebe antes de darlo por hecho.`,
+        `Warning: this is not done, even if the reply says so: ${why}. What to do: ask for it to be finished or tested before counting on it.`,
       ),
     );
   }

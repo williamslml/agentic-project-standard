@@ -53,6 +53,13 @@ test("lectura costosa: avisa de node_modules, lockfiles, dist, examples y archiv
   assert.match(warning(hook(dir, "Grep", { pattern: "x", path: path.join(dir, "dist") })), /dist/);
 });
 
+test("lectura costosa: la nota no pide anunciar la lectura", () => {
+  const dir = project();
+  const note = warning(hook(dir, "Read", { file_path: path.join(dir, "package-lock.json") }));
+  assert.match(note, /Ábrelo solo si la tarea lo pide|Open it only if the task needs it/);
+  assert.doesNotMatch(note, /dilo antes|say so before/);
+});
+
 test("lectura costosa: no avisa de lo normal, de lo que el mapa nombra ni sin el mapa de lectura", () => {
   const dir = project();
   assert.equal(hook(dir, "Read", { file_path: path.join(dir, "src", "app.js") }), null);

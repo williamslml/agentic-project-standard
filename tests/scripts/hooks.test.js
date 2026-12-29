@@ -370,13 +370,13 @@ test("cada paso revisa su mensaje", () => {
   const dir = project();
   const id = session();
   say(id, dir, "/aps:init");
-  const bad = transcript(dir, "Voy a organizar x así:\n\n**Para que lo sepas antes de empezar:**\n- algo\n\n¿Lo aplico?\n\n¿Seguro?");
+  const bad = transcript(dir, "Voy a organizar x así:\n\n**Para que lo sepas antes de empezar:**\n- algo\n\n¿Lo aplico?\n\nQuedo atento.");
   assert.equal(run("stop", { session_id: id, transcript_path: bad })?.decision, "block");
   assert.equal(run("stop", { session_id: id, transcript_path: transcript(dir, PLAN) }), null);
   assert.equal(run("stop", { session_id: id, transcript_path: bad, stop_hook_active: true }), null);
   say(id, dir, "sí", PLAN);
   const noSummary = transcript(dir, "Organicé x.\n\n**Documentos**\n- Creé 3.");
-  assert.match(run("stop", { session_id: id, transcript_path: noSummary })?.reason || "", /No hice commits/);
+  assert.match(stopped(id, dir, { transcript_path: noSummary })?.reason || "", /No hice commits/);
   const summary = transcript(
     dir,
     "Completado: organicé x.\n\n**Documentos**\n- Creé 3.\n\nNo hice commits: revisa los cambios con git status, o retíralos con /aps:remove.\n\n**Siguiente**\n- Haz el commit.",
@@ -792,9 +792,9 @@ test("el plan de init nombra el linter que le falta al proyecto", () => {
   fs.writeFileSync(path.join(dir, "package.json"), '{ "name": "x" }\n');
   const id = session();
   say(id, dir, "/aps:init");
-  const stop = (text) => run("stop", { session_id: id, cwd: dir, transcript_path: transcript(dir, text) })?.decision;
-  assert.equal(stop("Voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), "block");
-  assert.equal(stop("Propuesta: voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), undefined);
+  const stop = (text) => stopped(id, dir, { transcript_path: transcript(dir, text) })?.reason || "";
+  assert.match(stop("Propuesta: voy a organizarlo.\n\n**Herramientas**\n- Ponytail.\n\n¿Lo aplico?"), /sin linter/);
+  assert.equal(stop("Propuesta: voy a organizarlo.\n\n**Herramientas**\n- ESLint y Prettier: los instalo.\n\n¿Lo aplico?"), "");
 });
 
 // RDD: el recibo de que las pruebas se ejecutaron con este código.
@@ -967,10 +967,10 @@ test("cada hook arranca en cualquier terminal, sin depender de que expanda varia
   }
 });
 
-// En el trabajo normal stop.js no pide reescribir: anota los fallos para el siguiente mensaje (ADR 0021).
+// stop.js no pide reescribir: anota los fallos para el siguiente mensaje (ADR 0028).
 function stopped(id, dir, data) {
   const out = run("stop", { session_id: id, cwd: dir, ...data });
-  // Los pasos de /aps: sí piden la reescritura.
+  // Solo la pregunta de un plan fuera de sitio pide algo más.
   if (out?.decision) return { noted: true, ...out };
   const state = loadState(id);
   if (!state.notes) return null;
@@ -1122,24 +1122,14 @@ test("estado: un encabezado con # también es un bloque", () => {
   assert.match(closing(dir, id)("Revisé el login.\n\n### Hallazgos\n- algo")?.reason || "", /estado/);
 });
 
-test("estado: un Completado incoherente se bloquea una vez más en la reescritura, y no más", () => {
+test("estado: en /aps:, un Completado falso avisa a la persona y nunca hace reescribir", () => {
   const dir = project();
   const id = session();
   say(id, dir, "/aps:init");
   say(id, dir, "sí", "Propuesta: x.\n\n¿Lo aplico?");
-  const again = (text) => run("stop", { session_id: id, cwd: dir, stop_hook_active: true, last_assistant_message: text });
-  const bad = "Completado: listo.\n\n**Pendiente**\n- algo";
-  assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: bad })?.decision, "block");
-  assert.equal(again("Listo.\n\n**Cambios**\n- algo"), null, "en la reescritura solo se revisa Completado");
-  assert.equal(again(bad)?.decision, "block");
-  // Sin más bloqueos, la persona ve el aviso: el cierre falso no pasa en silencio.
-  const warned = again(bad);
-  assert.equal(warned?.decision, undefined);
-  assert.match(warned?.systemMessage || "", /no está completado.*Pendiente/is);
-  assert.match(again("Done: ready.\n\n**Pending**\n- something")?.systemMessage || "", /./);
-  assert.equal(again("Comprobar: falta probarlo."), null);
-  assert.equal(run("stop", { session_id: id, cwd: dir, last_assistant_message: bad })?.decision, "block");
-  assert.equal(again(bad)?.decision, "block");
+  const out = run("stop", { session_id: id, cwd: dir, last_assistant_message: "Completado: listo.\n\n**Pendiente**\n- algo" });
+  assert.equal(out?.decision, undefined);
+  assert.match(out?.systemMessage || "", /no está completado.*Pendiente/is);
 });
 
 test("estado: con un bloque Pendiente, el filtro dice cuándo es Pendiente y cuándo Bloqueado", () => {

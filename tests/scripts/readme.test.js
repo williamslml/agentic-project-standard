@@ -192,7 +192,7 @@ test("el catálogo de cada readme-style.md es el del validador, y writing.md que
   }
 });
 
-// El filtro del README de la raíz (ADR 0020): el primer intento de cada mensaje entrega las reglas; el siguiente pasa.
+// El filtro del README de la raíz (ADR 0020): el primer intento de la sesión entrega las reglas; desde ahí pasa.
 let sessions = 0;
 function hook(name, data) {
   const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${name}.js`)], { input: JSON.stringify(data), encoding: "utf8", env: { ...process.env, APS_LANG: "es" } }).stdout;
@@ -208,23 +208,19 @@ function chat(files, extra = {}) {
   return { dir, say, output, tool, edit };
 }
 
-test("filtro del README: el primer intento de cada mensaje entrega las reglas y el siguiente no responde nada", () => {
+test("filtro del README: solo el primer intento de la sesión entrega las reglas", () => {
   const { dir, say, output, tool, edit } = chat();
   say("agrega al README que los registros salen en color");
   const first = output("Edit", { file_path: path.join(dir, "README.md") });
   assert.equal(first.permissionDecision, "deny");
   assert.match(first.permissionDecisionReason, /valor[\s\S]*espera[\s\S]*docs\/guidelines\/readme-style\.md/);
   assert.equal(output("Edit", { file_path: path.join(dir, "README.md") }), undefined);
-  // Con el sí a lo que se mostró, las reglas ya entregadas valen (ADR 0021).
   say("sí");
   assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
   say("y otra cosa");
-  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "deny");
   assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
-  say("y una más");
+  assert.equal(edit(), "allow");
   assert.equal(edit("docs/README.md"), "allow");
-  assert.equal(edit("src/a.js"), "allow");
-  assert.equal(edit(), "deny");
 });
 
 test("filtro del README: igual en Codex y con los permisos saltados", () => {

@@ -22,6 +22,7 @@ Las reglas de este repositorio: Markdown, filtros en JavaScript (`scripts/`) y c
 
 - `tests/check.py` y `scripts/validate.js` no se detienen en el primer problema: los reúnen todos, los imprimen con su archivo y terminan con código 1.
 - Un hook que falla por un error propio deja seguir y lo anota en `aps-hooks/errores.log`, en la carpeta temporal del sistema: un filtro roto no bloquea a nadie.
+- Un filtro no hace repetir una respuesta ni esperar por un detalle de forma: eso es una nota. Bloquear se reserva para lo que perjudica a la persona.
 
 ## Filtros
 

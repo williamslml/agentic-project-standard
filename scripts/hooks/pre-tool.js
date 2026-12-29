@@ -702,10 +702,8 @@ function approval(pending, asks, data, cwd, code, advice) {
   }
 }
 
-// El README de la raíz (ADR 0020): el primer intento tras cada mensaje de la persona entrega sus reglas y no escribe; el
-// siguiente pasa. prompt.js rehace el estado con cada mensaje, así que la marca se olvida sola, salvo para el sí que la sigue
-// (ADR 0021). Con un plan /aps: aprobado
-// no actúa: la persona ya dijo que sí.
+// El README de la raíz (ADR 0020): el primer intento de la sesión entrega sus reglas y no escribe; desde ahí pasa
+// (ADR 0028). Con un plan /aps: aprobado no actúa: la persona ya dijo que sí.
 function readmeGate(step, changed, data, state, cwd) {
   if (step || state.readme) return;
   if (!changed.some(({ file }) => path.relative(cwd, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;

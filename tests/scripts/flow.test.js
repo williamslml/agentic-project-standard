@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync, execFileSync } = require("node:child_process");
+const { loadState } = require("../../scripts/lib/hook");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
@@ -54,7 +55,7 @@ function chat(dir = project(), extra = {}) {
   // Lo que ocurre si la persona acepta el diálogo: la orden corre y PostToolUse la ve.
   const ran = (command, more = {}) => run("post-tool", { ...base, tool_name: "Bash", tool_input: { command }, tool_response: {}, tool_use_id: `u${calls}`, ...more });
   const stop = (text, more = {}) => run("stop", { ...base, last_assistant_message: text, ...more });
-  return { dir, say, tool, bash, decide, note, ran, stop };
+  return { id: session_id, dir, say, tool, bash, decide, note, ran, stop };
 }
 
 const PUSH = "git push -u origin feat/prueba";
@@ -212,29 +213,38 @@ test("respuesta: un Completado falso avisa a la persona sin reescribir", () => {
   assert.match(c.say("vale"), /Bloqueado/);
 });
 
-test("respuesta: los pasos de /aps: siguen pidiendo la reescritura, y check admite un bloque por archivo", () => {
+test("respuesta: en un comando /aps: tampoco se reescribe; los fallos llegan con el siguiente mensaje", () => {
   const c = chat();
-  c.say("/aps:check");
-  assert.equal(c.stop("Hay 2 cosas que corregir en 2 archivos.\n\n**README.md**\n- algo\n\n**docs/glossary.md**\n- algo\n\n**Siguiente**\n- /aps:fix"), null);
   c.say("/aps:audit");
-  assert.equal(c.stop("Cumple 6 de 8 puntos.\n\n**README.md**\n- algo").decision, "block");
+  assert.equal(c.stop("Cumple 6 de 8 puntos.\n\n**README.md**\n- algo"), null);
+  assert.match(c.say("gracias"), /README\.md[\s\S]*título estándar/);
+  c.say("/aps:init");
+  assert.match(c.stop("Completado: listo.\n\n**Pendiente**\n- algo").systemMessage, /no está completado/);
 });
 
-test("README: tras el sí, el primer intento pasa; en un tema nuevo vuelve a entregar las reglas", () => {
+test("plan: si la pregunta no queda al final se pide solo la pregunta, y el plan no se pierde", () => {
+  const c = chat();
+  c.say("/aps:init");
+  const out = c.stop("Propuesta: organizo x.\n\n**Herramientas**\n- ESLint.\n\n¿Lo aplico?\n\nQuedo atento.");
+  assert.equal(out.decision, "block");
+  assert.match(out.reason, /solo la pregunta[\s\S]*no repitas el plan/);
+  assert.equal(c.stop("¿Lo aplico?", { stop_hook_active: true }), null);
+  c.say("sí", "¿Lo aplico?");
+  const state = loadState(c.id);
+  assert.equal(state.step, "aplicar");
+  assert.match(state.prevAssistant, /ESLint[\s\S]*¿Lo aplico\?/);
+  assert.equal(state.notes, undefined);
+});
+
+test("README: las reglas se entregan una vez por sesión", () => {
   const c = chat();
   const edit = () => c.tool("Edit", { file_path: path.join(c.dir, "README.md") })?.permissionDecision;
   c.say("agrega al README que los registros salen en color");
   assert.equal(edit(), "deny");
   c.say("sí", "Así quedaría. ¿Lo escribo?");
   assert.equal(edit(), undefined);
-  c.say("sí", "¿Hago el commit?");
-  assert.equal(edit(), "deny", "el sí vale para el turno siguiente, no para todos");
-  c.say("no, quita los colores", "¿Lo escribo?");
-  assert.equal(edit(), "deny");
-  const without = chat();
-  without.say("cambia el README");
-  without.say("sí", "¿Lo cambio?");
-  assert.equal(without.tool("Edit", { file_path: path.join(without.dir, "README.md") }).permissionDecision, "deny", "sin reglas entregadas");
+  c.say("y ahora documenta los filtros en el README");
+  assert.equal(edit(), undefined);
 });
 
 test("dependencias y preferencias: el diálogo es la única aprobación", () => {
