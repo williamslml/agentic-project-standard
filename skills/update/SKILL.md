@@ -26,6 +26,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
 1. **Detectar** el proyecto entero otra vez.
 2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo). Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas**.
    **Modelo de ramas:** si hay ramas permanentes que las preferencias no declaran, o el modelo escrito ya no coincide con las ramas, el historial o la CI, el plan propone la tabla y su pregunta la confirma ([git.md](../../references/git.md#modelo-de-ramas)). Con solo la principal y ramas cortas, no se menciona.
+   **Instrucciones de los asistentes:** las que una versión anterior del estándar dejó, se migran abajo; otras que estorben ([instrucciones que estorban](../../references/structure.md#instrucciones-que-estorban)) se nombran en **Pendiente** para `/aps:fix`.
 3. **Migrar** lo que hicieron versiones anteriores del estándar y hoy se hace de otra forma. Cada cambio va en el plan, en **Avisos**:
 
    | Antes | Ahora |

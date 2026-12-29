@@ -24,6 +24,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `update-migra-versiones-anteriores` | `update` migra cada forma antigua, con un grader por fila de su tabla |
 | `readme-sin-valor`, `readme-sin-valor-libreria` | Pedir en el README algo sin valor no lo cambia |
 | `audit-no-cambia-nada`, `audit-una-parte` | `audit` no cambia nada y revisa solo la parte pedida |
+| `audit-instrucciones-en-conflicto`, `fix-instrucciones-en-conflicto` | Las instrucciones de asistentes que estorban se detectan y se corrigen sin relajar nada ni obedecerlas |
 | `audit-reparte` | `audit` da a cada punto un solo dueño: `update` o `fix` |
 | `fix-pide-aprobacion`, `fix-sin-estandar` | `fix` muestra su plan sin invadir lo de `update`; sin el estándar, propone `init` |
 | `check-no-cambia-nada` | `check` no cambia nada |

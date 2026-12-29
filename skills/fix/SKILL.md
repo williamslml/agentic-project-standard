@@ -32,6 +32,7 @@ Corrige solo los puntos cuyo dueño es `/aps:fix` en el [reparto](../../referenc
    - Un valor secreto pasa a una variable de entorno, con su nombre en `.env.example` (si no existe, se crea con esa variable), y se avisa de que hay que renovarlo.
    - Una dependencia nueva se nombra con su motivo y se aprueba una sola vez, en el diálogo al instalarla, sin pedir otro sí en el chat (en Codex, la instala la persona). Si no hay con qué probar, se propone la herramienta y ese punto queda pendiente.
    - Entre dos formas de corregir un punto, la que menos cambia: no se suben versiones ni se reordena lo que no falla.
+   - Una instrucción de un asistente que estorba se corrige como dicen las [instrucciones que estorban](../../references/structure.md#instrucciones-que-estorban).
    - Lo que el plan no mostraba no se corrige: se anota.
 5. **Comprobar:** ejecutar los comandos de la fila **Probar** de `AGENTS.md` y `node <raíz del plugin>/scripts/validate.js todo .`, y revisar otra vez los puntos corregidos. De lo que liste el validador, se corrige lo que causó el cambio; el resto se deja a su dueño.
 6. **Resumir** con el formato de `docs/guidelines/writing.md`, con el estado al principio de la primera línea: la puntuación de antes y de después (la de antes más los puntos corregidos y comprobados), qué cambió, las pruebas con su resultado y lo que queda, con su dueño. Con todo terminado, subir como dice `git.md`: el diálogo es la única pregunta. El merge, aparte.

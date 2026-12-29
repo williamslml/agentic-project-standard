@@ -4,7 +4,7 @@ Comunes a todas las acciones de `aps`. Las rutas son relativas a la raíz del pl
 
 ## Reglas
 
-1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `docs/preferences.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay tres excepciones, siempre dentro del plan que se confirma: las **copias de herramientas** que el estándar ya no guarda en el proyecto, como Archify, que `/aps:update` borra al migrar; el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
+1. **Nunca se borra ni se sobrescribe algo que ya existe.** Lo que existe se deja y se dice. `AGENTS.md`, `CLAUDE.md`, `docs/preferences.md`, `.gitignore` y `.editorconfig` existentes solo reciben lo que les falta. Hay cuatro excepciones, siempre dentro del plan que se confirma: las [instrucciones de asistentes que estorban](structure.md#instrucciones-que-estorban), que se corrigen; las **copias de herramientas** que el estándar ya no guarda en el proyecto, como Archify, que `/aps:update` borra al migrar; el **README**, que se propone reorganizar si no sigue el estándar ([files.md](files.md#readme-existente)), y los **documentos fuera de su sitio**, que se proponen mover al que les corresponde ([files.md](files.md#documentos-fuera-de-lugar)).
 2. **No se toca el código, no se ejecuta nada del proyecto y no se añaden dependencias.** Ni pruebas, ni instalación de paquetes, ni scripts del proyecto. Tampoco se crean ni se cambian archivos que se ejecutan (`Makefile`, `Taskfile`, `scripts/`, los scripts de `package.json` o de `pyproject.toml`): la tabla de comandos usa los que ya existen o el comando directo de la herramienta (`terraform fmt -recursive`). Lo que falte (un script) se propone en el resumen con su comando.
 
    Hay una excepción, el **linter y el formateador** que faltan ([structure.md](structure.md#formateador-y-linter)). Si el plan los nombra y la persona responde que sí, se instalan como dependencia de desarrollo, con su configuración. El linter se ejecuta solo para revisar, sin arreglar nada, y sus errores se muestran. El código no se reformatea: eso se ofrece después, en su propio commit.
@@ -39,6 +39,7 @@ El dueño de cada punto:
 | Forma y sitio: un documento fuera del mapa, un índice incompleto, el README, el bloque de `AGENTS.md` o una lección sin su formato, líneas que faltan en `.gitignore` | `/aps:update` |
 | Ajustes y etiquetas de GitHub | `/aps:update` |
 | Un secreto o una configuración escritos en el código, o un archivo subido que se debe ignorar | `/aps:fix` |
+| Una instrucción de un asistente que impide cumplir el estándar o contradice otra, y que no es una migración de versión | `/aps:fix` |
 | El contrato de la API que falta, y el script que lo genera desde el código | `/aps:fix` |
 | Código o pruebas fuera de su ubicación o con otro nombre, código sin su prueba y errores del linter | `/aps:fix` |
 | Un documento cuyo contenido no coincide con el proyecto, o una guía o un `AGENTS.md` que pasa de su tamaño | `/aps:fix` |

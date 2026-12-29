@@ -6,7 +6,7 @@ Common to all `aps` actions. Paths are relative to the plugin root: the standard
 
 ## Rules
 
-1. **Nothing that already exists is ever deleted or overwritten.** What exists is left in place and reported. Existing `AGENTS.md`, `CLAUDE.md`, `docs/preferences.md`, `.gitignore` and `.editorconfig` only receive what they are missing. There are three exceptions, always within the plan that is confirmed: **tool copies** the standard no longer keeps in the project, such as Archify, which `/aps:update` deletes when migrating; the **README**, which is proposed for reorganization if it does not follow the standard ([files.md](files.md#existing-readme)), and **misplaced documents**, which are proposed to be moved to where they belong ([files.md](files.md#misplaced-documents)).
+1. **Nothing that already exists is ever deleted or overwritten.** What exists is left in place and reported. Existing `AGENTS.md`, `CLAUDE.md`, `docs/preferences.md`, `.gitignore` and `.editorconfig` only receive what they are missing. There are four exceptions, always within the plan that is confirmed: [assistant instructions that get in the way](structure.md#instructions-that-get-in-the-way), which are corrected; **tool copies** the standard no longer keeps in the project, such as Archify, which `/aps:update` deletes when migrating; the **README**, which is proposed for reorganization if it does not follow the standard ([files.md](files.md#existing-readme)), and **misplaced documents**, which are proposed to be moved to where they belong ([files.md](files.md#misplaced-documents)).
 2. **The code is not touched, nothing in the project is run and no dependencies are added.** No tests, no package installation, no project scripts. Nor are executable files created or changed (`Makefile`, `Taskfile`, `scripts/`, the scripts in `package.json` or `pyproject.toml`): the command table uses the ones that already exist or the tool's direct command (`terraform fmt -recursive`). Whatever is missing (a script) is proposed in the summary with its command.
 
    There is one exception, a missing **linter and formatter** ([structure.md](structure.md#formatter-and-linter)). If the plan names them and the person answers yes, they are installed as development dependencies, with their configuration. The linter runs only to check, fixing nothing, and its errors are shown. The code is not reformatted: that is offered afterwards, in its own commit.
@@ -41,6 +41,7 @@ The owner of each point:
 | Form and place: a document outside the map, an incomplete index, the README, the `AGENTS.md` block or a lesson without its format, lines missing from `.gitignore` | `/aps:update` |
 | GitHub settings and labels | `/aps:update` |
 | A secret or configuration written in the code, or a pushed file that must be ignored | `/aps:fix` |
+| An assistant instruction that prevents meeting the standard or contradicts another, and is not a version migration | `/aps:fix` |
 | The API contract that is missing, and the script that generates it from the code | `/aps:fix` |
 | Code or tests outside their location or with another name, code without its test and linter errors | `/aps:fix` |
 | A document whose content does not match the project, or a guide or an `AGENTS.md` over its size limit | `/aps:fix` |

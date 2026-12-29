@@ -34,6 +34,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0024](0024-criterio-antes-que-casos-fijos.md) | Criterio antes que casos fijos: lo fijo solo protege, en un sitio y con su motivo | Accepted |
 | [0025](0025-trabajar-con-el-modelo-de-ramas-de-cada-proyecto.md) | Las ramas permanentes se declaran por su papel y se cuidan como la principal | Accepted |
 | [0026](0026-una-rama-por-proposito.md) | Una rama por propósito y nada entra solo en una permanente | Accepted |
+| [0027](0027-corregir-las-instrucciones-de-los-asistentes-que-estorban.md) | Los comandos corrigen las instrucciones de asistentes que estorban | Accepted |
 
 ## Reemplazadas
 
