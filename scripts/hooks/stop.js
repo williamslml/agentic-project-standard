@@ -39,8 +39,16 @@ function missingLinter(cwd) {
 const EMOJI = /\p{Extended_Pictographic}/u;
 // Con un bloque de estos (Cambios, Pruebas, Hallazgos o Pendiente), la respuesta cierra un trabajo.
 const PENDING = 5;
+const NO_COMMITS = new RegExp(
+  Object.values(LANGUAGES)
+    .map((language) => language.noCommits)
+    .join("|"),
+  "i",
+);
 const blockNames = (at) => Object.keys(LANGUAGES).map((language) => titlesOf(language)[at]);
 const CLOSING_BLOCKS = [0, 1, 2, PENDING].flatMap(blockNames);
+// El último título de writing.md, en negrita donde sea.
+const NEXT_BLOCK = new RegExp(`\\*\\*(?:${blockNames(6).join("|")}):?\\*\\*`);
 // Las posiciones en `states` de lib/language.js.
 const DONE = 0;
 const PROPOSAL = 4;
@@ -123,8 +131,9 @@ main(() => {
     // Un bloque por archivo (/aps:check) no es un título estándar.
     if (/\d/.test(name) || /cumple/i.test(name) || (state.step === "lectura" && command.files)) continue;
     if (/^\s*\d+\./.test(line)) problems.push(say(`"${line.trim()}": los bloques no van numerados`, `"${line.trim()}": blocks must not be numbered`));
-    const allowed = working ? WORK_TITLES : [...TITLES, ...AREAS];
-    if (name.split(/\s+/).length > 1 || !allowed.includes(name)) {
+    // Los títulos de los comandos solo existen en español: en otro idioma se pide que sean de una palabra.
+    const allowed = working ? WORK_TITLES : say([...TITLES, ...AREAS], null);
+    if (name.split(/\s+/).length > 1 || (allowed && !allowed.includes(name))) {
       problems.push(
         say(
           `"${name}" no es un título estándar; usa uno de una palabra: ${(working ? titlesOf("es") : TITLES).join(", ")}`,
@@ -160,7 +169,7 @@ main(() => {
   const last = lines.filter((l) => l.trim()).pop() || "";
   if (state.step === "plan" && questions.length && !/\?\s*\**\s*$/.test(last.trim()))
     problems.push(say("la pregunta va al final del plan, sola en su línea", "the question goes at the end of the plan, alone on its line"));
-  if (state.step === "plan" && command.linter && /¿Lo aplico\?/.test(prose)) {
+  if (state.step === "plan" && command.linter && asksToApply(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
     if (linter && !linter.test(prose))
       problems.push(
@@ -172,15 +181,14 @@ main(() => {
   }
   problems.push(...stateProblems({ state, cwd, text: prose, first, blocks, working }));
   if (state.step === "aplicar" && command.summary) {
-    if (!/No hice commits/i.test(prose))
+    if (!NO_COMMITS.test(prose))
       problems.push(
         say(
           'falta la línea "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove."',
           'the line "No hice commits: revisa los cambios con git status, o retíralos con /aps:remove." is missing',
         ),
       );
-    if (!/\*\*Siguiente\*\*/.test(prose))
-      problems.push(say("el resumen termina con el bloque **Siguiente** y una sola recomendación", "the summary ends with the **Siguiente** block and a single recommendation"));
+    if (!NEXT_BLOCK.test(prose)) problems.push(say("el resumen termina con el bloque **Siguiente** y una sola recomendación", "the summary ends with the **Next** block and a single recommendation"));
   }
   if (state.step === "lectura" && command.score && !SCORE.test(prose) && !asks(text)) {
     problems.push(say('el informe empieza con la puntuación ("Cumple 25 de 31 puntos: 81 %")', 'the report starts with the score ("Cumple 25 de 31 puntos: 81 %")'));

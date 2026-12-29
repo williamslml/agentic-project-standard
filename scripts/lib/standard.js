@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { say } = require("./language");
+const { SOURCE } = require("./code");
 
 // Un archivo que tiene o puede tener secretos; sus ejemplos, sin más sufijos, no.
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
@@ -968,7 +969,6 @@ function checkGitignore(dir) {
 
 // ODD: la lista cerrada de lo que es de alto riesgo (la misma que la guía de pruebas, "Alto riesgo"). Todo lo demás son
 // documentos y textos: nivel orgánico. Una ruta devuelve su categoría o null.
-const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|vue|svelte)$/;
 const RISK = [
   [
     "dependencias",
@@ -994,7 +994,7 @@ function classify(relative) {
   if (THIRD_PARTY.test(file)) return null;
   const found = RISK.find(([, pattern]) => pattern.test(file));
   if (found) return found[0];
-  return CODE.test(file) ? "código" : null;
+  return SOURCE.test(file) ? "código" : null;
 }
 
 // El nivel de un cambio: orgánico si todos sus archivos son documentos o textos; completo si no. Con `code`, el

@@ -15,6 +15,11 @@ const LANGUAGES = {
   es: {
     // El estado con el que empieza un cierre (writing.md, Respuestas), en este orden. tests/check.py los compara con la tabla.
     states: "Completado|Comprobar|Pendiente|Bloqueado|Propuesta",
+    // La fila de la tabla de comandos de AGENTS.md que trae las pruebas, y lo que dice si aún no hay comando.
+    testRow: "Probar",
+    undefinedCommand: "por definir",
+    // La línea del resumen de un comando /aps: que dice que no hubo commits.
+    noCommits: "no hice commits",
     // Los títulos de los bloques de una respuesta, en el orden de writing.md.
     titles: "Cambios|Pruebas|Hallazgos|Avisos|Riesgos|Pendiente|Siguiente",
     // Lo que puede ir delante y detrás de un sí: "pues sí", "hazlo ahora", "sí, gracias", "sí todo".
@@ -120,6 +125,9 @@ const LANGUAGES = {
   },
   en: {
     states: "Done|Check|Pending|Blocked|Proposal",
+    testRow: "Test",
+    undefinedCommand: "to be defined|tbd",
+    noCommits: "no commits|I (?:have not|haven't|did not|didn't) commit(?:ted)?",
     titles: "Changes|Tests|Findings|Warnings|Risks|Pending|Next",
     fillers: "well|so|oh|hey|please",
     tails: "please|please do|now|then|thanks|thank you|all|everything|both|all (?:two|three|four|of them)|go on|continue",

@@ -15,6 +15,7 @@ const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
+const { EXECUTABLE } = require("../lib/code");
 const { secretCommand } = require("../lib/secrets");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
@@ -432,8 +433,6 @@ const LINT_PACKAGE = /^(ruff|prettier|eslint|@eslint\/[\w-]+|typescript-eslint|g
 const LINT_INSTALL = /^(?:(?:npm|pnpm|yarn|bun)\s+(?:install|i|add)|(?:uv|poetry)\s+add|pip3?\s+install|composer\s+require|bundle\s+add)\s+(.+)$/;
 const LINT_CHECK = /^(?:(?:npx|bunx)\s+(?:--no-install\s+)?|uv\s+run\s+|poetry\s+run\s+)(ruff|prettier|eslint|biome|@biomejs\/biome)\b/;
 const LINT_CONFIG = { "pyproject.toml": "ruff", "eslint.config": "eslint", "prettier.config": "prettier" };
-const CODE_FILE =
-  /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|sql|vue|svelte)$|(^|\/)(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|composer\.json|Gemfile|Makefile|Taskfile\.ya?ml|Dockerfile|compose\.ya?ml|docker-compose\.ya?ml)$/;
 // Lo que cambia algo: archivos, Git, herramientas instaladas o ajustes de GitHub. En el paso plan o lectura no se permite.
 const CHANGES =
   /(^|[^2&])>>?\s*(?!&|\/dev\/null|\$null|nul\b)\S|(?:^|[\s;&|(])(rm|mv|cp|mkdir|rmdir|touch|ln|chmod|tee|sed\s+-i|del|copy|move|ren)(?=\s|$)|\b(New-Item|Remove-Item|Copy-Item|Move-Item|Rename-Item|Set-Content|Add-Content|Out-File|Clear-Content)\b|\bgit\s+(mv|rm|add|commit|push|checkout|switch|restore|reset|stash(?!\s+(?:list|show)\b)|clone|merge|rebase|tag\s+(?!-l\b|--list\b|-n\d*\b)\S|branch\s+-[dDmM])|\b(claude|codex)\s+plugin\s+(install|add|update|uninstall|remove|marketplace\s+(add|upgrade|remove))\b|\bgh\s+(api\s+[^\n]*-X\s*(PUT|PATCH|POST|DELETE)|label\s+create|repo\s+edit|issue\s+create|pr\s+(create|merge)|auth\s+switch|config\s+set)\b/i;
@@ -1088,6 +1087,13 @@ function check(data) {
         // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
         if (committed(/\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
           const untested = missing();
+          if (receipt.unknownTestRow(cwd))
+            advise(
+              say(
+                'AGENTS.md no tiene una fila de pruebas que el filtro reconozca, así que no comprueba que pasaron. Ejecútalas antes de cerrar y nombra esa fila "Probar" (rules.md, Recibo de pruebas).',
+                'AGENTS.md has no test row the filter recognizes (fila de pruebas), so it does not check that they passed. Run them before closing and name that row "Test" (rules.md, Test receipt).',
+              ),
+            );
           if (untested.length) {
             unless(
               say(
@@ -1264,7 +1270,7 @@ function check(data) {
       );
     }
     const config = Object.entries(LINT_CONFIG).some(([file_, name]) => path.basename(rel).startsWith(file_) && planned.has(name));
-    if (step === "aplicar" && !config && !/^\.(claude|agents)\/skills\//.test(rel) && CODE_FILE.test(rel)) {
+    if (step === "aplicar" && !config && !/^\.(claude|agents)\/skills\//.test(rel) && EXECUTABLE.test(rel)) {
       deny(
         say(
           `Mientras se aplica el estándar no se toca el código ni los archivos que se ejecutan (regla 2): ${rel}. Propón el cambio en el resumen, en Pendiente.`,

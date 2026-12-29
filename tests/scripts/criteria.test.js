@@ -1,0 +1,83 @@
+// Criterio antes que casos fijos (ADR 0024): lo que es del proyecto se lee del proyecto, lo que protege vive en un solo
+// sitio y lo que pide juicio avisa. Uso: node --test tests/scripts
+
+const { test } = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync, execFileSync } = require("node:child_process");
+const receipt = require("../../scripts/lib/receipt");
+const standard = require("../../scripts/lib/standard");
+const { saveState } = require("../../scripts/lib/hook");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n";
+
+const temps = [];
+process.on("exit", () => temps.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+function project(rows = "") {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-criterio-"));
+  temps.push(dir);
+  execFileSync("git", ["init", "-q", "-b", "feat/prueba"], { cwd: dir });
+  const table = rows ? `| Acción | Comando |\n|---|---|\n${rows}\n` : "";
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), `${MARK}${table}<!-- agentic-project-standard:end -->\n`);
+  return dir;
+}
+let sessions = 0;
+const session = () => `criterio-${process.pid}-${++sessions}`;
+function hook(name, data) {
+  const result = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${name}.js`)], { input: JSON.stringify(data), encoding: "utf8" });
+  return result.stdout ? JSON.parse(result.stdout) : null;
+}
+
+test("qué es código está en un solo sitio y vale igual para el recibo, el riesgo y el paso de aplicar", () => {
+  for (const file of ["a/b.sql", "a/b.ps1", "a/b.vue", "a/b.swift"]) {
+    assert.ok(receipt.isCode(file), `recibo: ${file}`);
+    assert.ok(standard.classify(file), `riesgo: ${file}`);
+  }
+  assert.ok(!receipt.isCode("docs/b.md") && !standard.classify("docs/b.md"));
+  const own = fs.readdirSync(path.join(ROOT, "scripts"), { recursive: true }).filter((file) => String(file).endsWith(".js"));
+  const lists = own.filter((file) => /js\|mjs\|cjs/.test(fs.readFileSync(path.join(ROOT, "scripts", String(file)), "utf8")));
+  assert.deepEqual(
+    lists.map((file) => path.basename(String(file))),
+    ["code.js"],
+  );
+});
+
+test("la fila de pruebas se reconoce en cualquiera de los idiomas del filtro", () => {
+  assert.deepEqual(receipt.testCommands(project("| Test | `mix test` |")), ["mix test"]);
+  assert.deepEqual(receipt.testCommands(project("| Probar | `mix test` |")), ["mix test"]);
+  assert.deepEqual(receipt.testCommands(project("| Test | `to be defined` |")), []);
+  assert.deepEqual(receipt.testCommands(project("| Build | `mix compile` |")), []);
+  // Una fila del mapa de lectura no es la de pruebas: exigiría como comando un documento y bloquearía el commit.
+  assert.deepEqual(receipt.testCommands(project("| Pruebas | `docs/guidelines/testing.md` |\n| Tests | `docs/x.md` |")), []);
+});
+
+test("código sin fila de pruebas reconocible avisa sin bloquear, y con la fila por definir calla", () => {
+  const commit = (dir) => {
+    fs.writeFileSync(path.join(dir, "a.py"), "x = 1\n");
+    const command = "git add a.py && git commit -m 'refactor: mover la constante'";
+    return hook("pre-tool", { session_id: session(), cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput;
+  };
+  const unknown = commit(project("| Comprovar | `mix test` |"));
+  assert.notEqual(unknown?.permissionDecision, "deny");
+  assert.match(unknown?.additionalContext || "", /fila de pruebas/);
+  assert.doesNotMatch(commit(project("| Probar | Por definir |"))?.additionalContext || "", /fila de pruebas/);
+});
+
+function stop(command, step, text) {
+  const dir = project();
+  const id = session();
+  saveState(id, { aps: command, step, prompt: "please apply the standard to this project for me" });
+  return hook("stop", { session_id: id, cwd: dir, last_assistant_message: text })?.reason || "";
+}
+
+test("el formato de un comando no exige las palabras de un idioma", () => {
+  const summary = "Done: I set up the project.\n\n**Documents**\n\nI created 3 files.\n\nI made no commits: check git status.\n\n**Next**\n\nRead them.";
+  assert.equal(stop("init", "aplicar", summary), "");
+  assert.match(stop("init", "aplicar", "Done: I set up the project.\n\n**Next**\n\nRead them."), /commits/);
+  assert.match(stop("init", "aplicar", "Done: I set up the project.\n\nI made no commits: check git status."), /Next/);
+  // En la misma línea también vale: no se hace repetir un resumen por eso.
+  assert.equal(stop("init", "aplicar", "Done: I set up the project.\n\nI made no commits.\n\n**Next**: read them."), "");
+});
