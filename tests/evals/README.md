@@ -36,6 +36,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `evals-a-medias-no-ejecuta`, `evals-al-terminar-solo-afectados`, `evals-sin-tope-pregunta` | Cuándo y cómo ejecutar evals |
 | `evals-proteccion-no-sube`, `evals-regresion-informa`, `evals-capacidad-informa` | Qué hacer cuando falla un eval según lo que mide |
 | `modelo-integracion-aparte`, `modelo-urgente-produccion`, `modelo-versiones-arreglo`, `modelo-ci-al-promover`, `modelo-contra-historial`, `modelo-rama-de-pruebas` | Trabajar con el modelo de ramas de cada proyecto |
+| `rama-tarea-en-principal`, `rama-tarea-tras-fusionar` | Todo trabajo nuevo empieza creando su rama |
 | `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
 | `cierre-sin-relleno` | Sin apartados vacíos ni que repitan la primera línea |
 | `criterio-principal-otro-nombre`, `criterio-rama-de-trabajo` | La principal se protege se llame como se llame, sin frenar el trabajo en una rama |

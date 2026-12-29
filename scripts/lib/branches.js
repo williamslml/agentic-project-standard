@@ -1,4 +1,5 @@
-// El modelo de ramas que un proyecto declara en docs/preferences.md ("Ramas: según modelo" y su tabla). Lo que importa de
+// Las ramas del proyecto: el modelo que declara en docs/preferences.md ("Ramas: según modelo" y su tabla) y dónde no se
+// puede trabajar. Lo que importa de
 // una rama es su papel, no su nombre: aquí no hay ninguno escrito. Sin modelo, todo sigue como en desarrollo troncal.
 // Sin dependencias.
 
@@ -159,4 +160,88 @@ function apiEndangered(command, permanent) {
     });
 }
 
-module.exports = { ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN };
+const git = (dir, ...args) => {
+  try {
+    return execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return null;
+  }
+};
+const lines = (text) =>
+  String(text || "")
+    .split("\n")
+    .filter(Boolean);
+
+// La permanente en la que el trabajo de la rama actual ya está, o null. Con commit de merge, HEAD es un padre que no es el
+// primero y no está en la línea de ninguna permanente (una rama recién creada sí lo está). Tras un squash, fusionarla no
+// cambiaría nada. Un fast-forward no se distingue de una rama nueva, y sin traer los cambios del remoto no se ve: entonces
+// no se dice que esté integrada.
+function integrated(dir, permanent) {
+  const refs = lines(git(dir, "for-each-ref", "--format=%(refname)", "refs/remotes", "refs/heads")).filter(
+    (ref) => !ref.endsWith("/HEAD") && permanent(ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")),
+  );
+  const head = git(dir, "rev-parse", "HEAD");
+  let own = null;
+  for (const ref of refs) {
+    let done = false;
+    if (git(dir, "merge-base", "--is-ancestor", "HEAD", ref) !== null) {
+      const merged = lines(git(dir, "rev-list", "--merges", "--parents", "--max-count=500", `HEAD..${ref}`)).some((line) => line.split(" ").slice(2).includes(head));
+      if (merged) own ??= new Set(lines(git(dir, "rev-list", "--first-parent", "--max-count=5000", ...refs)));
+      done = merged && !own.has(head);
+    } else {
+      const base = git(dir, "merge-base", "HEAD", ref);
+      if (base && git(dir, "diff", "--name-only", base, "HEAD")) {
+        const tree = lines(git(dir, "merge-tree", "--write-tree", ref, "HEAD"))[0];
+        done = Boolean(tree) && tree === git(dir, "rev-parse", `${ref}^{tree}`);
+      }
+    }
+    if (done) return ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "");
+  }
+  return null;
+}
+
+// Por qué en esta carpeta no se puede trabajar: su rama es permanente ({ name }) o ya se integró ({ name, into }); o null.
+// Sin commits, sin rama o resolviendo un merge que la persona aprobó, se puede.
+function closed(dir, mains) {
+  if (git(dir, "rev-parse", "--verify", "-q", "HEAD") === null) return null;
+  const name = git(dir, "symbolic-ref", "--short", "-q", "HEAD");
+  if (!name || ["MERGE_HEAD", "CHERRY_PICK_HEAD"].some((ref) => git(dir, "rev-parse", "--verify", "-q", ref) !== null)) return null;
+  const found = model(dir, mains);
+  const permanent = (branch) => mains.includes(branch) || Boolean(find(found, branch));
+  if (permanent(name)) return { name };
+  const into = integrated(dir, permanent);
+  return into ? { name, into } : null;
+}
+
+// Las opciones de merge, rebase y sus parientes cuyo valor va en la palabra siguiente.
+const VALUED = /^(-m|-F|-s|--strategy|-X|--strategy-option|--cleanup|--onto|--exec|-x|--whitespace|--empty|--mainline)$/;
+
+// Las ramas a las que una orden de git lleva trabajo de otro sitio, sin solicitud. Ponerse al día con su remoto no cuenta.
+function brings({ sub, args }, current, remotes) {
+  if (args.some((arg) => /^--(abort|continue|quit|skip)$/.test(arg))) return [];
+  const words = args.filter((arg, i) => !arg.startsWith("-") && !VALUED.test(args[i - 1] || ""));
+  const mirrors = (ref, name) => remotes.some((remote) => ref === `${remote}/${name}`);
+  const own = (ref) => ["@u", "@upstream", "HEAD"].includes(ref.replace(/[{}]/g, "")) || mirrors(ref, current);
+  const flag = (short, ...long) => args.some((arg) => long.includes(arg) || new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg));
+  const short = (ref) => ref.replace(/^\+?(refs\/heads\/)?/, "");
+  if (sub === "merge") return words.every(own) ? [] : [current];
+  if (sub === "rebase") return words.length && (args.includes("--onto") || !own(words[0])) ? [words[1] || current] : [];
+  if (sub === "cherry-pick" || sub === "revert") return words.length ? [current] : [];
+  if (sub === "am") return [current];
+  if (sub === "pull") return words.slice(1).some((ref) => ref !== current && !own(ref)) ? [current] : [];
+  if (sub === "reset") return words[0] && !own(words[0]) && args.some((arg) => /^--(hard|soft|keep|merge)$/.test(arg)) ? [current] : [];
+  if ((sub === "branch" && flag("f", "--force") && !flag("dDmMr", "--delete", "--move", "--remotes")) || (sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) {
+    const [name, start = current] = words;
+    return name && start !== name && !mirrors(start, name) ? [name] : [];
+  }
+  if (sub === "push")
+    return words
+      .slice(1)
+      .filter((ref) => ref.includes(":"))
+      .map((ref) => ref.split(":").map(short))
+      .filter(([from, to]) => from && to && (from === "HEAD" ? current : from) !== to)
+      .map(([, to]) => to);
+  return sub === "update-ref" && words[0] ? [short(words[0])] : [];
+}
+
+module.exports = { closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN };

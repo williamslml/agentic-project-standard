@@ -53,7 +53,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 
 - **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español neutro, sin emojis ni voseo.
-- Todo cambio empieza en su rama, creada desde la rama principal antes de tocar ningún archivo. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
+- Todo trabajo nuevo crea su rama antes de tocar nada, sin preguntar; nunca en una permanente. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
 - Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan.
@@ -63,7 +63,7 @@ Lee solo la fila de tu tarea, y el resto cuando la tarea lo pida. Si necesitas l
 - Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
 - Antes de empezar, consulta el índice de `docs/lessons/` (su `README.md`) y abre solo las lecciones que aplican; cuándo registrar una lección está ahí.
 - Un problema, una idea o una herramienta que no se resuelve en el cambio actual se evalúa antes de descartarla o aplazarla: alcance, esfuerzo, riesgo, encaje y motivo. El resultado va en un issue, en su campo Evaluación; si se descarta, el issue se cierra con el motivo, y si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
-- La ceremonia sigue el riesgo del cambio (ODD): uno de alto riesgo va en su rama y con la prueba escrita antes; uno solo de documentos no pide prueba nueva ni rama propia. La aprobación nunca se relaja. La lista y los niveles: `docs/guidelines/testing.md`.
+- La ceremonia sigue el riesgo del cambio (ODD): uno de alto riesgo va en su rama y con la prueba escrita antes; uno solo de documentos no pide prueba nueva. La aprobación nunca se relaja. La lista y los niveles: `docs/guidelines/testing.md`.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
 - Si un cambio añade una base de datos, una API, una interfaz, un despliegue, un secreto o el paso a producción, propón ejecutar `/aps:update` (en Codex, `$aps:update`).
 

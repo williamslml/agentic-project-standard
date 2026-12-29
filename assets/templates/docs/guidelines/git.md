@@ -7,7 +7,7 @@ Cómo se nombran y publican los cambios.
 - Desarrollo troncal: `{{DEFAULT_BRANCH}}` lista y ramas cortas con squash; con versiones, además `release/X.Y`, solo arreglos. Con `Ramas: según modelo` (`docs/preferences.md`), la principal es la de ese papel, y toda permanente se cuida así.
 - `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
 - El tipo es el de los commits. Salen de la principal y se borran tras el merge.
-- Según el historial de `docs/preferences.md`: por cambio, una rama por cambio grande y los pequeños en la abierta, cada uno en su commit; por día, una por día, que se fusiona al final.
+- Según el historial de `docs/preferences.md`: por cambio, una por trabajo, sus ajustes en ella, cada uno en su commit; por día, una por día, que se fusiona al final.
 
 ## Commits
 
@@ -21,7 +21,7 @@ Cómo se nombran y publican los cambios.
 
 ## Solicitudes
 
-- Una por funcionalidad o arreglo completo, con su plantilla. Lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado va en su rama y su solicitud; un retoque que nadie desharía solo va en la rama abierta.
+- Una por funcionalidad o arreglo completo, con su plantilla. Lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado va en su rama y su solicitud; un retoque del trabajo sin terminar va en su rama.
 - El asunto del squash describe todo lo que entra y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
 - Con historial por día, se avisa si en la rama del día hay algo que convendría deshacer por separado.
 

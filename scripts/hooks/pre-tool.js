@@ -1239,7 +1239,7 @@ function check(data) {
   // Lo que ejecuta otra terminal (bash -c "…") se mira sin sus comillas.
   const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
   // Una rama permanente del modelo no se borra ni se reescribe.
-  if (model && command) {
+  if (command && /\b(git|gh)\b/i.test(command) && hasStandard(cwd)) {
     const list = (args) => {
       try {
         return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
@@ -1254,16 +1254,20 @@ function check(data) {
     const refs = list(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]);
     const known = new Set(refs.map((ref) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")));
     const heads = new Set(refs.filter((ref) => ref.startsWith("refs/heads/")).map((ref) => ref.slice("refs/heads/".length)));
-    const context = { remotes, all: model.map((row) => row.name) };
+    const context = { remotes, all: (model || []).map((row) => row.name) };
     const text = inert(bare(executed));
-    const hit = new Set(layout.apiEndangered(text, isMain));
+    const hit = new Set(model ? layout.apiEndangered(text, isMain) : []);
+    const work = new Map();
     // Las ramas en las que puede correr cada orden. La que no se puede saber cuenta como permanente.
     let on = [branch(cwd)];
     const permanent = (name) => name === layout.UNKNOWN || isMain(name);
     for (const order of flow.gitOrders(text, cwd, loosen)) {
       const same = order.dir && !path.relative(order.dir, cwd);
       const here = same ? on : [order.dir ? branch(order.dir) : layout.UNKNOWN];
-      for (const current of here) for (const name of layout.endangered(order, permanent, current, context)) hit.add(name);
+      for (const current of here) {
+        if (model) for (const name of layout.endangered(order, permanent, current, context)) hit.add(name);
+        for (const name of layout.brings(order, current, remotes).filter(permanent)) work.set(name, order.sub);
+      }
       // Un commit suelto o una ruta dejan la rama como está.
       const stays = (name, sub) => list(["rev-parse", "--verify", "-q", `${name}^{commit}`]).length > 0 || (sub === "checkout" && fs.existsSync(path.resolve(cwd, name)));
       if (same) on = layout.switched(order, on, { exists: (name) => known.has(name), local: (name) => heads.has(name), stays });
@@ -1279,6 +1283,22 @@ function check(data) {
           : say(
               "No se puede saber en qué rama correría, y podría reescribir una permanente. Cambia de rama en una orden aparte y repite esta (git.md, Modelo de ramas).",
               "The branch this would run on cannot be known, and it could rewrite a permanent one. Switch branches in a separate command and repeat this one (git.md, Branch model).",
+            ),
+      );
+    }
+    // Meter trabajo en una permanente sin solicitud no pasa solo: lo decide la persona.
+    if (work.size) {
+      const names = [...work.keys()].map((name) => (name === layout.UNKNOWN ? say("una rama que no se puede saber", "a branch that cannot be known") : name)).join(", ");
+      const subs = [...new Set(work.values())].join(", ");
+      confirm(
+        dialog
+          ? say(
+              `Apruebas meter trabajo en ${names} con git ${subs}, sin solicitud de cambios (git.md, Ramas).`,
+              `You approve bringing work into ${names} with git ${subs}, without a pull request (git.md, Branches).`,
+            )
+          : say(
+              `git ${subs} mete trabajo en ${names}, que es permanente: lo decide la persona. Deja el trabajo en su rama y entra con su solicitud (git.md, Ramas).`,
+              `git ${subs} brings work into ${names}, a permanent branch: the person decides. Leave the work on its branch and bring it in with a pull request (git.md, Branches).`,
             ),
       );
     }
@@ -1351,8 +1371,47 @@ function check(data) {
     }
   }
 
+  // Nada se escribe en una rama permanente ni en una ya integrada: el trabajo empieza en su rama. Cuenta el repositorio de
+  // cada archivo; fuera de uno con el estándar o en lo que Git ignora no estorba.
+  const spots = new Map();
+  const spot = (folder) => {
+    if (!spots.has(folder)) {
+      const ask = (...args) => {
+        try {
+          return execFileSync("git", args, { cwd: folder, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r?\n$/, "");
+        } catch {
+          return null;
+        }
+      };
+      const [top, prefix] = (ask("rev-parse", "--show-toplevel", "--show-prefix") ?? "").split(/\r?\n/);
+      const why = top && hasStandard(top) ? layout.closed(top, receipt.mainBranches(top)) : null;
+      spots.set(folder, why && { ...why, top, prefix: prefix || "" });
+    }
+    return spots.get(folder);
+  };
+  // La rama que la misma orden crea antes, unida con &&, es donde se escribe.
+  const created = command?.match(/\bgit\s+(?:switch\s+(?:-q\s+)?(?:-c|--create)|checkout\s+(?:-q\s+)?-q?b)\s+["']?([\w./-]+)["']?[^;|\n]*&&/)?.[1];
   for (const { file, content } of changed) {
     const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
+    // Con una variable o un comodín no se sabe qué se escribe.
+    if (!/[$`*?%]/.test(file) && !/^nul$/i.test(file) && !(created && !isMain(created))) {
+      const full = path.resolve(cwd, file);
+      let folder = path.dirname(full);
+      while (!fs.existsSync(folder) && folder !== path.dirname(folder)) folder = path.dirname(folder);
+      const why = spot(folder);
+      if (why && !ignored(why.top, why.prefix + path.relative(folder, full).split(path.sep).join("/")))
+        deny(
+          why.into
+            ? say(
+                `La rama ${why.name} ya se integró en ${why.into}: el trabajo nuevo empieza en otra rama. Créala y sigue, sin preguntar a la persona (los cambios sin confirmar se conservan): git fetch y git switch -c <tipo>/<efecto> origin/${why.into}, o ${why.into} sin remoto (git.md, Ramas).`,
+                `Branch ${why.name} is already merged into ${why.into}: new work starts on another branch. Create it and continue, without asking the person (uncommitted changes are kept): git fetch and git switch -c <type>/<effect> origin/${why.into}, or ${why.into} with no remote (git.md, Branches).`,
+              )
+            : say(
+                `${why.name} es una rama permanente: no se trabaja en ella. Crea la rama del trabajo y sigue, sin preguntar a la persona (los cambios sin confirmar se conservan): git switch -c <tipo>/<efecto> (git.md, Ramas).`,
+                `${why.name} is a permanent branch: no work is done on it. Create the branch for this work and continue, without asking the person (uncommitted changes are kept): git switch -c <type>/<effect> (git.md, Branches).`,
+              ),
+        );
+    }
     // Las preferencias, del proyecto o personales, solo cambian con la aprobación de la persona (process.md, Preferencias).
     const personal = /[\\/]\.claude[\\/]CLAUDE\.md$|[\\/]\.codex[\\/]AGENTS\.md$/.test(path.resolve(cwd, file));
     if (personal || (rel === "docs/preferences.md" && fs.existsSync(path.join(cwd, rel)))) {

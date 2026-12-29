@@ -32,10 +32,10 @@ This section is the standard's complete methodology. `AGENTS.md` and the guides 
 
 *Organic Driven Development.* Ceremony is proportional to risk: a high-risk change gets every rule; a low-risk one, only the rules that protect the person.
 
-- **Two levels.** The **full** one is that of the `AGENTS.md` rules: its own branch from the main one, a test written first and seen failing, and a pull request with its template. The **organic** one is the exception: a change whose files are all documents or text goes on the open branch and needs no new test.
+- **Two levels.** The **full** one is that of the `AGENTS.md` rules: its own branch from the main one, a test written first and seen failing, and a pull request with its template. The **organic** one is the exception: a change whose files are all documents or text needs no new test, but follows the branch rule of [git.md](git.md#branches).
 - **The high-risk list is closed** and lives in each project's testing guide ([testing.md](../../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). What is not listed is low risk; when in doubt, the level is full.
 - **Never relaxed:** approval of the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
-- **With the history modes** of [git.md](git.md#history): per change, an organic one goes on the open branch and a full one opens its own if it is large; per day, everything goes on the day's branch and the level only decides whether the test is needed.
+- **With the history modes** of [git.md](git.md#history): per change, each new piece of work opens its branch, whatever its level; per day, everything goes on the day's branch and the level only decides whether the test is needed.
 - **The commit filter enforces it:** a `feat` or a `fix` that changes code with no test at all is blocked; skipping it is decided by the person in the dialog ([Skipping a rule](rules.md#skipping-a-rule)). It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
 
 ### TDD: what is verified

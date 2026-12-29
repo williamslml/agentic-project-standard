@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rama-tarea-en-principal
+context:
+  scaffold_script: scaffold.sh
