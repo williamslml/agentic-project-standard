@@ -13,6 +13,7 @@ Antes de nada, lee [reglas y detección](../../references/rules.md), [archivos](
 No admite una parte: si hay texto tras el comando, se dice que `/aps:init` aplica el estándar entero y que una parte se pide después con `/aps:update <parte>` ([partes](../../references/parts.md)), y no se hace nada más.
 
 1. **Detectar** el proyecto. Si ya tiene el estándar (`AGENTS.md` con sus marcas), decirlo y proponer `/aps:update` sin hacer nada más. Detectar también qué herramientas del catálogo ya están instaladas, por persona y en el proyecto ([herramientas](../../references/tools.md)): las que estén se actualizan, no se reinstalan.
+   Si hay más ramas permanentes que la principal, deducir el papel de cada una como dice [git.md](../../references/git.md#modelo-de-ramas): el plan muestra la tabla y su pregunta la confirma. Con solo la principal, no se pregunta por el modelo.
 2. **Mostrar el plan** con el formato de [Mensajes](../../references/rules.md#mensajes) y preguntar una vez. Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas** ([structure.md](../../references/structure.md#formateador-y-linter)).
 3. **Aplicar** en el orden del plan, con una línea de progreso por bloque y la comprobación de cada paso ([Flujo](../../references/rules.md#flujo)). Si una herramienta falla, seguir con el resto.
 4. **Resumir** con el formato de [Mensajes](../../references/rules.md#mensajes).

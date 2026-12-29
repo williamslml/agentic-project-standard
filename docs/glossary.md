@@ -16,5 +16,6 @@ Los términos del estándar y cómo se llaman en el repositorio. Si un término 
 | Parte | Un documento, una carpeta, un archivo de configuración o una herramienta del estándar, que cualquier comando recibe detrás de su nombre | `references/parts.md` |
 | Perfil | El tipo de proyecto (API, frontend, monorepo…) que decide su estructura | `references/structure.md#perfiles` |
 | Plantilla | Un archivo que la skill copia al proyecto y rellena | `assets/templates/` |
+| Rama permanente | La principal y cada rama que el modelo de ramas del proyecto declara; no se borra ni se reescribe | `scripts/lib/branches.js` |
 | Recibo | La prueba de que los comandos de prueba pasaron con el mismo código que se sube | `scripts/lib/receipt.js` |
 | Referencias | El estándar y las reglas que comparten los comandos | `references/` |

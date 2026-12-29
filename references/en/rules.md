@@ -124,7 +124,7 @@ Read, without running anything: the manifests (`package.json`, `pyproject.toml`,
 | Database | Migrations, ORM models or a database client |
 | Deployment | `Dockerfile`, `compose.yaml`, a deployment workflow or a deployment script |
 | Secrets | Environment variables read in the code, and **values written in the code** that look like configuration or secrets (connection strings, keys, tokens, URLs with credentials). These are listed in the summary to move them to environment variables; the code is not changed |
-| GitHub | The remote points to `github.com`. The main branch is GitHub's (`gh repo view --json defaultBranchRef`) or the remote's (`git symbolic-ref refs/remotes/origin/HEAD`), never the current branch |
+| GitHub | The remote points to `github.com`. The main branch is GitHub's (`gh repo view --json defaultBranchRef`) or the remote's (`git symbolic-ref refs/remotes/origin/HEAD`), never the current branch. With other permanent branches (environments, versions, integration), their role is inferred ([git.md](git.md#branch-model)) |
 | Public | The repository is public on GitHub (`gh repo view --json visibility`) |
 | Team | More than one person in the commit history |
 | Preferences | The "Preferencias" section of `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` ([process.md](process.md#preferences)) |

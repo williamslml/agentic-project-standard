@@ -14,7 +14,7 @@ Trunk-based development: a single main branch, always ready to release, and shor
 - **Releases** are published from the main branch, with a `vX.Y.Z` tag ([Versions and releases](#versions-and-releases)).
 - **No `develop` or `hotfix/*`:** GitFlow duplicates the work of release-please and squash, and adds merges and conflicts between long branches.
 
-The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal` or `Ramas: con versiones`). If they say nothing, trunk-based.
+The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal`, `Ramas: con versiones` or `Ramas: según modelo`, for a [branch model](#branch-model) of its own). If they say nothing, trunk-based.
 
 | Mode | Branches | When |
 |---|---|---|
@@ -23,6 +23,30 @@ The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: t
 
 - **A `release/X.Y` branch** starts from the `vX.Y.0` tag and only receives fixes (`fix`). The fix is made first on the main branch and copied with `git cherry-pick`. It is never merged into the main branch.
 - **Its releases** (`vX.Y.Z`) are published from that branch, with release-please configured for it or with [release.md](../../assets/templates/docs/runbooks/release.md).
+
+## Branch model
+
+What matters about a branch is its role, not its name: where a change starts from, where it goes back to, how long it lives, which environment or version it stands for and what happens when it is updated. Trunk-based development is the recommendation, not an imposition.
+
+Where this document says "the main branch" as the origin or destination of a change, in a project with a model it is the branch that plays that role; the rest does not change.
+
+- **It is found out in the project before asking:** the branches and their activity, the merge history, the CI and the documents. The assistant confirms it once and writes it down; if it changes, it updates what is written. If the documents say one thing and the history another, or the role of a branch is not clear (such as one nobody updates), it says so and asks.
+- **What works is respected.** A risk or something simpler is said once, with what it gains and what it costs, and the person decides. With no model, the simplest one that covers the need is proposed: if an environment or a tag is enough, it says so before creating a permanent branch, and creates it if the person wants it.
+
+`docs/preferences.md` holds `Ramas: según modelo` and one row per permanent branch; work branches are not listed. `*` stands for any text after a fixed start.
+
+```markdown
+| Rama | Papel | Origen | Destino | Representa |
+|---|---|---|---|---|
+| <branch> | integración, producción, entorno or versión | <where it gets changes from> | <where they go next> | <what it is and what happens when something is merged into it> |
+```
+
+- **Origin, destination and way of merging** come from the role. The delivery ends when the change is merged into its destination; moving it to another permanent branch is a separate request that the assistant does not suggest.
+- **An urgent fix** starts from what is published, follows the project's practice and reaches every branch that needs it. With several versions, the assistant says which ones it takes it to.
+- **If the CI fails when moving between permanent branches,** it fixes it on a work branch.
+- **The project's own automations** that deploy, publish or promote on merge are part of the model: they are not touched, and they are noted in `Representa` so that the dialog says what is going to happen.
+- **Every permanent branch is looked after like the main one:** nobody works on it, it is neither deleted nor rewritten, the CI fix is never pushed to it without a dialog, and whatever changes an environment or publishes a version asks for confirmation. If the role of a branch is not clear and something can be lost or published, the assistant asks.
+- **Between two permanent branches of the model** the merge is `gh pr merge <número> --merge`, without squash to keep the history and without deleting the source. From a work branch, squash as usual.
 
 ## Branches
 
@@ -142,11 +166,11 @@ At most two confirmations per delivery: push and merge.
 
 ## Merge
 
-- **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
+- **Always squash,** except between two permanent branches of a [model](#branch-model): each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --delete-branch --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
-- **The branch is deleted** after the merge.
+- **The branch is deleted** after the merge, unless it is permanent.
 - **Published history** of the main branch is not rewritten, unless the person asks for it explicitly. Then the assistant warns about what it implies (tags, releases, branch protection), does it and records it in an ADR.
 
 ## Versions and releases

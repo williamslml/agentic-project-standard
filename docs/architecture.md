@@ -2,7 +2,7 @@
 
 ## Módulos
 
-Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.5.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 16 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.5.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 17 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,9 @@ flowchart LR
     hookscripts --> libreceipt["scripts/lib/receipt.js"]
     hookscripts --> liblanguage["scripts/lib/language.js"]
     hookscripts --> libflow["scripts/lib/flow.js"]
+    hookscripts --> libbranches["scripts/lib/branches.js"]
+    libflow --> libbranches
+    libstandard --> libbranches
     hookscripts --> libsecrets["scripts/lib/secrets.js"]
     libsecrets --> libhook
     libsecrets --> libstandard
@@ -51,7 +54,7 @@ flowchart LR
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
 | `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
-| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code y Codex en `scripts/hooks/`, con las reglas comunes en `scripts/lib/`. La aprobación para subir y fusionar la pide el diálogo de la aplicación o, en Codex, `.codex/rules/`. `scripts/lib/code.js` dice qué archivos son código; `scripts/lib/receipt.js` recuerda las pruebas que pasaron y el push aprobado, con el que la solicitud no pregunta otra vez; `scripts/lib/flow.js` mira qué falta antes de subir, qué no se deshace y cuándo la corrección de la CI sube sin diálogo; `scripts/lib/secrets.js` decide si una lectura puede devolver el contenido de un archivo con secretos |
+| `scripts/` | Los filtros en JavaScript: `validate.js`, que comprueba lo que crea cada paso, y los hooks de Claude Code y Codex en `scripts/hooks/`, con las reglas comunes en `scripts/lib/`. La aprobación para subir y fusionar la pide el diálogo de la aplicación o, en Codex, `.codex/rules/`. `scripts/lib/code.js` dice qué archivos son código; `scripts/lib/receipt.js` recuerda las pruebas que pasaron y el push aprobado, con el que la solicitud no pregunta otra vez; `scripts/lib/flow.js` mira qué falta antes de subir, qué no se deshace y cuándo la corrección de la CI sube sin diálogo; `scripts/lib/branches.js` lee el modelo de ramas que el proyecto declara; `scripts/lib/secrets.js` decide si una lectura puede devolver el contenido de un archivo con secretos |
 | `hooks/hooks.json` | Registra los hooks en Claude Code y en Codex: antes de cada herramienta, después de escribir, al recibir un mensaje y al terminar |
 | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Los manifiestos del plugin `aps` para Claude Code y Codex |
 | `tests/check.py` | Comprueba enlaces, comandos, marcas de las plantillas, versión y formato |

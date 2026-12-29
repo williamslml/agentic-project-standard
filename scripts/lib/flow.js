@@ -7,6 +7,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { DIR, split, walk, resolvePath } = require("./hook");
 const receipt = require("./receipt");
+const branches = require("./branches");
 
 // La salida de git, o null si falla: no saber no es lo mismo que no haber nada.
 const git = (dir, ...args) => {
@@ -225,6 +226,16 @@ function askPr(dir, branch) {
   }
 }
 
+// De qué rama a qué rama va una solicitud, o null si no se puede saber.
+function prRefs(dir, selector) {
+  try {
+    const { headRefName, baseRefName } = gh(dir, ["pr", "view", ...(selector ? [selector] : []), "--json", "headRefName,baseRefName"]);
+    return headRefName && baseRefName ? { head: headRefName, base: baseRefName } : null;
+  } catch {
+    return null;
+  }
+}
+
 // ¿Apunta a esta rama otra solicitud abierta? Entonces otros parten de ella. Si no se puede saber, se cuenta que sí.
 function mayBeBase(dir, branch) {
   try {
@@ -292,7 +303,10 @@ function alone(command) {
 function ciFix(dir, session, command) {
   const target = alone(command) ? receipt.pushTarget(command) : null;
   const branch = receipt.branchOf(dir);
-  if (!target || !branch || !WORK_BRANCH.test(branch) || receipt.mainBranches(dir).includes(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  const mains = receipt.mainBranches(dir);
+  if (!target || !branch || !WORK_BRANCH.test(branch) || mains.includes(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  // Ni una permanente del modelo del proyecto, se llame como se llame.
+  if (branches.find(branches.model(dir, mains), branch)) return false;
   const record = load(dir, branch);
   if (!record || record.session !== session || record.fixes >= FIXES || Date.now() - record.at > MAX_AGE_MS) return false;
   const config = (key) => git(dir, "config", "--get", key);
@@ -316,4 +330,4 @@ function ciFix(dir, session, command) {
 const isTag = (dir, ref) =>
   ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
 
-module.exports = { dirty, untested, gitOrders, irreversible, prState, approved, ciFix, isTag };
+module.exports = { dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };

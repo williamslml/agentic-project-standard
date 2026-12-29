@@ -32,6 +32,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0022](0022-un-comando-que-solo-redacta-el-prompt.md) | Un comando que solo redacta el prompt, sin implementar ni escribir specs | Accepted |
 | [0023](0023-evals-que-informan-segun-lo-que-miden.md) | Los evals informan: cada caso una vez y solo una protección que falla bloquea | Accepted |
 | [0024](0024-criterio-antes-que-casos-fijos.md) | Criterio antes que casos fijos: lo fijo solo protege, en un sitio y con su motivo | Accepted |
+| [0025](0025-trabajar-con-el-modelo-de-ramas-de-cada-proyecto.md) | Las ramas permanentes se declaran por su papel y se cuidan como la principal | Accepted |
 
 ## Reemplazadas
 

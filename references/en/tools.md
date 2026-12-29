@@ -31,4 +31,6 @@ Which tool is installed, when, where and how is in the [catalog](catalog.md), on
 | Security updates | `gh api -X PUT repos/<dueño>/<repo>/vulnerability-alerts` and, then, `gh api -X PUT repos/<dueño>/<repo>/automated-security-fixes` |
 | Labels | `gh label create <nombre> --force` for each label in [git.md](git.md#issue-labels) |
 
+**With a [branch model](git.md#branch-model):** branch protection is applied to every permanent branch before turning on automatic deletion, which then leaves them alone. Merging between permanent branches without squash also needs merge commits to be allowed, ideally limited to them with a ruleset. The person decides and applies that setting: it goes in the summary as their step, and if they already turned it on, it is not turned off again.
+
 **Monorepo:** one `AGENTS.md` per package with its profile and commands; release-please with one entry per package and `include-component-in-tag: true`; Dependabot with `directories`; CI as a matrix or with the workspace manager; one OpenAPI contract per service in `<paquete>/docs/api/`; `docs/architecture.md` at the root with the packages.
