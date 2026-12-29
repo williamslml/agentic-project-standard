@@ -253,3 +253,28 @@ test("commit en una rama ya integrada: se bloquea como la escritura", () => {
   assert.equal(out?.permissionDecision, "deny");
   assert.match(out.permissionDecisionReason, /ya se integró en main/);
 });
+
+test("un cd fuera del repositorio vale para lo que escribe la orden, aunque después haya || o paréntesis", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "feat/precio-en-euros");
+  const out = path.dirname(dir).split(path.sep).join("/");
+  const doc = `cd "${out}" && cat >> encargo.md <<EOF\ntexto\nEOF`;
+  for (const command of [
+    doc,
+    `${doc}\ntest -f a || echo no`,
+    `${doc}\n(ls)`,
+    `${doc}\necho "$(date)"`,
+    `cd "${out}" && echo x > encargo.md || true`,
+    `cd "${out}" && echo x > encargo.md; for f in a b; do echo $f; done`,
+  ])
+    assert.equal(bash(dir, command), "pasa", command);
+  for (const command of [
+    "echo x > nota.md || true",
+    `cd "${out}" || echo no; echo x > nota.md`,
+    `cd "${out}" && true || echo x > nota.md`,
+    `true || cd "${out}" && echo x > nota.md`,
+    `(cd "${out}" && true); echo x > nota.md`,
+    `cd "${out}" && (cd "${dir}" && echo x > nota.md )`,
+  ])
+    assert.equal(bash(dir, command), "deny", command);
+});

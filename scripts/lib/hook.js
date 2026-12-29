@@ -237,7 +237,10 @@ function quoteAfterHash(text) {
 function walk(command, cwd) {
   const text = String(command);
   const unquoted = text.replace(/"[^"]*"|'[^']*'/g, "Q");
-  const tracked = !/\\["']|`["']|\$'|<#/.test(text) && !quoteAfterHash(text) && !/\|\||[(){}]|(?:^|[\s;&|])(?:popd|if|for|while|until|case|function)\b/.test(unquoted);
+  // Con un solo cambio de carpeta, lo que viene después (||, paréntesis, bucles) no puede mover lo que ya se unió a él.
+  const moves = [...unquoted.matchAll(/(?<![\w.-])(?:cd|pushd|popd|chdir|set-location|sl)(?![\w.-])/gi)];
+  const scope = moves.length === 1 ? unquoted.slice(0, moves[0].index) : unquoted;
+  const tracked = !/\\["']|`["']|\$'|<#/.test(text) && !quoteAfterHash(text) && !/\|\||[(){}]|(?:^|[\s;&|])(?:popd|if|for|while|until|case|function)\b/.test(scope);
   const temps = !CHANGES_TEMPS.test(text);
   let dir = cwd;
   let also = [];
@@ -253,7 +256,7 @@ function walk(command, cwd) {
       orders.push({ text: order, dir, also, sep, temps });
       if (/^(?:cd|pushd|chdir|Set-Location|sl)(?![\w-])/i.test(order)) {
         const word = (order.match(CD) || [])[1] || "";
-        const sure = tracked && !comment && previous !== "|" && previous !== "||" && sep !== "|" && sep !== "&" ? resolvePath(dir, word, temps) : null;
+        const sure = tracked && !comment && previous !== "|" && previous !== "||" && sep !== "|" && sep !== "||" && sep !== "&" ? resolvePath(dir, word, temps) : null;
         const possible = sure || resolvePath(dir || cwd, word, temps);
         if (!sure && possible) also = [...also, possible];
         else if (previous !== "&&") also = [];
@@ -261,7 +264,8 @@ function walk(command, cwd) {
         ifJoined = Boolean(sure) && (previous === "&&" || !fs.statSync(sure, { throwIfNoEntry: false })?.isDirectory());
       }
     }
-    if (ifJoined && sep && sep !== "&&") [also, dir, ifJoined] = [[...also, dir], null, false];
+    // Tras un || se corre tanto si lo anterior falló como si no: ya no se sabe en qué carpeta.
+    if (dir !== cwd && (sep === "||" || (ifJoined && sep && sep !== "&&"))) [also, dir, ifJoined] = [[...also, dir || cwd], null, false];
     // Tras && o |, un salto de línea o un comentario no terminan la orden: la siguiente sigue colgando de la anterior.
     if (sep !== "\n" || (order && !order.startsWith("#"))) previous = sep;
     comment = sep !== "\n" && (comment || tokens.some((token) => !/^["']/.test(token) && token.includes("#")));
