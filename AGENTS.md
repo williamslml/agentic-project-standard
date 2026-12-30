@@ -16,16 +16,16 @@ Estándar: agentic-project-standard 0.3.1 <!-- x-release-please-version -->. Per
 | Formatear | `ruff format tests` y `npx prettier --write .` |
 | Catálogo | `python tests/catalog.py` |
 | Validar | `node scripts/validate.js todo .` |
-| Evaluar | `claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep` |
+| Evaluar | `claude plugin eval . --scaffold --ablation none --runs 1 --max-cost-usd 5 --trust-plugin --allow-tools Read Glob Grep` |
 
 ### Dónde va cada cosa
 
-Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
+Cada archivo tiene un único sitio; si uno no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
 - Código nuevo: comandos en `skills/<comando>/SKILL.md`, estándar en `references/`, plantillas en `assets/templates/`, y validador y hooks en `scripts/` (`hooks/hooks.json`).
 - Pruebas: en `tests/`: `check.py`, `scripts/` (filtros), `catalog.py` y `evals/`. Probar la skill: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
-- Reglas del proyecto: `docs/guidelines/`, con su índice en `README.md`. Lee solo las que nombra tu fila de «Qué leer según la tarea»; mandan sobre cualquier skill.
+- Reglas del proyecto: `docs/guidelines/`, con índice en su `README.md`; mandan sobre cualquier skill.
 - Términos del negocio: `docs/glossary.md`. Usa siempre esos nombres.
 - Decisiones: `docs/adr/`. Especificaciones y planes: `docs/specs/<funcionalidad>/`.
 - Mapa de módulos: `docs/architecture.md`, al día en el mismo cambio que añade, quita o cambia las dependencias de un módulo, con la skill `archify` si el proyecto la tiene.
@@ -59,8 +59,9 @@ Lee solo la fila de tu tarea. Lo que la tabla no nombra (otra carpeta, dependenc
 - Cada cambio, con su prueba. No está terminado hasta que `python tests/check.py` y `node --test "tests/scripts/*.test.js"` pasan.
 - Actualiza en el mismo cambio los documentos que deje incorrectos.
 - Criterio antes que casos fijos: los ejemplos ilustran y lo del proyecto se lee de él. Ante un caso no previsto que pueda perder, publicar o desplegar algo, pregunta.
+- Nada caro o remoto (evals, CI, despliegues) se ejecuta para descubrir errores: `testing.md`, «Ejecuciones caras».
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
-- Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto, como los modos de ramas y de historial.
+- Antes de empezar, lee `docs/preferences.md`: las preferencias del proyecto.
 - Antes de empezar, consulta el índice de `docs/lessons/` (su `README.md`) y abre solo las lecciones que aplican; cuándo registrar una lección está ahí.
 - Lo que no se resuelve en el cambio actual no se descarta en silencio: se cuenta en el cierre, en **Hallazgos**, con alcance, esfuerzo, riesgo, encaje y motivo en pocas líneas. El issue se abre solo si la persona lo pide; si se decide resolverlo, entra en `docs/roadmap.md` enlazándolo.
 - **Retomar:** si un trabajo va a quedar a medias (lo pide la persona o hay un aviso), y en uno largo al terminar cada paso, anota donde ya se sigue (su plan en `docs/specs/`, su issue o su solicitud; si no hay, un plan allí) qué falta, lo decidido y lo no comprobado, sin repetir código, Git ni spec, y sin secretos ni datos personales. Nunca en notas sueltas ni solo en tu memoria; publicarlo pide permiso. Al continuar, contrástalo con el estado real.

@@ -6,6 +6,6 @@ Si alguien expresa una preferencia nueva del proyecto, el asistente propone anot
 
 - Ramas: troncal.
 - Historial: por cambio. Cómo se trabaja en cada modo: [git.md](guidelines/git.md).
-- Tope de coste de los evals: 10 USD por ejecución. Cuándo se ejecutan: [testing.md](guidelines/testing.md#evals).
+- Tope de coste de los evals: 10 USD por cambio, sumando todas sus ejecuciones; el `--max-cost-usd 5` de la orden de AGENTS.md es el tope de cada una dentro de ese total. Cuándo se ejecutan: [testing.md](guidelines/testing.md#evals).
 
 Con `Ramas: según modelo`, debajo va la tabla de ramas permanentes: `Rama`, `Papel` (integración, producción, entorno o versión), `Origen`, `Destino` y `Representa`.

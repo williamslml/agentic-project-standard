@@ -42,35 +42,47 @@ Lista cerrada: lo que no figura aquí es de bajo riesgo.
 - **Reglas del asistente y de la comunidad:** `AGENTS.md`, `CLAUDE.md`, `docs/guidelines/`, `.github/CODEOWNERS` y `.github/SECURITY.md`.
 - **Un cambio incompatible:** el que lleva `!` tras el tipo del commit.
 
+## Ejecuciones caras
+
+Lo que consume tiempo, cupo o dinero en cada intento (evals, CI, despliegues, builds, suites largas, pruebas de extremo a extremo y lo parecido) nunca se ejecuta para descubrir errores.
+
+- **Antes:** pasa en local lo barato que lo haría fallar (lo que ejecuta la CI: pruebas, lint, formato, validadores) y se revisa lo que no se puede probar.
+- **Si falla:** se leen todos los fallos juntos, se corrigen todas las causas, también las iguales en otros sitios, se reproduce y comprueba en local, y se ejecuta una vez más.
+- **Si vuelve a fallar,** se para, se explica qué pasa y se pregunta. Un fallo ajeno al cambio (red, servicio caído) se puede repetir una vez, tras leer el registro.
+- No se repite lo que ya pasó con ese mismo código. Los límites de la CI en [git.md](git.md#publicar) son un máximo: esto para antes.
+
 ## Evals
 
 <!-- Si el proyecto no tiene evals, quita este apartado. -->
 
-Los evals informan; no están para que todo pase. Uno se ejecuta cuando su resultado vaya a cambiar una decisión, y lo más pequeño que la responda.
+Los evals informan, no están para que todo pase. Cada ejecución consume el cupo del plan o, con clave de API, se cobra; la cifra en USD es una estimación a precio de lista.
 
-**Mientras se construye:** bastan las pruebas y comprobaciones del proyecto, que deben pasar siempre. Nada de evals sobre algo a medias o que espera a la persona. Para ajustar una conducta ya escrita vale su caso, una vez y sin la comparación sin plugin.
+**Cuándo.** Solo si es necesario: pruebas y auditoría no responden la duda y el resultado va a cambiar una decisión. No se ejecuta mientras se construye o corrige, ni si el cambio no altera lo que mide (documentos, formato). Si no toca, se dice.
 
-**Solo, sin preguntar,** antes de publicar. Hace falta todo esto: lo pedido está hecho y nada depende de la persona, las pruebas pasan con ese código, el cambio puede alterar lo que miden, no se ejecutaron ya sin cambios posteriores y caben en el tope de coste de `docs/preferences.md`.
+**Antes, auditoría** de todo lo que va a medir, buscando hacerlo fallar, mejor con un revisor que no lo escribió:
+
+- La conducta que el caso ejercita, sin contradicciones ni huecos.
+- El caso: petición, proyecto de partida y jueces piden lo prometido; una respuesta buena pasaría todos y una mala no.
+- Pruebas, comprobaciones y CI en verde.
+
+Se corrige todo y se audita otra vez. Con un solo error conocido no se ejecuta.
 
 **Cómo:**
 
-- En una línea se dice cuántos casos y el tope, y se sigue.
-- Solo los casos que el cambio puede afectar, una vez cada uno. Todos, al preparar una versión, al cambiar de modelo o si se piden.
-- Sin tope definido, se pregunta una vez y se guarda en las preferencias. Es un límite, no un presupuesto.
-- Superarlo, o ejecutar casos o scripts que no son del proyecto, pide permiso.
-- Nunca desde un hook tras cada edición o respuesta.
-- Comprobaciones deterministas siempre que se pueda y juez de IA solo donde haga falta juicio.
+- Si toca, sin preguntar en el chat y una vez, antes de fusionar o publicar: el diálogo de la aplicación confirma el consumo. Sin diálogo (Codex o permisos saltados) lo ejecuta la persona.
+- En una línea se dice cuántos casos y el tope de `docs/preferences.md`; si no hay, se pregunta y se guarda.
+- El tope es por cambio, sumando todas sus ejecuciones, y es un límite, no un presupuesto. Superarlo o ejecutar lo que no es del proyecto pide permiso.
+- Solo los casos afectados, una vez, sin la comparación sin plugin salvo para medir cuánto aporta, y con el tope en la orden (`--ablation none`, `--max-cost-usd`). Todos, al preparar una versión, al cambiar de modelo o si se piden.
+- Los ejecuta solo la sesión principal, nunca un subagente, un hook ni la CI. Antes mira si ya se ejecutaron con ese código.
+- Comprobaciones deterministas siempre que se pueda; juez de IA solo donde haga falta juicio.
 
 **Resultados:**
 
-- Se informa qué midió, qué pasó, qué falló y si importa. Decide la persona.
-- Antes de culpar a la conducta se leen la respuesta y el veredicto. Si lo mal escrito es el caso, se dice.
-- Nada se corrige ni se repite solo para mejorar la puntuación, ni se cambia un caso para que pase.
-- Solo se corrige sin preguntar, y no se sube hasta que pase, lo que demuestre que una protección falla (algo que no se deshace, se publica o expone datos). Se decide por lo que mide el caso; ante la duda, es protección.
-- Se repite solo si el resultado va a cambiar una decisión, como mucho dos veces y dentro del tope. Si la protección sigue fallando, se explica por qué y se pregunta.
-- Otro caso fallado o sin ejecutar no impide publicar: se anota en la solicitud.
-- No añaden diálogos ni detienen otro trabajo que pueda avanzar.
-- Si algo quedó sin ejecutar, el cierre es Comprobar y dice qué falta, nunca Completado.
+- Se informa qué midió, qué falló y si importa. Decide la persona.
+- Antes de culpar a la conducta se leen la respuesta y el veredicto.
+- Nada se repite para mejorar la nota ni se cambia un caso para que pase. Los fallos se leen juntos, se corrige la causa y se audita; además, repetir un eval dice antes su coste y espera un sí.
+- Solo se corrige sin preguntar, y no se fusiona ni publica hasta que pase, lo que demuestre que una protección falla (algo que no se deshace, se publica o expone datos); ante la duda, es protección.
+- Otro caso fallado o sin ejecutar no impide publicar: se anota en la solicitud y el cierre es Comprobar, nunca Completado.
 
 ## Reglas
 

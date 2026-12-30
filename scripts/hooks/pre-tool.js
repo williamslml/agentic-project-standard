@@ -49,8 +49,7 @@ const PIPED = new RegExp(`\\|&?\\s*(?:sudo\\s+)?(?:[\\w.~/-]*/)?${SHELL}(?:\\.ex
 // Así no cuenta un texto como "git.md#commits" dentro de un script o un mensaje. En Windows, GIT y Git.exe son git; "Git"
 // a secas es su nombre en un texto ("Use Git push").
 const anyCase = (word) => word.replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
-const program = (word) => {
-  const name = String.raw`(?:${word}|${word.toUpperCase()}|${anyCase(word)}\.${anyCase("exe")})`;
+const program = (word, name = String.raw`(?:${word}|${word.toUpperCase()}|${anyCase(word)}\.${anyCase("exe")})`) => {
   return String.raw`(?:^|[\s;&|({]|(?<!\\)\x60|${RUNS})(?:"(?:[^"]{0,200}[\\/])?${name}"|'(?:[^']{0,200}[\\/])?${name}'|(?:[\w.:~\\/-]*[\\/])?${name})`;
 };
 // El subcomando puede ir entre comillas: git "push".
@@ -157,6 +156,32 @@ function searches(line) {
     orders.every(({ text, bare, sep }, i) => (i ? SEARCH.test(text) || TRIM.test(text) : SEARCH.test(text)) && (!sep || sep === "|") && !/[<>`#]|\$\(/.test(bare)) &&
     !/\$\(|`|\s--pre\b|\s-O|--open-files-in-pager/.test(line)
   );
+}
+
+// Un eval consume cupo o saldo. claude, también con otra extensión, en mayúsculas o en una variable ($CLAUDE); entre él, plugin y
+// eval pueden ir opciones. Con --help o -h no ejecuta nada.
+const CLAUDE = program("claude", String.raw`\$?(?:env:)?\{?${anyCase("claude")}\}?(?:\.(?:exe|cmd|bat|ps1))?`);
+const FLAGS = String.raw`(?:\s+--?[\w-]+(?:=${VALUE}|\s+(?!plugins?\b|eval\b)[^\s"'-][^\s;&|]*)?){0,10}\s+`;
+const PAID = new RegExp(String.raw`${CLAUDE}${FLAGS}(?:${sub("plugin")}|${sub("plugins")})${FLAGS}${sub("eval")}(?![\w-])(?![^;&|\n]*\s(?:--help|-h)(?![\w-]))`);
+// ¿La línea ejecuta un eval? Lo que solo se muestra o se busca no cuenta, y las rutas, las comillas y npx se reducen a claude.
+function paid(line) {
+  const piped = PIPED.test(line);
+  let text = split(line)
+    .map(({ tokens, sep }) => {
+      const order = tokens.join("");
+      const reads = !piped && READER.test(order) && !/\$\(|`/.test(order.replace(/'[^']*'/g, ""));
+      return (reads ? "" : order) + sep;
+    })
+    .join("")
+    .replace(/(["'])(?:(?!\1)[^\n]){0,300}?[\\/](claude(?:\.(?:exe|cmd|bat|ps1))?)\1/gi, "$2")
+    .replace(/(["'])((?:\$(?:env:)?)?\{?[\w@.:^~\\/-]+\}?)\1/g, "$2")
+    .replace(/(?<![^\s=;&|({`])[^\s"';&|]{0,300}?[\\/](?=claude(?:\.(?:exe|cmd|bat|ps1))?(?![\w.\\/-]))/gi, "")
+    .replace(/\b(?:npx|bunx|(?:pnpm|yarn)\s+dlx|npm\s+(?:exec|x))(?:\s+-\S*)*\s+@anthropic-ai\/claude-code(?:@[\w.^~-]+)?/g, "claude");
+  // Start-Process recibe los argumentos como texto o como lista.
+  if (/(?:^|[;&|({])\s*(?:Start-Process|saps|start)\s/i.test(text)) text = text.replace(/\s-(?:ArgumentList|Args|FilePath)\b/gi, " ").replace(/["',]|@\(|\)/g, " ");
+  else if (piped) text = text.replace(/["']/g, " ");
+  else if (!EXECUTED.test(text)) text = withoutWritten(text);
+  return PAID.test(text.replace(/["']/g, " ").replace(/(?<!\S)#.*/g, ""));
 }
 
 // ¿La ruta está en la carpeta temporal del sistema, fuera del proyecto y del estado de los filtros?
@@ -1150,6 +1175,22 @@ function check(data) {
             ),
           );
         }
+      }
+      // Un eval consume cupo o saldo: lo ejecuta la sesión principal y lo confirma la persona (testing.md, Evals).
+      if (paid(literal)) {
+        if (data.agent_id)
+          deny(
+            say(
+              "Un eval lo ejecuta solo la sesión principal, nunca un subagente (testing.md, Evals). Devuelve qué habría que medir.",
+              "Only the main session runs an eval, never a subagent (testing.md, Evals). Report back what would need measuring.",
+            ),
+          );
+        confirm(
+          say(
+            "Un eval consume el cupo del plan (con clave de API, se cobra): acepta solo si es necesario, la auditoría quedó limpia y cabe en el tope del cambio (testing.md, Evals).",
+            "An eval spends money: accept only if it is needed, the audit came out clean and it fits the change's cap (testing.md, Evals).",
+          ),
+        );
       }
       const actions = onlyShown || searches(literal) ? [] : actionsOf(literal);
       if (!actions.length) continue;

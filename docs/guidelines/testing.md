@@ -14,6 +14,10 @@ Qué se prueba en este repositorio y cómo.
 - `claude plugin validate .`, a mano: que Claude Code reconoce el plugin y sus comandos.
 - Si cambia un comando, `references/` o una plantilla: aplicar la skill en un proyecto de ejemplo con Claude Code y con Codex antes de la solicitud de cambios.
 
+## Ejecuciones caras
+
+Lo dice [la guía de los proyectos](../../assets/templates/docs/guidelines/testing.md#ejecuciones-caras), que vale también aquí.
+
 ## Evals
 
 Cuándo y cómo se ejecutan lo dice [la guía de los proyectos](../../assets/templates/docs/guidelines/testing.md#evals), que vale también aquí.

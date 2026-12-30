@@ -1,9 +1,9 @@
 # Evals
 
-Casos que ejecutan el asistente con el plugin y comprueban lo que hace. Cuestan dinero y necesitan una cuenta: cuándo y cuántos ejecutar lo dice [testing.md](../../docs/guidelines/testing.md).
+Casos que ejecutan el asistente con el plugin y comprueban lo que hace. Necesitan una cuenta y consumen el cupo de su plan (con clave de API, se cobran); los USD de este archivo son estimaciones a precio de lista: cuándo y cuántos ejecutar lo dice [testing.md](../../docs/guidelines/testing.md).
 
 ```bash
-claude plugin eval . --scaffold --ablation none --runs 1 --trust-plugin --allow-tools Read Glob Grep
+claude plugin eval . --scaffold --ablation none --runs 1 --max-cost-usd 5 --trust-plugin --allow-tools Read Glob Grep
 node tests/evals-history.js
 ```
 
