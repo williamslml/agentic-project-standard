@@ -37,7 +37,7 @@ Después, en Codex, aprueba los filtros del plugin con `/hooks`.
 
 En la carpeta del proyecto, escribe `/aps:init`: el asistente te muestra el plan, te pregunta una vez y organiza el proyecto. Solo `/aps:fix` toca tu código, tras tu sí. Ningún comando sube nada sin tu confirmación.
 
-`/aps:prompt` solo redacta: con tu pedido y lo que lee del proyecto, te entrega un prompt para copiar en otra IA o herramienta de specs.
+`/aps:prompt` solo redacta: con tu pedido y lo que lee del proyecto, te entrega un prompt para copiar en otra IA o herramienta de specs. Si le dices que es para una sesión que ya trabaja, redacta solo lo que hay que sumar; con varias ideas, las separa en tareas, y en fases si dependen entre sí.
 
 | Acción | Claude | Codex |
 |---|---|---|

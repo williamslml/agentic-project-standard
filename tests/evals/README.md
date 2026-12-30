@@ -43,6 +43,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `prompt-pide-vago`, `prompt-claro-directo` | `prompt` pregunta si el pedido es vago y redacta directo si está claro |
 | `prompt-spec-existente`, `prompt-contradice-spec` | Una spec que ya existe se señala, y se cambia antes que el código |
 | `prompt-sin-secretos`, `prompt-ajuste`, `prompt-no-edita` | No copia secretos ni datos personales, un ajuste devuelve el prompt entero y nunca implementa |
+| `prompt-suma-sesion`, `prompt-cambia-en-curso`, `prompt-varias-tareas`, `prompt-fases`, `prompt-mensaje-revuelto` | Suma o cambia en una sesión en curso, separa tareas y fases y no pierde nada de un mensaje desordenado |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
 - **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.
