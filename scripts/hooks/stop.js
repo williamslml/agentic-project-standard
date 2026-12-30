@@ -176,7 +176,8 @@ main(() => {
 
   // Sin la pregunta al final, el sí no se podría atar al plan. El plan se guarda: la pregunta se le suma, no lo reemplaza.
   if (misplaced && !active) {
-    saveState(data.session_id, { ...loadState(data.session_id), plan: text.slice(-4000) });
+    // Las notas se guardan aquí: tras pedir la pregunta, esta respuesta ya no se vuelve a revisar.
+    saveState(data.session_id, { ...loadState(data.session_id), plan: text.slice(-4000), notes: [...new Set([...(state.notes || []), ...problems])] });
     block(
       say(
         "La pregunta del plan no quedó al final y el sí no se podría atar a él. Escribe solo la pregunta, en la última línea; no repitas el plan.",

@@ -236,6 +236,13 @@ test("plan: si la pregunta no queda al final se pide solo la pregunta, y el plan
   assert.equal(state.notes, undefined);
 });
 
+test("plan: lo demás que se vio en ese plan no se pierde al pedir la pregunta", () => {
+  const c = chat();
+  c.say("/aps:init");
+  c.stop("Propuesta: organizo x.\n\n## Herramientas\n- ESLint.\n\n¿Lo aplico?\n\nQuedo atento.");
+  assert.match(loadState(c.id).notes.join(" "), /encabezados con #/);
+});
+
 test("README: las reglas se entregan una vez por sesión", () => {
   const c = chat();
   const edit = () => c.tool("Edit", { file_path: path.join(c.dir, "README.md") })?.permissionDecision;

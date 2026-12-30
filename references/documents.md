@@ -72,7 +72,7 @@ Este estándar no dice cómo se especifica ni se planifica un cambio, pero sí d
 
 - **Apartados:** Visión, Now, Next, Later y Descartado (con el motivo).
 - **Sin fechas,** solo orden de prioridad. Si hace falta una fecha, va en el milestone de GitHub y se enlaza.
-- **Lo que no se resuelve se cuenta:** todo problema que no se resuelve en el cambio actual (un error, un punto de la auditoría que no se cumple, una capacidad de prueba que falta, una idea) se evalúa y se cuenta en el cierre. El issue, con su etiqueta y su campo Evaluación, se abre si la persona lo pide. Si se decide resolverlo, entra en Ahora, Siguiente o Después con el enlace a su issue; si se descarta, el issue se cierra con el motivo y, si es una decisión de rumbo, se anota en Descartado.
+- **Lo que no se resuelve se cuenta:** todo problema que no se resuelve en el cambio actual (un error, un punto de la auditoría que no se cumple, una capacidad de prueba que falta, una idea) se evalúa y se cuenta en el cierre. El issue, con su etiqueta y su campo Evaluación, se abre si la persona lo pide. Si se decide resolverlo, entra en Now, Next o Later con el enlace a su issue; si se descarta, el issue se cierra con el motivo y, si es una decisión de rumbo, se anota en Descartado.
 - **Probar no es un elemento del roadmap.** Probar un cambio es parte de hacerlo, y una comprobación que se saltó se queda en su solicitud, como riesgo. Solo entra una capacidad de prueba nueva, como una suite de evaluación o una matriz de CI.
 - **Cada elemento** enlaza a su issue, y a su milestone o a su especificación si los tiene. Fuera de GitHub, al gestor de issues del servidor.
 - **Lo terminado sale** en el mismo cambio que lo cierra; queda registrado en el CHANGELOG.

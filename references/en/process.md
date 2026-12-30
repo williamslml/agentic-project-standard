@@ -55,7 +55,7 @@ A new change declares its measurable goal: which number or behavior changes and 
 No idea, tool or problem is dropped or postponed without evaluating it first. The evaluation has five points (scope, effort, risk, fit with the standard and reason) and a classification: standard rule, tool with an owner, hook or out ([who decides on each topic](catalog.md#who-decides-on-each-topic)). Its result is one of three:
 
 - **Do it now:** it goes into the current change.
-- **Pending:** it is reported in the closing. If the person asks, its issue is opened with the label and the **Evaluation** field; if it is decided to solve it, it goes into `docs/roadmap.md` linking that issue.
+- **Pending:** it is reported in the closing. If the person asks, its issue is opened with the label and the **Evaluación** field; if it is decided to solve it, it goes into `docs/roadmap.md` linking that issue.
 - **Out:** it is closed with the reason and the date. A tool goes to [Reviewed and excluded](catalog.md#reviewed-and-excluded); a decision about direction, to Discarded in `docs/roadmap.md`.
 
 ## Judgment before fixed cases
