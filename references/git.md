@@ -172,7 +172,7 @@ Cuando la persona lo pide, o cuando ya no queda trabajo y hay más de una lista,
 
 - **Primero la lista:** las que están listas, en qué orden, y las que no, con el motivo. Solo entran ramas terminadas y probadas, nunca la solicitud de versión de release-please.
 - **Un diálogo** (lo abre el filtro con la orden que él mismo nombra) cubre esa lista hasta el siguiente mensaje de la persona.
-- **Una por una, con squash y en orden de dependencias:** antes de cada una pone su rama al día con la principal y espera la CI en verde.
+- **Una por una, con squash y en orden de dependencias:** antes de cada una pone su rama al día con la principal, espera la CI en verde y la fusiona atada al commit comprobado (`--match-head-commit`).
 - **Si algo falla** o hay un conflicto que deba decidir la persona, se detiene y dice qué entró y qué no.
 - **Un cambio después del sí** anula la aprobación de esa rama: se vuelve a preguntar.
 - Sin diálogo (Codex o permisos saltados) no hay tanda: cada merge va por separado.

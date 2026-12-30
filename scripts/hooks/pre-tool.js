@@ -642,8 +642,8 @@ function approval(pending, asks, data, cwd, code, advice) {
     }
     // La lista que la persona aprobó: ese merge, solo y sin cambios desde entonces, ya tiene su confirmación.
     if (pending.size === 1 && pending.has("merge") && !asks.length && state.batch?.granted) {
-      const number = batch.numberOf(command, mergeWords);
-      const covered = number !== null && batch.covers(cwd, state.batch.prs, number, mains);
+      const number = batch.numberOf(command);
+      const covered = number !== null && batch.covers(cwd, state.batch.prs, number, mains, command);
       if (covered === true) return;
       if (covered) deny(covered);
     }
@@ -768,10 +768,15 @@ function permitted(data, state, cwd) {
   ask(say(`Apruebas trabajar directamente en ${why.name}, solo para este pedido (git.md, Ramas).`, `You approve working directly on ${why.name}, for this request only (git.md, Branches).`));
 }
 
-// Los números de "node …/merge-batch.js 12 14", en el orden en que se fusionan, o null.
+// Los números de "node …/merge-batch.js 12 14", en el orden en que se fusionan, o null. Como con asksPermanent, se
+// compara el texto de la ruta, sin resolverla.
 function batchOf(command) {
-  const [, , file, list] = command.trim().match(/^node\s+(["']?)([^"'\n;&|<>]+merge-batch\.js)\1((?:\s+\d{1,7}){1,20})$/) || [];
-  return file && !path.relative(path.resolve(file), path.resolve(BATCH)) ? [...new Set(list.trim().split(/\s+/).map(Number))] : null;
+  const [, start, list] =
+    command
+      .trim()
+      .replace(/\\/g, "/")
+      .match(/^(.*merge-batch\.js["']?)((?: +\d{1,7}){1,20})$/) || [];
+  return [`node "${BATCH}"`, `node '${BATCH}'`, `node ${BATCH}`].includes(start) ? [...new Set(list.trim().split(/ +/).map(Number))] : null;
 }
 
 function askBatch(data, state, cwd, numbers) {

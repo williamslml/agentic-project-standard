@@ -8,7 +8,7 @@
 Al terminar un pedido con varias entregas quedan varias solicitudes listas, y confirmar cada merge repite la misma decisión. La persona pidió poder decidirlas juntas sin perder el control de qué entra.
 
 ## Decisión
-El filtro abre un diálogo con la lista y su orden (`scripts/merge-batch.js`). Con el sí, deja pasar sin otro diálogo cada `gh pr merge` de esa lista si va solo, en squash, con su CI en verde, al día con la principal y con los mismos cambios que se aprobaron (`git patch-id` frente a su base). Si no puede comprobarlo, pregunta como siempre. La aprobación termina con el siguiente mensaje de la persona.
+El filtro abre un diálogo con la lista y su orden (`scripts/merge-batch.js`). Con el sí, deja pasar sin otro diálogo cada `gh pr merge` de esa lista si va solo, en squash, con su CI en verde, al día con la principal y con los mismos cambios que se aprobaron (`git patch-id --verbatim` frente a su base), con `--match-head-commit` para fusionar solo lo comprobado. Si no puede comprobarlo, pregunta como siempre. La aprobación termina con el siguiente mensaje de la persona.
 
 ## Alternativas
 - Una confirmación por merge: segura, pero repite la misma decisión.

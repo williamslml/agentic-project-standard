@@ -91,6 +91,8 @@ function scene(more = {}) {
   return { dir, prs, save, run, bash, decide, approve };
 }
 const merge = (number, more = "") => `gh pr merge ${number} --squash --delete-branch --subject "feat: entrega ${number}"${more}`;
+// El merge tal como pasa sin diálogo: atado al commit comprobado.
+const pinned = (s, number) => merge(number, ` --match-head-commit ${s.prs[number - 1].headRefOid}`);
 // La principal avanza con el squash de la primera, como hace el servicio.
 function squashFirst({ dir, prs, save }) {
   git(dir, "switch", "-q", "main");
@@ -114,11 +116,12 @@ test("lote: un diálogo nombra la lista en orden y sus merges pasan sin otro", (
   const dialog = s.approve();
   assert.equal(dialog.permissionDecision, "ask");
   assert.match(dialog.permissionDecisionReason, /#1 feat: uno.*#2 feat: dos/);
-  assert.equal(s.decide(merge(1)), "allow");
+  assert.equal(s.decide(merge(1)), "deny", "sin atar al commit");
+  assert.equal(s.decide(pinned(s, 1)), "allow");
   squashFirst(s);
-  assert.equal(s.decide(merge(2)), "deny", "todavía no está al día");
+  assert.equal(s.decide(pinned(s, 2)), "deny", "todavía no está al día");
   update(s);
-  assert.equal(s.decide(merge(2)), "allow");
+  assert.equal(s.decide(pinned(s, 2)), "allow");
 });
 
 test("lote: lo que cambia, no está en la lista o no va solo vuelve a preguntar o se detiene", () => {
@@ -129,6 +132,17 @@ test("lote: lo que cambia, no está en la lista o no va solo vuelve a preguntar 
   assert.equal(s.decide(merge(1, " --admin")), "ask");
   assert.equal(s.decide(merge(1, " --auto")), "ask");
   assert.equal(s.decide('gh pr merge 1 --squash --delete-branch --subject "feat: $(git push)"'), "ask");
+  // Lo que un lector de órdenes parte de una forma y la terminal de otra.
+  for (const more of [
+    ` # '\ntouch pwned\n# '`,
+    ` -b $'a\\'' ; touch pwned ; : \\'`,
+    " <(touch pwned)",
+    `\\"; New-Item p1; echo "z"`,
+    `\\" --admin -b "z"`,
+    "\rNew-Item p3",
+    " \u201d; New-Item p4; \u201d",
+  ])
+    assert.notEqual(s.decide(`${pinned(s, 1)}${more}`), "allow", JSON.stringify(more));
   s.prs[0].statusCheckRollup = [{ status: "IN_PROGRESS" }];
   s.save();
   assert.equal(s.decide(merge(1)), "deny", "CI sin terminar");
@@ -136,7 +150,17 @@ test("lote: lo que cambia, no está en la lista o no va solo vuelve a preguntar 
   git(s.dir, "switch", "-q", "feat/uno");
   s.prs[0].headRefOid = commit(s.dir, "extra.txt", "otro\n");
   s.save();
-  assert.equal(s.decide(merge(1)), "ask", "cambió después del sí");
+  assert.equal(s.decide(pinned(s, 1)), "ask", "cambió después del sí");
+  // Un cambio solo de espacios también es un cambio.
+  git(s.dir, "reset", "-q", "--hard", "HEAD~1");
+  fs.writeFileSync(path.join(s.dir, "uno.txt"), "u no\n");
+  git(s.dir, "commit", "-qam", "docs: espacio");
+  s.prs[0].headRefOid = git(s.dir, "rev-parse", "HEAD");
+  s.save();
+  assert.equal(s.decide(pinned(s, 1)), "ask", "solo espacios");
+  const hidden = `node $(git push --force origin HEAD:main)/../${path.relative(s.dir, BATCH).split(path.sep).join("/")} 1`;
+  assert.notEqual(s.decide(hidden), "allow");
+  assert.notEqual(s.decide(hidden), "ask");
 });
 
 test("lote: sin el sí o con otro pedido no hay lista", () => {

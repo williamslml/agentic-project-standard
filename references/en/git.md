@@ -174,7 +174,7 @@ When the person asks, or when no work is left and more than one is ready, the as
 
 - **The list first:** which are ready, in what order, and which are not, with the reason. Only finished and tested branches go in, never the release-please version pull request.
 - **One dialog** (the filter opens it with the command it names itself) covers that list until the person's next message.
-- **One by one, squashed and in dependency order:** before each one it brings the branch up to date with the main branch and waits for CI to be green.
+- **One by one, squashed and in dependency order:** before each one it brings the branch up to date with the main branch, waits for CI to be green and merges it pinned to the checked commit (`--match-head-commit`).
 - **If something fails** or there is a conflict the person must decide, it stops and says what went in and what did not.
 - **A change after the yes** voids the approval for that branch: it is asked again.
 - Without a dialog (Codex or skipped permissions) there is no batch: each merge goes on its own.
