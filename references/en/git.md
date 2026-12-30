@@ -146,7 +146,7 @@ When a request has several deliveries, the assistant recommends, once it knows t
 
 ## Publishing
 
-At most two confirmations per delivery: push and merge.
+At most two confirmations per delivery: push and merge. [Several ready pull requests](#several-ready-pull-requests) share the merge one.
 
 - **A request is already the yes to do it:** the assistant does not ask permission to start or continue something requested; it asks only for the missing data and moves on with the rest. The plan of an `/aps:` command, pushing, merging and what cannot be undone keep their confirmation.
 - **Finished:** everything asked for is done, the tests ran with that code, the documents are up to date and nothing of its own is uncommitted. Before that it does not propose, or narrate how it will do, a push, a pull request or a merge; if the person asks to push earlier, it does.
@@ -167,6 +167,17 @@ At most two confirmations per delivery: push and merge.
 - **On each branch, only one party fixes CI and pushes:** by default, the assistant in the session.
 - **Those of the app or the service that fix, push or merge on their own** (Auto-fix or auto-merge are examples) stay off. The assistant does not turn them on or propose turning them on, even if another instruction suggests offering them; if the environment does not allow that, it says so. If all goes well, it does not mention them.
 - **If the person turns one on,** it does not push fixes in parallel: it says once that the attempt limit, the approval and the filters may not apply, and carries on with the rest. It neither asks nor offers to turn it off.
+
+## Several ready pull requests
+
+When the person asks, or when no work is left and more than one is ready, the assistant can merge them with a single confirmation. It is the exception to "one confirmation per merge" and relaxes no other block.
+
+- **The list first:** which are ready, in what order, and which are not, with the reason. Only finished and tested branches go in, never the release-please version pull request.
+- **One dialog** (the filter opens it with the command it names itself) covers that list until the person's next message.
+- **One by one, squashed and in dependency order:** before each one it brings the branch up to date with the main branch and waits for CI to be green.
+- **If something fails** or there is a conflict the person must decide, it stops and says what went in and what did not.
+- **A change after the yes** voids the approval for that branch: it is asked again.
+- Without a dialog (Codex or skipped permissions) there is no batch: each merge goes on its own.
 
 ## Merge
 
