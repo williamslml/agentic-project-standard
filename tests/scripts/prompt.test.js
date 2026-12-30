@@ -239,7 +239,7 @@ test("nombrar un .env sin leer su contenido pasa", () => {
     'echo "copia .env.example a .env"',
     "grep -r CLAVE src --exclude=.env",
   ]);
-  each(t.bash, "deny", ["echo .env | xargs cat", 'echo "$(cat .env)"', "grep -f .env src/a.js"]);
+  each(t.bash, "deny", ["echo .env | xargs cat", 'echo "$(cat .env)"', "grep -f .env src/a.js", "ls -a | xargs cat", "ls --all | xargs cat", "Get-ChildItem | Get-Content"]);
 });
 
 test("Grep: se niega si puede devolver el contenido de un secreto", () => {

@@ -288,7 +288,9 @@ function secretCommand(command, cwd, powershell, depth = 0) {
     // Una lista de archivos que otra orden lee: find … | xargs cat, find … -exec cat.
     const recursive = name === "find" || args.some((arg) => /^-(?:\w*R\w*|recurse)$/i.test(arg.value));
     const read = (piped && CONSUMERS.test(orders[index + 1]?.text || "")) || args.some((arg) => /^-exec(dir)?$/.test(arg.value));
-    if (["find", "ls", "get-childitem", "gci"].includes(name) && recursive && read) {
+    // También listan el .env un ls con -a y, sin atributo de oculto en Windows, cualquier Get-ChildItem.
+    const lists = recursive || /^(get-childitem|gci)$/.test(name) || (name === "ls" && args.some((arg) => /^(-\w*[aA]\w*|--(almost-)?all)$/.test(arg.value)));
+    if (["find", "ls", "get-childitem", "gci"].includes(name) && lists && read) {
       // En find, las rutas van antes de la primera opción.
       const first = name === "find" ? args.findIndex((arg) => arg.value.startsWith("-")) : -1;
       const paths = args.slice(0, first < 0 ? args.length : first).filter((arg) => !arg.value.startsWith("-"));

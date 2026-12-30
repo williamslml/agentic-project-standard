@@ -32,7 +32,7 @@ Los hooks son una barandilla para que el asistente no se salte las reglas por de
 | Un comando escrito para esquivar el filtro | Un alias, una variable o un script que llama a `git` sin que se vea | El filtro lee el texto del comando, no su efecto: la rama protegida y la CI son la segunda barrera |
 | Un aviso de la aplicación (tarea en segundo plano, CI) con palabras como "merge" | Aprobaría un plan que la persona no aprobó, o borraría su respuesta | El filtro quita el aviso del mensaje antes de mirarlo; si no queda nada, el estado no cambia |
 | Un secreto en el comando o en un archivo | El valor llegaría al registro o a Git | Se bloquea la escritura y el registro de bloqueos guarda la razón, nunca el comando ni el comienzo del valor |
-| `/aps:prompt` abre un archivo con secretos al investigar | El valor acabaría en el prompt que se envía a otra IA | La skill lo prohíbe, y con el comando abierto el filtro niega leer los archivos secretos que reconoce. Tras la entrega, en las búsquedas y con los datos personales, solo queda la regla |
+| `/aps:prompt` abre un archivo con secretos al investigar | El valor acabaría en el prompt que se envía a otra IA | La skill lo prohíbe, y con el comando abierto el filtro niega leer los archivos secretos que reconoce. Tras la entrega, en las búsquedas, con los datos personales y al ejecutar programas, solo queda la regla |
 | Un hook lento o roto | Congela o rompe la sesión | Cada hook tiene 10 segundos, un fallo propio deja seguir y se anota, y una prueba fija un presupuesto de 3 segundos |
 
 - **Registros locales,** en la carpeta temporal del sistema y sin enviar nada: `aps-hooks/errores.log` (fallos propios, que `/aps:check` muestra) y `aps-hooks/bloqueos.log` (cada bloqueo, para buscar falsos positivos).
