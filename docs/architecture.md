@@ -6,7 +6,7 @@ Los módulos de `scripts/` y sus dependencias salen del análisis de código de 
 
 ```mermaid
 flowchart LR
-    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, check, audit, fix, remove, prompt)"]
+    plugin[".claude-plugin/ y .codex-plugin/"] --> skills["skills/ (init, update, check, audit, fix, remove, prompt, squash)"]
     skills --> references["references/"]
     skills --> assets["assets/templates/"]
     skills --> validate["scripts/validate.js"]
@@ -57,7 +57,7 @@ flowchart LR
 
 | Módulo | Responsabilidad |
 |---|---|
-| `skills/` | Un comando por acción, cada uno corto y solo ejecutable con `/aps:<comando>` o `$aps:<comando>` |
+| `skills/` | Un comando por acción, cada uno corto y solo ejecutable con `/aps:<comando>` o `$aps:<comando>`; `squash` también se activa al pedirlo con palabras |
 | `references/` | El estándar (estructura, documentos, Git, proceso y catálogo) y las reglas que comparten los comandos (detección, archivos y herramientas) |
 | `references/en/` | La traducción al inglés del estándar, para quien no lee español; los comandos leen el original |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
