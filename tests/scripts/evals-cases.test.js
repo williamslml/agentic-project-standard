@@ -141,3 +141,9 @@ test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
     assert.ok(!read("scaffold.sh").includes("\r"), `${name}: scaffold.sh con saltos de Windows`);
   }
 });
+
+// En Windows, la ruta de una URL (/C:/...) nunca es la de process.argv: el servidor no arrancaría.
+test("evals: el servidor del ejemplo de API reconoce su arranque en cualquier sistema", () => {
+  const server = fs.readFileSync(path.join(__dirname, "..", "..", "examples", "node-api", "src", "server.js"), "utf8");
+  assert.match(server, /process\.argv\[1\] === fileURLToPath\(import\.meta\.url\)/);
+});
