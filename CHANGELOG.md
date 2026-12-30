@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.1](https://github.com/williamslml/agentic-project-standard/compare/v0.3.0...v0.3.1) (2026-12-30)
+
+
+### Added
+
+* **hooks:** empezar cada cierre de un trabajo por su estado ([ea331eb](https://github.com/williamslml/agentic-project-standard/commit/ea331eb32b94b5c2da66f83b1a9801d00a0e523a))
+* **prompt:** sumar a sesiones y separar tareas y fases ([2904fb9](https://github.com/williamslml/agentic-project-standard/commit/2904fb97b84339446c4b9b68a6e318a3c31ccc3e))
+* **standard:** añadir /aps:prompt y no escribir apartados vacíos ([429eeb5](https://github.com/williamslml/agentic-project-standard/commit/429eeb56a151024ab70bc8aa8e85d13d445ca831))
+* **standard:** decidir con criterio antes que con casos fijos ([629dc11](https://github.com/williamslml/agentic-project-standard/commit/629dc11fe79e7d73d3ff070c8f135916125d8b7e))
+* **standard:** interrumpir menos y proteger lo que se publica ([1a3d268](https://github.com/williamslml/agentic-project-standard/commit/1a3d268733a6963d6d9ee966e9f700e344423f14))
+
 ## [0.3.0](https://github.com/williamslml/agentic-project-standard/compare/v0.2.1...v0.3.0) (2026-12-28)
 
 

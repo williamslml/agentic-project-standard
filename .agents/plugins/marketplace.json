@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "aps",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Aplica, actualiza, comprueba, audita, corrige y retira un estándar de organización de proyectos para trabajar con asistentes de IA, y redacta prompts.",
       "source": {
         "source": "local",
