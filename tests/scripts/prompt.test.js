@@ -8,6 +8,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync, execFileSync } = require("node:child_process");
+const { loadState } = require("../../scripts/lib/hook");
 
 const HOOKS = path.resolve(__dirname, "..", "..", "scripts", "hooks");
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n<!-- agentic-project-standard:end -->\n";
@@ -130,7 +131,9 @@ test("la entrega con títulos, # y bloques anidados dentro de una valla larga o 
 
 test("fuera del bloque entregado, el formato se sigue revisando", () => {
   for (const delivery of ["\u{1F600} Aquí va.\n\n```\nx\n```", "# Prompt\n\n```\nx\n```", "```\nx\n```\n\n¿Vale?\n¿Sigo?"]) {
-    assert.equal(start().stop(delivery)?.decision, "block", delivery);
+    const t = start();
+    t.stop(delivery);
+    assert.ok(loadState(t.id).notes?.length, delivery);
   }
 });
 

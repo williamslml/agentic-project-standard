@@ -33,7 +33,7 @@ Lo que el asistente responde en el chat:
 - Bloques con un título de una palabra, los que hagan falta y en este orden: **Cambios**, **Pruebas**, **Hallazgos**, **Avisos**, **Riesgos**, **Pendiente** y **Siguiente**. En una respuesta en inglés: **Changes**, **Tests**, **Findings**, **Warnings**, **Risks**, **Pending** y **Next**.
 - Si la primera línea lo cuenta todo, la respuesta es esa línea.
 - Lo que cambia lo esencial, como algo sin probar, va en la primera línea y ajusta su estado, sin repetirse abajo.
-- Si hace falta algo de la persona (una decisión, un dato o un sí), va en una sola pregunta o petición, sola en la última línea, también con estado Bloqueado: nada detrás, ni avisos.
+- Si hace falta algo de la persona (una decisión, un dato o un sí), va en una sola pregunta o petición, que se entiende sin leer lo anterior, sola en la última línea, también con estado Bloqueado: nada detrás, ni avisos. Lo que se puede averiguar o resolver con un valor razonable no se pregunta: se decide y se dice. Publicar, borrar, gastar o tocar permisos, secretos o datos no se decide así.
 - El nivel de detalle (breve, normal o detallado) y el idioma de las respuestas los elige la persona en sus preferencias. Breve nunca recorta el plan de un comando `/aps:`, las advertencias de seguridad ni las preguntas de aprobación.
 
 | Estado | Inglés | Cuándo |
@@ -49,7 +49,7 @@ Lo que el asistente responde en el chat:
 - Que quede por aprobar el push, la solicitud o el merge no convierte el trabajo en Bloqueado, salvo que eso fuera lo pedido.
 - Lo que la persona dejó para después tampoco: si lo anotas en **Pendiente**, el estado es Pendiente.
 - Si ya cambiaste archivos y lo pedido no puede terminar sin un sí, es Bloqueado, no Propuesta.
-- Una investigación es un trabajo y su entrega lleva estado; responder una pregunta no lo es. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea, y la entrega de `/aps:prompt` no lleva estado.
+- El estado depende de si entregas un trabajo, no de haber leído archivos o ejecutado órdenes: la respuesta a una pregunta no lo lleva, aunque haya obligado a revisar el proyecto. Una investigación encargada es un trabajo y su entrega lo lleva. Los informes de `/aps:audit` y `/aps:check` conservan su primera línea, y la entrega de `/aps:prompt` no lleva estado.
 
 ## Interfaz
 

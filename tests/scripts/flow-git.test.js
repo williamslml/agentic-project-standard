@@ -419,6 +419,11 @@ test("CI: detrás del push solo se admiten tuberías", () => {
   assert.equal(fixing().c.bash("git push | tail -3 | head -1"), undefined);
 });
 
+test("el recordatorio del cierre dice que responder una pregunta va sin estado", () => {
+  const c = chat(project());
+  assert.match(c.say("arregla el envío").hookSpecificOutput.additionalContext, /Responder una pregunta no es un cierre[^.]*sin estado/);
+});
+
 test("al pedir trabajo, recuerda una vez la regla de subir al terminar, solo donde habrá un diálogo", () => {
   const RULE = "- **Subir:** terminado, el asistente ejecuta `git push` tal cual y abre la solicitud en el mismo turno. El diálogo es la única pregunta.\n";
   const ruled = () => {

@@ -58,8 +58,8 @@ main(() => {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         additionalContext: say(
-          `Fuera del mapa de lectura: ${rel} ${why}. Si no lo necesitas para la tarea, evítalo; si lo necesitas, dilo antes de abrirlo (AGENTS.md, Qué leer según la tarea).`,
-          `Outside the reading map: ${rel} ${why}. If you do not need it for the task, avoid it; if you do, say so before opening it (AGENTS.md, Qué leer según la tarea).`,
+          `Fuera del mapa de lectura: ${rel} ${why}. Ábrelo solo si la tarea lo pide (AGENTS.md, Qué leer según la tarea).`,
+          `Outside the reading map: ${rel} ${why}. Open it only if the task needs it (AGENTS.md, Qué leer según la tarea).`,
         ),
       },
     }),

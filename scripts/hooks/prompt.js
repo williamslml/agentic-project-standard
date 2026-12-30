@@ -41,7 +41,8 @@ main(() => {
   if (message && !prompt) return;
   const previous = loadState(data.session_id);
   const read = lastAssistantText(data.transcript_path);
-  const answered = (read || previous.lastAssistant || "").trim();
+  // Si al plan le faltaba la pregunta al final (stop.js), lo leído es el plan y después la pregunta.
+  const answered = [previous.plan, read || previous.lastAssistant].filter(Boolean).join("\n\n").trim();
   // La puntuación va al principio del informe, y del último mensaje solo se guarda el final.
   const reported = read ? SCORE.test(read) : previous.scored;
   const command = prompt.match(/^[/$]aps:(\w+)(.*)$/s);
@@ -66,8 +67,6 @@ main(() => {
 
   // El código cambiado sin sus pruebas no se olvida con el turno: stop.js lo necesita para no aceptar un "Completado".
   const wroteCode = Boolean(previous.wroteCode) && receipt.missing(data.cwd || process.cwd()).length > 0;
-  // Las reglas del README ya entregadas en el turno anterior valen para el sí que las sigue (ADR 0021).
-  const readme = previous.readme === "entregado" && agrees(prompt) ? "aprobado" : undefined;
   // Cada recordatorio, una vez por sesión. Una pregunta no es un pedido de trabajo. El del push, además, solo donde abrirá
   // un diálogo: no en Codex (lo pregunta su regla), ni con los permisos saltados o en modo plan.
   const cwd = data.cwd || process.cwd();
@@ -85,7 +84,8 @@ main(() => {
     prompt,
     prevAssistant: answered.slice(-4000),
     wroteCode,
-    readme,
+    // Las reglas del README se entregan una vez por sesión (ADR 0028).
+    readme: previous.readme,
     stateRule: previous.stateRule || stateRule,
     pushRule: previous.pushRule || remind,
   });
@@ -108,8 +108,8 @@ main(() => {
     const [, check, , blocked] = states;
     notes.push(
       say(
-        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}. Lo que necesites de la persona se pide una sola vez, en la última línea y sin nada detrás.`,
-        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}. Whatever you need from the person is asked once, on the last line, with nothing after it.`,
+        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}. Responder una pregunta no es un cierre, aunque hayas leído archivos o ejecutado órdenes: va sin estado. Lo que necesites de la persona se pide una sola vez, en la última línea y sin nada detrás.`,
+        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}. Answering a question is not a closing, even if you read files or ran commands: it has no state. Whatever you need from the person is asked once, on the last line, with nothing after it.`,
       ),
     );
   }

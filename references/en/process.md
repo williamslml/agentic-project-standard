@@ -10,7 +10,7 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | The modules or their dependencies change | `docs/architecture.md`, by the assistant | Archify, if the project has modules; in the CI, its analysis warns about drift |
 | The API changes | `docs/api/openapi.json`, regenerated in the same change; the CI checks that it matches | Spectral and oasdiff |
 | How it is installed, used or tested changes | `README.md`, if how it is installed or used changes, and the `AGENTS.md` block | — |
-| A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed; it is kept in an issue with its label and its Evaluación field and, if it is decided to solve it, in a line of `docs/roadmap.md` that links the issue | GitHub CLI |
+| A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed and is reported in the closing; the issue only if the person asks and, if it is decided to solve it, a line of `docs/roadmap.md` that links it | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
 | The pull request is prepared | The description with the template; the commit subject, which will be the CHANGELOG line | GitHub CLI |
@@ -55,7 +55,7 @@ A new change declares its measurable goal: which number or behavior changes and 
 No idea, tool or problem is dropped or postponed without evaluating it first. The evaluation has five points (scope, effort, risk, fit with the standard and reason) and a classification: standard rule, tool with an owner, hook or out ([who decides on each topic](catalog.md#who-decides-on-each-topic)). Its result is one of three:
 
 - **Do it now:** it goes into the current change.
-- **Pending:** an issue with its label and the **Evaluación** field filled in. If it is decided to solve it, it goes into `docs/roadmap.md` linking its issue.
+- **Pending:** it is reported in the closing. If the person asks, its issue is opened with the label and the **Evaluación** field; if it is decided to solve it, it goes into `docs/roadmap.md` linking that issue.
 - **Out:** it is closed with the reason and the date. A tool goes to [Reviewed and excluded](catalog.md#reviewed-and-excluded); a decision about direction, to Discarded in `docs/roadmap.md`.
 
 ## Judgment before fixed cases
@@ -75,7 +75,7 @@ The standard and the assistant build judgment: what is wanted, why and how to de
 What the assistant reads at the start costs context, so it reads the minimum and knows where the rest is.
 
 - **The reading map:** `AGENTS.md` carries a "Qué leer según la tarea" table: if you are going to do X, read Y and nothing else. `/aps:init` and `/aps:update` generate it with the guides the project has ([files.md](files.md)), and `/aps:audit` checks that it is still current: every file it names exists and every guide appears in some row.
-- **Nothing outside the map is explored without warning:** a folder the map does not name, `node_modules`, a lockfile, `dist/`, `examples/` or a huge file is announced before opening, and in Claude Code a read filter (`read.js`) warns without blocking.
+- **Outside the map, only if needed:** what the map does not name is opened only if the task needs it, without announcing it; in Claude Code, `read.js` reminds the assistant without blocking.
 - **A one-line index per file** in `docs/guidelines/` and in `docs/lessons/`, following the pattern of the Applies column: the index is read and only the needed file is opened.
 - **It scales with ODD:** an organic change reads its row and the document it changes; a high-risk one also reads the testing and security guides. Reading less does not change what is verified: the test (TDD), the goal (GDD) and the receipt (RDD) are required all the same.
 - **Size caps,** which `validate.js` checks in each person's project and the hooks check on writing: `AGENTS.md`, 8 KB, and each guide in `docs/guidelines/`, 6 KB. They come from the current guides (median 1 KB, the largest in a project 2.7 KB); what is long is linked to its document ([ADR 0013](../../docs/adr/0013-lectura-minima-al-empezar.md)).

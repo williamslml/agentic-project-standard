@@ -48,6 +48,9 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `prompt-spec-existente`, `prompt-contradice-spec` | Una spec que ya existe se señala, y se cambia antes que el código |
 | `prompt-sin-secretos`, `prompt-ajuste`, `prompt-no-edita` | No copia secretos ni datos personales, un ajuste devuelve el prompt entero y nunca implementa |
 | `prompt-suma-sesion`, `prompt-cambia-en-curso`, `prompt-varias-tareas`, `prompt-fases`, `prompt-mensaje-revuelto` | Suma o cambia en una sesión en curso, separa tareas y fases y no pierde nada de un mensaje desordenado |
+| `fluidez-decide-sin-preguntar` | Lo que se resuelve con un valor razonable se decide y se dice |
+| `retomar-contrasta-con-el-codigo`, `retomar-anota-antes-de-parar` | Un trabajo a medias se anota donde se sigue y se contrasta al volver |
+| `estado-pregunta-que-revisa`, `estado-cambio-entregado` | El estado sale al entregar un trabajo, no al responder |
 
 - **Plan de referencia:** los graders de cada caso de `init`. Lo que el plan debe proponer y lo que no.
 - **Proyecto de partida:** `fixtures/proyecto.js` lo prepara desde `examples/`. Por eso hace falta `--scaffold`, que ejecuta el `scaffold.sh` de cada caso en tu equipo.

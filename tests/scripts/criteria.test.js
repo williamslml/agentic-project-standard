@@ -9,7 +9,7 @@ const path = require("node:path");
 const { spawnSync, execFileSync } = require("node:child_process");
 const receipt = require("../../scripts/lib/receipt");
 const standard = require("../../scripts/lib/standard");
-const { saveState } = require("../../scripts/lib/hook");
+const { loadState, saveState } = require("../../scripts/lib/hook");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const MARK = "<!-- agentic-project-standard:start -->\nEstándar: agentic-project-standard 0.1.0\n";
@@ -94,7 +94,8 @@ function stop(command, step, text) {
   const dir = project();
   const id = session();
   saveState(id, { aps: command, step, prompt: "please apply the standard to this project for me" });
-  return hook("stop", { session_id: id, cwd: dir, last_assistant_message: text })?.reason || "";
+  const reason = hook("stop", { session_id: id, cwd: dir, last_assistant_message: text })?.reason;
+  return reason || (loadState(id).notes || []).join("\n");
 }
 
 test("el formato de un comando no exige las palabras de un idioma", () => {
