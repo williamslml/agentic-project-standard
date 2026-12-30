@@ -46,14 +46,14 @@ Si el pedido ya está claro, redacta directo. Si falta algo que cambie el result
 - Una pregunta por mensaje, al final, y cada una según la respuesta anterior.
 - No preguntes lo que puedes leer en el proyecto ni lo que la herramienta de specs va a preguntar.
 - Cuando ayude, ofrece opciones sacadas de lo que encontraste y recomienda una.
-- Cómo trabaja la otra IA lo decide la persona: con aprobación del plan o por su cuenta, y con un agente o varios. Son dos decisiones separadas y no se deducen del tamaño del trabajo. No preguntes lo que ya dijo, ni lo que las reglas del proyecto ya fijan, ni cuando el encargo no llega a implementar.
+- Cómo trabaja la otra IA lo decide la persona: con aprobación del plan o por su cuenta, y con un agente o varios. Son dos decisiones separadas y no se deducen del tamaño del trabajo. No preguntes lo que ya dijo, ni lo que las reglas del proyecto ya fijan, ni cuando el encargo no llega a implementar o se suma a una sesión que ya trabaja.
 
 ## Specs
 
 Mira qué herramienta de specs usan el proyecto o la persona: lo que tiene instalado, sus carpetas, sus instrucciones. No supongas ninguna: puede ser cualquiera o no haber. Si hay una, lee sus instrucciones antes de redactar.
 
 - **Redacta como ella recibe la entrada,** con su comando o skill si tiene, escrito como lo invoca el asistente que va a recibirlo.
-- **Para crear una spec,** entrega solo la entrada: el pedido y su motivo, lo que ya existe y lo ya decidido, y que no implemente. Definir, preguntar, planificar y repartir tareas es de la herramienta, con su propio formato.
+- **Para crear una spec,** entrega solo la entrada: el pedido y su motivo, lo que ya existe y lo ya decidido, y que no implemente. Definir, preguntar, planificar y repartir tareas es de la herramienta, con su propio formato: esa entrada no lleva tareas numeradas ni fases.
 - **Si ya hay spec del pedido,** señálala y pide el siguiente paso que le toca según la herramienta, sin repetirla ni reescribirla.
 - **Si el pedido la contradice,** pide que se cambie la spec antes que el código.
 
@@ -90,9 +90,9 @@ Esa sesión ya conoce su trabajo: no repitas el proyecto, sus reglas ni su forma
 
 - **Qué es:** se suma a lo que está haciendo, sin interrumpirlo ni rehacer lo hecho.
 - **Tareas:** numeradas y en fases como en un encargo nuevo, solo con lo que la sesión no puede saber.
-- **Cuándo:** antes, después o a la par de lo que tiene en curso, según de qué depende o la prisa que diga la persona. Si no puedes saberlo, pide que la ubique.
+- **Cuándo:** antes, después o a la par de lo que tiene en curso, según de qué depende o la prisa que diga la persona. Si no puedes saberlo, encarga a la sesión que la ubique.
 - **Terminado cuando.**
-- **Al recibirlo:** que actualice su lista de tareas y avise antes de seguir si choca con algo ya decidido.
+- **Al recibirlo:** que actualice su lista de tareas y avise antes de seguir si choca con algo ya decidido. Lo difícil de deshacer sigue requiriendo permiso.
 
 Si lo nuevo cambia o quita algo en curso, dilo así y no como una suma: qué se detiene, qué sigue igual y qué se hace con lo ya hecho. Deshacerlo, si no se puede recuperar, pide permiso.
 
@@ -108,7 +108,7 @@ Compara el prompt con el mensaje de la persona y corrige lo que no cumpla:
 
 ## Entregar
 
-Lo que haga falta preguntar va antes, en su propio mensaje. Al entregar, la respuesta es el prompt dentro de un bloque de código, para copiarlo entero. Si lleva bloques de código dentro, la valla de fuera es más larga que las de dentro.
+Lo que haga falta preguntar va antes, en su propio mensaje. Al entregar, la respuesta es el prompt dentro de un bloque de código, para copiarlo entero; con varios destinatarios, un bloque para cada uno. Si lleva bloques de código dentro, la valla de fuera es más larga que las de dentro.
 
 - Si la persona debe saber algo antes de enviarlo (ya existe, contradice una spec, los agentes se pisarían, dejaste fuera un secreto que venía en su mensaje), dilo en pocas líneas antes del bloque.
 - Nada más: ni estado, ni bloques con título, ni pregunta, ni texto después, aunque la guía de escritura del proyecto los pida en otras respuestas.
