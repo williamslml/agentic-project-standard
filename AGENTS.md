@@ -22,7 +22,7 @@ Estándar: agentic-project-standard 0.3.1 <!-- x-release-please-version -->. Per
 
 Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
 
-- Código nuevo: comandos en `skills/<comando>/SKILL.md`, estándar en `references/`, plantillas en `assets/templates/`, y validador y hooks (`hooks/hooks.json`) en `scripts/`.
+- Código nuevo: comandos en `skills/<comando>/SKILL.md`, estándar en `references/`, plantillas en `assets/templates/`, y validador y hooks en `scripts/` (`hooks/hooks.json`).
 - Pruebas: en `tests/`: `check.py`, `scripts/` (filtros), `catalog.py` y `evals/`. Probar la skill: `docs/guidelines/testing.md`.
 - Documentación: solo en `docs/`. Las carpetas de documentos que se van sumando (`adr/`, `lessons/`, `specs/`, `runbooks/`, `postmortems/`) tienen en su `README.md` el índice y el formato.
 - Reglas del proyecto: `docs/guidelines/`, con su índice en `README.md`. Lee solo las que nombra tu fila de «Qué leer según la tarea»; mandan sobre cualquier skill.
