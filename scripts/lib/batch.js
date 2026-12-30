@@ -9,16 +9,27 @@ const WAIT_MS = 3000;
 const FIELDS = "number,title,headRefName,headRefOid,baseRefName,state,isDraft,isCrossRepository,statusCheckRollup";
 const git = (dir, args, more = {}) => {
   try {
-    return execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024, timeout: WAIT_MS, ...more }).trim();
+    // Sin reemplazos: "git replace" haría comparar un commit distinto del que el servidor fusiona.
+    return execFileSync("git", args, {
+      cwd: dir,
+      env: { ...process.env, GIT_NO_REPLACE_OBJECTS: "1" },
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: WAIT_MS,
+      ...more,
+    }).trim();
   } catch {
     return null;
   }
 };
 
 // Los cambios propios de la solicitud frente a su base, sin números de línea y con sus espacios: actualizarla con la
-// principal no los cambia, y cualquier otro commit sí. null si no se puede saber (--verbatim pide Git 2.39).
+// principal no los cambia, y cualquier otro commit sí. null si no se puede saber (--verbatim pide Git 2.39). La base es la
+// punta que dice el remoto: origin/<rama> de esta copia se puede mover a mano.
+const tipOf = (dir, branch) => (git(dir, ["ls-remote", "origin", `refs/heads/${branch}`]) || "").split(/\s/)[0];
 function changes(dir, base, head) {
-  const diff = git(dir, ["diff", "--binary", `origin/${base}...${head}`]);
+  const diff = git(dir, ["diff", "--binary", `${base}...${head}`]);
   const id = diff ? git(dir, ["patch-id", "--verbatim"], { input: `${diff}\n` }) : null;
   return id ? id.split(" ")[0] : null;
 }
@@ -56,12 +67,20 @@ function plan(dir, numbers, mains, isPermanent) {
       mains,
       isPermanent,
     );
-    const id = why ? null : changes(dir, pr.baseRefName, pr.headRefOid);
+    const tip = why ? null : tipOf(dir, pr.baseRefName);
+    const id = tip ? changes(dir, tip, pr.headRefOid) : null;
     if (!why && !id) why = say("no puedo comparar sus cambios: ejecuta git fetch", "I cannot compare its changes: run git fetch");
     if (why) problems.push(`#${number}: ${why}`);
-    else prs.push({ number, title: pr.title, head: pr.headRefName, id });
+    else prs.push({ number, title: pr.title, head: pr.headRefName, base: pr.baseRefName, oid: pr.headRefOid, id });
   }
   return problems.length ? { problems } : { prs };
+}
+
+// patch-id no mira la posición: un cambio movido a otro bloque idéntico conserva el id. El árbol del head tiene que ser
+// el de juntar lo aprobado con la base (merge-tree --write-tree pide Git 2.38).
+function sameTree(dir, approved, base, head) {
+  const merged = git(dir, ["merge-tree", "--write-tree", approved, base]);
+  return Boolean(merged) && merged === git(dir, ["rev-parse", `${head}^{tree}`]);
 }
 
 // La única forma que pasa sin diálogo, casada entera: nada se parte ni se quita, porque lo que un lector de órdenes
@@ -70,6 +89,12 @@ function plan(dir, numbers, mains, isPermanent) {
 const TEXT = String.raw`(?:'[^'\r\n\u2018-\u201e]*'|"[^"\\\x60$\r\n\u2018-\u201e]*")`;
 const OPTION = String.raw`(?:--squash|-s|--delete-branch|-d|(?:--subject|-t|--body|-b)(?: +|=)${TEXT}|--match-head-commit(?: +|=)[0-9a-f]{40,64})`;
 const ALONE = new RegExp(String.raw`^gh pr merge (\d{1,7})(?: +${OPTION})* *$`);
+const QUOTED = new RegExp(TEXT, "g");
+// gh toma la última marca, y lo que va entre comillas es texto: exactamente una, fuera de ellas y con ese commit.
+const pinnedTo = (command, oid) => {
+  const marks = [...command.replace(QUOTED, "").matchAll(/--match-head-commit(?: +|=)([^ ]*)/g)];
+  return marks.length === 1 && marks[0][1] === oid;
+};
 const numberOf = (command) => {
   const found = command.trim().match(ALONE);
   return found ? Number(found[1]) : null;
@@ -86,17 +111,19 @@ function covers(dir, batch, number, mains, command) {
     return false;
   }
   if (pr.state !== "OPEN" || pr.isDraft || pr.headRefName !== item.head || !mains.includes(pr.baseRefName)) return false;
+  // La que iba a una rama principal sigue yendo a esa; la apilada sobre otra pasa a la principal al fusionar la anterior.
+  if (mains.includes(item.base) && pr.baseRefName !== item.base) return false;
   if (!green(pr.statusCheckRollup)) return say(`La CI de #${number} no está en verde: espera o detén la tanda y dilo.`, `The CI of #${number} is not green: wait, or stop the batch and say so.`);
-  const tip = (git(dir, ["ls-remote", "origin", `refs/heads/${pr.baseRefName}`]) || "").split(/\s/)[0];
+  const tip = tipOf(dir, pr.baseRefName);
   if (!tip) return false;
   if (git(dir, ["merge-base", "--is-ancestor", tip, pr.headRefOid]) === null)
     return say(
       `#${number} no está al día con ${pr.baseRefName}: gh pr update-branch ${number}, git fetch y espera su CI. Si hay conflicto que decida la persona, detén la tanda.`,
       `#${number} is not up to date with ${pr.baseRefName}: gh pr update-branch ${number}, git fetch and wait for its CI. If a conflict needs the person, stop the batch.`,
     );
-  if (changes(dir, pr.baseRefName, pr.headRefOid) !== item.id) return false;
+  if (changes(dir, tip, pr.headRefOid) !== item.id || !sameTree(dir, item.oid, tip, pr.headRefOid)) return false;
   // Sin esto, un push entre esta comprobación y el merge entraría sin que nadie lo viera.
-  if (!command.includes(pr.headRefOid))
+  if (!pinnedTo(command.trim(), pr.headRefOid))
     return say(
       `Repite el merge de #${number} con --match-head-commit ${pr.headRefOid}: fusiona solo lo que se comprobó.`,
       `Repeat the merge of #${number} with --match-head-commit ${pr.headRefOid}: it merges only what was checked.`,

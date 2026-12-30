@@ -163,6 +163,44 @@ test("lote: lo que cambia, no está en la lista o no va solo vuelve a preguntar 
   assert.notEqual(s.decide(hidden), "ask");
 });
 
+test("lote: el sha solo cuenta como la única marca --match-head-commit", () => {
+  const s = scene();
+  s.approve("1");
+  const sha = s.prs[0].headRefOid;
+  const flag = ` --match-head-commit ${sha}`;
+  const other = ` --match-head-commit ${"0".repeat(40)}`;
+  for (const command of [
+    `gh pr merge 1 --squash --delete-branch --subject "feat: ${sha}"`,
+    merge(1, ` -b 'ver --match-head-commit ${sha}'`),
+    merge(1, `${flag}${other}`),
+    merge(1, `${other}${flag}`),
+    merge(1, `${flag}${flag}`),
+    merge(1, ` --match-head-commit ${sha}${"0".repeat(8)}`),
+  ])
+    assert.notEqual(s.decide(command), "allow", command);
+  assert.equal(s.decide(merge(1, ` -b 'no uses --match-head-commit' --match-head-commit=${sha}`)), "allow");
+});
+
+test("lote: mover un cambio a otro bloque idéntico después del sí vuelve a preguntar", () => {
+  const s = scene();
+  const block = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const added = (at) => [...block, ...block].flatMap((line, i) => (i === at ? [line, "nueva"] : [line])).join("\n") + "\n";
+  git(s.dir, "switch", "-q", "main");
+  commit(s.dir, "bloques.txt", [...block, ...block].join("\n") + "\n");
+  git(s.dir, "push", "-q", "origin", "main");
+  git(s.dir, "switch", "-q", "feat/uno");
+  git(s.dir, "merge", "-q", "--no-edit", "main");
+  s.prs[0].headRefOid = commit(s.dir, "bloques.txt", added(3));
+  s.save();
+  git(s.dir, "fetch", "-q", "origin");
+  s.approve("1");
+  assert.equal(s.decide(pinned(s, 1)), "allow", "lo aprobado");
+  git(s.dir, "reset", "-q", "--hard", "HEAD~1");
+  s.prs[0].headRefOid = commit(s.dir, "bloques.txt", added(11));
+  s.save();
+  assert.equal(s.decide(pinned(s, 1)), "ask", "la línea cambió de bloque");
+});
+
 test("lote: sin el sí o con otro pedido no hay lista", () => {
   const s = scene();
   s.bash(`node "${BATCH}" 1 2`, "lista");
@@ -185,4 +223,38 @@ test("lote: no entran la versión, un borrador, una CI en rojo ni donde no hay d
   s.save();
   assert.match(s.bash(`node "${BATCH}" 2`, "lista").permissionDecisionReason, /CI no está en verde/);
   for (const more of [{ permission_mode: "bypassPermissions" }, { turn_id: "t1" }]) assert.equal(scene(more).decide(`node "${BATCH}" 1 2`), "deny", JSON.stringify(more));
+});
+
+test("lote: una referencia local movida, un reemplazo de Git u otra base no cuelan lo que no se aprobó", () => {
+  // La comparación usa la punta que dice el remoto, no origin/main de esta copia.
+  const local = scene();
+  local.approve("1");
+  git(local.dir, "switch", "-q", "-c", "tmp", "main");
+  const extra = commit(local.dir, "extra.txt", "no aprobado\n");
+  git(local.dir, "switch", "-q", "feat/uno");
+  git(local.dir, "merge", "-q", "--no-edit", extra);
+  git(local.dir, "push", "-q", "origin", "feat/uno");
+  local.prs[0].headRefOid = git(local.dir, "rev-parse", "HEAD");
+  local.save();
+  git(local.dir, "update-ref", "refs/remotes/origin/main", extra);
+  assert.equal(local.decide(pinned(local, 1)), "ask", "referencia local movida");
+
+  const replaced = scene();
+  replaced.approve("1");
+  const approved = replaced.prs[0].headRefOid;
+  git(replaced.dir, "switch", "-q", "feat/uno");
+  const later = commit(replaced.dir, "extra.txt", "no aprobado\n");
+  git(replaced.dir, "push", "-q", "origin", "feat/uno");
+  replaced.prs[0].headRefOid = later;
+  replaced.save();
+  git(replaced.dir, "replace", later, approved);
+  assert.equal(replaced.decide(pinned(replaced, 1)), "ask", "git replace");
+
+  const moved = scene();
+  git(moved.dir, "push", "-q", "origin", "main:master");
+  git(moved.dir, "fetch", "-q", "origin");
+  moved.approve("1");
+  moved.prs[0].baseRefName = "master";
+  moved.save();
+  assert.equal(moved.decide(pinned(moved, 1)), "ask", "cambió de base");
 });
