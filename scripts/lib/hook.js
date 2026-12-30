@@ -16,6 +16,8 @@ const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 //   summary → su resumen dice que no hubo commits y termina con Siguiente.
 //   score   → su informe empieza con la puntuación.
 //   files   → su informe lleva un bloque por archivo: sus títulos no son los estándar.
+//   reserved → lo que entrega va en un bloque de código para enviarlo fuera: no lee archivos con secretos, y lo del bloque
+//              no cuenta como pregunta ni como formato de la respuesta.
 const COMMANDS = {
   init: { enters: "plan", linter: true, summary: true },
   update: { enters: "plan", linter: true, summary: true },
@@ -23,6 +25,7 @@ const COMMANDS = {
   fix: { enters: "plan", frees: true },
   audit: { enters: "lectura", issues: true, score: true },
   check: { enters: "lectura", files: true },
+  prompt: { enters: "lectura", reserved: true },
 };
 // La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos".
 const SCORE = /cumple \d+ de \d+ puntos/i;
@@ -103,6 +106,20 @@ function lastAssistantText(transcriptPath) {
     if (text.trim()) return text;
   }
   return "";
+}
+
+// Las líneas fuera de los bloques de código. Una valla (``` o ~~~, de tres o más) solo la cierra otra del mismo signo, igual
+// o más larga y sin nada detrás: así un bloque puede llevar otros dentro. Sin cierre no es un bloque y no oculta nada.
+function outsideFences(text) {
+  const all = String(text || "").split(/\r?\n/);
+  const lines = [];
+  for (let i = 0; i < all.length; i++) {
+    const fence = (all[i].match(/^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/) || [])[1];
+    const end = fence ? all.findIndex((line, at) => at > i && (line.match(/^ {0,3}(`{3,}|~{3,})\s*$/) || [])[1]?.startsWith(fence)) : -1;
+    if (end < 0) lines.push(all[i]);
+    else i = end;
+  }
+  return lines;
 }
 
 // Los archivos que toca una edición, en Claude Code (Write, Edit, MultiEdit, NotebookEdit) o en Codex (apply_patch,
@@ -288,7 +305,9 @@ function shellWrites(command, cwd) {
 function rememberAnswer(sessionId, text) {
   if (!text) return;
   const state = loadState(sessionId);
-  saveState(sessionId, { ...state, lastAssistant: String(text).slice(-4000), scored: SCORE.test(text) });
+  // Sin lo entregado antes de recortar: un recorte que empieza dentro de un bloque lo leería al revés.
+  const kept = commandOf(state.aps).reserved ? outsideFences(text).join("\n") : String(text);
+  saveState(sessionId, { ...state, lastAssistant: kept.slice(-4000), scored: SCORE.test(text) });
 }
 
 // Anota cada bloqueo en la carpeta temporal (aps-hooks/bloqueos.log), solo en esta máquina, para revisar los falsos
@@ -356,11 +375,23 @@ const asks = (text) => {
   return /\?(?=[\s*_)"'`]|$)/.test(last);
 };
 
+// ¿Queda una pregunta del comando sin responder? En uno `reserved` no cuenta lo del bloque entregado, y vale una pregunta
+// fuera de él aunque sus opciones vayan debajo.
+const pendingQuestion = (name, text) =>
+  commandOf(name).reserved
+    ? outsideFences(text)
+        .join("\n")
+        .split(/\n[^\S\n]*\n/)
+        .some(asks)
+    : asks(text);
+
 module.exports = {
   COMMANDS,
   SCORE,
   commandOf,
   asks,
+  pendingQuestion,
+  outsideFences,
   ask,
   note,
   DIR,

@@ -37,6 +37,8 @@ Then, in Codex, approve the plugin filters with `/hooks`.
 
 In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command pushes anything without your confirmation.
 
+`/aps:prompt` only writes: from your request and what it reads in the project, it gives you a prompt to copy into another AI or specs tool.
+
 | Action | Claude | Codex |
 |---|---|---|
 | Apply | `/aps:init` | `$aps:init` |
@@ -45,6 +47,7 @@ In your project folder, type `/aps:init`: the assistant shows you the plan, asks
 | Fix code and documents | `/aps:fix` | `$aps:fix` |
 | Check in seconds | `/aps:check` | `$aps:check` |
 | Remove | `/aps:remove` | `$aps:remove` |
+| Write a prompt | `/aps:prompt <request>` | `$aps:prompt <request>` |
 | Only one part | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
 The standard adds only what you need today, as the [examples](../examples) show, one per profile.
@@ -65,7 +68,7 @@ The standard and its templates are written in Spanish; file, folder and key name
 
 | Folder | Content |
 |---|---|
-| `skills/` | The commands: `init`, `update`, `check`, `audit`, `fix` and `remove` |
+| `skills/` | The commands: `init`, `update`, `check`, `audit`, `fix`, `remove` and `prompt` |
 | `references/` | The standard and the rules the commands share, with the English translation in `references/en/` |
 | `assets/templates/` | The templates copied into each project |
 | `scripts/` and `hooks/` | The JavaScript filters: the per-step validator and the Claude Code and Codex hooks |

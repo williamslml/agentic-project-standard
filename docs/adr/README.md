@@ -29,6 +29,8 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0019](0019-la-aprobacion-en-el-dialogo-de-permisos.md) | La aprobación se da en el diálogo de permisos, no con frases | Accepted |
 | [0020](0020-reglas-del-readme-al-escribirlo.md) | Las reglas del README se entregan al ir a escribirlo, sin otro diálogo | Accepted |
 | [0021](0021-menos-interrupciones-sin-bajar-la-guardia.md) | Se pregunta solo lo que sale del equipo y la forma se avisa; reemplaza en parte 0019 y 0020 | Accepted |
+| [0022](0022-un-comando-que-solo-redacta-el-prompt.md) | Un comando que solo redacta el prompt, sin implementar ni escribir specs | Accepted |
+| [0023](0023-evals-que-informan-segun-lo-que-miden.md) | Los evals informan: cada caso una vez y solo una protección que falla bloquea | Accepted |
 
 ## Reemplazadas
 

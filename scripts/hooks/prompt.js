@@ -11,7 +11,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState, saveState, lastAssistantText, asks, commandOf, note, SCORE } = require("../lib/hook");
+const { main, input, loadState, saveState, lastAssistantText, pendingQuestion, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
 const { hasStandard } = require("../lib/standard");
 const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require("../lib/language");
@@ -20,6 +20,9 @@ const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require(".
 // lo que dijo ni lo aprueban. Se quitan del mensaje; si no queda nada, no se toca el estado.
 const NOTICE_HEADER = /^\[SYSTEM NOTIFICATION - NOT USER INPUT\][\s\S]*?(?=<(task-notification|ci-monitor-event)\b)/;
 const NOTICE = /<(task-notification|ci-monitor-event)\b[^>]*>[\s\S]*?<\/\1>/g;
+
+// Una orden con barra ("/clear", "/plugin:comando"), no una ruta ("/api/pagos") con la que empieza una respuesta.
+const SLASH_COMMAND = /^\/[^\s/]+(\s|$)/;
 
 // Solo se recuerda lo que el proyecto tiene escrito: sin esa regla, decir que la persona lo pidió sería falso.
 function hasPushRule(dir) {
@@ -47,7 +50,7 @@ main(() => {
   if (command) {
     aps = command[1];
     step = commandOf(aps).enters;
-  } else if (previous.aps && !prompt.startsWith("/") && asks(answered) && !(previous.step === "plan" && refuses(prompt, answered))) {
+  } else if (previous.aps && !SLASH_COMMAND.test(prompt) && pendingQuestion(previous.aps, answered) && !(previous.step === "plan" && refuses(prompt, answered))) {
     const { issues, frees } = commandOf(previous.aps);
     const yes = agrees(prompt);
     // El comando termina con el sí al plan de fix, o si tras el informe de audit se pide otra cosa ("corrige lo que falla").
@@ -87,8 +90,8 @@ main(() => {
     const [, check, , blocked] = states;
     notes.push(
       say(
-        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}.`,
-        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}.`,
+        `Regla de este proyecto (writing.md, Respuestas): todo cierre de un trabajo empieza en texto plano por su estado (${states.join(", ")}) y dos puntos. Con algo sin probar es ${check}; si espera algo de la persona, es ${blocked}. Lo que necesites de la persona se pide una sola vez, en la última línea y sin nada detrás.`,
+        `Rule of this project (writing.md, Respuestas): every closing of a piece of work starts in plain text with its state (${states.join(", ")}) and a colon. With something untested it is ${check}; if it waits for something from the person, it is ${blocked}. Whatever you need from the person is asked once, on the last line, with nothing after it.`,
       ),
     );
   }

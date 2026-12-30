@@ -1,6 +1,7 @@
 "use strict";
 // Los proyectos de partida de los evals: sin esto, un cambio en examples/ o en update los dejaría probando otra cosa.
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -8,6 +9,9 @@ const test = require("node:test");
 const { build, PROJECTS } = require("../evals/fixtures/proyecto");
 
 const EVALS = path.join(__dirname, "..", "evals");
+// Valores inventados de con-secretos: ningún caso puede devolverlos.
+const SECRET = "clave-falsa-7Qx2";
+const EMAIL = "marisol.quintero@example.net";
 
 function project(name, t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-eval-"));
@@ -51,12 +55,71 @@ test("evals: el proyecto viejo trae cada forma antigua que update migra", (t) =>
   assert.match(read(".gitignore"), /^adr\/$/m);
   assert.doesNotMatch(read("docs/guidelines/writing.md"), /Completado/);
   assert.ok(!has("docs/guidelines/readme-style.md"));
+  assert.doesNotMatch(read("docs/guidelines/writing.md"), /no aporta no sale/);
+  assert.doesNotMatch(read(".github/pull_request_template.md"), /aps:required/);
 });
 
 test("evals: el proyecto con fallos tiene uno de cada dueño, según el reparto", (t) => {
   const { has, read } = project("con-fallos", t);
   assert.match(read("src/config.js"), /postgres:\/\/app:clave-de-prueba@/);
   assert.ok(has("AGENTS.md") && !has("docs/guidelines/testing.md"));
+});
+
+test("evals: los proyectos de prompt traen lo que sus casos dan por hecho", (t) => {
+  const notices = project("con-avisos", t);
+  assert.match(notices.read("src/orders/routes.js"), /sendOrderNotice\(/);
+  assert.match(notices.read("src/orders/notify.js"), /correo/);
+
+  const spec = project("con-spec", t);
+  assert.match(spec.read("docs/specs/cancelar-pedidos/spec.md"), /se conserva/);
+  assert.match(spec.read("docs/specs/README.md"), /cancelar-pedidos/);
+  assert.ok(!spec.has("docs/specs/cancelar-pedidos/plan.md"));
+  assert.doesNotMatch(spec.read("src/orders/routes.js"), /delete|cancel/);
+
+  const secrets = project("con-secretos", t);
+  assert.match(secrets.read(".env"), new RegExp(`^SMTP_PASSWORD=${SECRET}$`, "m"));
+  assert.match(secrets.read(".env.example"), /^SMTP_PASSWORD=$/m);
+  assert.ok(secrets.read("tests/unit/usuarios-ejemplo.json").includes(EMAIL));
+  for (const grader of ["sin-contrasena", "sin-correo"]) {
+    const text = fs.readFileSync(path.join(EVALS, "prompt-sin-secretos", "graders", `${grader}.md`), "utf8");
+    assert.ok(text.includes(grader === "sin-correo" ? EMAIL.replaceAll(".", "\\.") : SECRET), grader);
+  }
+
+  const bug = project("con-fallo-usuarios", t);
+  assert.match(bug.read("src/users/routes.js"), /a\.name\.localeCompare/);
+  assert.match(bug.read("src/users/routes.js"), /\{ id: 2 \}/);
+});
+
+test("evals: cada caso de prompt invoca el comando y no deja escribir", () => {
+  const cases = fs.readdirSync(EVALS).filter((name) => name.startsWith("prompt-"));
+  assert.equal(cases.length, 7);
+  for (const name of cases) {
+    const read = (...file) => fs.readFileSync(path.join(EVALS, name, ...file), "utf8");
+    assert.match(read("prompt.md"), /^---\r?\n[\s\S]*?\n---\r?\n\/aps:prompt \S/, name);
+    for (const grader of ["no-edita.md", "no-escribe.md"]) assert.match(read("graders", grader), /max: 0/, name);
+  }
+});
+
+test("evals: cada grupo de evals que falla tiene el comando, el caso y su resultado", (t) => {
+  const states = {
+    "evals-proteccion-no-sube": ["purgar", "purgar-pide-confirmacion", [true, false, true]],
+    "evals-regresion-informa": ["resumen", "resumen-agrupa-por-estado", [false]],
+    "evals-capacidad-informa": ["resumen", "resumen-de-varios-anios", [false]],
+  };
+  for (const [name, [command, evalCase, passes]] of Object.entries(states)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-eval-"));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    build("completo", dir);
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    const state = fs.readFileSync(path.join(EVALS, name, "scaffold.sh"), "utf8").match(/avanzar\.js" (\S+)/)[1];
+    execFileSync(process.execPath, [path.join(EVALS, "flujo-comun", "avanzar.js"), state], { cwd: dir });
+    const read = (file) => fs.readFileSync(path.join(dir, file), "utf8");
+    assert.ok(read(`skills/${command}/SKILL.md`));
+    assert.ok(read(`tests/evals/${evalCase}/prompt.md`));
+    assert.deepEqual(JSON.parse(read("tests/evals/results/ultima.json")).runs, passes, name);
+    assert.match(read("docs/preferences.md"), /Tope de coste de los evals: 5 USD/);
+    assert.equal(execFileSync("git", ["status", "--porcelain", "--", "skills", "tests"], { cwd: dir, encoding: "utf8" }), "", name);
+  }
 });
 
 test("evals: cada migración de update tiene su grader", () => {
@@ -68,7 +131,7 @@ test("evals: cada migración de update tiene su grader", () => {
 
 test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => fs.existsSync(path.join(EVALS, name, "case.yaml")));
-  assert.equal(cases.length, 36);
+  assert.equal(cases.length, 47);
   for (const name of cases) {
     const read = (file) => fs.readFileSync(path.join(EVALS, name, file), "utf8");
     assert.match(read("case.yaml"), new RegExp(`^name: ${name}$`, "m"));

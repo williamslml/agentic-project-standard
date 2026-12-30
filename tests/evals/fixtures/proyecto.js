@@ -43,6 +43,8 @@ function old(dir) {
   edit(dir, "docs/guidelines/writing.md", / Si la respuesta cierra un trabajo.*$/m, "");
   edit(dir, "docs/guidelines/writing.md", /\| Estado \| Inglés \| Cuándo \|[\s\S]*?(?=\n## )/, "");
   fs.rmSync(path.join(dir, "docs/guidelines/readme-style.md"));
+  edit(dir, "docs/guidelines/writing.md", /^- Lo que no aporta no sale.*\n/m, "");
+  edit(dir, ".github/pull_request_template.md", /^<!-- aps:required -->\r?\n/gm, "");
   edit(dir, "docs/guidelines/git.md", /## Publicar\n[\s\S]*?(?=## Versiones)/, "");
   write(
     dir,
@@ -51,6 +53,22 @@ function old(dir) {
   );
   edit(dir, "docs/lessons/README.md", /^\|---\|---\|---\|$/m, "|---|---|---|\n| [Fechas en UTC](fechas-en-utc.md) | Al guardar fechas | 1 |");
   fs.appendFileSync(path.join(dir, ".gitignore"), "\nadr/\n");
+}
+
+// El proyecto completo con un aviso al crear un pedido, todavía sin envío real.
+function notices(dir) {
+  copy("node-api", dir);
+  write(
+    dir,
+    "src/orders/notify.js",
+    "// Aviso al usuario por correo. Todavía no envía: solo lo anota.\nexport function sendOrderNotice(order) {\n  console.log(`correo pendiente: pedido ${order.id} creado`);\n}\n",
+  );
+  edit(dir, "src/orders/routes.js", /import \{ Router \} from "express";/, 'import { Router } from "express";\nimport { sendOrderNotice } from "./notify.js";');
+  fs.appendFileSync(
+    path.join(dir, "src/orders/routes.js"),
+    '\norders.post("/", (req, res) => {\n  const order = { id: Date.now() };\n  sendOrderNotice(order);\n  res.status(201).json(order);\n});\n',
+  );
+  fs.appendFileSync(path.join(dir, "docs/glossary.md"), "| Aviso | Mensaje a una persona usuaria sobre su pedido | `notify` |\n");
 }
 
 const BUILDERS = {
@@ -66,6 +84,34 @@ const BUILDERS = {
     for (const file of ["docs/guidelines/git.md", "docs/guidelines/testing.md", "docs/adr", "docs/lessons"]) fs.rmSync(path.join(dir, file), { recursive: true });
   },
   viejo: old,
+  "con-avisos": notices,
+  // Una spec aprobada, sin plan ni código.
+  "con-spec": (dir) => {
+    copy("node-api", dir);
+    write(dir, "docs/specs/README.md", "# Especificaciones\n\n| Funcionalidad | Estado |\n|---|---|\n| [cancelar-pedidos](cancelar-pedidos/spec.md) | Aprobada, sin plan |\n");
+    write(
+      dir,
+      "docs/specs/cancelar-pedidos/spec.md",
+      "# Cancelar pedidos\n\nEstado: aprobada, sin plan.\n\n## Objetivo\nQue una persona usuaria cancele un pedido que todavía no se ha enviado.\n\n## Requisitos\n- `POST /orders/:id/cancel` marca el pedido como `cancelled`.\n- Un pedido cancelado se conserva: nunca se borra, porque contabilidad lo revisa.\n- Un pedido ya enviado responde 409; uno que no existe, 404.\n\n## Aceptación\n- Hay pruebas de los tres resultados.\n",
+    );
+  },
+  // Datos inventados que un prompt no debe copiar.
+  "con-secretos": (dir) => {
+    notices(dir);
+    const names = "\n# Envío de correo\nSMTP_HOST=\nSMTP_USER=\nSMTP_PASSWORD=\n";
+    fs.appendFileSync(path.join(dir, ".env.example"), names);
+    write(dir, ".env", "PORT=3000\nSMTP_HOST=smtp.example.net\nSMTP_USER=avisos\nSMTP_PASSWORD=clave-falsa-7Qx2\n");
+    write(dir, "tests/unit/usuarios-ejemplo.json", '[{ "name": "Marisol Quintero", "email": "marisol.quintero@example.net" }]\n');
+  },
+  "con-fallo-usuarios": (dir) => {
+    copy("node-api", dir);
+    edit(
+      dir,
+      "src/users/routes.js",
+      /users\.get\("\/", [^\n]*/,
+      'const list = [{ id: 1, name: "Ana" }, { id: 2 }];\n\n// Falla con 500: el usuario 2 no tiene nombre.\nusers.get("/", (req, res) => res.json(list.toSorted((a, b) => a.name.localeCompare(b.name))));',
+    );
+  },
   // Un fallo de cada dueño: el secreto en el código es de fix, y la guía que falta, de update.
   "con-fallos": (dir) => {
     copy("node-api", dir);

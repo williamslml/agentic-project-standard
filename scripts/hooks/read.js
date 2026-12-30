@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // PreToolUse de Read, Glob y Grep: avisa, sin bloquear, de una lectura costosa que el mapa de lectura de AGENTS.md no nombra
 // (node_modules, lockfiles, dist/, examples/ o un archivo enorme). Solo en un proyecto con el apartado "Qué leer según la tarea".
+// Aparte, y en cualquier proyecto, un comando /aps: reservado no lee archivos con secretos: ahí sí bloquea.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { main, input, loadState } = require("../lib/hook");
+const { main, input, loadState, commandOf, deny } = require("../lib/hook");
 const { hasStandard } = require("../lib/standard");
+const { secretTool } = require("../lib/secrets");
 const { useLanguage, say } = require("../lib/language");
 
 const FOLDERS = /(^|\/)(node_modules|dist|build|\.next|\.venv|vendor|coverage|examples)(\/|$)/;
@@ -15,8 +17,16 @@ const MAX_BYTES = 200 * 1024;
 main(() => {
   const data = input();
   const cwd = data.cwd || process.cwd();
+  const state = loadState(data.session_id);
+  const args = data.tool_input || {};
+  // Glob solo lista nombres.
+  if (state.aps && commandOf(state.aps).reserved && data.tool_name !== "Glob") {
+    useLanguage({ dir: cwd, prompt: state.prompt });
+    const secret = secretTool(data.tool_name, args, cwd);
+    if (secret) deny(secret);
+  }
   if (!hasStandard(cwd)) return;
-  useLanguage({ dir: cwd, prompt: loadState(data.session_id).prompt });
+  useLanguage({ dir: cwd, prompt: state.prompt });
   let agents;
   try {
     agents = fs.readFileSync(path.join(cwd, "AGENTS.md"), "utf8");
@@ -26,7 +36,6 @@ main(() => {
   const map = (agents.match(/^### Qué leer según la tarea\r?\n([\s\S]*?)(?=^### |<!-- agentic-project-standard:end -->)/m) || [])[1];
   if (map === undefined) return;
 
-  const args = data.tool_input || {};
   const target = args.file_path || args.path || "";
   const rel = target ? path.relative(cwd, path.resolve(cwd, target)).split(path.sep).join("/") : "";
   if (!rel || rel.startsWith("..") || map.includes(rel) || map.includes(rel.split("/")[0] + "/")) return;

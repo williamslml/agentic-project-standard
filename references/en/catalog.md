@@ -21,7 +21,7 @@ Licenses and data each tool sends, checked on 2026-12-09 in its official reposit
 | [Dependabot](#dependabot) | Up-to-date dependencies | If the project is on GitHub | GitHub service | Nothing outside GitHub |
 | [Spectral](#spectral) | Complete API contract | Projects with an API | Apache-2.0 | Statistics when installing via npm, which can be turned off |
 
-**Required depending on the project.** Tools marked **Always** are installed in every project. The others are just as required when the project meets their condition ([detection traits](rules.md#detection)); if it does not, they are not installed and the audit marks them as *Not applicable*. A documentation or configuration repository, for example, does not get Ponytail or Archify.
+**Required depending on the project.** Tools marked **Always** are installed in every project. The others are just as required when the project meets their condition ([detection traits](rules.md#detection)); if it does not, they are not installed and the audit does not evaluate them. A documentation or configuration repository, for example, does not get Ponytail or Archify.
 
 ## Who decides on each topic
 

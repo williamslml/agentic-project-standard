@@ -536,7 +536,7 @@ test("Git: rama, solicitud, merge y secretos siguen git.md y security.md", () =>
   assert.match(noted(id, dir, 'gh pr create --title "arreglos" --body "x"'), /título/);
   assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "x"'), "allow");
   fs.mkdirSync(path.join(dir, ".github"), { recursive: true });
-  fs.writeFileSync(path.join(dir, ".github", "pull_request_template.md"), "## Por qué\n\n## Qué cambia\n");
+  fs.writeFileSync(path.join(dir, ".github", "pull_request_template.md"), "## Por qué\n\n## Qué cambia\n<!-- aps:required -->\n");
   assert.match(noted(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "## Por qué"'), /Qué cambia/);
   assert.equal(bash(id, dir, 'gh pr create --title "fix(registro): evitar duplicados" --body "## Por qué y ## Qué cambia"'), "allow");
   assert.equal(bash(id, dir, "gh pr merge 3"), "deny");
@@ -544,6 +544,37 @@ test("Git: rama, solicitud, merge y secretos siguen git.md y security.md", () =>
   assert.equal(bash(id, dir, 'gh pr merge 3 --squash --subject "fix(registro): evitar duplicados"'), "deny");
   assert.equal(bash(id, dir, 'gh pr merge 3 --squash --delete-branch --subject "fix(registro): evitar duplicados"'), "allow");
   assert.equal(write(id, dir, "src/config.js"), "allow");
+});
+
+test("de la plantilla de solicitud se piden los apartados que ella marca, con cualquier título; los demás se omiten si no dicen nada", () => {
+  const dir = project();
+  const id = session();
+  say(id, dir, "abre la solicitud");
+  const template = path.join(dir, ".github", "pull_request_template.md");
+  fs.mkdirSync(path.dirname(template), { recursive: true });
+  const noteFor = (body) => noted(id, dir, `gh pr create --title "fix(registro): evitar duplicados" --body "${body}"`);
+  const section = (title, required) => `## ${title}\r\n\r\n${required ? "<!-- aps:required -->\r\n" : ""}<!-- guía -->\r\n`;
+  fs.writeFileSync(template, [section("Motive", true), section("Effects", true), section("Untouched"), section("Check it", true), section("Dangers")].join("\r\n"));
+  assert.equal(noteFor("## Motive x ## Effects y ## Check it z"), "");
+  assert.match(noteFor("## Motive x ## Untouched y"), /## Effects, ## Check it\./);
+  assert.match(noteFor("x"), /## Motive, ## Effects, ## Check it\./);
+  // Sin marcas no se sabe cuál es obligatorio: solo se avisa si no sigue la plantilla en nada.
+  fs.writeFileSync(template, [section("Riesgos"), section("Otra cosa")].join("\r\n"));
+  assert.equal(noteFor("## Otra cosa x"), "");
+  assert.match(noteFor("x"), /## Riesgos, ## Otra cosa/);
+});
+
+test("las plantillas de solicitud del estándar marcan por qué, qué cambia y cómo probarlo", () => {
+  const root = path.resolve(__dirname, "..", "..");
+  for (const file of [".github", "assets/templates/.github", "examples/node-api/.github"]) {
+    const text = fs.readFileSync(path.join(root, file, "pull_request_template.md"), "utf8").replace(/\r/g, "");
+    const marked = text.split(/^(?=## )/m).filter((part) => part.includes("<!-- aps:required -->"));
+    assert.deepEqual(
+      marked.map((part) => part.split("\n")[0]),
+      ["## Por qué", "## Qué cambia", "## Cómo probarlo"],
+      file,
+    );
+  }
 });
 
 test("el validador revisa índices, formatos, enlaces, CHANGELOG y voseo", () => {

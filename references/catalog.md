@@ -19,7 +19,7 @@ Licencias y datos que envía cada herramienta, comprobados el 2026-12-09 en su r
 | [Dependabot](#dependabot) | Dependencias al día | Si el proyecto está en GitHub | Servicio de GitHub | Nada fuera de GitHub |
 | [Spectral](#spectral) | Contrato de la API completo | Proyectos con API | Apache-2.0 | Estadísticas al instalar por npm, que se apagan |
 
-**Obligatorias según el proyecto.** Las de **Siempre** se instalan en todo proyecto. Las demás son igual de obligatorias cuando el proyecto cumple su condición ([rasgos de detección](rules.md#detectar)); si no la cumple, no se instalan y la auditoría las marca como *No aplica*. Un repositorio de documentación o de configuración, por ejemplo, no recibe Ponytail ni Archify.
+**Obligatorias según el proyecto.** Las de **Siempre** se instalan en todo proyecto. Las demás son igual de obligatorias cuando el proyecto cumple su condición ([rasgos de detección](rules.md#detectar)); si no la cumple, no se instalan y la auditoría no las evalúa. Un repositorio de documentación o de configuración, por ejemplo, no recibe Ponytail ni Archify.
 
 ## Quién manda en cada tema
 
