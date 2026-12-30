@@ -128,3 +128,19 @@ test("las herramientas que comprueba el validador son las del catálogo", () => 
   for (const name of named) assert.ok(catalog.includes(`## ${name}\n`) || catalog.includes(`## ${name}\r\n`), name);
   for (const [, install] of source.matchAll(/install: "([^"]+)"/g)) assert.ok(catalog.includes(install), install);
 });
+
+test("recibo: una fila Test no le quita la exigencia a la fila Probar", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aps-probar-"));
+  const table = "## Comandos\n\n| Acción | Comando |\n|---|---|\n";
+  for (const other of ["| Test | `npm run unit` |", "| Test | to be defined |", "| test | `NODE_ENV=test` |"]) {
+    fs.writeFileSync(path.join(dir, "AGENTS.md"), `${table}${other}\n\n${table}| Probar | \`npm test\` |\n`);
+    assert.deepEqual(require("../../scripts/lib/receipt").testCommands(dir), ["npm test"], other);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("audit: un avance con porcentaje no es el informe", () => {
+  const { SCORE } = require("../../scripts/lib/hook");
+  assert.ok(!SCORE.test("He leído 3 de 12 partes, un 25 % del total. ¿Sigo?"));
+  assert.ok(SCORE.test("Meets 25 of 31 points: 81 %"));
+});

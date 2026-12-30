@@ -64,8 +64,8 @@ function commandRows(lines) {
 // Sus comandos; vacío si no hay fila o está por definir.
 function testCommands(cwd) {
   const lines = agentsLines(cwd);
-  // La fila "Probar" del estándar vale aunque la tabla no se reconozca: reconocer menos quitaría el recibo.
-  const row = commandRows(lines).find((line) => TEST_ROW.test(line)) || lines.find((line) => /^\|\s*Probar\s*\|/.test(line));
+  // La fila "Probar" del estándar manda, esté donde esté: otra con otro nombre no puede quitarle el recibo.
+  const row = lines.find((line) => /^\|\s*Probar\s*\|/.test(line)) || commandRows(lines).find((line) => TEST_ROW.test(line));
   if (!row) return [];
   return [...row.slice(row.indexOf("|", 1) + 1).matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter((c) => c && !UNDEFINED.test(c));
 }
