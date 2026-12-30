@@ -212,15 +212,12 @@ function fixing(gh = "red", branch = "feat/algo") {
   return { dir, c };
 }
 
-test("CI: corregir y volver a subir no pregunta, como mucho dos veces", () => {
+test("CI: corregir y volver a subir no pregunta, una sola vez", () => {
   const { dir, c } = fixing();
   assert.equal(c.bash("git push"), undefined);
   pushed(dir);
   commit(dir, "otro.md");
-  assert.equal(c.bash("git push origin feat/algo"), undefined);
-  pushed(dir);
-  commit(dir, "tercero.md");
-  assert.equal(c.decide("git push"), "ask", "la tercera pregunta");
+  assert.equal(c.decide("git push"), "ask", "la segunda pregunta");
 });
 
 test("CI: ante cualquier duda, pregunta", () => {

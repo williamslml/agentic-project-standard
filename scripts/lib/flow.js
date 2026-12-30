@@ -265,7 +265,7 @@ function mayBeBase(dir, branch) {
 const WORK_BRANCH = /^(?:(?:feat|fix|refactor|docs|test|chore|perf|ci|build)\/[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 // El push que la persona aprobó de cada rama, y cuántas correcciones subieron después sin preguntar.
-const FIXES = 2;
+const FIXES = 1;
 const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const recordFile = (dir, branch) =>
   path.join(
@@ -315,7 +315,7 @@ function alone(command) {
 }
 
 // ¿Sube sin diálogo la corrección de la CI? Misma sesión, rama y remoto de un push aprobado; solicitud abierta con la CI
-// en rojo; sin forzar, etiquetas ni cambios en la propia CI; y como mucho dos veces. Si algo no se puede comprobar, no.
+// en rojo; sin forzar, etiquetas ni cambios en la propia CI; y una sola vez. Si algo no se puede comprobar, no.
 function ciFix(dir, session, command) {
   const target = alone(command) ? receipt.pushTarget(command) : null;
   const branch = receipt.branchOf(dir);

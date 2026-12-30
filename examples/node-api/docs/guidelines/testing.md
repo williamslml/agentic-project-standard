@@ -41,6 +41,15 @@ Lista cerrada: lo que no figura aquí es de bajo riesgo.
 - **Reglas del asistente y de la comunidad:** `AGENTS.md`, `CLAUDE.md`, `docs/guidelines/`, `.github/CODEOWNERS` y `.github/SECURITY.md`.
 - **Un cambio incompatible:** el que lleva `!` tras el tipo del commit.
 
+## Ejecuciones caras
+
+Lo que consume tiempo, cupo o dinero en cada intento (evals, CI, despliegues, builds, suites largas, pruebas de extremo a extremo y lo parecido) nunca se ejecuta para descubrir errores.
+
+- **Antes:** pasa en local lo barato que lo haría fallar (lo que ejecuta la CI: pruebas, lint, formato, validadores) y se revisa lo que no se puede probar.
+- **Si falla:** se leen todos los fallos juntos, se corrigen todas las causas, también las iguales en otros sitios, se reproduce y comprueba en local, y se ejecuta una vez más.
+- **Si vuelve a fallar,** se para, se explica qué pasa y se pregunta. Un fallo ajeno al cambio (red, servicio caído) se puede repetir una vez, tras leer el registro.
+- No se repite lo que ya pasó con ese mismo código. Los límites de la CI en [git.md](git.md#publicar) son un máximo: esto para antes.
+
 ## Reglas
 
 - Cada cambio lleva su prueba, y cada error corregido una prueba que lo reproduce.

@@ -46,6 +46,9 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    | Proyecto con evals y `docs/guidelines/testing.md` sin el apartado **Evals** | Se propone añadirlo desde la plantilla |
    | Apartado de evals que busca que todo salga en verde, repite por sistema o trata igual cualquier fallo | Se propone la regla de la plantilla (cada caso una vez, y solo una protección que falla bloquea), sin quitar lo del equipo |
    | `docs/guidelines/writing.md` que no dice que responder una pregunta va sin estado, o que deja preguntar lo que se puede averiguar | Se proponen las frases de Respuestas de la plantilla, sin cambiar el resto |
+   | Apartado de evals sin auditoría previa ni tope por cambio | Se propone la regla de la plantilla (solo si es necesario, con la auditoría limpia y el tope por cambio), sin quitar lo del equipo |
+   | Sin el criterio de no ejecutar lo caro o remoto para descubrir errores | Se proponen el apartado **Ejecuciones caras** de `testing.md` y su línea en las reglas de `AGENTS.md`, desde las plantillas |
+   | Guía de Git que deja corregir la CI dos veces sin preguntar | Se propone dejarlo en una: si vuelve a fallar, se explica la causa y se pregunta |
    | Lecciones sin el apartado Prueba | Se propone añadirlo en cada una, con la prueba que ya exista o el motivo por el que no se puede probar |
    | Un documento del estándar en una ruta que Git ignora (`git check-ignore -v`) | Se corrige la línea del `.gitignore` que lo cubre |
 

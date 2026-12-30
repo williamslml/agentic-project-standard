@@ -38,6 +38,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0028](0028-un-flujo-que-no-hace-repetir.md) | Ningún filtro hace repetir una respuesta; reemplaza en parte 0011, 0020 y 0021 | Accepted |
 | [0029](0029-fusionar-varias-solicitudes-con-una-confirmacion.md) | Varias solicitudes listas se fusionan con una sola confirmación | Accepted |
 | [0030](0030-unificar-commits-sin-subir.md) | `/aps:squash` une los commits pequeños sin subir y también se activa al pedirlo | Accepted |
+| [0031](0031-no-ejecutar-para-descubrir-errores.md) | Nada caro se ejecuta para descubrir errores, y un eval solo con la auditoría limpia; reemplaza en parte 0023 | Accepted |
 
 ## Reemplazadas
 
