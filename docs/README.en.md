@@ -37,7 +37,7 @@ Then, in Codex, approve the plugin filters with `/hooks`.
 
 In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command pushes anything without your confirmation.
 
-`/aps:prompt` only writes: from your request and what it reads in the project, it gives you a prompt to copy into another AI or specs tool.
+`/aps:prompt` only writes: from your request and what it reads in the project, it gives you a prompt to copy into another AI or specs tool. If you say it is for a session already working, it writes only what to add; with several ideas, it splits them into tasks, and into phases when they depend on each other.
 
 | Action | Claude | Codex |
 |---|---|---|

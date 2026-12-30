@@ -92,7 +92,7 @@ test("evals: los proyectos de prompt traen lo que sus casos dan por hecho", (t) 
 
 test("evals: cada caso de prompt invoca el comando y no deja escribir", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => name.startsWith("prompt-"));
-  assert.equal(cases.length, 7);
+  assert.equal(cases.length, 12);
   for (const name of cases) {
     const read = (...file) => fs.readFileSync(path.join(EVALS, name, ...file), "utf8");
     assert.match(read("prompt.md"), /^---\r?\n[\s\S]*?\n---\r?\n\/aps:prompt \S/, name);
@@ -131,7 +131,7 @@ test("evals: cada migración de update tiene su grader", () => {
 
 test("evals: cada caso con proyecto de partida llama a uno que existe", () => {
   const cases = fs.readdirSync(EVALS).filter((name) => fs.existsSync(path.join(EVALS, name, "case.yaml")));
-  assert.equal(cases.length, 53);
+  assert.equal(cases.length, 58);
   for (const name of cases) {
     const read = (file) => fs.readFileSync(path.join(EVALS, name, file), "utf8");
     assert.match(read("case.yaml"), new RegExp(`^name: ${name}$`, "m"));
