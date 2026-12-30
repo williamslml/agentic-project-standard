@@ -2,7 +2,7 @@
 
 ## Módulos
 
-Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.5.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 19 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
+Los módulos de `scripts/` y sus dependencias salen del análisis de código de Archify v3.5.0 (`archify code-analysis`, sin `examples/`, `assets/` ni `tests/`): 21 archivos, los de `scripts/` y `eslint.config.js`, sin ciclos ni errores. La CI ejecuta `code-analysis check` con esas exclusiones en cada solicitud de cambios (`.github/workflows/architecture.yml`).
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,6 @@ flowchart LR
     allow["scripts/allow-permanent.js"]
     hookscripts --> libbatch["scripts/lib/batch.js"]
     libbatch --> libflow
-    libbatch --> libhook
     libbatch --> liblanguage
     batchrun["scripts/merge-batch.js"]
     libstandard --> libbranches
