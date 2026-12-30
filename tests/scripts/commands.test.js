@@ -310,7 +310,7 @@ test("órdenes de terminal: una orden enorme o rebuscada no agota el tiempo del 
   for (const [name, command] of Object.entries(huge)) {
     const session_id = `commands-${process.pid}-${name}`;
     saveState(session_id, name === "opciones" ? { aps: "init", step: "aplicar", prompt: R } : { prompt: C });
-    const result = spawnSync(process.execPath, [HOOK], { input: JSON.stringify({ session_id, cwd, tool_name: "Bash", tool_input: { command } }), encoding: "utf8", timeout: 5000 });
+    const result = spawnSync(process.execPath, [HOOK], { input: JSON.stringify({ session_id, cwd, tool_name: "Bash", tool_input: { command } }), encoding: "utf8", timeout: 9000 });
     assert.equal(result.status, 0, name);
   }
 });

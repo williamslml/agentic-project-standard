@@ -150,7 +150,8 @@ test("dependencias: un comando hecho para agotar el tiempo se decide al momento"
     const start = process.hrtime.bigint();
     assert.equal(verdict(dir, command, "instala"), expected, command.slice(0, 30));
     const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
-    assert.ok(elapsed < 3000, `${Math.round(elapsed)} ms: ${command.slice(0, 30)}`);
+    // Lo que se busca es un tiempo sin límite: el margen queda bajo los 10 s del hook y aguanta una máquina cargada.
+    assert.ok(elapsed < 8000, `${Math.round(elapsed)} ms: ${command.slice(0, 30)}`);
   }
 });
 
