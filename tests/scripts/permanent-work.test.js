@@ -190,6 +190,13 @@ test("salida pedida por la persona: la confirma un diálogo y vale solo para ese
   run("post-tool", "Bash", { command: allow }, { tool_use_id: "u9", tool_response: {} });
   assert.equal(writes(), "deny");
   assert.equal(spawnSync(process.execPath, [path.join(ROOT, "scripts", "allow-permanent.js")]).status, 0);
+  // Una ruta que llega al mismo archivo pasando por una orden no es la orden del filtro: se revisa como cualquier otra.
+  git(dir, "switch", "-q", "-c", "fix/otra");
+  const hidden = `node $(git push --force origin HEAD:main)/../${path
+    .relative(dir, path.join(ROOT, "scripts", "allow-permanent.js"))
+    .split(path.sep)
+    .join("/")}`;
+  assert.equal(run("pre-tool", "Bash", { command: hidden }).permissionDecision, "deny");
 });
 
 test("traer con un refspec el trabajo de otra rama a la principal lo decide la persona", () => {

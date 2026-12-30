@@ -451,7 +451,7 @@ const SECRET_VALUE =
 // Al final de la línea: dentro de un mensaje entre comillas no cuenta.
 const EXCEPTION_MARK = /#\s*aps:exception\s*$/m;
 // El filtro tiene 10 segundos, y uno que los agota deja pasar: a la mitad, deja de revisar y pregunta.
-const BUDGET_MS = 5000;
+const BUDGET_MS = Math.min(5000, Number(process.env.APS_BUDGET_MS || 5000));
 // El corte es para órdenes enormes: una corta se revisa entera aunque Git tarde, porque cortarla la dejaría pasar.
 const SHORT = 10;
 const overBudget = (index, started) => index >= SHORT && Date.now() - started > BUDGET_MS;
@@ -691,10 +691,12 @@ function readmeGate(step, changed, data, state, cwd) {
   );
 }
 
-// Si el filtro falla o se queda sin tiempo con una orden que sube algo, no la deja pasar.
-function unchecked(data) {
+// Si el filtro falla con una orden que sube algo, no la deja pasar. Sin tiempo no llegó a leer la orden entera, así que
+// no deja pasar ninguna: al final puede ir algo que no se deshace.
+function unchecked(data, error) {
   const command = String((data.tool_input || {}).command || "");
-  if (!["Bash", "PowerShell"].includes(data.tool_name) || !ACTIONS.some((a) => a.run.test(command))) return;
+  const timedOut = String(error?.message).startsWith("sin tiempo");
+  if (!["Bash", "PowerShell"].includes(data.tool_name) || !(timedOut || ACTIONS.some((a) => a.run.test(command)))) return;
   if (!loadState(data.session_id).aps && !hasStandard(data.cwd || process.cwd())) return;
   const reason = say(
     "El filtro no pudo comprobar las reglas de esta orden (el error está en aps-hooks/errores.log).",
@@ -710,10 +712,11 @@ const script = (name) => path.join(__dirname, "..", name).split(path.sep).join("
 const ALLOW = script("allow-permanent.js");
 const RECEIPT = script("test-receipt.js");
 
-// La orden sola, tal cual la da el filtro.
+// La orden sola, tal cual la da el filtro. Se compara el texto, sin resolver la ruta: una ruta con $(...) y ".." apunta al
+// mismo archivo y ejecutaría lo de dentro.
 function asksPermanent(command) {
-  const [, , file] = command.trim().match(/^node\s+(["']?)([^"'\n;&|<>]+allow-permanent\.js)\1$/) || [];
-  return Boolean(file) && !path.relative(path.resolve(file), path.resolve(ALLOW));
+  const given = command.trim().replace(/\\/g, "/");
+  return [`node "${ALLOW}"`, `node '${ALLOW}'`, `node ${ALLOW}`].includes(given);
 }
 
 function permitted(data, state, cwd) {
@@ -1571,6 +1574,6 @@ main(() => {
     check(data);
   } catch (error) {
     logError(error);
-    unchecked(data);
+    unchecked(data, error);
   }
 });
