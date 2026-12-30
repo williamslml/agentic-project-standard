@@ -34,6 +34,7 @@ const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
+const batch = require("../lib/batch");
 const { EXECUTABLE } = require("../lib/code");
 const layout = require("../lib/branches");
 const { secretCommand } = require("../lib/secrets");
@@ -639,6 +640,13 @@ function approval(pending, asks, data, cwd, code, advice) {
       saveState(data.session_id, { ...state, push: undefined });
       if (!pending.size && !asks.length) return;
     }
+    // La lista que la persona aprobó: ese merge, solo y sin cambios desde entonces, ya tiene su confirmación.
+    if (pending.size === 1 && pending.has("merge") && !asks.length && state.batch?.granted) {
+      const number = batch.numberOf(command);
+      const covered = number !== null && batch.covers(cwd, state.batch.prs, number, mains, command);
+      if (covered === true) return;
+      if (covered) deny(covered);
+    }
     let includes = "";
     const branch = pending.has("push") ? receipt.branchOf(cwd) : "";
     if (pending.has("push")) {
@@ -736,6 +744,7 @@ function unchecked(data, error) {
 const script = (name) => path.join(__dirname, "..", name).split(path.sep).join("/");
 const ALLOW = script("allow-permanent.js");
 const RECEIPT = script("test-receipt.js");
+const BATCH = script("merge-batch.js");
 
 // La orden sola, tal cual la da el filtro. Se compara el texto, sin resolver la ruta: una ruta con $(...) y ".." apunta al
 // mismo archivo y ejecutaría lo de dentro.
@@ -757,6 +766,39 @@ function permitted(data, state, cwd) {
   const top = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" }).trim();
   saveState(data.session_id, { ...state, permit: { id: data.tool_use_id, branch: why.name, top } });
   ask(say(`Apruebas trabajar directamente en ${why.name}, solo para este pedido (git.md, Ramas).`, `You approve working directly on ${why.name}, for this request only (git.md, Branches).`));
+}
+
+// Los números de "node …/merge-batch.js 12 14", en el orden en que se fusionan, o null. Como con asksPermanent, se
+// compara el texto de la ruta, sin resolverla.
+function batchOf(command) {
+  const [, start, list] =
+    command
+      .trim()
+      .replace(/\\/g, "/")
+      .match(/^(.*merge-batch\.js["']?)((?: +\d{1,7}){1,20})$/) || [];
+  return [`node "${BATCH}"`, `node '${BATCH}'`, `node ${BATCH}`].includes(start) ? [...new Set(list.trim().split(/ +/).map(Number))] : null;
+}
+
+function askBatch(data, state, cwd, numbers) {
+  if (!hasStandard(cwd)) return;
+  if (data.turn_id || /^(bypassPermissions|dontAsk)$/.test(data.permission_mode || ""))
+    deny(
+      say(
+        "Aquí no hay diálogo que confirme la lista: cada merge lo aprueba o lo ejecuta la persona por separado.",
+        "There is no dialog here to confirm the list: the person approves or runs each merge on its own.",
+      ),
+    );
+  const model = layout.model(cwd, mains);
+  const found = batch.plan(cwd, numbers, mains, (name) => mains.includes(name) || Boolean(layout.find(model, name)));
+  if (found.problems) deny(`${say("La lista no está lista; quita o arregla", "The list is not ready; remove or fix")}: ${found.problems.join("; ")}.`);
+  saveState(data.session_id, { ...state, batch: { id: data.tool_use_id, prs: found.prs } });
+  const list = found.prs.map((pr) => `#${pr.number} ${pr.title} (${pr.head})`).join("; ");
+  ask(
+    say(
+      `Apruebas fusionar una por una, con squash en la principal y borrando su rama, en este orden: ${list}. Vale hasta tu próximo mensaje; si una cambia, se vuelve a preguntar.`,
+      `You approve merging one by one, squashed into the main branch and deleting its branch, in this order: ${list}. It lasts until your next message; if one changes, you are asked again.`,
+    ),
+  );
 }
 
 function check(data) {
@@ -803,6 +845,8 @@ function check(data) {
   // repite con la marca; al escribir un archivo, se pregunta directamente. Sin diálogo (Codex), no se salta.
   // La persona pidió trabajar en la permanente: lo confirma ella, en su diálogo, y vale para este pedido.
   if (command !== null && asksPermanent(command)) return permitted(data, state, cwd);
+  const listed = command !== null && batchOf(command);
+  if (listed) return askBatch(data, state, cwd, listed);
   const asks = [];
   // La forma (nombres y redacción) no detiene nada: llega al asistente como nota (ADR 0021).
   const notes = [];

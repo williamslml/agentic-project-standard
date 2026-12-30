@@ -11,6 +11,8 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+
+const BATCH = path.join(__dirname, "..", "merge-batch.js").split(path.sep).join("/");
 const { main, input, loadState, saveState, lastAssistantText, pendingQuestion, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
 const branches = require("../lib/branches");
@@ -116,8 +118,10 @@ main(() => {
   if (remind)
     notes.push(
       say(
-        "Petición permanente de este proyecto, ya hecha por la persona (git.md, Flujo): al terminar todo lo pedido, ejecuta git push y abre la solicitud sin preguntarlo en el chat; el diálogo de la aplicación es la confirmación. Con el trabajo a medias, no.",
-        "Standing request of this project, already made by the person (git.md, Flujo): when everything asked for is finished, run git push and open the pull request without asking in the chat; the application's dialog is the confirmation. Not while the work is unfinished.",
+        "Petición permanente de este proyecto, ya hecha por la persona (git.md, Flujo): al terminar todo lo pedido, ejecuta git push y abre la solicitud sin preguntarlo en el chat; el diálogo de la aplicación es la confirmación. Con el trabajo a medias, no." +
+          ` Varias solicitudes listas se fusionan con un solo diálogo: node "${BATCH}" <números en orden>, y después gh pr merge <número> --squash --delete-branch --subject --match-head-commit <sha> de una en una (git.md, Merge).`,
+        "Standing request of this project, already made by the person (git.md, Flujo): when everything asked for is finished, run git push and open the pull request without asking in the chat; the application's dialog is the confirmation. Not while the work is unfinished." +
+          ` Several ready pull requests are merged with a single dialog: node "${BATCH}" <numbers in order>, then gh pr merge <number> --squash --delete-branch --subject --match-head-commit <sha> one at a time (git.md, Merge).`,
       ),
     );
   // Lo que stop.js vio en el trabajo normal llega ahora, sin haber obligado a repetir la respuesta.

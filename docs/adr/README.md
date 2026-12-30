@@ -36,6 +36,7 @@ Una decisión por archivo, `NNNN-titulo-en-kebab-case.md`, numerado desde `0001`
 | [0026](0026-una-rama-por-proposito.md) | Una rama por propósito y nada entra solo en una permanente | Accepted |
 | [0027](0027-corregir-las-instrucciones-de-los-asistentes-que-estorban.md) | Los comandos corrigen las instrucciones de asistentes que estorban | Accepted |
 | [0028](0028-un-flujo-que-no-hace-repetir.md) | Ningún filtro hace repetir una respuesta; reemplaza en parte 0011, 0020 y 0021 | Accepted |
+| [0029](0029-fusionar-varias-solicitudes-con-una-confirmacion.md) | Varias solicitudes listas se fusionan con una sola confirmación | Accepted |
 
 ## Reemplazadas
 

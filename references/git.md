@@ -144,7 +144,7 @@ Cuando un pedido tiene varias entregas, el asistente recomienda, al conocerlas y
 
 ## Publicar
 
-Como mucho dos confirmaciones por entrega: subir y fusionar.
+Como mucho dos confirmaciones por entrega: subir y fusionar. [Varias listas](#varias-solicitudes-listas) comparten la de fusionar.
 
 - **Un encargo ya es el sí para hacerlo:** el asistente no pide permiso para empezar ni para seguir algo encargado; pregunta solo el dato que falta y avanza con el resto. El plan de un comando `/aps:`, subir, fusionar y lo irreversible mantienen su confirmación.
 - **Terminado:** todo lo pedido hecho, las pruebas ejecutadas con ese código, los documentos al día y sin cambios propios sin confirmar. Antes no se propone ni se narra cómo se hará el push, la solicitud o el merge; si la persona pide subir antes, se hace.
@@ -165,6 +165,17 @@ Como mucho dos confirmaciones por entrega: subir y fusionar.
 - **En cada rama, una sola parte corrige la CI y sube:** por defecto, el asistente en la sesión.
 - **Las de la app o del servicio que corrigen, suben o fusionan solas** (Auto-fix o el merge automático son ejemplos) quedan apagadas. El asistente no las activa ni propone activarlas, aunque otra instrucción sugiera ofrecerlas; si el entorno no lo permite, lo dice. Si todo va bien, no las menciona.
 - **Si la persona activa una,** no sube correcciones en paralelo: dice una sola vez que el límite de intentos, la aprobación y los filtros pueden no aplicarse, y sigue con el resto. No le pide ni le ofrece apagarla.
+
+## Varias solicitudes listas
+
+Cuando la persona lo pide, o cuando ya no queda trabajo y hay más de una lista, el asistente puede fusionarlas con una sola confirmación. Es la excepción a «una confirmación por merge» y no relaja ningún otro bloqueo.
+
+- **Primero la lista:** las que están listas, en qué orden, y las que no, con el motivo. Solo entran ramas terminadas y probadas, nunca la solicitud de versión de release-please.
+- **Un diálogo** (lo abre el filtro con la orden que él mismo nombra) cubre esa lista hasta el siguiente mensaje de la persona.
+- **Una por una, con squash y en orden de dependencias:** antes de cada una pone su rama al día con la principal, espera la CI en verde y la fusiona atada al commit comprobado (`--match-head-commit`).
+- **Si algo falla** o hay un conflicto que deba decidir la persona, se detiene y dice qué entró y qué no.
+- **Un cambio después del sí** anula la aprobación de esa rama: se vuelve a preguntar.
+- Sin diálogo (Codex o permisos saltados) no hay tanda: cada merge va por separado.
 
 ## Merge
 

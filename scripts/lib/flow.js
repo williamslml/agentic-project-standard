@@ -346,4 +346,4 @@ function ciFix(dir, session, command) {
 const isTag = (dir, ref) =>
   ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
 
-module.exports = { wordsOf, nameOf, dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };
+module.exports = { gh, wordsOf, nameOf, dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };
