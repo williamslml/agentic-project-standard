@@ -246,6 +246,10 @@ def check_reading():
         for guide in sorted((example / "docs" / "guidelines").glob("*.md")):
             if guide.name != "README.md" and f"]({guide.name})" not in listed:
                 problem(guide, "falta en el índice de las guías")
+    # Con una sola barra invertida, bash no quita el nombre de una ruta de Windows y el caso no se prepara.
+    for script in sorted((ROOT / "tests" / "evals").glob("*/scaffold.sh")):
+        if "[\\/]*}" in script.read_text(encoding="utf-8"):
+            problem(script, "usa [\\\\/] para quitar el nombre del script de $0")
 
 
 def check_parts():
