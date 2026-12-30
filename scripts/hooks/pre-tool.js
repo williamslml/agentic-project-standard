@@ -943,7 +943,11 @@ function check(data) {
   // Una vez por carpeta: preguntar a git por cada línea agotaría el tiempo.
   const closings = new Map();
   const closedAt = (dir) => {
-    if (!closings.has(dir)) closings.set(dir, layout.closed(dir, () => mains));
+    if (!closings.has(dir))
+      closings.set(
+        dir,
+        layout.closed(dir, () => mains),
+      );
     return closings.get(dir);
   };
 
