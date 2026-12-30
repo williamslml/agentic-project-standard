@@ -52,6 +52,8 @@ Antes de tocar nada, empieza por `Propuesta:` y muestra una tabla con: commit, a
 
 ## Aplicar
 
+Cada orden de Git va sola, una por llamada, con nombres, rutas y commits escritos tal cual: sin variables, `$(...)` ni scripts. El filtro reconoce así cada paso; con otra forma lo bloquea, y entonces se escribe bien en vez de pedir `# aps:exception`.
+
 1. Guarda la copia: `git branch copia/<rama>-<AAAAMMDD-HHMMSS>`. Es local y temporal, así que no sigue las reglas de nombres de rama.
 2. Trabaja en un worktree temporal desde la base (el padre del commit más antiguo del alcance), con comandos no interactivos: `git cherry-pick`, y en cada unión `git cherry-pick -n` más `git commit --amend --no-edit`.
 3. El commit que resulta conserva el mensaje, autor y fecha del grande, y todos los coautores personas, sin firmas de asistentes de IA. Si junta solo pequeños, conserva autor y fecha del primero y escribe un mensaje que diga qué cambian, con las reglas del proyecto. Un merge que la persona haya aceptado aplanar o conservar se hace diciendo antes con qué orden.

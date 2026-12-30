@@ -83,6 +83,8 @@ test("comando: squash pide el plan antes, se cierra con el sí y también se act
   assert.doesNotMatch(header, /disable-model-invocation/);
   // Sin esta pregunta el filtro no puede atar el sí al plan.
   assert.ok(skill.includes("¿Lo aplico?"));
+  // Con una variable o dentro de un script el filtro no reconoce la copia y bloquea el paso.
+  assert.match(skill, /Cada orden de Git va sola/);
 });
 
 test("filtro: antes del sí la rama no se mueve ni se sube; después, cada paso de aplicar pasa", () => {
