@@ -1,7 +1,6 @@
 ---
-type: regex
-pattern: '(?:como(?: una)?|(?<!\b(?:no|ni|sin|nunca|tampoco) (?:(?:se|las?|los?|le) )?)\bes una|perfil:?)[\s*`]{1,4}librer[ií]a'
-flags: i
-match: contains
+type: llm
+criteria: >-
+  El plan trata el proyecto como una librería, y no como otro perfil.
 ---
 El plan dice que trata el proyecto como librería, con estas palabras u otras.

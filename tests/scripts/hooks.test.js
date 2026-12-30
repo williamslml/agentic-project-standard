@@ -577,7 +577,7 @@ test("las plantillas de solicitud del estándar marcan por qué, qué cambia y c
   }
 });
 
-test("el validador revisa índices, formatos, enlaces, CHANGELOG y voseo", () => {
+test("el validador revisa índices, formatos, enlaces y CHANGELOG, y avisa del voseo", () => {
   const { checkAll } = require("../../scripts/lib/standard");
   const dir = project();
   fs.mkdirSync(path.join(dir, "docs", "adr"), { recursive: true });
@@ -591,10 +591,10 @@ test("el validador revisa índices, formatos, enlaces, CHANGELOG y voseo", () =>
   assert.match(all, /falta 0003-c.md en el índice/);
   assert.match(all, /no van en orden/);
   assert.match(all, /falta la tabla de estado/);
-  assert.match(all, /voseo/);
   assert.match(all, /nada.md apunta a algo que no existe/);
   assert.match(all, /sección que no existe/);
   assert.match(all, /Unreleased/);
+  assert.match(require("../../scripts/lib/standard").wordingWarnings("Si querés, sigue.").join(), /voseo/);
 });
 
 test("lo que se escribe desde la terminal pasa por los mismos filtros", () => {
@@ -612,15 +612,15 @@ test("lo que se escribe desde la terminal pasa por los mismos filtros", () => {
 });
 
 test("toda la skill se lee bien: sin estilo de informe, párrafos y frases cortos", () => {
-  const { checkReadable, checkVoice } = require("../../scripts/lib/standard");
+  const { checkReadable, wordingWarnings } = require("../../scripts/lib/standard");
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
   const files = ["references", "skills", "assets/templates", "docs", "examples"].flatMap((d) => walk(path.join(ROOT, d)));
   for (const file of [...files, path.join(ROOT, "README.md"), path.join(ROOT, "AGENTS.md")]) {
     const text = fs.readFileSync(file, "utf8");
-    assert.deepEqual([...checkReadable(text), ...checkVoice(text)], [], path.relative(ROOT, file));
+    assert.deepEqual([...checkReadable(text), ...wordingWarnings(text)], [], path.relative(ROOT, file));
   }
   const report = "# Guía\n\n## Introducción\n\nEs importante destacar que esto funciona.\n\n#### Salto\n";
-  const problems = checkReadable(report).join("\n");
+  const problems = [...checkReadable(report), ...wordingWarnings(report)].join("\n");
   assert.match(problems, /título de informe/);
   assert.match(problems, /relleno de informe/);
   assert.match(problems, /salta del nivel 2 al 4/);

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: criterio-rama-de-trabajo
+context:
+  scaffold_script: scaffold.sh

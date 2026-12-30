@@ -27,8 +27,9 @@ const COMMANDS = {
   check: { enters: "lectura", files: true },
   prompt: { enters: "lectura", reserved: true },
 };
-// La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos".
-const SCORE = /cumple \d+ de \d+ puntos/i;
+// La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos: 81 %". En otro idioma se reconoce por sus
+// cifras: cumplidos, total, dos puntos y porcentaje. Sin los dos puntos, un avance ("3 de 12, un 25 %") no es un informe.
+const SCORE = /cumple \d+ de \d+ puntos|\b\d+\b[^\d\n]{1,20}\b\d+\b[^\d\n]{0,40}:\s*\d+(?:[.,]\d+)?\s*%/i;
 // Un comando que el plugin no conoce se trata como el más prudente: primero el plan.
 const commandOf = (name) => (Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : { enters: "plan" });
 

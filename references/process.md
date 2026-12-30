@@ -56,6 +56,18 @@ Ninguna idea, herramienta ni problema se descarta ni se aplaza sin evaluarlo ant
 - **Pendiente:** un issue con su etiqueta y el campo **Evaluación** completo. Si se decide resolverlo, entra en `docs/roadmap.md` enlazando su issue.
 - **Fuera:** se cierra con el motivo y la fecha. Una herramienta va a [Revisadas y fuera](catalog.md#revisadas-y-fuera); una decisión de rumbo, a Descartado en `docs/roadmap.md`.
 
+## Criterio antes que casos fijos
+
+El estándar y el asistente desarrollan criterio: qué se busca, por qué y cómo decidir. Una regla que solo sirve para un escenario exacto falla en todos los demás.
+
+- **Los ejemplos ilustran.** Las frases, tablas de casos y situaciones de una regla o de un pedido no son una lista cerrada ni se copian como casos. Ante dos soluciones, gana la que resuelve el caso general, en cualquier proyecto, lenguaje e idioma.
+- **Lo que es del proyecto se lee del proyecto:** ramas, archivos, carpetas, herramientas, órdenes e idioma. No se dan por hechos; si no se pueden saber, se pregunta.
+- **Lo que pide juicio va a una regla o a una skill,** no a una lista de palabras en un filtro. Un filtro que solo puede adivinar avisa y no bloquea.
+- **Lo que protege se queda fijo:** bloqueos, secretos, pasos que requieren aprobación y lo que debe dar siempre el mismo resultado. Vive en un solo sitio, con su prueba y el motivo de que sea fijo, y no se copia en las skills.
+- **Una lista fija es un suelo, no el límite.** Una orden, un lenguaje o una herramienta que no está en ella se trata con el mismo criterio: si se puede perder, publicar o desplegar algo, se pregunta antes.
+- **Generalizar nunca relaja** un bloqueo ni un permiso: eso lo decide la persona.
+- **Se comprueba con casos nuevos:** las pruebas y los evals usan situaciones que las reglas no nombran.
+
 ## Lectura
 
 Lo que el asistente lee al empezar cuesta contexto, así que se lee lo mínimo y se sabe dónde está el resto.

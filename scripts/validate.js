@@ -5,7 +5,7 @@
 // Sale con 1 si hay algo que corregir, y lo lista; con 2 si no conoce la parte.
 
 const path = require("node:path");
-const { checkAll, checkPart, measures, checkRoot, checkGitignore, checkHookErrors, readmeWarnings, read } = require("./lib/standard");
+const { checkAll, checkPart, measures, checkRoot, checkGitignore, checkHookErrors, readmeWarnings, wordingWarnings, documents, read } = require("./lib/standard");
 const { parts, findPart } = require("./lib/parts");
 const { checkTools } = require("./lib/tools");
 const { useLanguage, say } = require("./lib/language");
@@ -48,11 +48,18 @@ if (wanted && !special[wanted.part.name] && !Object.keys(checked).length && !wan
   process.exit(0);
 }
 
-// Los avisos del README no bloquean: se listan y el código de salida no cambia.
+// Los avisos no bloquean: se listan y el código de salida no cambia.
 const readme = !wanted || wanted.routes.some((route) => route.toLowerCase() === "readme.md") ? read(path.join(dir, "README.md")) : null;
-const warnings = readme === null ? [] : readmeWarnings(readme, dir);
+const warnings = new Map(readme === null ? [] : [["README.md", readmeWarnings(readme, dir)]]);
+// La redacción, en cada documento de lo que se pidió.
+const within = (file) => !wanted || wanted.routes.some((route) => (route.endsWith("/") ? file.startsWith(route) : file.toLowerCase() === route.toLowerCase()));
+for (const file of documents(dir).filter(within)) {
+  const text = file.endsWith(".md") ? read(path.join(dir, file)) : null;
+  if (text !== null) warnings.set(file, [...(warnings.get(file) || []), ...wordingWarnings(text)]);
+}
 const warn = () => {
-  if (warnings.length) console.log(`${say("Avisos (no bloquean):", "Warnings (not blocking):")}\nREADME.md:\n${warnings.map((w) => `  - ${w}`).join("\n")}`);
+  const listed = [...warnings].filter(([, list]) => list.length).map(([file, list]) => `${file}:\n${list.map((w) => `  - ${w}`).join("\n")}`);
+  if (listed.length) console.log(`${say("Avisos (no bloquean):", "Warnings (not blocking):")}\n${listed.join("\n")}`);
 };
 
 const found = Object.entries(checked).filter(([, problems]) => problems.length);

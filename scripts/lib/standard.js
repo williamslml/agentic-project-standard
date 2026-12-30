@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { say } = require("./language");
+const { SOURCE } = require("./code");
 
 // Un archivo que tiene o puede tener secretos; sus ejemplos, sin más sufijos, no.
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
@@ -453,6 +454,19 @@ const FILLER =
 const MAX_PARAGRAPH_WORDS = 80;
 const MAX_SENTENCE_WORDS = 45;
 
+function paragraphsOf(body) {
+  return body
+    .split(/\n\s*\n/)
+    .map((p) =>
+      p
+        .split("\n")
+        .filter((l) => !/^\s*(#|\||[-*+] |\d+\. |>|<)/.test(l))
+        .join(" ")
+        .trim(),
+    )
+    .filter(Boolean);
+}
+
 // Formato legible: un documento dice qué se hace, no es un informe. Títulos sin saltos, párrafos y frases cortos,
 // sin títulos ni frases de informe y sin emojis.
 function checkReadable(text) {
@@ -466,27 +480,8 @@ function checkReadable(text) {
       break;
     }
   }
-  const report = body.match(REPORT_HEADING);
-  if (report)
-    problems.push(
-      say(
-        `"${report[0].replace(/^#+\s*/, "")}" es un título de informe: un documento del proyecto dice qué se hace aquí, sin introducción ni conclusión`,
-        `"${report[0].replace(/^#+\s*/, "")}" is a report heading: a project document says what is done here, with no introduction or conclusion`,
-      ),
-    );
-  const paragraphs = body
-    .split(/\n\s*\n/)
-    .map((p) =>
-      p
-        .split("\n")
-        .filter((l) => !/^\s*(#|\||[-*+] |\d+\. |>|<)/.test(l))
-        .join(" ")
-        .trim(),
-    )
-    .filter(Boolean);
+  const paragraphs = paragraphsOf(body);
   for (const paragraph of paragraphs) {
-    const filler = paragraph.match(FILLER);
-    if (filler) problems.push(say(`"${filler[0]}" es relleno de informe: quítalo y di la idea directamente`, `"${filler[0]}" is report filler: remove it and state the idea directly`));
     const count = words(paragraph);
     if (count > MAX_PARAGRAPH_WORDS)
       problems.push(
@@ -510,9 +505,26 @@ function checkReadable(text) {
   return problems;
 }
 
-function checkVoice(text) {
-  const match = prose(text).match(VOSEO);
-  return match ? [say(`"${match[0]}" es voseo: escribe en español neutro (tienes, puedes)`, `"${match[0]}" is voseo: write in neutral Spanish (tienes, puedes)`)] : [];
+// Fórmulas que dependen del idioma y del caso: avisan y nunca son faltas. Lo que de verdad se lee mal lo juzga
+// /aps:audit con writing.md.
+function wordingWarnings(text) {
+  const body = prose(text);
+  const warnings = [];
+  const voseo = body.match(VOSEO);
+  if (voseo) warnings.push(say(`"${voseo[0]}" es voseo: escribe en español neutro (tienes, puedes)`, `"${voseo[0]}" is voseo: write in neutral Spanish (tienes, puedes)`));
+  const report = body.match(REPORT_HEADING);
+  if (report)
+    warnings.push(
+      say(
+        `"${report[0].replace(/^#+\s*/, "")}" es un título de informe: un documento del proyecto dice qué se hace aquí, sin introducción ni conclusión`,
+        `"${report[0].replace(/^#+\s*/, "")}" is a report heading: a project document says what is done here, with no introduction or conclusion`,
+      ),
+    );
+  for (const paragraph of paragraphsOf(body)) {
+    const filler = paragraph.match(FILLER);
+    if (filler) warnings.push(say(`"${filler[0]}" es relleno de informe: quítalo y di la idea directamente`, `"${filler[0]}" is report filler: remove it and state the idea directly`));
+  }
+  return warnings;
 }
 
 // El ancla que GitHub genera para un encabezado.
@@ -769,8 +781,8 @@ function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
   if (text === null) return [];
-  if (rel === "README.md") return checkReadme(text, dir).concat(checkVoice(text), checkReadable(text));
-  if (rel === "AGENTS.md") return checkAgents(text).concat(checkSize(rel, text), checkReadingMap(dir, text), checkVoice(text), checkReadable(text));
+  if (rel === "README.md") return checkReadme(text, dir).concat(checkReadable(text));
+  if (rel === "AGENTS.md") return checkAgents(text).concat(checkSize(rel, text), checkReadingMap(dir, text), checkReadable(text));
   if (rel === "docs/preferences.md") {
     const problems = checkPreferences(text);
     if (!/^- Ramas: (troncal|con versiones)\./m.test(text))
@@ -779,13 +791,12 @@ function checkFile(dir, relative) {
       problems.push(
         say('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")', 'the history preference is missing ("- Historial: por cambio." or "- Historial: por día.")'),
       );
-    return problems.concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
+    return problems.concat(checkPlaceholders(text), checkReadable(text));
   }
-  if (rel === "docs/user-guide.md")
-    return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkVoice(text), checkReadable(text));
+  if (rel === "docs/user-guide.md") return checkUserGuide(text, fs.existsSync(path.join(dir, "docs", "guidelines", "frontend.md"))).concat(checkPlaceholders(text), checkReadable(text));
   if (/\.(md|ya?ml|json)$/.test(rel) && (rel.startsWith("docs/") || rel.startsWith(".github/") || !rel.includes("/"))) {
     const problems = checkPlaceholders(text);
-    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkLessonProof(dir, rel, text), ...checkSize(rel, text), ...checkVoice(text), ...checkReadable(text));
+    if (rel.endsWith(".md")) problems.push(...checkFormat(rel, text), ...checkLessonProof(dir, rel, text), ...checkSize(rel, text), ...checkReadable(text));
     return problems;
   }
   return [];
@@ -828,6 +839,9 @@ function entries(dir, folder) {
   return found;
 }
 
+// Los documentos del proyecto que se revisan.
+const documents = (dir) => ["README.md", "AGENTS.md", "CLAUDE.md", ...entries(dir, "docs").files, ...entries(dir, ".github").files];
+
 function checkAll(dir) {
   const result = {};
   const add = (rel, problems) => {
@@ -847,7 +861,7 @@ function checkAll(dir) {
   }
   const [docs, github] = [entries(dir, "docs"), entries(dir, ".github")];
   for (const rel of [...docs.links, ...github.links]) add(rel, [say("es un enlace: lo que contiene no se comprueba", "it is a link: what it contains is not checked")]);
-  for (const rel of ["README.md", "AGENTS.md", "CLAUDE.md", ...docs.files, ...github.files]) {
+  for (const rel of documents(dir)) {
     add(rel, checkFile(dir, rel));
     const text = rel.endsWith(".md") && read(path.join(dir, rel));
     if (text) add(rel, checkLinks(dir, rel, text));
@@ -968,7 +982,6 @@ function checkGitignore(dir) {
 
 // ODD: la lista cerrada de lo que es de alto riesgo (la misma que la guía de pruebas, "Alto riesgo"). Todo lo demás son
 // documentos y textos: nivel orgánico. Una ruta devuelve su categoría o null.
-const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|rb|php|cs|c|cc|cpp|h|hpp|swift|sh|bash|ps1|vue|svelte)$/;
 const RISK = [
   [
     "dependencias",
@@ -994,7 +1007,7 @@ function classify(relative) {
   if (THIRD_PARTY.test(file)) return null;
   const found = RISK.find(([, pattern]) => pattern.test(file));
   if (found) return found[0];
-  return CODE.test(file) ? "código" : null;
+  return SOURCE.test(file) ? "código" : null;
 }
 
 // El nivel de un cambio: orgánico si todos sus archivos son documentos o textos; completo si no. Con `code`, el
@@ -1019,7 +1032,8 @@ module.exports = {
   branchMode,
   historyMode,
   checkReadable,
-  checkVoice,
+  wordingWarnings,
+  documents,
   ignored,
   hasStandard,
   checkReadme,

@@ -4,7 +4,7 @@ Cómo se nombran y publican los cambios.
 
 ## Ramas
 
-- Desarrollo troncal: `main` siempre lista para publicar y ramas cortas que vuelven con squash. En modo con versiones, además una rama `release/X.Y` por versión mantenida, solo con arreglos (`docs/preferences.md`).
+- Desarrollo troncal: `{{DEFAULT_BRANCH}}` siempre lista para publicar y ramas cortas que vuelven con squash. En modo con versiones, además una rama `release/X.Y` por versión mantenida, solo con arreglos (`docs/preferences.md`).
 - `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
 - El tipo es el mismo que el de los commits. Salen de la rama principal y se borran después del merge.
 - Cuántas ramas se abren depende del historial de `docs/preferences.md`: por cambio, una por cambio grande y los pequeños en la rama abierta, cada uno en su commit; por día, una rama por día que se fusiona al final del día.
