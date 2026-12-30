@@ -452,6 +452,9 @@ const SECRET_VALUE =
 const EXCEPTION_MARK = /#\s*aps:exception\s*$/m;
 // El filtro tiene 10 segundos, y uno que los agota deja pasar: a la mitad, deja de revisar y pregunta.
 const BUDGET_MS = 5000;
+// El corte es para órdenes enormes: una corta se revisa entera aunque Git tarde, porque cortarla la dejaría pasar.
+const SHORT = 10;
+const overBudget = (index, started) => index >= SHORT && Date.now() - started > BUDGET_MS;
 // Codex no deja que un filtro pregunte: preguntan sus reglas, del proyecto o de la persona. Solo reconocen la orden
 // escrita tal cual, sin opciones antes del subcomando.
 const CODEX_RULES = { push: ["git", "push"], pr: ["gh", "pr", "create"], merge: ["gh", "pr", "merge"] };
@@ -949,7 +952,7 @@ function check(data) {
       );
     }
     for (const [index, s] of segments.entries()) {
-      if (Date.now() - started > BUDGET_MS) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
+      if (overBudget(index, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const code = lines[index].trim();
       const packages = step ? [] : packagesOf(s);
       if (packages.length) {
@@ -1474,8 +1477,9 @@ function check(data) {
     // Cada orden por separado: la rama a la que la línea cambió antes, unida con &&, es donde corre.
     let free = false;
     const branches = new Map();
+    let seen = 0;
     for (const order of walk(loosen(inert(bare(withoutHeredocs(command)))), cwd)) {
-      if (Date.now() - started > BUDGET_MS) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
+      if (overBudget(seen++, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const [go] = flow.gitOrders(order.text, order.dir || cwd);
       const words = flow.wordsOf(order.text);
       if (words[0] === "sudo") words.shift();

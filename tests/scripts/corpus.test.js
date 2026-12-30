@@ -222,3 +222,12 @@ test("presupuesto: cada hook responde en menos de 3 segundos en un proyecto pequ
     assert.ok(Math.min(...times) < 3000, `${name} tarda ${Math.round(Math.min(...times))} ms; el presupuesto es 3000 ms`);
   }
 });
+
+test("presupuesto: con Git lento, una orden corta se comprueba entera y no pasa sin mirar", () => {
+  const dir = project();
+  const slow = path.join(temp("aps-lento-"), "slow.js");
+  fs.writeFileSync(slow, 'const cp = require("node:child_process");\nconst run = cp.execFileSync;\ncp.execFileSync = (...args) => (Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1400), run(...args));\n');
+  const data = { session_id: `lento-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command: "git checkout -b Mi_Rama" } };
+  const result = spawnSync(process.execPath, ["-r", slow, path.join(HOOKS, "pre-tool.js")], { input: JSON.stringify(data), encoding: "utf8" });
+  assert.match(result.stdout, /"permissionDecision":"deny"/);
+});
