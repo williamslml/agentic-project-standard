@@ -56,6 +56,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **The description states the effect**, in 2 to 5 words: what someone will notice when it is done.
 - **Lowercase, numbers and hyphens**, without spaces, accents, `ñ` or symbols. Fewer than 50 characters.
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **The copies** `copia/<rama>-<fecha-hora>` that `/aps:squash` saves are local and outside these naming rules.
 - **The main branch is not edited,** nor any other permanent one; with other [models](#branch-model), "main" is the model's source branch. The assistant never brings work into a permanent branch without a pull request on its own (merge, cherry-pick, rebase or push from another): if the person asks for it, they approve it in the dialog. Bringing it up to date with its remote does not count. Moving it to another commit with `git reset` rewrites it and is blocked. If the person expressly asks to change something on a permanent branch, they confirm it in a dialog that is valid for that request.
 - **A branch holds a single purpose:** what is reviewed, integrated and reverted together. What serves that purpose goes on the open branch, one commit per change.
 - **What would be reviewed or reverted apart goes on a new branch** from the up-to-date main one, without dragging unfinished work along (if there is any, in another worktree). If it depends on something not merged, it waits or is stacked on that branch and merged afterwards.
@@ -96,7 +97,8 @@ The person chooses how they want the main branch history, and it is recorded in 
 - **Without asking:** the assistant commits when each unit is finished and before a risky change.
 - **Before each commit:** it reads the diff and includes only its own work, with concrete paths, never `git add .` or `-A`. No temporary files; no secret goes in ([structure.md](structure.md#configuration-and-secrets)) and, if there is one, it says where it is without showing its value.
 - **Someone else's uncommitted work** is named; it is neither included nor deleted.
-- **History already pushed** is not rewritten to join commits.
+- **History already pushed** is not rewritten to join commits, unless the person asks for it explicitly.
+- **Before a push with small commits not yet pushed,** joining them is proposed (`/aps:squash`); without a yes, it is pushed as it is.
 - **No AI assistant signatures** (a model's `Co-Authored-By`, "Generated with…"). If the assistant adds one, it is removed before the commit or before opening the pull request. Authorship belongs to whoever makes the commit.
 
 ```text
