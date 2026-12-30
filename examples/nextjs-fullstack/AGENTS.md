@@ -46,7 +46,7 @@ Lee solo la fila de tu tarea. Lo que la tabla no nombra (otra carpeta, dependenc
 
 ### Reglas
 
-- **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño. Va entero en el último mensaje, sin anunciarlo.
+- **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño; responder una pregunta no lo es. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
 - La rama principal no se edita; cada rama reúne un propósito, sin preguntar. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
 - Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
