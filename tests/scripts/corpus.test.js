@@ -36,7 +36,8 @@ function verdict(dir, command, prompt, previous = "") {
   const id = `corpus-${process.pid}-${++sessions}`;
   const transcript = path.join(dir, `t${sessions}.jsonl`);
   fs.writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: previous }] } })}\n`);
-  hook("prompt", { session_id: id, prompt, transcript_path: transcript });
+  // Con su carpeta, como en una sesión real: sin ella, el filtro miraría la rama del repositorio donde corre la suite.
+  hook("prompt", { session_id: id, cwd: dir, prompt, transcript_path: transcript });
   const out = hook("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } });
   return out?.hookSpecificOutput?.permissionDecision || "allow";
 }

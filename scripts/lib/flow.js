@@ -58,22 +58,35 @@ const wordsOf = (text) => (text.match(WORD) || []).map((word) => word.replace(/^
 function orders(text, cwd, loosen) {
   return walk(loosen(text), cwd).map((order) => ({
     dir: order.dir,
+    sep: order.sep,
+    comment: order.text.startsWith("#"),
     words: wordsOf(order.text),
   }));
 }
 
-// Las órdenes de git: su subcomando, sus argumentos y su carpeta, con -C. `dir` es null si no se puede saber.
+// Las órdenes de git: su subcomando, sus argumentos y su carpeta, con -C. `dir` es null si no se puede saber. `joins`,
+// los separadores desde la orden de git anterior (también los de las que no son de git), el último justo delante.
 function gitOrders(text, cwd, loosen = (t) => t) {
   const found = [];
-  for (const { words, dir } of orders(text, cwd, loosen)) {
+  let joins = [];
+  for (const { words, dir, sep, comment } of orders(text, cwd, loosen)) {
+    // El salto de línea de un comentario no corta lo que venía unido.
+    const join = () => comment || joins.push(sep);
     let i = words.findIndex((word) => nameOf(word) === "git");
-    if (i < 0) continue;
+    if (i < 0) {
+      join();
+      continue;
+    }
     let at = dir;
     for (i++; i < words.length && words[i].startsWith("-"); i++) {
       if (words[i] === "-C") at = resolvePath(at, words[++i] || "");
       else if (words[i] === "-c" || /^--(git-dir|work-tree|namespace)$/.test(words[i])) i++;
     }
-    if (words[i]) found.push({ sub: words[i], args: words.slice(i + 1).filter((word) => !/^\d*[<>]/.test(word)), dir: at });
+    if (words[i]) {
+      found.push({ sub: words[i], args: words.slice(i + 1).filter((word) => !/^\d*[<>]/.test(word)), dir: at, joins });
+      joins = [];
+    }
+    join();
   }
   return found;
 }

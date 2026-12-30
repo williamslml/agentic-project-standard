@@ -10,7 +10,26 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, logError, input, loadState, saveState, edits, deny, ask, note, heredocs, withoutHeredocs, shellWrites, split, walk, resolvePath, commandOf, DIR } = require("../lib/hook");
+const {
+  main,
+  logError,
+  input,
+  loadState,
+  saveState,
+  edits,
+  deny,
+  ask,
+  note,
+  heredocs,
+  withoutHeredocs,
+  shellWrites,
+  split,
+  walk,
+  quoteAfterHash,
+  resolvePath,
+  commandOf,
+  DIR,
+} = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
@@ -306,6 +325,14 @@ function movedTo(before) {
     !/\b(?:switch|checkout|cd|pushd|popd|chdir|[sS]et-[lL]ocation)\b/.test(`${above}\n${later.join("\n")}`);
   return { to: move[2], sure: false, apart };
 }
+// Dentro de comillas, un > es texto (una flecha, una comparación), no una redirección: se oculta solo ese signo, así un
+// destino entre comillas sigue contando. Lo que ejecuta otra terminal llega ya sin comillas (loosen). No se oculta lo que
+// corre de todos modos: $( ) o acentos graves entre comillas dobles, ni lo que recibe awk o un programa que lanza otra orden.
+const RUNS_QUOTED = /\b(?:[gmn]?awk|system|exec\w*|spawn\w*|popen|subprocess|child_process)\b/i;
+const unquotedRedirects = (order) =>
+  RUNS_QUOTED.test(order)
+    ? order
+    : order.replace(/\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, (part) => (part[0] === "\\" || (part[0] === '"' && /\$\(|`/.test(part)) ? part : part.replace(/>/g, "_")));
 // Marca de un apartado obligatorio en la plantilla de solicitud.
 const REQUIRED_SECTION = "<!-- aps:required -->";
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
@@ -720,7 +747,7 @@ function asksPermanent(command) {
 }
 
 function permitted(data, state, cwd) {
-  const why = hasStandard(cwd) ? layout.closed(cwd, mains) : null;
+  const why = hasStandard(cwd) ? layout.closed(cwd, () => mains) : null;
   if (!why || why.into) return;
   if (data.turn_id || /^(bypassPermissions|dontAsk)$/.test(data.permission_mode || ""))
     deny(
@@ -916,7 +943,7 @@ function check(data) {
   // Una vez por carpeta: preguntar a git por cada línea agotaría el tiempo.
   const closings = new Map();
   const closedAt = (dir) => {
-    if (!closings.has(dir)) closings.set(dir, layout.closed(dir, mains));
+    if (!closings.has(dir)) closings.set(dir, layout.closed(dir, () => mains));
     return closings.get(dir);
   };
 
@@ -1311,17 +1338,43 @@ function check(data) {
     const work = new Map();
     // Las ramas en las que puede correr cada orden. La que no se puede saber cuenta como permanente.
     let on = [branch(cwd)];
+    // Las de antes de un cambio de rama que puede no haber pasado. `hung`, si colgaba de && o ||: cuentan desde que la
+    // cadena se corta. `weak`, si corría seguro: cuentan desde un || o un &, que corren también si falló.
+    let hung = [];
+    let weak = [];
     const permanent = (name) => name === layout.UNKNOWN || isMain(name);
     for (const order of flow.gitOrders(text, cwd, loosen)) {
+      for (const sep of order.joins) {
+        if (sep === "&&" || sep === "|") continue;
+        on = [...new Set([...on, ...hung, ...(sep === "||" || sep === "&" ? weak : [])])];
+        [hung, weak] = [[], []];
+      }
       const same = order.dir && !path.relative(order.dir, cwd);
       const here = same ? on : [order.dir ? branch(order.dir) : layout.UNKNOWN];
       for (const current of here) {
-        if (model) for (const name of layout.endangered(order, permanent, current, context)) hit.add(name);
+        // Una ruta: está en disco o Git la tiene (quitar de lo preparado un borrado).
+        const isPath = (word) => {
+          const at = order.dir || cwd;
+          const tracked = (...args) => {
+            try {
+              return execFileSync("git", [...args, "--", word], { cwd: at, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }) !== "";
+            } catch {
+              return false;
+            }
+          };
+          return fs.existsSync(path.resolve(at, word)) || tracked("ls-files") || tracked("ls-tree", "--name-only", "HEAD");
+        };
+        // Sin modelo, la principal es la única permanente y solo se cuida de un reset que la mueva; en una rama que no se
+        // puede saber, nada cambia.
+        if (model || (order.sub === "reset" && current !== layout.UNKNOWN)) for (const name of layout.endangered(order, permanent, current, { ...context, isPath, trunk: !model })) hit.add(name);
         for (const name of layout.brings(order, current, remotes).filter(permanent)) work.set(name, order.sub);
       }
       // Un commit suelto o una ruta dejan la rama como está.
       const stays = (name, sub) => list(["rev-parse", "--verify", "-q", `${name}^{commit}`]).length > 0 || (sub === "checkout" && fs.existsSync(path.resolve(cwd, name)));
-      if (same) on = layout.switched(order, on, { exists: (name) => known.has(name), local: (name) => heads.has(name), stays });
+      if (same && ["switch", "checkout"].includes(order.sub)) {
+        (["&&", "||"].includes(order.joins.at(-1)) ? hung : weak).push(...on);
+        on = layout.switched(order, on, { exists: (name) => known.has(name), local: (name) => heads.has(name), stays });
+      }
     }
     if (hit.size) {
       const names = [...hit].filter((name) => name !== layout.UNKNOWN).join(", ");
@@ -1435,7 +1488,7 @@ function check(data) {
   const spot = (folder) => {
     if (!spots.has(folder)) {
       const [top, prefix] = (gitIn(folder, "rev-parse", "--show-toplevel", "--show-prefix") ?? "").split(/\r?\n/);
-      const why = top && hasStandard(top) ? layout.closed(top, receipt.mainBranches(top)) : null;
+      const why = top && hasStandard(top) ? layout.closed(top, receipt.mainBranches) : null;
       spots.set(folder, why && { ...why, top, prefix: prefix || "" });
     }
     return spots.get(folder);
@@ -1481,7 +1534,10 @@ function check(data) {
     let free = false;
     const branches = new Map();
     let seen = 0;
-    for (const order of walk(loosen(inert(bare(withoutHeredocs(command)))), cwd)) {
+    const line = loosen(inert(bare(withoutHeredocs(command))));
+    // Con comillas que no se saben emparejar, se mira todo.
+    const paired = !TRICKY.test(line) && !quoteAfterHash(line);
+    for (const order of walk(line, cwd)) {
       if (overBudget(seen++, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const [go] = flow.gitOrders(order.text, order.dir || cwd);
       const words = flow.wordsOf(order.text);
@@ -1490,7 +1546,7 @@ function check(data) {
         const folders = go?.dir ? [go.dir] : order.dir ? [order.dir] : [cwd, ...order.also];
         const found = go ? layout.rewrites("git", go.args, go.sub) : words.length ? layout.rewrites(flow.nameOf(words[0]), words.slice(1)) : null;
         for (const folder of folders) {
-          for (const { file } of shellWrites(order.text, folder)) if (known(file)) guard({ full: path.resolve(folder, file) });
+          for (const { file } of shellWrites(paired ? unquotedRedirects(order.text) : order.text, folder)) if (known(file)) guard({ full: path.resolve(folder, file) });
           if (found?.any) guard({ full: folder, any: true });
           for (const file of found?.paths || []) if (known(file)) guard({ full: path.resolve(folder, file), loss: found.loss });
         }

@@ -332,3 +332,56 @@ test("permanentes: --prune de ramas nombradas y las opciones con valor de rebase
   assert.equal(c.decide("git push --prune origin 'refs/heads/*'"), "deny");
   for (const command of ["git rebase --whitespace fix acumulado", "git rebase --empty drop acumulado"]) assert.equal(c.decide(command), "pasa", command);
 });
+
+const GITFLOW = table("develop | integración | — | main | lo siguiente", "main | producción | develop | — | producción");
+const gitflow = (on = "fix/total-negativo") => {
+  const c = chat(project({ rows: GITFLOW, names: ["develop", "main"], main: "main", on }));
+  git(c.dir, "branch", "feat/x");
+  return c;
+};
+const denies = (c, commands) => {
+  for (const command of commands) assert.equal(c.decide(command), "deny", command);
+};
+
+test("permanentes: el nombre pegado a la opción, las opciones abreviadas y heads/ cuentan igual", () => {
+  denies(gitflow(), [
+    "git checkout -Bmain HEAD~1",
+    "git switch -Cdevelop HEAD~1",
+    "git switch --force-create=main HEAD~1",
+    "git switch --force-cre=main HEAD~1",
+    "git checkout -qBmain HEAD~1",
+    "git branch --forc main HEAD~1",
+    "git branch --dele develop",
+    "git fetch . +feat/x:heads/main",
+    "git fetch -f . feat/x:heads/main",
+    "git push origin :heads/develop",
+    "git push origin --delete heads/develop",
+    "git symbolic-ref refs/heads/main refs/heads/feat/x",
+    "git symbolic-ref -m motivo refs/heads/main refs/heads/feat/x",
+    "git symbolic-ref --delete refs/heads/develop",
+  ]);
+  const c = gitflow();
+  for (const command of ["git symbolic-ref HEAD", "git symbolic-ref --short refs/remotes/origin/HEAD", "git switch -Cfix/otra-cosa HEAD~1", "git switch --force HEAD"])
+    assert.notEqual(c.decide(command), "deny", command);
+});
+
+test("permanentes: reset a otro destino la mueve aunque no lleve modo; quitar de lo preparado, no", () => {
+  const c = gitflow("develop");
+  denies(c, ["git reset feat/x", "git reset --mixed feat/x", "git reset -q main", "git reset HEAD@{1}"]);
+  for (const command of ["git reset", "git reset HEAD", "git reset AGENTS.md", "git reset HEAD AGENTS.md", "git reset -- feat/x", "git reset docs/preferences.md", "git reset origin/develop"])
+    assert.notEqual(c.decide(command), "deny", command);
+});
+
+test("permanentes: un switch que puede no correr o fallar no descarta la rama de antes", () => {
+  denies(gitflow("develop"), [
+    "git switch feat/x || git reset HEAD~1",
+    "false && git switch feat/x; git reset HEAD~1",
+    "false && git switch feat/x\ngit reset HEAD~1",
+    "git switch feat/x && false || git reset HEAD~1",
+    "git switch -c fix..x; git reset --hard HEAD~1",
+    "git checkout -b fix/x.lock; git reset --hard HEAD~1",
+  ]);
+  const c = gitflow("develop");
+  for (const command of ["git switch feat/x && git reset HEAD~1", "git fetch && git switch feat/x && git reset HEAD~1", "git switch feat/x; git reset HEAD~1"])
+    assert.notEqual(c.decide(command), "deny", command);
+});

@@ -75,7 +75,7 @@ main(() => {
   const stateRule = work && !previous.stateRule && hasStandard(cwd);
   const remind = work && !previous.pushRule && !data.turn_id && !/^(bypassPermissions|plan|dontAsk)$/.test(data.permission_mode || "") && hasPushRule(cwd);
   // Cada propósito tiene su rama. Se recuerda una vez por rama cerrada, y una por sesión en las demás.
-  const at = work && hasStandard(cwd) ? branches.closed(cwd, receipt.mainBranches(cwd)) : null;
+  const at = work && hasStandard(cwd) ? branches.closed(cwd, receipt.mainBranches) : null;
   const key = at ? `${at.name}>${at.into || ""}` : work && hasStandard(cwd) ? "abierta" : undefined;
   const branchRule = Boolean(key) && !(previous.branchRules || []).includes(key);
   saveState(data.session_id, {

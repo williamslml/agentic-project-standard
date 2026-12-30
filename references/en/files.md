@@ -57,7 +57,7 @@ Also:
 | `{{API_LOCATION}}` | With API: " Contract: `docs/api/openapi.json`, generated with `<comando>` in the same change that modifies the API." Without API: empty |
 | `{{CHANGELOG_RULE}}` | On GitHub: "The CHANGELOG is written by release-please from the commits." Outside: "Entry in `CHANGELOG.md` in the same change." |
 | `{{TOOLS}}` | One list item (`- `) per installed tool, with its version and the command a teammate uses to install it; if there are none, the placeholder and its line are removed (the `aps` line always stays below) |
-| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | The main branch (with a model, the integration one; the CI also runs on every permanent branch) and the last published version; if the project never published, `0.0.0`, so the first one is `0.1.0` |
+| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | The main branch (with a model, the integration one, except in release-please, which uses the production one; the CI also runs on every permanent branch) and the last published version; if the project never published, `0.0.0`, so the first one is `0.1.0` |
 | `{{RELEASE_TYPE}}` | `node`, `python`, `go`, `rust`, `java`, `maven`, `php`, `ruby` or `simple` (for anything else, such as C# or a project without a manifest) |
 | `{{DEPENDABOT_ECOSYSTEM}}` | `npm`, `pip`, `uv`, `gomod`, `cargo`, `maven`, `gradle`, `nuget`, `composer` or `bundler`, `terraform` or `docker`; if the project has none, that entry is removed and only the `github-actions` one remains |
 | `{{OPENAPI_COMMAND}}` | The commands that install dependencies and write `docs/api/openapi.json` ([documents.md](documents.md#openapi)), one per line with the indentation of the `run: |` block. If it does not exist, the script is proposed in the summary |

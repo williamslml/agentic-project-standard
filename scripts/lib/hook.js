@@ -405,6 +405,7 @@ module.exports = {
   shellWrites,
   split,
   walk,
+  quoteAfterHash,
   resolvePath,
   main,
   logError,

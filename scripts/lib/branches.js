@@ -74,16 +74,43 @@ const UNDO = /^--(abort|continue|skip|quit|edit-todo|show-current-patch)$/;
 // Las opciones de rebase cuyo valor va en la palabra siguiente: no es una rama.
 const REBASE_VALUED = /^(--onto|--exec|-x|--strategy|-s|--strategy-option|-X|--whitespace|--empty)$/;
 
+// El nombre de una rama, escrito con o sin refs/ o heads/ (git completa lo que falta) y con el + de un refspec.
+const branchName = (ref) => String(ref || "").replace(/^\+?(refs\/)?(heads\/)?/, "");
+
+// ¿Es la opción larga, entera, con su valor (=x) o abreviada como la acepta git? --force es otra opción, no una
+// abreviatura de --force-create.
+function isLong(arg, long) {
+  const name = arg.split("=")[0];
+  return name === long || (name.length > 3 && name.startsWith("--") && long.startsWith(name) && name !== "--force");
+}
+const flagged = (args, short, ...long) => args.some((arg) => long.some((name) => isLong(arg, name)) || (short && new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg)));
+
+// La rama que crea a la fuerza checkout -B o switch -C, también pegada a su opción: -Bmain, --force-create=main.
+function glued(sub, args) {
+  if (sub !== "checkout" && sub !== "switch") return null;
+  const short = new RegExp(`^-[a-zA-Z]*?${sub === "checkout" ? "B" : "C"}(.+)$`);
+  for (const arg of args) {
+    const found = arg.match(short)?.[1] ?? (sub === "switch" && arg.includes("=") && isLong(arg, "--force-create") ? arg.slice(arg.indexOf("=") + 1) : null);
+    if (found) return found;
+  }
+  return null;
+}
+
+// Las palabras de symbolic-ref: la referencia y, si la escribe, su destino. El valor de -m no es ninguna.
+const symbolic = (args) => args.filter((arg, i) => !arg.startsWith("-") && args[i - 1] !== "-m");
+
 // Las ramas permanentes que una orden de git borraría o reescribiría. `current` es la rama en la que corre; `remotes`, los
-// remotos del repositorio; `all`, las ramas del modelo, para lo que alcanza a las que no se nombran.
-function endangered({ sub, args }, permanent, current, { remotes = [], all = [] } = {}) {
+// remotos del repositorio; `all`, las ramas del modelo, para lo que alcanza a las que no se nombran; `isPath`, si una
+// palabra es un archivo o una carpeta; `trunk`, que no hay modelo: ahí un reset de rutas desde un commit anterior pasa.
+function endangered({ sub, args }, permanent, current, { remotes = [], all = [], isPath = () => false, trunk = false } = {}) {
   const plain = args.filter((arg) => !arg.startsWith("-"));
-  const flag = (short, ...long) => args.some((arg) => long.includes(arg) || (short && new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg)));
+  const flag = (short, ...long) => flagged(args, short, ...long);
   // Ponerse al día con su propio remoto no la reescribe.
   // Las llaves de @{u} pueden llegar sin cerrar al partir la orden en palabras.
   const own = (ref) => ["@u", "@upstream", ...remotes.map((remote) => `${remote}/${current}`)].includes(ref.replace(/[{}]/g, ""));
   let names = [];
-  if (sub === "branch" && !flag("r", "--remotes")) {
+  // --remotes exacto: abreviarlo no puede saltarse la revisión.
+  if (sub === "branch" && !args.some((arg) => arg === "--remotes" || /^-[a-zA-Z]*r/.test(arg))) {
     const forced = flag("fMC", "--force");
     if (flag("dD", "--delete")) names = plain;
     else if (flag("mM", "--move")) {
@@ -92,7 +119,7 @@ function endangered({ sub, args }, permanent, current, { remotes = [], all = [] 
       names = forced ? [from, to] : [from];
     } else if (flag("cC", "--copy")) names = forced ? [plain.length > 1 ? plain[1] : plain[0]] : [];
     else if (forced) names = plain.slice(0, 1);
-  } else if ((sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) names = plain.slice(0, 1);
+  } else if ((sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) names = [glued(sub, args), ...plain.slice(0, 1)];
   else if (sub === "worktree" && args[0] === "add") {
     const at = args.findIndex((arg) => arg.startsWith("-B"));
     if (at >= 0) names = [args[at].slice(2) || args[at + 1]];
@@ -112,16 +139,28 @@ function endangered({ sub, args }, permanent, current, { remotes = [], all = [] 
     const synced = !named && !args.includes("--onto") && !args.includes("--root") && (!words.length || own(words[0]));
     names = synced ? [] : [named || current];
   } else if (sub === "reset" && !args.includes("--")) {
-    // Mover la rama atrás o a otra la reescribe; ponerla como su remoto o quitar algo de lo preparado, no.
+    // Mover la rama atrás o a otra la reescribe, con modo o sin él; ponerla como su remoto o quitar algo de lo preparado
+    // (archivos que existen o un patrón), no.
     const to = plain[0];
-    const same = !to || to === "HEAD" || own(to);
-    if (to && (/[~^]/.test(to) || (!same && args.some((arg) => /^--(hard|soft|keep|merge)$/.test(arg))))) names = [current];
+    const same = !to || to === "HEAD" || to === "@" || own(to);
+    const path = (word) => /[*?]/.test(word) || isPath(word);
+    const after = () => plain.length > 1 && plain.slice(1).every(path);
+    const paths = () => path(to) || after();
+    if (to && !(trunk && after() && !flag("", "--hard", "--soft", "--keep", "--merge")) && (/[~^]/.test(to) || (!same && (flag("", "--hard", "--soft", "--keep", "--merge") || !paths()))))
+      names = [current];
   } else if (sub === "update-ref") names = plain.slice(0, 1);
-  return names.map((name) => String(name || "").replace(/^refs\/heads\//, "")).filter((name) => name && permanent(name));
+  else if (sub === "symbolic-ref") {
+    // Con un destino o con -d escribe la referencia, como update-ref; con un solo nombre, la lee.
+    const words = symbolic(args);
+    if (words.length > 1 || flag("d", "--delete")) names = words.slice(0, 1);
+  }
+  return names.map(branchName).filter((name) => name && permanent(name));
 }
 
 // Una rama que no se puede saber.
 const UNKNOWN = "?";
+// Un nombre que git rechaza (git check-ref-format): crear esa rama falla y la actual sigue siendo la misma.
+const REJECTED = /\.\.|@\{|\/\/|\/\.|\.lock(\/|$)|[\p{Cc} ~^:?*[\\]|^[-./]|[/.]$|^(@|HEAD)$/u;
 
 // Las ramas en las que puede quedar la orden tras un git switch o checkout, partiendo de `on`. `exists` dice si es una rama
 // (también de un remoto); `local`, si ya está aquí;
@@ -139,6 +178,7 @@ function switched({ sub, args }, on, { exists, local, stays }) {
   const to = tracks && creates < 0 ? named?.replace(/^(refs\/remotes\/)?[^/]+\//, "") : named;
   if (!to) return on;
   if (to === "-" || /^@\{|[$`%]/.test(to)) return [...new Set([...on, UNKNOWN])];
+  if ((creates >= 0 || tracks) && REJECTED.test(to)) return on;
   // Crear una que ya existe falla, salvo que se fuerce.
   if (creates >= 0 || tracks) return local(to) && short("CB") < 0 && !args.includes("--force-create") ? on : [to];
   if (exists(to)) return [to];
@@ -156,7 +196,8 @@ function apiEndangered(command, permanent) {
       // Con campos y sin método, gh envía POST.
       const writes = method ? !/^(get|head)$/i.test(method) : /\s(-f|-F|--field|--raw-field|--input)[\s=]?/.test(words);
       const name = words.match(/\/git\/refs\/heads\/([^\s?]+)|\/branches\/([^\s?]+?)\/rename(?=[\s?]|$)/);
-      return writes && name && permanent(name[1] || name[2]) ? [name[1] || name[2]] : [];
+      const branch = branchName(name?.[1] || name?.[2]);
+      return writes && name && permanent(branch) ? [branch] : [];
     });
 }
 
@@ -190,16 +231,15 @@ function integrated(dir, permanent, head) {
   let own = null;
   for (const ref of refs) {
     let done = false;
-    if (git(dir, "merge-base", "--is-ancestor", "HEAD", ref) !== null) {
+    const base = git(dir, "merge-base", "HEAD", ref);
+    if (base === head) {
       const merged = lines(git(dir, "rev-list", "--merges", "--parents", "--max-count=500", `HEAD..${ref}`)).some((line) => line.split(" ").slice(2).includes(head));
       if (merged) own ??= new Set(lines(git(dir, "rev-list", "--first-parent", "--max-count=5000", ...refs)));
       done = merged && !own.has(head);
-    } else {
-      const base = git(dir, "merge-base", "HEAD", ref);
-      if (base && git(dir, "diff", "--name-only", base, "HEAD")) {
-        const tree = lines(git(dir, "merge-tree", "--write-tree", ref, "HEAD"))[0];
-        done = Boolean(tree) && tree === git(dir, "rev-parse", `${ref}^{tree}`);
-      }
+    } else if (base) {
+      // Los tres árboles de una vez: si el trabajo no cambia nada desde la base, no hay nada que dar por integrado.
+      const [mine, common, theirs] = lines(git(dir, "rev-parse", "HEAD^{tree}", `${base}^{tree}`, `${ref}^{tree}`));
+      if (mine !== common) done = lines(git(dir, "merge-tree", "--write-tree", ref, "HEAD"))[0] === theirs;
     }
     if (done) return ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "");
   }
@@ -207,12 +247,14 @@ function integrated(dir, permanent, head) {
 }
 
 // Por qué en esta carpeta no se puede trabajar: su rama es permanente ({ name }) o ya se integró ({ name, into }); o null.
-// Sin commits, sin rama o resolviendo un merge que la persona aprobó, se puede.
-function closed(dir, mains) {
-  const head = git(dir, "rev-parse", "--verify", "-q", "HEAD");
-  if (head === null) return null;
-  const name = git(dir, "symbolic-ref", "--short", "-q", "HEAD");
-  if (!name || ["MERGE_HEAD", "CHERRY_PICK_HEAD"].some((ref) => git(dir, "rev-parse", "--verify", "-q", ref) !== null)) return null;
+// Sin commits, sin rama o resolviendo un merge que la persona aprobó, se puede: entonces ni se pregunta por las
+// principales (`mainsOf`).
+function closed(dir, mainsOf) {
+  // Todo en una llamada: cada git cuesta, y un filtro sin tiempo deja pasar.
+  const [head, ref, gitDir] = lines(git(dir, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD", "--absolute-git-dir"));
+  if (!ref?.startsWith("refs/heads/") || ["MERGE_HEAD", "CHERRY_PICK_HEAD"].some((file) => fs.existsSync(path.join(gitDir, file)))) return null;
+  const name = ref.slice("refs/heads/".length);
+  const mains = mainsOf(dir);
   const found = model(dir, mains);
   const permanent = (branch) => mains.includes(branch) || Boolean(find(found, branch));
   if (permanent(name)) return { name };
@@ -229,8 +271,8 @@ function brings({ sub, args }, current, remotes) {
   const words = args.filter((arg, i) => !arg.startsWith("-") && !VALUED.test(args[i - 1] || ""));
   const mirrors = (ref, name) => remotes.some((remote) => ref === `${remote}/${name}`);
   const own = (ref) => ["@u", "@upstream", "HEAD"].includes(ref.replace(/[{}]/g, "")) || mirrors(ref, current);
-  const flag = (short, ...long) => args.some((arg) => long.includes(arg) || new RegExp(`^-[a-zA-Z]*[${short}]`).test(arg));
-  const short = (ref) => ref.replace(/^\+?(refs\/heads\/)?/, "");
+  const flag = (short, ...long) => flagged(args, short, ...long);
+  const short = branchName;
   if (sub === "merge") return words.every(own) ? [] : [current];
   if (sub === "rebase") return words.length && (args.includes("--onto") || !own(words[0])) ? [words[1] || current] : [];
   if (sub === "cherry-pick" || sub === "revert") return words.length ? [current] : [];
@@ -246,10 +288,12 @@ function brings({ sub, args }, current, remotes) {
     const merges = sub === "pull" && words.slice(1).some((ref) => ref !== current && !own(ref));
     return [...new Set([...(merges ? [current] : []), ...into])];
   }
-  if (sub === "reset") return words[0] && !own(words[0]) && args.some((arg) => /^--(hard|soft|keep|merge)$/.test(arg)) ? [current] : [];
-  if ((sub === "branch" && flag("f", "--force") && !flag("dDmMr", "--delete", "--move", "--remotes")) || (sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) {
-    const [name, start = current] = words;
-    return name && start !== name && !mirrors(start, name) ? [name] : [];
+  if (sub === "reset") return words[0] && !own(words[0]) && flag("", "--hard", "--soft", "--keep", "--merge") ? [current] : [];
+  const excluded = args.some((arg) => ["--delete", "--move", "--remotes"].includes(arg) || /^-[a-zA-Z]*[dDmMr]/.test(arg));
+  if ((sub === "branch" && flag("f", "--force") && !excluded) || (sub === "checkout" && flag("B")) || (sub === "switch" && flag("C", "--force-create"))) {
+    const attached = glued(sub, args);
+    const [name, start = current] = attached ? [attached, words[0]] : words;
+    return name && start !== name && !mirrors(start, name) ? [short(name)] : [];
   }
   if (sub === "push")
     return words
@@ -258,6 +302,7 @@ function brings({ sub, args }, current, remotes) {
       .map((ref) => ref.split(":").map(short))
       .filter(([from, to]) => from && to && (from === "HEAD" ? current : from) !== to)
       .map(([, to]) => to);
+  if (sub === "symbolic-ref") return symbolic(args).length > 1 ? [short(symbolic(args)[0])] : [];
   return sub === "update-ref" && words[0] ? [short(words[0])] : [];
 }
 

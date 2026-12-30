@@ -126,7 +126,6 @@ test("meter trabajo en la principal lo decide la persona; con permisos saltados,
     "git merge --ff-only fix/precio-nuevo",
     "git cherry-pick fix/precio-nuevo",
     "git rebase fix/precio-nuevo",
-    "git reset --hard fix/precio-nuevo",
     "git pull origin fix/precio-nuevo",
     "git push origin fix/precio-nuevo:main",
     "git revert HEAD",
@@ -284,4 +283,68 @@ test("un cd fuera del repositorio vale para lo que escribe la orden, aunque desp
     `cd "${out}" && (cd "${dir}" && echo x > nota.md )`,
   ])
     assert.equal(bash(dir, command), "deny", command);
+});
+
+test("un > entre comillas no es una redirección; con comillas en el destino o en otra terminal, sí", () => {
+  const dir = project();
+  for (const command of ["node -e 'const f = () => 1'", 'python -c "print(2 > 1)"', "jq '.[] | select(.n > 3)' f.json", 'gh api repos/o/r --jq ".size > 1"'])
+    assert.equal(bash(dir, command), "pasa", command);
+  for (const command of [
+    'echo x > "precio.txt"',
+    "node -e '1 > 0' > 'precio.txt'",
+    "bash -c 'echo x > precio.txt'",
+    'powershell -Command "echo x > precio.txt"',
+    'cmd /c "echo x > precio.txt"',
+    'echo "$(echo x > precio.txt)"',
+    "awk 'BEGIN { print 1 > \"precio.txt\" }'",
+    "python -c \"import os; os.system('echo x > precio.txt')\"",
+    "echo 'a' | bash -c 'cat > precio.txt'",
+    "ls # don't\necho x > precio.txt # can't",
+  ])
+    assert.equal(bash(dir, command), "deny", command);
+});
+
+test("sin modelo, un reset a otro commit mueve la principal: se deniega; rutas, HEAD, su remoto y las ramas de trabajo, no", () => {
+  const dir = project();
+  git(dir, "remote", "add", "origin", "https://example.invalid/r.git");
+  git(dir, "update-ref", "refs/remotes/origin/main", "HEAD");
+  git(dir, "branch", "fix/otra");
+  const moving = [
+    "git reset fix/otra",
+    "git reset --mixed fix/otra",
+    "git reset --soft fix/otra",
+    "git reset --keep fix/otra",
+    "git reset --hard fix/otra",
+    "git reset -q fix/otra",
+    "git reset HEAD~1",
+  ];
+  for (const command of moving) assert.equal(bash(dir, command), "deny", command);
+  for (const command of ["git reset", "git reset HEAD", "git reset precio.txt", "git reset HEAD precio.txt", "git reset -- fix/otra", "git reset origin/main", "git reset --mixed @{u}"])
+    assert.equal(bash(dir, command), "pasa", command);
+  assert.equal(bash(dir, "git reset fix/otra # aps:exception"), "ask", "la persona puede aprobarlo");
+  assert.equal(bash(dir, "git reset HEAD~1 precio.txt"), "pasa", "una ruta desde un commit anterior");
+  fs.rmSync(path.join(dir, "precio.txt"));
+  git(dir, "add", "-u");
+  assert.equal(bash(dir, "git reset precio.txt"), "pasa", "quitar de lo preparado un borrado");
+  git(dir, "checkout", "-q", "HEAD", "--", "precio.txt");
+  git(dir, "switch", "-q", "fix/otra");
+  for (const command of [...moving.filter((c) => !c.includes("--hard")), "git switch - && git reset HEAD~1", 'git -C "$OTRA" reset HEAD~1']) assert.equal(bash(dir, command), "pasa", command);
+});
+
+test("mirar la rama cuesta pocas llamadas a git: un filtro sin tiempo deja pasar", () => {
+  const dir = project();
+  git(dir, "update-ref", "refs/remotes/origin/main", "HEAD");
+  git(dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  git(dir, "switch", "-q", "-c", "feat/precio-en-euros");
+  save(dir, "euros.txt", "eur\n");
+  const count = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aps-cuenta-")), "count.js");
+  temps.push(path.dirname(count));
+  fs.writeFileSync(
+    count,
+    'const cp = require("node:child_process");\nconst run = cp.execFileSync;\nlet calls = 0;\ncp.execFileSync = (...args) => (calls++, run(...args));\nprocess.on("exit", () => process.stderr.write(`git:${calls}`));\n',
+  );
+  const input = JSON.stringify({ session_id: `cuenta-${process.pid}`, cwd: dir, prompt: "pon el precio en euros" });
+  const { stderr } = spawnSync(process.execPath, ["--require", count, path.join(ROOT, "scripts", "hooks", "prompt.js")], { input, encoding: "utf8" });
+  const calls = Number(stderr.match(/git:(\d+)/)?.[1]);
+  assert.ok(calls <= 8, `${calls} llamadas a git`);
 });

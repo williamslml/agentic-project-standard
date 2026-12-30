@@ -55,7 +55,7 @@ Además:
 | `{{API_LOCATION}}` | Con API: " Contrato: `docs/api/openapi.json`, generado con `<comando>` en el mismo cambio que modifica la API." Sin API: vacío |
 | `{{CHANGELOG_RULE}}` | En GitHub: "El CHANGELOG lo escribe release-please desde los commits." Fuera: "Entrada en `CHANGELOG.md` en el mismo cambio." |
 | `{{TOOLS}}` | Un elemento de lista (`- `) por herramienta instalada, con su versión y el comando con el que la instala un compañero; si no hay ninguna, la marca y su línea se quitan (debajo siempre queda la línea de `aps`) |
-| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | La rama principal (con un modelo, la de integración; la CI corre además en cada permanente) y la última versión publicada; si el proyecto nunca publicó, `0.0.0`, para que la primera sea `0.1.0` |
+| `{{DEFAULT_BRANCH}}`, `{{CURRENT_VERSION}}` | La rama principal (con un modelo, la de integración, salvo en release-please, que usa la de producción; la CI corre además en cada permanente) y la última versión publicada; si el proyecto nunca publicó, `0.0.0`, para que la primera sea `0.1.0` |
 | `{{RELEASE_TYPE}}` | `node`, `python`, `go`, `rust`, `java`, `maven`, `php`, `ruby` o `simple` (para cualquier otro, como C# o un proyecto sin manifiesto) |
 | `{{DEPENDABOT_ECOSYSTEM}}` | `npm`, `pip`, `uv`, `gomod`, `cargo`, `maven`, `gradle`, `nuget`, `composer`, `bundler`, `terraform` o `docker`; si el proyecto no tiene ninguno, se quita esa entrada y queda solo la de `github-actions` |
 | `{{OPENAPI_COMMAND}}` | Los comandos que instalan dependencias y escriben `docs/api/openapi.json` ([documents.md](documents.md#openapi)), uno por línea con la sangría del bloque `run: |`. Si no existe, se propone el script en el resumen |

@@ -255,13 +255,20 @@ const ask = (cwd, ...args) => {
 };
 const branchOf = (cwd) => ask(cwd, "symbolic-ref", "--short", "HEAD");
 // Las ramas principales: main y master, la que marque el remoto y, sin él, la de init.defaultBranch si existe.
+// Se preguntan una vez por hook, que dura una sola orden: cada llamada a Git cuenta contra su tiempo límite.
+const known = new Map();
 function mainBranches(cwd) {
+  if (!known.has(cwd)) known.set(cwd, readMainBranches(cwd));
+  return known.get(cwd);
+}
+function readMainBranches(cwd) {
   const remote = ask(cwd, "for-each-ref", "--format=%(symref)", "refs/remotes/*/HEAD")
     .split("\n")
     .map((ref) => ref.replace(/^refs\/remotes\/[^/]+\//, ""));
-  const set = ask(cwd, "config", "--get", "init.defaultBranch");
+  // Sin remoto que la marque se pregunta por la local; con él no se gasta la llamada.
+  const set = remote.some(Boolean) ? "" : ask(cwd, "config", "--get", "init.defaultBranch");
   const local = set && ask(cwd, "rev-parse", "--verify", "-q", `refs/heads/${set}`) ? [set] : [];
-  return [...new Set(["main", "master", ...remote, ...(remote.some(Boolean) ? [] : local)].filter(Boolean))];
+  return [...new Set(["main", "master", ...remote, ...local].filter(Boolean))];
 }
 const headOf = (cwd) => ask(cwd, "rev-parse", "--verify", "-q", "HEAD");
 
