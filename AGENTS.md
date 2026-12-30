@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.3.0 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
+Estándar: agentic-project-standard 0.3.1 <!-- x-release-please-version -->. Perfil: **Librería / SDK**. Se publica como plugin `aps`. Las plantillas no citan nada de este repositorio, porque se copian a otros proyectos.
 
 ### Comandos
 
