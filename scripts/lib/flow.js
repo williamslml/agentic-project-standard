@@ -7,6 +7,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { DIR, split, walk, resolvePath } = require("./hook");
 const receipt = require("./receipt");
+const branches = require("./branches");
 
 // La salida de git, o null si falla: no saber no es lo mismo que no haber nada.
 const git = (dir, ...args) => {
@@ -51,26 +52,41 @@ const nameOf = (word) =>
     .replace(/\.(?:cmd|exe)$/i, "")
     .toLowerCase();
 
+const wordsOf = (text) => (text.match(WORD) || []).map((word) => word.replace(/^[($`{]+|[)`}]+$/g, "").replace(/^(["'])([\s\S]*)\1$/, "$2"));
+
 // Cada orden en sus palabras y en qué carpeta corre. `loosen` quita las comillas de lo que ejecuta otra terminal.
 function orders(text, cwd, loosen) {
   return walk(loosen(text), cwd).map((order) => ({
     dir: order.dir,
-    words: (order.text.match(WORD) || []).map((word) => word.replace(/^[($`{]+|[)`}]+$/g, "").replace(/^(["'])([\s\S]*)\1$/, "$2")),
+    sep: order.sep,
+    comment: order.text.startsWith("#"),
+    words: wordsOf(order.text),
   }));
 }
 
-// Las órdenes de git: su subcomando, sus argumentos y su carpeta, con -C. `dir` es null si no se puede saber.
+// Las órdenes de git: su subcomando, sus argumentos y su carpeta, con -C. `dir` es null si no se puede saber. `joins`,
+// los separadores desde la orden de git anterior (también los de las que no son de git), el último justo delante.
 function gitOrders(text, cwd, loosen = (t) => t) {
   const found = [];
-  for (const { words, dir } of orders(text, cwd, loosen)) {
+  let joins = [];
+  for (const { words, dir, sep, comment } of orders(text, cwd, loosen)) {
+    // El salto de línea de un comentario no corta lo que venía unido.
+    const join = () => comment || joins.push(sep);
     let i = words.findIndex((word) => nameOf(word) === "git");
-    if (i < 0) continue;
+    if (i < 0) {
+      join();
+      continue;
+    }
     let at = dir;
     for (i++; i < words.length && words[i].startsWith("-"); i++) {
       if (words[i] === "-C") at = resolvePath(at, words[++i] || "");
       else if (words[i] === "-c" || /^--(git-dir|work-tree|namespace)$/.test(words[i])) i++;
     }
-    if (words[i]) found.push({ sub: words[i], args: words.slice(i + 1).filter((word) => !/^\d*[<>]/.test(word)), dir: at });
+    if (words[i]) {
+      found.push({ sub: words[i], args: words.slice(i + 1).filter((word) => !/^\d*[<>]/.test(word)), dir: at, joins });
+      joins = [];
+    }
+    join();
   }
   return found;
 }
@@ -225,6 +241,17 @@ function askPr(dir, branch) {
   }
 }
 
+// De qué rama a qué rama va una solicitud, o null si no se puede saber.
+function prRefs(dir, selector) {
+  try {
+    const pr = gh(dir, ["pr", "view", ...(selector ? [selector] : []), "--json", "headRefName,baseRefName,isCrossRepository"]);
+    const { headRefName: head, baseRefName: base, isCrossRepository: fork } = pr;
+    return head && base ? { head, base, fork: Boolean(fork) } : null;
+  } catch {
+    return null;
+  }
+}
+
 // ¿Apunta a esta rama otra solicitud abierta? Entonces otros parten de ella. Si no se puede saber, se cuenta que sí.
 function mayBeBase(dir, branch) {
   try {
@@ -292,7 +319,10 @@ function alone(command) {
 function ciFix(dir, session, command) {
   const target = alone(command) ? receipt.pushTarget(command) : null;
   const branch = receipt.branchOf(dir);
-  if (!target || !branch || !WORK_BRANCH.test(branch) || receipt.mainBranches(dir).includes(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  const mains = receipt.mainBranches(dir);
+  if (!target || !branch || !WORK_BRANCH.test(branch) || mains.includes(branch) || !receipt.sameBranch(target.ref, branch)) return false;
+  // Ni una permanente del modelo del proyecto, se llame como se llame.
+  if (branches.find(branches.model(dir, mains), branch)) return false;
   const record = load(dir, branch);
   if (!record || record.session !== session || record.fixes >= FIXES || Date.now() - record.at > MAX_AGE_MS) return false;
   const config = (key) => git(dir, "config", "--get", key);
@@ -316,4 +346,4 @@ function ciFix(dir, session, command) {
 const isTag = (dir, ref) =>
   ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
 
-module.exports = { dirty, untested, gitOrders, irreversible, prState, approved, ciFix, isTag };
+module.exports = { wordsOf, nameOf, dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };

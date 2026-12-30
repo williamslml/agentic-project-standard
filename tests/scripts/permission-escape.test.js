@@ -89,7 +89,8 @@ test("un fallo del filtro no deja subir sin preguntar", () => {
   const broken = path.join(dir, "reloj.js");
   fs.writeFileSync(broken, "let now = Date.now(); Date.now = () => (now += 10000);\n");
   const env = { NODE_OPTIONS: `--require "${broken.replace(/\\/g, "/")}"` };
-  const create = 'gh pr create --title "feat: algo" --body "x"';
+  // Con muchas líneas: el corte por tiempo no toca una orden corta, que se revisa entera.
+  const create = `${"git status\n".repeat(20)}gh pr create --title "feat: algo" --body "x"`;
   const out = hook(dir, create, {}, env);
   assert.equal(out.permissionDecision, "ask");
   assert.match(out.permissionDecisionReason, /no pudo comprobar/);

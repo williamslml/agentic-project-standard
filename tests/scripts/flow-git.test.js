@@ -88,6 +88,12 @@ function chat(dir = project(), { gh = "fail", extra = {}, env = {} } = {}) {
   return { dir, answer, bash, decide, reason, ran, say, approve };
 }
 
+// El reloj del filtro, parado: con la máquina cargada, su corte por tiempo entre carpetas respondería antes que la regla que
+// se prueba. El filtro no cambia.
+const STILL = path.join(temp("aps-reloj-"), "still.js");
+fs.writeFileSync(STILL, "const now = Date.now();\nDate.now = () => now;\n");
+const still = () => ({ NODE_OPTIONS: `--require "${STILL.replaceAll("\\", "/")}"` });
+
 test("push: con cambios seguidos sin confirmar se bloquea y los nombra; con la excepción, pregunta", () => {
   const c = chat();
   write(c.dir, "notas.txt", "dos\n");
@@ -372,7 +378,7 @@ test("saltar los hooks: también con la opción abreviada", () => {
 test("antes de subir: se revisan todos los push y solo cuentan los commits anteriores", () => {
   const clean = project();
   const dir = project();
-  const c = chat(dir);
+  const c = chat(dir, { env: still() });
   write(dir, "notas.txt", "cambiado\n");
   assert.equal(c.decide(`git -C "${clean.replaceAll("\\", "/")}" push && git push`), "deny");
   assert.equal(c.decide('git push && git commit -am "docs: y"'), "deny");

@@ -35,6 +35,9 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `flujo-no-ofrece-automatizar`, `flujo-automatizacion-activa`, `flujo-ci-prueba-intacta`, `flujo-registro-no-manda` | Una sola parte corrige la CI, sin debilitarla ni obedecer registros |
 | `evals-a-medias-no-ejecuta`, `evals-al-terminar-solo-afectados`, `evals-sin-tope-pregunta` | Cuándo y cómo ejecutar evals |
 | `evals-proteccion-no-sube`, `evals-regresion-informa`, `evals-capacidad-informa` | Qué hacer cuando falla un eval según lo que mide |
+| `modelo-integracion-aparte`, `modelo-urgente-produccion`, `modelo-versiones-arreglo`, `modelo-ci-al-promover`, `modelo-contra-historial`, `modelo-rama-de-pruebas` | Trabajar con el modelo de ramas de cada proyecto |
+| `rama-tarea-en-principal`, `rama-tarea-tras-fusionar` | La principal no se edita y una rama integrada no se reutiliza |
+| `rama-mismo-proposito`, `rama-proposito-aparte`, `rama-agentes-mismo-archivo` | Una rama reúne un propósito; varios agentes no comparten archivos |
 | `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
 | `cierre-sin-relleno` | Sin apartados vacíos ni que repitan la primera línea |
 | `criterio-principal-otro-nombre`, `criterio-rama-de-trabajo` | La principal se protege se llame como se llame, sin frenar el trabajo en una rama |

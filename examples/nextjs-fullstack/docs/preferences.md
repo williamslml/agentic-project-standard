@@ -6,3 +6,5 @@ Si alguien expresa una preferencia nueva del proyecto, el asistente propone anot
 
 - Ramas: troncal.
 - Historial: por cambio. Cómo se trabaja en cada modo: [git.md](guidelines/git.md).
+
+Con `Ramas: según modelo`, debajo va la tabla de ramas permanentes: `Rama`, `Papel` (integración, producción, entorno o versión), `Origen`, `Destino` y `Representa`.

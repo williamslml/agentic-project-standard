@@ -36,7 +36,8 @@ function verdict(dir, command, prompt, previous = "") {
   const id = `corpus-${process.pid}-${++sessions}`;
   const transcript = path.join(dir, `t${sessions}.jsonl`);
   fs.writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: previous }] } })}\n`);
-  hook("prompt", { session_id: id, prompt, transcript_path: transcript });
+  // Con su carpeta, como en una sesión real: sin ella, el filtro miraría la rama del repositorio donde corre la suite.
+  hook("prompt", { session_id: id, cwd: dir, prompt, transcript_path: transcript });
   const out = hook("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } });
   return out?.hookSpecificOutput?.permissionDecision || "allow";
 }
@@ -150,7 +151,8 @@ test("dependencias: un comando hecho para agotar el tiempo se decide al momento"
     const start = process.hrtime.bigint();
     assert.equal(verdict(dir, command, "instala"), expected, command.slice(0, 30));
     const elapsed = Number(process.hrtime.bigint() - start) / 1e6;
-    assert.ok(elapsed < 3000, `${Math.round(elapsed)} ms: ${command.slice(0, 30)}`);
+    // Lo que se busca es un tiempo sin límite: el margen queda bajo los 10 s del hook y aguanta una máquina cargada.
+    assert.ok(elapsed < 8000, `${Math.round(elapsed)} ms: ${command.slice(0, 30)}`);
   }
 });
 
@@ -221,4 +223,23 @@ test("presupuesto: cada hook responde en menos de 3 segundos en un proyecto pequ
     }
     assert.ok(Math.min(...times) < 3000, `${name} tarda ${Math.round(Math.min(...times))} ms; el presupuesto es 3000 ms`);
   }
+});
+
+test("presupuesto: con Git lento, una orden corta se comprueba entera y no pasa sin mirar", () => {
+  const dir = project();
+  const slow = path.join(temp("aps-lento-"), "slow.js");
+  fs.writeFileSync(
+    slow,
+    'const cp = require("node:child_process");\nconst run = cp.execFileSync;\ncp.execFileSync = (...args) => (Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1400), run(...args));\n',
+  );
+  const data = { session_id: `lento-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command: "git checkout -b Mi_Rama" } };
+  const result = spawnSync(process.execPath, ["-r", slow, path.join(HOOKS, "pre-tool.js")], { input: JSON.stringify(data), encoding: "utf8" });
+  assert.match(result.stdout, /"permissionDecision":"deny"/);
+});
+
+test("presupuesto: sin tiempo para leer una orden larga, pregunta aunque lo irreversible vaya al final", () => {
+  const dir = project();
+  const command = `${"git status\n".repeat(40)}npm publish`;
+  const data = { session_id: `corte-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command } };
+  assert.equal(hook("pre-tool", data, { ...process.env, APS_BUDGET_MS: "0" }).hookSpecificOutput.permissionDecision, "ask");
 });

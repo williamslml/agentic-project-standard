@@ -851,6 +851,32 @@ test("RDD: una ejecución fallida no da recibo, y un cambio de documentos no lo 
   assert.equal(bash(id, dir, 'git commit -m "docs: anotar el paso 3"'), "allow");
 });
 
+test("RDD: unas pruebas lanzadas en segundo plano no dan recibo: aún no se sabe cómo terminan", () => {
+  const dir = receiptProject();
+  const id = session();
+  const commit = 'git commit -m "refactor(login): separar la lectura"';
+  say(id, dir, "haz el commit");
+  const post = (tool_input, tool_response = { stdout: "", stderr: "", interrupted: false }) => run("post-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input, tool_response });
+  post({ command: "npm test", run_in_background: true });
+  // La aplicación también manda al fondo lo que tarda demasiado.
+  post({ command: "npm test" }, { backgroundTaskId: "b1", stdout: "", stderr: "", interrupted: false });
+  for (const command of ["npm test &", "npm test > salida.txt 2>&1 &", "npm test && echo listo &", "npm test & wait", 'bash -c "npm test" &']) post({ command });
+  for (const command of ["{ npm test; } &", "(cd . && npm test) &", "{\n  npm test\n} > salida.txt &", "if true; then npm test; fi &"]) post({ command });
+  for (const command of ["Start-Job { npm test }", 'Start-Process pwsh -ArgumentList "-c npm test"', "nohup npm test"]) post({ command });
+  assert.equal(bash(id, dir, commit), "deny");
+  const reason = (command) => run("pre-tool", { session_id: id, cwd: dir, tool_name: "Bash", tool_input: { command } })?.hookSpecificOutput.permissionDecisionReason || "";
+  assert.match(reason(commit), /primer plano/);
+  assert.match(reason(commit), /scripts\/test-receipt\.js/);
+  post({ command: "npm test # unit & lint" });
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 3;\n");
+  post({ command: "(npm test); (npm run servidor) &" });
+  assert.equal(bash(id, dir, commit), "allow");
+  fs.writeFileSync(path.join(dir, "src", "login.js"), "module.exports = 4;\n");
+  post({ command: 'npm test 2>&1 && echo "a & b" &> salida.txt; npm run servidor &' });
+  assert.equal(bash(id, dir, commit), "allow");
+});
+
 test("RDD: sin comando de pruebas en AGENTS.md, el recibo no se pide", () => {
   const dir = receiptProject({ tests: false });
   const id = session();

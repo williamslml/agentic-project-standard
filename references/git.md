@@ -12,7 +12,7 @@ Desarrollo troncal (*trunk-based*): una sola rama principal, siempre lista para 
 - **Las versiones** se publican desde la rama principal, con una etiqueta `vX.Y.Z` ([Versiones y publicaciones](#versiones-y-publicaciones)).
 - **Sin `develop` ni `hotfix/*`:** GitFlow duplica el trabajo de release-please y del squash, y añade merges y conflictos entre ramas largas.
 
-La persona elige el modo de ramas, que queda en `docs/preferences.md` (`Ramas: troncal` o `Ramas: con versiones`). Si no dice nada, troncal.
+La persona elige el modo de ramas, que queda en `docs/preferences.md` (`Ramas: troncal`, `Ramas: con versiones` o `Ramas: según modelo`, para un [modelo de ramas](#modelo-de-ramas) propio). Si no dice nada, troncal.
 
 | Modo | Ramas | Cuándo |
 |---|---|---|
@@ -22,6 +22,30 @@ La persona elige el modo de ramas, que queda en `docs/preferences.md` (`Ramas: t
 - **Una rama `release/X.Y`** sale de la etiqueta `vX.Y.0` y solo recibe arreglos (`fix`). El arreglo se hace primero en la rama principal y se copia con `git cherry-pick`. Nunca se fusiona con la principal.
 - **Sus versiones** (`vX.Y.Z`) se publican desde esa rama, con release-please configurado para ella o con [release.md](../assets/templates/docs/runbooks/release.md).
 
+## Modelo de ramas
+
+Lo que importa de una rama es su papel, no su nombre: de dónde sale un cambio, adónde vuelve, cuánto vive, qué entorno o versión representa y qué pasa al actualizarla. El desarrollo troncal es la recomendación, no una imposición.
+
+Donde este documento dice "la principal" como origen o destino de un cambio, en un proyecto con modelo es la rama que cumple ese papel; lo demás no cambia.
+
+- **Se averigua en el proyecto antes de preguntar:** las ramas y su actividad, el historial de fusiones, la CI y los documentos. El asistente lo confirma una sola vez y lo escribe; si cambia, actualiza lo escrito. Si los documentos dicen una cosa y el historial otra, o no está claro el papel de una rama (como una que nadie actualiza), lo dice y pregunta.
+- **Se respeta lo que funciona.** Un riesgo o algo más simple se dice una vez, con lo que gana y lo que cuesta, y decide la persona. Sin modelo, se propone lo más simple que cubra la necesidad: si basta un entorno o una etiqueta, se dice antes de crear una rama permanente, y se crea si la persona la quiere.
+
+En `docs/preferences.md` va `Ramas: según modelo` y una fila por rama permanente; las de trabajo no se listan. `*` vale por cualquier texto tras un comienzo fijo que no alcance las ramas de trabajo.
+
+```markdown
+| Rama | Papel | Origen | Destino | Representa |
+|---|---|---|---|---|
+| <rama> | integración, producción, entorno o versión | <de dónde recibe> | <adónde pasa> | <qué es y qué pasa al integrar en ella> |
+```
+
+- **Origen, destino y forma de integrar** salen del papel. La entrega termina al integrar en su destino; pasar el cambio a otra rama permanente es un pedido aparte que el asistente no propone.
+- **Un arreglo urgente** parte de lo que está publicado, sigue la práctica del proyecto y llega a toda rama que deba tenerlo. Con varias versiones, el asistente dice a cuáles lo lleva.
+- **Si falla la CI al pasar entre permanentes,** corrige en una rama de trabajo.
+- **Las automatizaciones propias** que despliegan, publican o promueven al integrar son parte del modelo: no se tocan, y se anotan en `Representa` para que el diálogo diga qué va a pasar.
+- **Toda rama permanente se cuida como la principal:** no se trabaja en ella, no se borra ni se reescribe, la corrección de la CI nunca sube a ella sin diálogo, y lo que cambia un entorno o publica una versión pide confirmación. Si no está claro el papel de una rama y se puede perder o publicar algo, el asistente pregunta.
+- **Entre dos permanentes del modelo** se integra con `gh pr merge <número> --merge`, sin squash para conservar la historia y sin borrar la de origen. Desde una rama de trabajo, squash como siempre.
+
 ## Ramas
 
 Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final solo si el equipo lo usa (`fix/total-negativo-142`).
@@ -30,9 +54,13 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
 - **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
-- **Antes de tocar ningún archivo:** todo cambio empieza en su rama, creada desde la rama principal actualizada. Nunca se trabaja directamente en la rama principal. Si el asistente está en ella cuando le piden un cambio, propone el nombre de la rama y la crea antes de editar.
+- **La rama principal no se edita,** ni ninguna otra permanente; con otros [modelos](#modelo-de-ramas), "principal" es la rama de origen del modelo. Meter trabajo en una permanente sin solicitud (merge, cherry-pick, rebase o push desde otra) no lo hace el asistente por su cuenta: si la persona lo pide, lo aprueba en el diálogo. Ponerla al día con su remoto no cuenta. Moverla con `git reset` a otro commit la reescribe y se bloquea. Si la persona pide expresamente cambiar algo en una permanente, lo confirma en un diálogo que vale para ese pedido.
+- **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio.
+- **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
+- **Una rama ya fusionada o cerrada no se reutiliza;** una que crece o envejece se integra por partes.
+- **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia; si las partes no funcionan solas, salen en una sola solicitud.
+- **El asistente decide,** lo dice en una línea y solo pregunta si no puede saber si las cosas van juntas. Con historial por día, la rama es la del día.
 - **Cortas:** salen de la rama principal y se borran después del merge.
-- **Ramas según el historial:** cuántas ramas se abren depende del modo de [Historial](#historial) del proyecto.
 
 | Mal | Bien |
 |---|---|
@@ -46,7 +74,7 @@ La persona elige cómo quiere el historial de la rama principal, y queda anotado
 
 | Modo | Ramas | Principal |
 |---|---|---|
-| Por cambio | Una rama por cambio grande; los pequeños van en la rama abierta, cada uno en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
+| Por cambio | Las de [Ramas](#ramas): una por propósito, cada cambio en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
 | Por día | Una rama por día (`chore/dia-AAAA-MM-DD`), con un commit por cambio | Al final del día, una sola solicitud con squash: un commit por día |
 
 - **En los dos modos,** el detalle de cada commit se conserva en su solicitud de cambios, y la rama principal no se reescribe.
@@ -97,7 +125,7 @@ Los casos de la tabla ilustran el criterio; no son una lista cerrada.
 
 - **Título:** el asunto del commit principal, con el mismo formato.
 - **Completas:** una funcionalidad o un arreglo entero, con su código, sus pruebas y sus documentos. Dentro de la rama van los commits que hagan falta; no se abre una solicitud por cada paso, porque al fusionar con squash cada solicitud deja un commit en la rama principal y el historial debe leerse como una lista de cosas terminadas.
-- **Aparte lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado,** en su rama y su solicitud. Un retoque que nadie desharía solo va en la rama abierta. Con historial por día, se avisa si la rama del día junta algo que convendría deshacer por separado.
+- **Una por propósito** ([Ramas](#ramas)): lo que alguien querría deshacer, publicar o anotar en el CHANGELOG por separado es otro. Con historial por día, se avisa si la rama del día junta algo que convendría deshacer por separado.
 - **El asunto del squash describe todo lo que entra** y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
 - **Descripción** con la plantilla del proyecto, [`pull_request_template.md`](../assets/templates/.github/pull_request_template.md): por qué, qué cambia, qué no cambia, cómo probarlo y riesgos.
 
@@ -140,11 +168,11 @@ Como mucho dos confirmaciones por entrega: subir y fusionar.
 
 ## Merge
 
-- **Siempre squash:** cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
+- **Siempre squash,** salvo entre dos permanentes de un [modelo](#modelo-de-ramas): cada solicitud es una funcionalidad o un arreglo completo y deja un solo commit en la rama principal.
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
 - **Sin el número de la solicitud en el asunto.** GitHub añade `(#42)` al final por defecto; se quita escribiendo el asunto al fusionar (`gh pr merge <número> --squash --delete-branch --subject "<asunto>"`, o editándolo en la web antes de confirmar). La solicitud sigue enlazada desde el commit en GitHub.
 - **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
-- **La rama se borra** después del merge.
+- **La rama se borra** después del merge, salvo que sea permanente.
 - **No se reescribe la historia publicada** de la rama principal, salvo que la persona lo pida de forma explícita. Entonces el asistente avisa de lo que implica (etiquetas, versiones, protección de la rama), lo hace y lo deja escrito en un ADR.
 
 ## Versiones y publicaciones

@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { say } = require("./language");
 const { SOURCE } = require("./code");
+const branches = require("./branches");
 
 // Un archivo que tiene o puede tener secretos; sus ejemplos, sin más sufijos, no.
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[\w.-]+)?|\.dev\.vars|[^/]*\.(pem|key|p12|pfx)|id_(rsa|ed25519|ecdsa)|credentials\.json|secrets?\.(json|ya?ml|toml))$/i;
@@ -33,9 +34,9 @@ function ignored(dir, relative) {
   }
 }
 
-// El modo de ramas del proyecto, de docs/preferences.md: "troncal" (también si no está) o "con versiones".
+// El modo de ramas del proyecto, de docs/preferences.md: "troncal" (también si no está), "con versiones" o "según modelo".
 function branchMode(dir) {
-  const match = (read(path.join(dir, "docs", "preferences.md")) || "").match(/^- Ramas: (troncal|con versiones)\./m);
+  const match = (read(path.join(dir, "docs", "preferences.md")) || "").match(/^- Ramas: (troncal|con versiones|según modelo)\./m);
   return match ? match[1] : "troncal";
 }
 
@@ -777,6 +778,27 @@ function checkLessonProof(dir, rel, text) {
   return files.filter((file) => !fs.existsSync(path.join(dir, file))).map((file) => say(`la prueba nombra ${file}, que no existe`, `the test names ${file}, which does not exist`));
 }
 
+// Con "según modelo", la tabla que lo declara: cada fila, con un papel del conjunto y sin abarcar las ramas de trabajo.
+function checkBranches(text) {
+  if (!branches.DECLARED.test(text)) return [];
+  const rows = branches.rows(text);
+  if (!rows.length)
+    return [
+      say(
+        'con "Ramas: según modelo" falta la tabla "Rama | Papel | Origen | Destino | Representa" (git.md, Modelo de ramas)',
+        'with "Ramas: según modelo" the table "Rama | Papel | Origen | Destino | Representa" is missing (git.md, Branch model)',
+      ),
+    ];
+  return rows
+    .filter((row) => !branches.valid(row))
+    .map((row) =>
+      say(
+        `la fila de la rama "${row.name}" no vale: el papel es ${branches.ROLES.join(", ")}, y la rama no puede ser de trabajo (<tipo>/…), empezar por comodín ni alcanzarlas con él`,
+        `the row for branch "${row.name}" is not valid: the role is one of ${branches.ROLES.join(", ")}, and the branch cannot be a work branch (<type>/…), start with a wildcard nor reach them with one`,
+      ),
+    );
+}
+
 function checkFile(dir, relative) {
   const rel = relative.split(path.sep).join("/");
   const text = read(path.join(dir, rel));
@@ -785,8 +807,14 @@ function checkFile(dir, relative) {
   if (rel === "AGENTS.md") return checkAgents(text).concat(checkSize(rel, text), checkReadingMap(dir, text), checkReadable(text));
   if (rel === "docs/preferences.md") {
     const problems = checkPreferences(text);
-    if (!/^- Ramas: (troncal|con versiones)\./m.test(text))
-      problems.push(say('falta la preferencia de ramas ("- Ramas: troncal." o "- Ramas: con versiones.")', 'the branch preference is missing ("- Ramas: troncal." or "- Ramas: con versiones.")'));
+    if (!/^- Ramas: (troncal|con versiones|según modelo)\./m.test(text))
+      problems.push(
+        say(
+          'falta la preferencia de ramas ("- Ramas: troncal.", "- Ramas: con versiones." o "- Ramas: según modelo.")',
+          'the branch preference is missing ("- Ramas: troncal.", "- Ramas: con versiones." or "- Ramas: según modelo.")',
+        ),
+      );
+    problems.push(...checkBranches(text));
     if (!/^- Historial: (por cambio|por día)\./m.test(text))
       problems.push(
         say('falta la preferencia de historial ("- Historial: por cambio." o "- Historial: por día.")', 'the history preference is missing ("- Historial: por cambio." or "- Historial: por día.")'),

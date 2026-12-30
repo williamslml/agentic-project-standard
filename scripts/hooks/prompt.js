@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { main, input, loadState, saveState, lastAssistantText, pendingQuestion, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
+const branches = require("../lib/branches");
 const { hasStandard } = require("../lib/standard");
 const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require("../lib/language");
 
@@ -73,7 +74,12 @@ main(() => {
   const work = !aps && !/^[/¿]|\?$/.test(prompt);
   const stateRule = work && !previous.stateRule && hasStandard(cwd);
   const remind = work && !previous.pushRule && !data.turn_id && !/^(bypassPermissions|plan|dontAsk)$/.test(data.permission_mode || "") && hasPushRule(cwd);
+  // Cada propósito tiene su rama. Se recuerda una vez por rama cerrada, y una por sesión en las demás.
+  const at = work && hasStandard(cwd) ? branches.closed(cwd, receipt.mainBranches) : null;
+  const key = at ? `${at.name}>${at.into || ""}` : work && hasStandard(cwd) ? "abierta" : undefined;
+  const branchRule = Boolean(key) && !(previous.branchRules || []).includes(key);
   saveState(data.session_id, {
+    branchRules: branchRule ? [...(previous.branchRules || []), key] : previous.branchRules,
     aps,
     step,
     prompt,
@@ -84,7 +90,19 @@ main(() => {
     pushRule: previous.pushRule || remind,
   });
   const notes = [];
-  if (stateRule || remind || previous.notes?.length) useLanguage({ dir: cwd, prompt });
+  if (stateRule || remind || branchRule || previous.notes?.length) useLanguage({ dir: cwd, prompt });
+  if (branchRule)
+    notes.push(
+      at
+        ? say(
+            `Estás en ${at.name}${at.into ? `, ya integrada en ${at.into}` : ", una rama permanente"}. Si este pedido cambia archivos, antes de tocar nada crea su rama desde ${at.into || at.name} al día, sin preguntar: git switch -c <tipo>/<efecto> (git.md, Ramas).`,
+            `You are on ${at.name}${at.into ? `, already merged into ${at.into}` : ", a permanent branch"}. If this request changes files, before touching anything create its branch from an up-to-date ${at.into || at.name}, without asking: git switch -c <type>/<effect> (git.md, Branches).`,
+          )
+        : say(
+            "Una rama reúne un solo propósito (git.md, Ramas): si este pedido se revisaría o desharía aparte del de la rama actual, empieza en otra desde la principal; si le sirve, sigue en ella. Decídelo y dilo en una línea.",
+            "A branch holds a single purpose (git.md, Branches): if this request would be reviewed or reverted apart from that of the current branch, it starts on another one from main; if it serves it, it stays. Decide and say so in one line.",
+          ),
+    );
   if (stateRule) {
     const states = say(LANGUAGES.es.states, LANGUAGES.en.states).split("|");
     const [, check, , blocked] = states;

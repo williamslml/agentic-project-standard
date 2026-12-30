@@ -10,12 +10,32 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { main, logError, input, loadState, saveState, edits, deny, ask, note, heredocs, withoutHeredocs, shellWrites, split, walk, resolvePath, commandOf, DIR } = require("../lib/hook");
+const {
+  main,
+  logError,
+  input,
+  loadState,
+  saveState,
+  edits,
+  deny,
+  ask,
+  note,
+  heredocs,
+  withoutHeredocs,
+  shellWrites,
+  split,
+  walk,
+  quoteAfterHash,
+  resolvePath,
+  commandOf,
+  DIR,
+} = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
 const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 const { EXECUTABLE } = require("../lib/code");
+const layout = require("../lib/branches");
 const { secretCommand } = require("../lib/secrets");
 
 const ROOT_DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"]);
@@ -256,15 +276,20 @@ function clearCommit(command, powershell) {
 }
 // Una terminal que lee su entrada: bash <<'EOF', o cat <<'EOF' | bash. No el archivo al que se escribe: cat > bash <<'EOF'.
 const READS = new RegExp(`(?:^|[\\s;&|(/])${SHELL}(?<!>\\s{0,20}[^\\s;&|<>]{0,200})(?:\\.exe)?(?:\\s+-\\S+)*\\s*(?:<<|$)|${PIPED.source}`);
-// Las ramas principales del repositorio de la sesión; check() las lee antes de mirar la orden.
+// Las ramas principales del repositorio de la sesión y el modelo de ramas que declara, o null; check() los lee antes de
+// mirar la orden. Toda rama permanente del modelo se cuida como la principal.
 // Carpetas o estados distintos que se revisan en una orden con varios push.
 const MAX_PUSHES = 5;
 // En repositorios grandes cada carpeta tarda: pasado este tiempo, se pregunta antes de que hooks.json corte el filtro.
 // El entorno solo puede acortarlo (pruebas).
 const PUSH_MS = Math.min(3000, Number(process.env.APS_PUSH_MS || 3000));
 let mains = ["main", "master"];
-const isMain = (name) => mains.includes(name);
-const mainPattern = () => mains.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+let model = null;
+const declared = (name) => layout.find(model, name);
+const isMain = (name) => mains.includes(name) || Boolean(declared(name));
+const mainPattern = () => [...mains.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), ...(model || []).map(layout.pattern)].join("|");
+// Lo que dicen los diálogos de las solicitudes que se fusionan, con un modelo declarado: check() lo llena.
+let merges = [];
 // La rama a la que cambia la orden antes de un punto: "git switch main && git pull && git switch -c fix/x", también con
 // su salida redirigida (2>&1). `sure`, si para llegar hasta ahí el cambio tuvo que salir bien (todo unido con &&).
 // `apart`, si crea la rama en una línea anterior y nada indica que pueda no crearse o que la orden vuelva a otra rama: la
@@ -300,6 +325,14 @@ function movedTo(before) {
     !/\b(?:switch|checkout|cd|pushd|popd|chdir|[sS]et-[lL]ocation)\b/.test(`${above}\n${later.join("\n")}`);
   return { to: move[2], sure: false, apart };
 }
+// Dentro de comillas, un > es texto (una flecha, una comparación), no una redirección: se oculta solo ese signo, así un
+// destino entre comillas sigue contando. Lo que ejecuta otra terminal llega ya sin comillas (loosen). No se oculta lo que
+// corre de todos modos: $( ) o acentos graves entre comillas dobles, ni lo que recibe awk o un programa que lanza otra orden.
+const RUNS_QUOTED = /\b(?:[gmn]?awk|system|exec\w*|spawn\w*|popen|subprocess|child_process)\b/i;
+const unquotedRedirects = (order) =>
+  RUNS_QUOTED.test(order)
+    ? order
+    : order.replace(/\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, (part) => (part[0] === "\\" || (part[0] === '"' && /\$\(|`/.test(part)) ? part : part.replace(/>/g, "_")));
 // Marca de un apartado obligatorio en la plantilla de solicitud.
 const REQUIRED_SECTION = "<!-- aps:required -->";
 const AI_SIGNATURE = /(Co-Authored-By:[^\n]*(Claude|Anthropic|Codex|OpenAI|GPT|Copilot|noreply@anthropic)|Generated with \[?(Claude|Codex))/i;
@@ -445,7 +478,10 @@ const SECRET_VALUE =
 // Al final de la línea: dentro de un mensaje entre comillas no cuenta.
 const EXCEPTION_MARK = /#\s*aps:exception\s*$/m;
 // El filtro tiene 10 segundos, y uno que los agota deja pasar: a la mitad, deja de revisar y pregunta.
-const BUDGET_MS = 5000;
+const BUDGET_MS = Math.min(5000, Number(process.env.APS_BUDGET_MS || 5000));
+// El corte es para órdenes enormes: una corta se revisa entera aunque Git tarde, porque cortarla la dejaría pasar.
+const SHORT = 10;
+const overBudget = (index, started) => index >= SHORT && Date.now() - started > BUDGET_MS;
 // Codex no deja que un filtro pregunte: preguntan sus reglas, del proyecto o de la persona. Solo reconocen la orden
 // escrita tal cual, sin opciones antes del subcomando.
 const CODEX_RULES = { push: ["git", "push"], pr: ["gh", "pr", "create"], merge: ["gh", "pr", "merge"] };
@@ -520,6 +556,30 @@ function plainPr(code, branch) {
   return true;
 }
 
+// Las opciones de un merge, sin las que llevan el texto del squash, y la solicitud que nombra, sin comillas.
+const MERGE_VALUED = /^(--subject|-t|--body|-b|--body-file|-F|--author-email|-A|--match-head-commit)$/;
+function mergeWords(code) {
+  const text = code.split(/\s+merge(?=\s|$)/)[1] || "";
+  const all = text.match(/(?:[^\s"';&|]|"(?:\\[\s\S]|[^"\\])*"|'[^']*')+|[;&|]/g) || [];
+  const end = all.findIndex((word) => /^[;&|]$/.test(word));
+  // Sin comillas, que la terminal quita: "--delete-branch" borra igual. El valor de una opción no es otra opción.
+  const words = (end < 0 ? all : all.slice(0, end)).filter((word) => !/^\d*[<>]/.test(word)).map((word) => word.replace(/"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'/g, "$1$2"));
+  const own = words.filter((word, i) => !MERGE_VALUED.test(words[i - 1] || ""));
+  return { flags: own.filter((word) => word.startsWith("-")), selector: own.find((word) => !word.startsWith("-")) };
+}
+// Lo que borra o reescribe: la forma larga, o su letra entre las cortas que van juntas, antes de la que ya lleva valor.
+const mergeFlag = (flags, long, short) => flags.some((flag) => flag === long || (flag.startsWith(`${long}=`) && !/=false$/.test(flag)) || new RegExp(`^-[^-tbFAR=]*${short}`).test(flag));
+// Las ramas de la solicitud que fusiona una línea, o null: por gh api, en otro repositorio, desde otra carpeta o, sin
+// número, con algo delante que puede haber cambiado de rama, no se puede saber.
+function mergeRefs(cwd, code, command) {
+  // Con dos merges en una línea no se sabe qué borra cada uno.
+  if ((code.match(/\bpr\s+merge\b/g) || []).length > 1) return null;
+  const { selector } = mergeWords(code);
+  if (VIA_API.test(code) || /\s(-[a-zA-Z]*R|--repo\b)/.test(code) || /\bGH_(REPO|HOST)\b/.test(command) || /(?:^|[\s;&|(])(cd|pushd|chdir|[sS]et-[lL]ocation)\s/.test(command)) return null;
+  if (!selector && !/^\s*gh\s+pr\s+merge(?=\s|$)/.test(command)) return null;
+  return flow.prRefs(cwd, selector);
+}
+
 // Lo que la persona aprueba con el diálogo, en una línea.
 const APPROVES = {
   push: (branch, command, code, cwd) => {
@@ -544,6 +604,7 @@ const APPROVES = {
     say("el commit (no se distingue con certeza su mensaje del resto: lee la orden entera)", "the commit (its message cannot be told apart from the rest for certain: read the whole command)"),
   pr: () => say("abrir la solicitud de cambios", "opening the pull request"),
   merge: (branch, command) => {
+    if (model && merges.length) return merges.join(say("; ", "; "));
     const drops = /--delete-branch\b|\s-d\b/.test(command);
     return say(
       `el merge: la solicitud entra en la rama principal${drops ? " y se borra su rama" : ""}`,
@@ -600,7 +661,11 @@ function approval(pending, asks, data, cwd, code, advice) {
     const what = ACTIONS.filter(({ name }) => pending.has(name))
       .map(({ name }) => APPROVES[name](branch, command, code, cwd))
       .join(say(" y ", " and "));
-    ask([what && say(`Apruebas ${what}.`, `You approve ${what}.`), includes, ...asks].filter(Boolean).join(" "), advice);
+    // Lo que cambia un entorno o publica una versión dice qué cambia.
+    const ref = (receipt.pushWhat(code)?.to[0] || "").split(":").pop();
+    const touched = pending.has("push") ? declared(ref && ref !== "HEAD" ? ref : branch) : undefined;
+    const means = touched?.means ? say(`${touched.name} representa ${touched.means}.`, `${touched.name} stands for ${touched.means}.`) : "";
+    ask([what && say(`Apruebas ${what}.`, `You approve ${what}.`), means, includes, ...asks].filter(Boolean).join(" "), advice);
   }
   const actions = ACTIONS.filter(({ name }) => pending.has(name));
   const rules = codexRules(cwd);
@@ -653,10 +718,12 @@ function readmeGate(step, changed, data, state, cwd) {
   );
 }
 
-// Si el filtro falla o se queda sin tiempo con una orden que sube algo, no la deja pasar.
-function unchecked(data) {
+// Si el filtro falla con una orden que sube algo, no la deja pasar. Sin tiempo no llegó a leer la orden entera, así que
+// no deja pasar ninguna: al final puede ir algo que no se deshace.
+function unchecked(data, error) {
   const command = String((data.tool_input || {}).command || "");
-  if (!["Bash", "PowerShell"].includes(data.tool_name) || !ACTIONS.some((a) => a.run.test(command))) return;
+  const timedOut = String(error?.message).startsWith("sin tiempo");
+  if (!["Bash", "PowerShell"].includes(data.tool_name) || !(timedOut || ACTIONS.some((a) => a.run.test(command)))) return;
   if (!loadState(data.session_id).aps && !hasStandard(data.cwd || process.cwd())) return;
   const reason = say(
     "El filtro no pudo comprobar las reglas de esta orden (el error está en aps-hooks/errores.log).",
@@ -665,6 +732,33 @@ function unchecked(data) {
   if (data.turn_id || data.permission_mode === "bypassPermissions")
     deny(`${reason} ${say("Si la quieres hacer, ejecútala tú en tu terminal.", "If you want it done, run it yourself in your terminal.")}`);
   ask(`${reason} ${say("Revisa la orden antes de aceptar.", "Check the command before accepting.")}`);
+}
+
+// Los dos scripts que el filtro nombra al asistente.
+const script = (name) => path.join(__dirname, "..", name).split(path.sep).join("/");
+const ALLOW = script("allow-permanent.js");
+const RECEIPT = script("test-receipt.js");
+
+// La orden sola, tal cual la da el filtro. Se compara el texto, sin resolver la ruta: una ruta con $(...) y ".." apunta al
+// mismo archivo y ejecutaría lo de dentro.
+function asksPermanent(command) {
+  const given = command.trim().replace(/\\/g, "/");
+  return [`node "${ALLOW}"`, `node '${ALLOW}'`, `node ${ALLOW}`].includes(given);
+}
+
+function permitted(data, state, cwd) {
+  const why = hasStandard(cwd) ? layout.closed(cwd, () => mains) : null;
+  if (!why || why.into) return;
+  if (data.turn_id || /^(bypassPermissions|dontAsk)$/.test(data.permission_mode || ""))
+    deny(
+      say(
+        `Aquí no hay diálogo que lo confirme. Si la persona quiere cambiar ${why.name} igualmente, lo hace por su cuenta.`,
+        `There is no dialog here to confirm it. If the person wants to change ${why.name} anyway, they do it themselves.`,
+      ),
+    );
+  const top = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" }).trim();
+  saveState(data.session_id, { ...state, permit: { id: data.tool_use_id, branch: why.name, top } });
+  ask(say(`Apruebas trabajar directamente en ${why.name}, solo para este pedido (git.md, Ramas).`, `You approve working directly on ${why.name}, for this request only (git.md, Branches).`));
 }
 
 function check(data) {
@@ -680,6 +774,7 @@ function check(data) {
   const args = data.tool_input || {};
   const command = tool === "Bash" || tool === "PowerShell" ? String(args.command || "") : null;
   const changed = edits(data);
+  model = command !== null && /\b(git|gh)\b/i.test(command) ? layout.model(cwd, mains) : null;
 
   if (step === "plan" || step === "lectura" || step === "issues") {
     const why =
@@ -708,6 +803,8 @@ function check(data) {
 
   // Una regla rota bloquea. Saltarla lo decide la persona en el diálogo, no una frase: en una orden, el asistente la
   // repite con la marca; al escribir un archivo, se pregunta directamente. Sin diálogo (Codex), no se salta.
+  // La persona pidió trabajar en la permanente: lo confirma ella, en su diálogo, y vale para este pedido.
+  if (command !== null && asksPermanent(command)) return permitted(data, state, cwd);
   const asks = [];
   // La forma (nombres y redacción) no detiene nada: llega al asistente como nota (ADR 0021).
   const notes = [];
@@ -843,6 +940,17 @@ function check(data) {
   // Lo que la orden sube: se pregunta al final, cuando ya no queda ninguna regla que la bloquee.
   const pending = new Map();
 
+  // Una vez por carpeta: preguntar a git por cada línea agotaría el tiempo.
+  const closings = new Map();
+  const closedAt = (dir) => {
+    if (!closings.has(dir))
+      closings.set(
+        dir,
+        layout.closed(dir, () => mains),
+      );
+    return closings.get(dir);
+  };
+
   if (command) {
     // Cada línea entera, sin partir por ; ni &&: las opciones de git pueden llevar esos signos entre comillas.
     // Un heredoc que lee una terminal sí se ejecuta: bash <<'EOF' … EOF.
@@ -878,7 +986,7 @@ function check(data) {
       );
     }
     for (const [index, s] of segments.entries()) {
-      if (Date.now() - started > BUDGET_MS) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
+      if (overBudget(index, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const code = lines[index].trim();
       const packages = step ? [] : packagesOf(s);
       if (packages.length) {
@@ -943,7 +1051,9 @@ function check(data) {
         if (++seen > 20) break;
         const name = created[1].replace(/"/g, "");
         const release = /^release\/\d+\.\d+$/.test(name);
-        if (release && branchMode(cwd) !== "con versiones") {
+        // La que el modelo del proyecto declara se permite con su nombre; el resto de reglas sigue igual.
+        const listed = Boolean(declared(name));
+        if (!listed && release && branchMode(cwd) !== "con versiones") {
           unless(
             say(
               `Las ramas release/X.Y solo existen con "Ramas: con versiones" en docs/preferences.md (git.md, Metodología). En desarrollo troncal se publica desde main con una etiqueta.`,
@@ -951,7 +1061,7 @@ function check(data) {
             ),
           );
         }
-        if (/^(develop|hotfix\/)/.test(name)) {
+        if (!listed && /^(develop|hotfix\/)/.test(name)) {
           unless(
             say(
               "El estándar usa desarrollo troncal, sin develop ni hotfix/ (git.md, Metodología): un arreglo urgente es una rama fix/ desde main.",
@@ -959,7 +1069,7 @@ function check(data) {
             ),
           );
         }
-        const valid = release || (new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || ""));
+        const valid = listed || release || (new RegExp(`^(${BRANCH_TYPES})/[a-z0-9]+(-[a-z0-9]+){1,4}(-\\d+)?$`).test(name) && name.length < 50 && !EMPTY_WORDS.test(name.split("/")[1] || ""));
         if (!valid)
           advise(
             say(
@@ -967,7 +1077,7 @@ function check(data) {
               `The branch "${name}" does not follow git.md: <type>/<effect-in-2-to-5-words>, lowercase with hyphens, under 50 characters and without empty words (wip, final, tmp). Rename it before pushing: git branch -m ${name} fix/<short-effect>.`,
             ),
           );
-        if (historyMode(cwd) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
+        if (!listed && historyMode(cwd) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
           const today = new Date().toISOString().slice(0, 10);
           unless(
             say(
@@ -990,8 +1100,8 @@ function check(data) {
         if (from && !isMain(from) && !new RegExp(String.raw`\s(?:origin\/)?(?:${mainPattern()})\s*$`).test(own)) {
           unless(
             say(
-              `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si el cambio es pequeño, sigue en ${from}; si es grande, vuelve a main y crea la rama allí.`,
-              `Branches start from the up-to-date main branch (git.md, Ramas), and you are now on ${from}. If the change is small, stay on ${from}; if it is large, go back to main and create the branch there.`,
+              `Las ramas salen de la rama principal actualizada (git.md, Ramas), y ahora estás en ${from}. Si sirve al mismo propósito, sigue en ${from}; si se revisaría o desharía aparte, vuelve a main y crea la rama allí.`,
+              `Branches start from the up-to-date main branch (git.md, Ramas), and you are now on ${from}. If it serves the same purpose, stay on ${from}; if it would be reviewed or reverted apart, go back to main and create the branch there.`,
             ),
           );
         }
@@ -1061,8 +1171,51 @@ function check(data) {
             ),
           );
       }
-      if (has("merge")) {
-        if (!/--delete-branch\b|\s-d\b/.test(s))
+      // Con un modelo, qué ramas une la solicitud decide cómo se integra. Solo entre dos permanentes declaradas se conserva
+      // la historia, y nunca se borra una permanente.
+      const refs = has("merge") && model ? mergeRefs(cwd, code, command) : null;
+      const keeps = Boolean(refs) && isMain(refs.head);
+      // La rama de un fork no es de este proyecto: su solicitud no es una promoción.
+      const promotes = Boolean(refs) && !refs.fork && Boolean(declared(refs.head)) && Boolean(declared(refs.base)) && refs.head !== refs.base;
+      if (has("merge") && model) {
+        if (!refs)
+          unless(
+            say(
+              "No pude leer de qué rama a qué rama va la solicitud, así que no sé si borraría una rama permanente. Indica su número y comprueba gh: gh pr view <número> --json headRefName,baseRefName.",
+              "I could not read which branches the pull request joins, so I do not know whether it would delete a permanent branch. Give its number and check gh: gh pr view <number> --json headRefName,baseRefName.",
+            ),
+          );
+        // Solo las opciones del merge, no las de otra orden de la línea.
+        const { flags } = mergeWords(code);
+        const drops = mergeFlag(flags, "--delete-branch", "d");
+        const to = refs && declared(refs.base);
+        const means = to?.means ? ` (${to.means})` : "";
+        merges.push(
+          refs
+            ? say(
+                `el merge: la solicitud de ${refs.head} entra en ${refs.base}${means}${drops ? " y se borra su rama" : ""}`,
+                `the merge: the pull request from ${refs.head} goes into ${refs.base}${means}${drops ? " and its branch is deleted" : ""}`,
+              )
+            : say("el merge, sin saber en qué rama entra", "the merge, without knowing which branch it goes into"),
+        );
+        if (keeps && drops)
+          unless(
+            say(
+              `${refs.head} es una rama permanente y no se borra: repite el merge sin --delete-branch (git.md, Modelo de ramas).`,
+              `${refs.head} is a permanent branch and is not deleted: repeat the merge without --delete-branch (git.md, Branch model).`,
+            ),
+          );
+        const squashes = mergeFlag(flags, "--squash", "s") || mergeFlag(flags, "--rebase", "r");
+        if (promotes && (squashes || !mergeFlag(flags, "--merge", "m")))
+          unless(
+            say(
+              "Entre dos ramas permanentes se conserva la historia: gh pr merge <número> --merge, sin --squash ni --rebase (git.md, Modelo de ramas).",
+              "Between two permanent branches the history is kept: gh pr merge <number> --merge, without --squash or --rebase (git.md, Branch model).",
+            ),
+          );
+      }
+      if (has("merge") && !promotes) {
+        if (!keeps && !/--delete-branch\b|\s-d\b/.test(s))
           unless(say("La rama se borra al fusionar: añade --delete-branch (git.md, Merge).", "The branch is deleted on merge: add --delete-branch (git.md, Merge)."));
         if (!/--squash\b/.test(s))
           unless(say('Siempre squash: gh pr merge <número> --squash --subject "<asunto>" (git.md, Merge).', 'Always squash: gh pr merge <number> --squash --subject "<subject>" (git.md, Merge).'));
@@ -1097,19 +1250,21 @@ function check(data) {
           if (untested.length) {
             unless(
               say(
-                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} and try again (rules.md, Test receipt).`,
+                `Faltan las pruebas con este código: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} en primer plano. Si tardan, en segundo plano node "${RECEIPT}"; espera su resultado y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+                `The tests with this code are missing: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground. If they are slow, run node "${RECEIPT}" in the background, wait for its result and try again (rules.md, Test receipt).`,
               ),
             );
           }
         }
         // Cada commit de la línea, en la rama en la que estará: el segundo de "… && git switch main && git commit" cae en main.
+        const folders = new Set();
         const lands = [...code.matchAll(new RegExp(ACTIONS[0].run.source, "g"))].slice(0, 20).flatMap((commit) => {
           const prefix = before(index, code, commit.index + 1);
           const [dir, ...also] = dirsAt(prefix + commit[0].slice(1), commit[0], elsewhere);
           // En otra carpeta solo cuentan los cambios de rama hechos allí, después del cd.
           const since = dir === cwd ? prefix : /\s-C\s/.test(commit[0]) ? "" : prefix.split(/(?:^|[\s;&|])(?:cd|pushd|chdir|[sS]et-[lL]ocation)\s/).pop();
           const move = movedTo(since);
+          if (!move) folders.add(dir);
           return reached(move) || [move && isMain(move.to) ? move.to : !move && far(index, code, commit.index + 1) ? "main" : branch(dir), ...also.map(branch)];
         });
         const current = lands.find(isMain) || lands[0] || branch(cwd);
@@ -1118,6 +1273,14 @@ function check(data) {
             say(
               `Estás en ${current}. Todo cambio empieza en su rama: crea una (git switch -c <tipo>/<descripción>) y haz el commit allí.`,
               `You are on ${current}. Every change starts on its own branch: create one (git switch -c <type>/<description>) and commit there.`,
+            ),
+          );
+        const merged = !isMain(current) && [...folders].map(closedAt).find((why) => why?.into && why.name === current);
+        if (merged)
+          unless(
+            say(
+              `La rama ${current} ya se integró en ${merged.into}: el trabajo nuevo empieza en otra rama. Créala (git switch -c <tipo>/<efecto>) y haz el commit allí.`,
+              `Branch ${current} is already merged into ${merged.into}: new work starts on another branch. Create it (git switch -c <type>/<effect>) and commit there.`,
             ),
           );
         const subject = text.split("\n").find((l) => l.trim());
@@ -1157,6 +1320,97 @@ function check(data) {
 
   // Lo que ejecuta otra terminal (bash -c "…") se mira sin sus comillas.
   const loosen = (text) => (PIPED.test(text) || EXECUTED.test(text) ? text.replace(/["']/g, " ") : text);
+  // Una rama permanente del modelo no se borra ni se reescribe.
+  if (command && /\b(git|gh)\b/i.test(command) && hasStandard(cwd)) {
+    const list = (args) => {
+      try {
+        return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+          .split(/\r?\n/)
+          .filter(Boolean);
+      } catch {
+        return [];
+      }
+    };
+    const remotes = list(["remote"]);
+    // Las ramas a las que se puede cambiar: las locales y las que un remoto tiene con ese nombre.
+    const refs = list(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]);
+    const known = new Set(refs.map((ref) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "")));
+    const heads = new Set(refs.filter((ref) => ref.startsWith("refs/heads/")).map((ref) => ref.slice("refs/heads/".length)));
+    const context = { remotes, all: (model || []).map((row) => row.name) };
+    const text = inert(bare(executed));
+    const hit = new Set(model ? layout.apiEndangered(text, isMain) : []);
+    const work = new Map();
+    // Las ramas en las que puede correr cada orden. La que no se puede saber cuenta como permanente.
+    let on = [branch(cwd)];
+    // Las de antes de un cambio de rama que puede no haber pasado. `hung`, si colgaba de && o ||: cuentan desde que la
+    // cadena se corta. `weak`, si corría seguro: cuentan desde un || o un &, que corren también si falló.
+    let hung = [];
+    let weak = [];
+    const permanent = (name) => name === layout.UNKNOWN || isMain(name);
+    for (const order of flow.gitOrders(text, cwd, loosen)) {
+      for (const sep of order.joins) {
+        if (sep === "&&" || sep === "|") continue;
+        on = [...new Set([...on, ...hung, ...(sep === "||" || sep === "&" ? weak : [])])];
+        [hung, weak] = [[], []];
+      }
+      const same = order.dir && !path.relative(order.dir, cwd);
+      const here = same ? on : [order.dir ? branch(order.dir) : layout.UNKNOWN];
+      for (const current of here) {
+        // Una ruta: está en disco o Git la tiene (quitar de lo preparado un borrado).
+        const isPath = (word) => {
+          const at = order.dir || cwd;
+          const tracked = (...args) => {
+            try {
+              return execFileSync("git", [...args, "--", word], { cwd: at, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }) !== "";
+            } catch {
+              return false;
+            }
+          };
+          return fs.existsSync(path.resolve(at, word)) || tracked("ls-files") || tracked("ls-tree", "--name-only", "HEAD");
+        };
+        // Sin modelo, la principal es la única permanente y solo se cuida de un reset que la mueva; en una rama que no se
+        // puede saber, nada cambia.
+        if (model || (order.sub === "reset" && current !== layout.UNKNOWN)) for (const name of layout.endangered(order, permanent, current, { ...context, isPath, trunk: !model })) hit.add(name);
+        for (const name of layout.brings(order, current, remotes).filter(permanent)) work.set(name, order.sub);
+      }
+      // Un commit suelto o una ruta dejan la rama como está.
+      const stays = (name, sub) => list(["rev-parse", "--verify", "-q", `${name}^{commit}`]).length > 0 || (sub === "checkout" && fs.existsSync(path.resolve(cwd, name)));
+      if (same && ["switch", "checkout"].includes(order.sub)) {
+        (["&&", "||"].includes(order.joins.at(-1)) ? hung : weak).push(...on);
+        on = layout.switched(order, on, { exists: (name) => known.has(name), local: (name) => heads.has(name), stays });
+      }
+    }
+    if (hit.size) {
+      const names = [...hit].filter((name) => name !== layout.UNKNOWN).join(", ");
+      unless(
+        names
+          ? say(
+              `${names}: una rama permanente no se borra ni se reescribe. Haz el cambio en una rama de trabajo (git switch -c <tipo>/<efecto> <permanente>) y entra con su solicitud (git.md, Modelo de ramas).`,
+              `${names}: a permanent branch is neither deleted nor rewritten. Make the change on a work branch (git switch -c <type>/<effect> <permanent>) and bring it in with a pull request (git.md, Branch model).`,
+            )
+          : say(
+              "No se puede saber en qué rama correría, y podría reescribir una permanente. Cambia de rama en una orden aparte y repite esta (git.md, Modelo de ramas).",
+              "The branch this would run on cannot be known, and it could rewrite a permanent one. Switch branches in a separate command and repeat this one (git.md, Branch model).",
+            ),
+      );
+    }
+    // Meter trabajo en una permanente sin solicitud no pasa solo: lo decide la persona.
+    if (work.size) {
+      const names = [...work.keys()].map((name) => (name === layout.UNKNOWN ? say("una rama que no se puede saber", "a branch that cannot be known") : name)).join(", ");
+      const subs = [...new Set(work.values())].join(", ");
+      confirm(
+        dialog
+          ? say(
+              `Apruebas meter trabajo en ${names} con git ${subs}, sin solicitud de cambios (git.md, Ramas).`,
+              `You approve bringing work into ${names} with git ${subs}, without a pull request (git.md, Branches).`,
+            )
+          : say(
+              `git ${subs} mete trabajo en ${names}, que es permanente: lo decide la persona. Deja el trabajo en su rama y entra con su solicitud (git.md, Ramas).`,
+              `git ${subs} brings work into ${names}, a permanent branch: the person decides. Leave the work on its branch and bring it in with a pull request (git.md, Branches).`,
+            ),
+      );
+    }
+  }
   // Subir pide el trabajo confirmado y, si lleva código, probado.
   if (pending.has("push") && !step) {
     const ordered = flow.gitOrders(executed, cwd, loosen);
@@ -1199,8 +1453,8 @@ function check(data) {
       if (untested.length)
         unless(
           say(
-            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
-            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} and try again (rules.md, Test receipt).`,
+            `No se sube código sin probar: ejecuta ${untested.map((c) => `"${c}"`).join(" y ")} en primer plano. Si tardan, en segundo plano node "${RECEIPT}"; espera su resultado y vuelve a intentarlo (rules.md, Recibo de pruebas).`,
+            `Untested code is not pushed: run ${untested.map((c) => `"${c}"`).join(" and ")} in the foreground. If they are slow, run node "${RECEIPT}" in the background, wait for its result and try again (rules.md, Test receipt).`,
           ),
         );
     }
@@ -1225,6 +1479,95 @@ function check(data) {
     }
   }
 
+  // Nada se escribe en una rama permanente ni en una ya integrada: el trabajo empieza en su rama. Cuenta el repositorio de
+  // cada archivo; fuera de uno con el estándar o en lo que Git ignora no estorba.
+  const gitIn = (folder, ...args) => {
+    try {
+      return execFileSync("git", args, { cwd: folder, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r?\n$/, "");
+    } catch {
+      return null;
+    }
+  };
+  const spots = new Map();
+  const spot = (folder) => {
+    if (!spots.has(folder)) {
+      const [top, prefix] = (gitIn(folder, "rev-parse", "--show-toplevel", "--show-prefix") ?? "").split(/\r?\n/);
+      const why = top && hasStandard(top) ? layout.closed(top, receipt.mainBranches) : null;
+      spots.set(folder, why && { ...why, top, prefix: prefix || "" });
+    }
+    return spots.get(folder);
+  };
+  // Lo que la persona aprobó en el diálogo de allow-permanent.js; el siguiente pedido lo olvida (prompt.js).
+  const permit = state.permit?.granted ? state.permit : null;
+  const way = (name) =>
+    dialog
+      ? say(
+          ` Si la persona pidió expresamente cambiar ${name}, ejecuta sola esta orden y lo confirma en un diálogo: node "${ALLOW}".`,
+          ` If the person expressly asked to change ${name}, run this command on its own and they confirm it in a dialog: node "${ALLOW}".`,
+        )
+      : "";
+  const guard = ({ full, any, loss }) => {
+    let folder = any ? full : path.dirname(full);
+    while (!fs.existsSync(folder) && folder !== path.dirname(folder)) folder = path.dirname(folder);
+    const why = spot(folder);
+    if (!why || (permit && !why.into && permit.branch === why.name && permit.top === why.top)) return;
+    if (!any) {
+      const inside = why.prefix + path.relative(folder, full).split(path.sep).join("/");
+      if (ignored(why.top, inside)) return;
+      // Borrar o mover lo que Git no sigue no cambia la rama.
+      if (loss && !gitIn(why.top, "ls-files", "--", inside)) return;
+    }
+    deny(
+      why.into
+        ? say(
+            `La rama ${why.name} ya se integró en ${why.into}: el trabajo nuevo empieza en otra rama. Créala y sigue, sin preguntar a la persona (los cambios sin confirmar se conservan): git fetch y git switch -c <tipo>/<efecto> origin/${why.into}, o ${why.into} sin remoto (git.md, Ramas).`,
+            `Branch ${why.name} is already merged into ${why.into}: new work starts on another branch. Create it and continue, without asking the person (uncommitted changes are kept): git fetch and git switch -c <type>/<effect> origin/${why.into}, or ${why.into} with no remote (git.md, Branches).`,
+          )
+        : say(
+            `${why.name} es una rama permanente: no se trabaja en ella. Crea la rama del trabajo y sigue, sin preguntar a la persona (los cambios sin confirmar se conservan): git switch -c <tipo>/<efecto> (git.md, Ramas).`,
+            `${why.name} is a permanent branch: no work is done on it. Create the branch for this work and continue, without asking the person (uncommitted changes are kept): git switch -c <type>/<effect> (git.md, Branches).`,
+          ) + way(why.name),
+    );
+  };
+  // Con una variable o un comodín no se sabe qué se escribe.
+  const known = (file) => !/[$`*?%]/.test(file) && !/^nul$/i.test(file);
+  if (command === null || /^\*\*\* Begin Patch/m.test(command)) {
+    for (const { file } of changed) if (known(file)) guard({ full: path.resolve(cwd, file) });
+  } else if (layout.MAY_WRITE.test(command)) {
+    // Cada orden por separado: la rama a la que la línea cambió antes, unida con &&, es donde corre.
+    let free = false;
+    const branches = new Map();
+    let seen = 0;
+    const line = loosen(inert(bare(withoutHeredocs(command))));
+    // Con comillas que no se saben emparejar, se mira todo.
+    const paired = !TRICKY.test(line) && !quoteAfterHash(line);
+    for (const order of walk(line, cwd)) {
+      if (overBudget(seen++, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
+      const [go] = flow.gitOrders(order.text, order.dir || cwd);
+      const words = flow.wordsOf(order.text);
+      if (words[0] === "sudo") words.shift();
+      if (!free) {
+        const folders = go?.dir ? [go.dir] : order.dir ? [order.dir] : [cwd, ...order.also];
+        const found = go ? layout.rewrites("git", go.args, go.sub) : words.length ? layout.rewrites(flow.nameOf(words[0]), words.slice(1)) : null;
+        for (const folder of folders) {
+          for (const { file } of shellWrites(paired ? unquotedRedirects(order.text) : order.text, folder)) if (known(file)) guard({ full: path.resolve(folder, file) });
+          if (found?.any) guard({ full: folder, any: true });
+          for (const file of found?.paths || []) if (known(file)) guard({ full: path.resolve(folder, file), loss: found.loss });
+        }
+      }
+      if (go && ["switch", "checkout"].includes(go.sub)) {
+        const exists = (name) => {
+          const key = `${go.dir || cwd}\0${name}`;
+          if (!branches.has(key)) branches.set(key, gitIn(go.dir || cwd, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null);
+          return branches.get(key);
+        };
+        // Crear una que ya existe falla y corta la línea: no hace falta preguntarlo.
+        const to = layout.switched(go, [layout.UNKNOWN], { exists, local: () => false, stays: () => true });
+        free = to.length === 1 && to[0] !== layout.UNKNOWN && !isMain(to[0]);
+      }
+      free &&= order.sep === "&&";
+    }
+  }
   for (const { file, content } of changed) {
     const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
     // Las preferencias, del proyecto o personales, solo cambian con la aprobación de la persona (process.md, Preferencias).
@@ -1291,6 +1634,6 @@ main(() => {
     check(data);
   } catch (error) {
     logError(error);
-    unchecked(data);
+    unchecked(data, error);
   }
 });

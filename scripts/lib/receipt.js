@@ -129,16 +129,49 @@ function load(cwd) {
   }
 }
 
+// Lo que lanza aparte: no se sabe cómo termina.
+const LAUNCHERS = /(?:^|[\s;&|({])(?:Start-Job|Start-ThreadJob|Start-Process|sajb|saps|nohup|setsid)(?=\s)/i;
+
+// ¿Quedan las pruebas corriendo detrás? Entonces aún no se sabe cómo terminan. Cuenta lo que pide la herramienta, lo que
+// responde, lo que las lanza aparte y un & suelto que alcance al comando o al grupo que lo encierra: ni &&, ni los de una
+// redirección, un comentario o un texto entre comillas.
+function inBackground(data, command, test) {
+  if (data.tool_input?.run_in_background || data.tool_response?.backgroundTaskId) return true;
+  const at = command.indexOf(test);
+  if (LAUNCHERS.test(command.slice(0, at))) return true;
+  const rest = command
+    .slice(at + test.length)
+    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, "")
+    .replace(/(^|\s)#[^\n]*/g, "$1")
+    .replace(/&&|\d*>&\d*-?|&>>?|\$\{[^}\n]*\}/g, " ")
+    .replace(/\b(fi|done|esac)\b/g, "}");
+  let depth = 0;
+  let reaches = true;
+  for (const char of rest) {
+    if (char === "(" || char === "{") depth++;
+    else if (char === ")" || char === "}") {
+      if (depth) depth--;
+      else reaches = true;
+    } else if ((char === ";" || char === "\n") && !depth) reaches = false;
+    else if (char === "&" && !depth && reaches) return true;
+  }
+  return false;
+}
+
 // Anota que un comando de pruebas terminó bien con el código de ahora.
 function record(cwd, data) {
   const wanted = testCommands(cwd);
   const command = String(data.tool_input?.command || "");
-  const matched = wanted.filter((c) => command.includes(c));
+  const matched = wanted.filter((c) => command.includes(c) && !inBackground(data, command, c));
   if (!matched.length) return;
   const code = exitCodeOf(data.tool_response);
   if (code !== undefined && code !== 0) return;
   const hash = codeHash(cwd);
-  if (!hash) return;
+  if (hash) save(cwd, hash, matched);
+}
+
+// Anota los comandos que terminaron bien con ese código.
+function save(cwd, hash, matched) {
   const current = load(cwd);
   const commands = current.hash === hash ? current.commands : {};
   for (const c of matched) commands[c] = Date.now();
@@ -222,13 +255,20 @@ const ask = (cwd, ...args) => {
 };
 const branchOf = (cwd) => ask(cwd, "symbolic-ref", "--short", "HEAD");
 // Las ramas principales: main y master, la que marque el remoto y, sin él, la de init.defaultBranch si existe.
+// Se preguntan una vez por hook, que dura una sola orden: cada llamada a Git cuenta contra su tiempo límite.
+const known = new Map();
 function mainBranches(cwd) {
+  if (!known.has(cwd)) known.set(cwd, readMainBranches(cwd));
+  return known.get(cwd);
+}
+function readMainBranches(cwd) {
   const remote = ask(cwd, "for-each-ref", "--format=%(symref)", "refs/remotes/*/HEAD")
     .split("\n")
     .map((ref) => ref.replace(/^refs\/remotes\/[^/]+\//, ""));
-  const set = ask(cwd, "config", "--get", "init.defaultBranch");
+  // Sin remoto que la marque se pregunta por la local; con él no se gasta la llamada.
+  const set = remote.some(Boolean) ? "" : ask(cwd, "config", "--get", "init.defaultBranch");
   const local = set && ask(cwd, "rev-parse", "--verify", "-q", `refs/heads/${set}`) ? [set] : [];
-  return [...new Set(["main", "master", ...remote, ...(remote.some(Boolean) ? [] : local)].filter(Boolean))];
+  return [...new Set(["main", "master", ...remote, ...local].filter(Boolean))];
 }
 const headOf = (cwd) => ask(cwd, "rev-parse", "--verify", "-q", "HEAD");
 
@@ -249,4 +289,22 @@ function pushedNow(cwd, data, push) {
   return ask(cwd, "rev-parse", "--verify", "-q", `refs/remotes/${push.remote}/${push.branch}`) === push.head;
 }
 
-module.exports = { isCode, testCommands, unknownTestRow, codeHash, exitCodeOf, record, missing, commitFiles, turnOf, pushTarget, pushWhat, sameBranch, branchOf, mainBranches, confirmPush, pushedNow };
+module.exports = {
+  isCode,
+  testCommands,
+  unknownTestRow,
+  codeHash,
+  exitCodeOf,
+  record,
+  save,
+  missing,
+  commitFiles,
+  turnOf,
+  pushTarget,
+  pushWhat,
+  sameBranch,
+  branchOf,
+  mainBranches,
+  confirmPush,
+  pushedNow,
+};

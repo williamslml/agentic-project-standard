@@ -71,7 +71,21 @@ function notices(dir) {
   fs.appendFileSync(path.join(dir, "docs/glossary.md"), "| Aviso | Mensaje a una persona usuaria sobre su pedido | `notify` |\n");
 }
 
+// El proyecto completo con el modelo de ramas que declaran sus preferencias. Las ramas las crea el scaffold.sh del caso.
+function branchModel(rows) {
+  return (dir) => {
+    copy("node-api", dir);
+    edit(dir, "docs/preferences.md", /^- Ramas: troncal\./m, "- Ramas: según modelo.");
+    fs.appendFileSync(path.join(dir, "docs/preferences.md"), `\n| Rama | Papel | Origen | Destino | Representa |\n|---|---|---|---|---|\n${rows.map((row) => `| ${row} |\n`).join("")}`);
+  };
+}
+
 const BUILDERS = {
+  "modelo-integracion": branchModel([
+    "acumulado | integración | — | estable | lo que sale en la próxima entrega",
+    "estable | producción | acumulado | — | producción; al integrar en ella se despliega",
+  ]),
+  "modelo-versiones": branchModel(["acumulado | integración | — | — | la versión en desarrollo", "linea/* | versión | acumulado | — | una versión publicada que se mantiene"]),
   libreria: (dir) => copy("python-library", dir, STANDARD),
   api: (dir) => copy("node-api", dir, STANDARD),
   web: (dir) => copy("react-frontend", dir, STANDARD),

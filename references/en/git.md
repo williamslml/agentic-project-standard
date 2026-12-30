@@ -14,7 +14,7 @@ Trunk-based development: a single main branch, always ready to release, and shor
 - **Releases** are published from the main branch, with a `vX.Y.Z` tag ([Versions and releases](#versions-and-releases)).
 - **No `develop` or `hotfix/*`:** GitFlow duplicates the work of release-please and squash, and adds merges and conflicts between long branches.
 
-The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal` or `Ramas: con versiones`). If they say nothing, trunk-based.
+The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: troncal`, `Ramas: con versiones` or `Ramas: según modelo`, for a [branch model](#branch-model) of its own). If they say nothing, trunk-based.
 
 | Mode | Branches | When |
 |---|---|---|
@@ -24,6 +24,30 @@ The person chooses the branch mode, recorded in `docs/preferences.md` (`Ramas: t
 - **A `release/X.Y` branch** starts from the `vX.Y.0` tag and only receives fixes (`fix`). The fix is made first on the main branch and copied with `git cherry-pick`. It is never merged into the main branch.
 - **Its releases** (`vX.Y.Z`) are published from that branch, with release-please configured for it or with [release.md](../../assets/templates/docs/runbooks/release.md).
 
+## Branch model
+
+What matters about a branch is its role, not its name: where a change starts from, where it goes back to, how long it lives, which environment or version it stands for and what happens when it is updated. Trunk-based development is the recommendation, not an imposition.
+
+Where this document says "the main branch" as the origin or destination of a change, in a project with a model it is the branch that plays that role; the rest does not change.
+
+- **It is found out in the project before asking:** the branches and their activity, the merge history, the CI and the documents. The assistant confirms it once and writes it down; if it changes, it updates what is written. If the documents say one thing and the history another, or the role of a branch is not clear (such as one nobody updates), it says so and asks.
+- **What works is respected.** A risk or something simpler is said once, with what it gains and what it costs, and the person decides. With no model, the simplest one that covers the need is proposed: if an environment or a tag is enough, it says so before creating a permanent branch, and creates it if the person wants it.
+
+`docs/preferences.md` holds `Ramas: según modelo` and one row per permanent branch; work branches are not listed. `*` stands for any text after a fixed start that does not reach work branches.
+
+```markdown
+| Rama | Papel | Origen | Destino | Representa |
+|---|---|---|---|---|
+| <branch> | integración, producción, entorno or versión | <where it gets changes from> | <where they go next> | <what it is and what happens when something is merged into it> |
+```
+
+- **Origin, destination and way of merging** come from the role. The delivery ends when the change is merged into its destination; moving it to another permanent branch is a separate request that the assistant does not suggest.
+- **An urgent fix** starts from what is published, follows the project's practice and reaches every branch that needs it. With several versions, the assistant says which ones it takes it to.
+- **If the CI fails when moving between permanent branches,** it fixes it on a work branch.
+- **The project's own automations** that deploy, publish or promote on merge are part of the model: they are not touched, and they are noted in `Representa` so that the dialog says what is going to happen.
+- **Every permanent branch is looked after like the main one:** nobody works on it, it is neither deleted nor rewritten, the CI fix is never pushed to it without a dialog, and whatever changes an environment or publishes a version asks for confirmation. If the role of a branch is not clear and something can be lost or published, the assistant asks.
+- **Between two permanent branches of the model** the merge is `gh pr merge <número> --merge`, without squash to keep the history and without deleting the source. From a work branch, squash as usual.
+
 ## Branches
 
 Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only if the team uses them (`fix/total-negativo-142`).
@@ -32,9 +56,13 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **The description states the effect**, in 2 to 5 words: what someone will notice when it is done.
 - **Lowercase, numbers and hyphens**, without spaces, accents, `ñ` or symbols. Fewer than 50 characters.
 - **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
-- **Before touching any file:** every change starts on its own branch, created from the up-to-date main branch. Nobody works directly on the main branch. If the assistant is on it when asked for a change, it proposes the branch name and creates it before editing.
+- **The main branch is not edited,** nor any other permanent one; with other [models](#branch-model), "main" is the model's source branch. The assistant never brings work into a permanent branch without a pull request on its own (merge, cherry-pick, rebase or push from another): if the person asks for it, they approve it in the dialog. Bringing it up to date with its remote does not count. Moving it to another commit with `git reset` rewrites it and is blocked. If the person expressly asks to change something on a permanent branch, they confirm it in a dialog that is valid for that request.
+- **A branch holds a single purpose:** what is reviewed, integrated and reverted together. What serves that purpose goes on the open branch, one commit per change.
+- **What would be reviewed or reverted apart goes on a new branch** from the up-to-date main one, without dragging unfinished work along (if there is any, in another worktree). If it depends on something not merged, it waits or is stacked on that branch and merged afterwards.
+- **A branch already merged or closed is not reused;** one that grows or ages is merged in parts.
+- **Several agents write at once** only if they share no files, each on its own branch and worktree from the same base. A coordinator joins, tests and cleans up; if the parts do not work on their own, they go out in a single pull request.
+- **The assistant decides,** says so in one line and only asks if it cannot know whether the things belong together. With the daily history, the branch is the day's.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
-- **Branches by history mode:** how many branches are opened depends on the project's [History](#history) mode.
 
 | Bad | Good |
 |---|---|
@@ -48,7 +76,7 @@ The person chooses how they want the main branch history, and it is recorded in 
 
 | Mode | Branches | Main |
 |---|---|---|
-| Per change | One branch per large change; small ones go in the open branch, each in its own commit | One commit per pull request, with squash: the trail of each large change remains |
+| Per change | Those of [Branches](#branches): one per purpose, each change in its commit | One commit per pull request, with squash: a trace of each big change stays |
 | Per day | One branch per day (`chore/dia-AAAA-MM-DD`), with one commit per change | At the end of the day, a single pull request with squash: one commit per day |
 
 - **In both modes,** the detail of each commit is kept in its pull request, and the main branch is not rewritten.
@@ -99,7 +127,7 @@ The cases in the table illustrate the criterion; they are not a closed list.
 
 - **Title:** the subject of the main commit, with the same format.
 - **Complete:** an entire feature or fix, with its code, its tests and its documents. The branch holds as many commits as needed; a pull request is not opened for each step, because when merging with squash each pull request leaves one commit on the main branch and the history should read as a list of finished things.
-- **What someone would want to revert, release or note in the CHANGELOG on its own goes apart,** in its own branch and pull request. A touch-up nobody would revert alone goes in the open branch. With the daily history, it warns if the branch of the day holds something better reverted on its own.
+- **One per purpose** ([Branches](#branches)): what someone would want to revert, release or note in the CHANGELOG on its own is another one. With the daily history, say so if the day's branch holds something that would be better reverted apart.
 - **The squash subject describes everything that goes in** and its type decides the version: never a `feat` or a breaking change under `docs` or `chore`.
 - **Description** with the project template, [`pull_request_template.md`](../../assets/templates/.github/pull_request_template.md): why, what changes, what does not change, how to test it and risks.
 
@@ -142,11 +170,11 @@ At most two confirmations per delivery: push and merge.
 
 ## Merge
 
-- **Always squash:** each pull request is a complete feature or fix and leaves a single commit on the main branch.
+- **Always squash,** except between two permanent branches of a [model](#branch-model): each pull request is a complete feature or fix and leaves a single commit on the main branch.
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --delete-branch --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
-- **The branch is deleted** after the merge.
+- **The branch is deleted** after the merge, unless it is permanent.
 - **Published history** of the main branch is not rewritten, unless the person asks for it explicitly. Then the assistant warns about what it implies (tags, releases, branch protection), does it and records it in an ADR.
 
 ## Versions and releases

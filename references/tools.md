@@ -29,4 +29,6 @@ Qué herramienta se instala, cuándo, dónde y cómo está en el [catálogo](cat
 | Actualizaciones de seguridad | `gh api -X PUT repos/<dueño>/<repo>/vulnerability-alerts` y, después, `gh api -X PUT repos/<dueño>/<repo>/automated-security-fixes` |
 | Etiquetas | `gh label create <nombre> --force` por cada etiqueta de [git.md](git.md#etiquetas-de-issues) |
 
+**Con un [modelo de ramas](git.md#modelo-de-ramas):** la rama protegida se aplica a cada rama permanente antes de activar el borrado automático, que así no las borra. Integrar entre permanentes sin squash necesita además permitir el merge commit, mejor limitado a ellas con un ruleset. Es un ajuste que decide y aplica la persona: va en el resumen como paso suyo, y si ya lo activó, no se vuelve a desactivar.
+
 **Monorepo:** un `AGENTS.md` por paquete con su perfil y comandos; release-please con una entrada por paquete e `include-component-in-tag: true`; Dependabot con `directories`; CI en matriz o con el gestor de workspaces; un contrato OpenAPI por servicio en `<paquete>/docs/api/`; `docs/architecture.md` en la raíz con los paquetes.

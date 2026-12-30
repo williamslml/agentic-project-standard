@@ -25,6 +25,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
 
 1. **Detectar** el proyecto entero otra vez.
 2. **Comparar** con lo que tiene: archivos que ahora le corresponden y faltan, documentos fuera de su sitio, el bloque entre `<!-- agentic-project-standard:start -->` y `<!-- agentic-project-standard:end -->` de `AGENTS.md` frente a la plantilla, la versión anotada de cada herramienta y de cada acción frente a la última publicada, y los ajustes de GitHub frente a los rasgos de hoy (por ejemplo, la rama protegida pasa a pedir una aprobación cuando el proyecto ya tiene Equipo). Si hay código sin linter o sin formateador, el plan los nombra en **Herramientas**.
+   **Modelo de ramas:** si hay ramas permanentes que las preferencias no declaran, o el modelo escrito ya no coincide con las ramas, el historial o la CI, el plan propone la tabla y su pregunta la confirma ([git.md](../../references/git.md#modelo-de-ramas)). Con solo la principal y ramas cortas, no se menciona.
 3. **Migrar** lo que hicieron versiones anteriores del estándar y hoy se hace de otra forma. Cada cambio va en el plan, en **Avisos**:
 
    | Antes | Ahora |
@@ -35,6 +36,7 @@ Sin texto, se pone al día todo el proyecto. Si el texto no corresponde a ningun
    | README que no cumple `readme-style.md` o cada punto de [documents.md](../../references/documents.md#readme) | Se propone reorganizarlo como dice [archivos](../../references/files.md#readme-existente) |
    | Regla de `AGENTS.md` que pide permiso para el commit o junta commit, push y solicitud en una pregunta | La del bloque actual: commit sin preguntar, y el diálogo como única pregunta para subir y para fusionar |
    | `docs/guidelines/git.md` sin las reglas de publicar y de automatizaciones | Se proponen sus apartados **Commits**, **Solicitudes**, **Publicar** y **Automatizaciones** desde la plantilla, sin quitar lo del equipo |
+   | Reglas del proyecto que dejan trabajar en la rama principal, o que abren o reutilizan ramas sin mirar el propósito | La de [git.md](../../references/git.md#ramas): la principal no se edita y cada rama reúne un propósito |
    | Apartado "Preferencias" personal que junta commit, push y solicitud en una pregunta | Se propone la línea de [preferencias](../../references/process.md#preferencias); nunca se escribe sin su aprobación |
    | `AGENTS.md` sin el apartado "Qué leer según la tarea", o guías sin índice | Se añade el apartado, generado con las guías que hay, y `docs/guidelines/README.md` ([archivos](../../references/files.md)) |
    | `docs/guidelines/writing.md` sin el estado de cierre en Respuestas | Se propone añadir la frase y la tabla de la plantilla, sin cambiar el resto |
