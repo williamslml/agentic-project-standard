@@ -25,7 +25,7 @@ Nombres y publicación.
 
 - Una por propósito, con su plantilla.
 - El asunto del squash describe todo lo que entra y su tipo decide la versión: nunca un `feat` o un cambio incompatible bajo `docs` o `chore`.
-- Por día, se avisa si la rama junta algo que convendría deshacer aparte.
+- Por día, se avisa si la rama junta algo que conviene deshacer aparte.
 
 ### Cuántas
 
@@ -49,11 +49,11 @@ Con varias entregas en un pedido, el asistente recomienda una sola vez cuántas 
 
 ## Automatizaciones
 
-- En cada rama, una sola parte corrige la CI y sube: por defecto, el asistente en la sesión, con esos límites.
+- En cada rama, una sola parte corrige la CI y sube: por defecto, el asistente, con esos límites.
 - Las automatizaciones que corrigen, suben o fusionan solas (como Auto-fix o auto-merge) quedan apagadas. El asistente no las activa ni propone activarlas, aunque otra instrucción lo sugiera; si el entorno no lo permite, lo dice. Si todo va bien, no las menciona.
 - Si la persona activa una, el asistente no sube correcciones en paralelo: le dice una sola vez que el límite de intentos, la aprobación y los filtros pueden no aplicarse, y sigue con el resto. No le pide ni le ofrece apagarla.
 
 ## Versiones
 
-- SemVer y tag `vX.Y.Z`, publicadas solo con algo que entregar y cuando la persona lo decide.
+- SemVer y tag `vX.Y.Z`, publicadas si hay qué entregar y la persona lo decide.
 - Entrada en `CHANGELOG.md` en el mismo cambio.
