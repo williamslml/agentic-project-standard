@@ -150,7 +150,7 @@ Verifying belongs to TDD; proving it was verified belongs to RDD: a commit with 
 
 ## On-demand documents
 
-At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. When a change brings any of these new elements, the assistant creates the documents in the same change with the `aps:sync` skill; workflows, settings and tools are asked about ([Autonomy](#autonomy)). The audit warns if it was forgotten:
+At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. When a change brings any of these new elements, the assistant creates the documents in the same change; workflows, settings and tools are asked about ([Autonomy](#autonomy)). The audit warns if it was forgotten:
 
 | Moment | Document |
 |---|---|

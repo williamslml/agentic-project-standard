@@ -148,7 +148,7 @@ Verificar es de TDD; probar que se verificó es de RDD: un commit con código ll
 
 ## Documentos bajo demanda
 
-Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. Cuando un cambio trae alguna de estas novedades, el asistente crea los documentos en el mismo cambio con la skill `aps:sync`; los flujos, los ajustes y las herramientas se preguntan ([Autonomía](#autonomía)). La auditoría avisa si se olvidó:
+Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. Cuando un cambio trae alguna de estas novedades, el asistente crea los documentos en el mismo cambio; los flujos, los ajustes y las herramientas se preguntan ([Autonomía](#autonomía)). La auditoría avisa si se olvidó:
 
 | Momento | Documento |
 |---|---|

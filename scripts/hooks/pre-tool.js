@@ -817,8 +817,8 @@ function readmeRules(step, changed, data, state, cwd, root, flag) {
   flag(
     "readme",
     say(
-      "Reglas del README, para este cambio: 1) comprueba que aporta valor a quien lee (decidir, instalar o usar el proyecto); si no, deshazlo y dilo; si dudas, pregunta. 2) Déjalo en su sección, corto, y revisa el README entero. 3) Muestra cómo queda. Reglas completas: docs/guidelines/readme-style.md.",
-      "README rules, for this change: 1) check that it adds value for the reader (choosing, installing or using the project); if not, undo it and say so; if in doubt, ask. 2) Keep it in its section and short, and review the whole README. 3) Show how it looks. Full rules: docs/guidelines/readme-style.md.",
+      "Reglas del README, para este cambio: 1) comprueba que aporta valor a quien lee (decidir, instalar o usar el proyecto); si no, deshazlo y dilo; ante la duda, no lo cambies. 2) Déjalo en su sección, corto, y revisa el README entero. 3) Muestra cómo queda. Reglas completas: docs/guidelines/readme-style.md.",
+      "README rules, for this change: 1) check that it adds value for the reader (choosing, installing or using the project); if not, undo it and say so; when in doubt, leave it unchanged. 2) Keep it in its section and short, and review the whole README. 3) Show how it looks. Full rules: docs/guidelines/readme-style.md.",
     ),
   );
 }
