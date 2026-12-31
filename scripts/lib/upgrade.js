@@ -9,6 +9,7 @@ const { say } = require("./language");
 
 // Lo que tarda, de sobra, una puesta al día: pasado este tiempo, otra sesión puede tomar el relevo.
 const EXPIRES_MS = 2 * 60 * 60 * 1000;
+const TEMPLATES = path.join(__dirname, "..", "..", "assets", "templates");
 // Un cerrojo recién creado puede estar aún sin contenido: mientras tanto, es de otra sesión.
 const WRITING_MS = 60 * 1000;
 
@@ -31,7 +32,8 @@ function missing(dir) {
   // checkFile no devuelve las rutas sueltas: se sacan de su mensaje, en cualquiera de los dos idiomas (lo fija upgrade.test.js).
   for (const problem of checkFile(dir, "AGENTS.md")) {
     const file = problem.match(/(?:mapa de lectura nombra|reading map names) (\S+),/)?.[1];
-    if (file) found.push(file);
+    // Solo un documento que el plugin sabe crear: lo demás del mapa es texto del proyecto y no habla con la voz del plugin.
+    if (file?.startsWith("docs/") && !file.includes("..") && fs.existsSync(path.join(TEMPLATES, file))) found.push(file);
   }
   return [...new Set(found)];
 }
@@ -44,7 +46,9 @@ function commonDir(dir) {
     const stat = fs.statSync(dot, { throwIfNoEntry: false });
     if (stat?.isDirectory()) return dot;
     if (stat) {
-      const own = path.resolve(at, (read(dot) || "").replace(/^gitdir:/, "").trim());
+      const own = path.resolve(at, (read(dot) || "").match(/^gitdir:(.+)/)?.[1].trim() || ".");
+      // Sin HEAD no es una carpeta de Git, y ahí no se escribe nada.
+      if (!fs.existsSync(path.join(own, "HEAD"))) return null;
       return path.resolve(own, (read(path.join(own, "commondir")) || ".").trim());
     }
     if (at === path.dirname(at)) return null;
@@ -98,8 +102,8 @@ function upgradeNote(dir, session) {
   const guide = path.join(__dirname, "..", "..", "references", say("", "en"), "sync.md");
   reasons.push(
     say(
-      `Para ponerlo al día, lee ${guide} y aplica sin preguntar solo los cambios que añaden y se pueden deshacer, sin dejar de lado lo que pida la persona.`,
-      `To bring it up to date, read ${guide} and apply without asking only the changes that add and can be undone, without setting aside what the person asks.`,
+      `Para ponerlo al día, lee ${guide} y aplica sin preguntar solo los cambios que añaden y se pueden deshacer, sin dejar de lado lo que pida la persona. Hazlos todos en este turno, sin ofrecerlos ni preguntar si los completas.`,
+      `To bring it up to date, read ${guide} and apply without asking only the changes that add and can be undone, without setting aside what the person asks. Make all of them in this turn, without offering them or asking whether to finish.`,
     ),
   );
   return reasons.join(" ");

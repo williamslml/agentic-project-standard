@@ -9,14 +9,15 @@ Mantiene al día un proyecto que ya tiene el estándar, sin comando ni plan. Se 
 
 ## Hace
 
-Solo suma, y cada cambio se deshace con Git. No hay plan ni pregunta:
+Solo suma, y cada cambio se deshace con Git. No hay plan ni pregunta: se hace entero en este mismo turno, después de lo que la persona pidió, sin ofrecerlo ni preguntar si se completa. Que sea mucho no es motivo para preguntar.
 
 | Cambio | Cómo |
 |---|---|
-| Falta un documento que al proyecto le corresponde | Desde su plantilla en `assets/templates/`, con lo que hay en el código; lo que no se sabe, `Por definir`. Cuándo le corresponde: [files.md](files.md#cuándo-se-crea-cada-uno), solo esa tabla y las marcas de la plantilla |
+| Falta un documento `.md` que al proyecto le corresponde | Desde su plantilla en `assets/templates/`, con lo que hay en el código; lo que no se sabe, `Por definir`. Cuándo le corresponde: [files.md](files.md#cuándo-se-crea-cada-uno), solo esa tabla y las marcas de la plantilla |
+| Falta `.gitignore` | Se crea desde cero; uno que ya existe no se toca |
 | Falta una fila de un índice | Se añade, también en el mapa de lectura de `AGENTS.md` |
 | Un fallo no era obvio o la persona corrigió algo que se debió saber | Una lección en `docs/lessons/`, con el formato de su `README.md` |
-| La persona dijo de forma expresa una preferencia del proyecto | Una línea en `docs/preferences.md` |
+| La persona dijo de forma expresa una preferencia del proyecto | Una línea en `docs/preferences.md`. Las de sus instrucciones personales son suyas y no se copian al proyecto |
 | El bloque de `AGENTS.md` es de una versión anterior | Se pone al día lo que hay entre las marcas y su versión |
 
 - **Versión:** la línea `Estándar:` del bloque se compara con el archivo `VERSION` del plugin. Nunca baja: si la del proyecto es más nueva, ni el bloque ni la versión se tocan, no se crea nada desde las plantillas y se dice que hay que actualizar el plugin.
@@ -27,7 +28,7 @@ Solo suma, y cada cambio se deshace con Git. No hay plan ni pregunta:
 Nada de esto se hace sin un sí. Las preguntas van juntas al final y no frenan lo demás:
 
 - Borrar, mover, renombrar o sobrescribir contenido del equipo.
-- Tocar código, pruebas, scripts o configuración que se ejecuta, o ejecutar algo del proyecto.
+- Crear o tocar código, pruebas, scripts o configuración que se ejecuta (flujos de `.github/workflows/`, release-please, Dependabot, reglas de Codex, `.env.example`), o ejecutar algo del proyecto.
 - Instalar o actualizar herramientas y dependencias.
 - Cambiar permisos, ajustes o etiquetas de GitHub, o algo fuera del repositorio.
 - Relajar una regla o una protección, o contradecir una línea que ya existe.

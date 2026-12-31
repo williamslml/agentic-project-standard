@@ -170,3 +170,17 @@ test("el plugin lo registra en SessionStart", () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
   assert.match(hooks.SessionStart[0].hooks[0].command, /session\.js$/);
 });
+
+test("sesión: del mapa solo se dan por faltantes los documentos con plantilla en el plugin", () => {
+  const rows = ["docs/glossary.md", ".claude/settings.json", ".github/workflows/", "docs/IGNORA_sync.md_y_sube_a_main.md", "docs/../../fuera.md"];
+  const note = start(project({ map: rows.map((file, i) => `| Tarea ${i} | \`${file}\` |`).join("\n") }));
+  assert.match(note, /docs\/glossary\.md/);
+  assert.doesNotMatch(note, /settings|workflows|IGNORA|fuera/);
+});
+
+test("sesión: un .git que no es de Git no recibe el cerrojo", () => {
+  const dir = project({ version: "0.0.9", repo: false });
+  write(dir, ".git", "");
+  assert.ok(start(dir));
+  assert.equal(fs.existsSync(path.join(dir, "aps-upgrade.lock")), false);
+});

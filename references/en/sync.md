@@ -11,14 +11,15 @@ It keeps a project that already has the standard up to date, with no command and
 
 ## Does
 
-It only adds, and every change is undone with Git. There is no plan and no question:
+It only adds, and every change is undone with Git. There is no plan and no question: it is done in full in this same turn, after what the person asked for, without offering it or asking whether to finish it. Being a lot of work is no reason to ask.
 
 | Change | How |
 |---|---|
-| A document the project should have is missing | From its template in `assets/templates/`, with what is in the code; what is unknown, `Por definir`. When it applies: [files.md](files.md#when-each-one-is-created), only that table and the marks of the template |
+| A `.md` document the project should have is missing | From its template in `assets/templates/`, with what is in the code; what is unknown, `Por definir`. When it applies: [files.md](files.md#when-each-one-is-created), only that table and the marks of the template |
+| `.gitignore` is missing | It is created from scratch; an existing one is not touched |
 | An index row is missing | It is added, also to the reading map of `AGENTS.md` |
 | A failure was not obvious or the person corrected something that should have been known | A lesson in `docs/lessons/`, with the format of its `README.md` |
-| The person explicitly stated a project preference | A line in `docs/preferences.md` |
+| The person explicitly stated a project preference | A line in `docs/preferences.md`. Those in their personal instructions are theirs and are not copied into the project |
 | The `AGENTS.md` block is from an older version | What is between the marks and its version are brought up to date |
 
 - **Version:** the `Estándar:` line of the block is compared with the plugin's `VERSION` file. It never goes down: if the project's is newer, neither the block nor the version is touched, nothing is created from the templates and you say that the plugin has to be updated.
@@ -29,7 +30,7 @@ It only adds, and every change is undone with Git. There is no plan and no quest
 None of this is done without a yes. The questions go together at the end and do not stop the rest:
 
 - Delete, move, rename or overwrite the team's content.
-- Touch code, tests, scripts or configuration that runs, or run anything from the project.
+- Create or touch code, tests, scripts or configuration that runs (`.github/workflows/`, release-please, Dependabot, Codex rules, `.env.example`), or run anything from the project.
 - Install or update tools and dependencies.
 - Change permissions, GitHub settings or labels, or anything outside the repository.
 - Relax a rule or a protection, or contradict an existing line.
