@@ -449,10 +449,13 @@ test("antes de subir: sin tiempo para revisar otra carpeta, la orden no pasa sin
   const two = (dir) => `git -C "${dir.replaceAll("\\", "/")}" push && git push`;
   const [other, dir] = [project(), project()];
   assert.equal(chat(dir).decide(two(other)), "ask", "con tiempo, se revisan las dos");
-  const slow = chat(dir, { env: { APS_PUSH_MS: "0" } });
+  // Su registro de errores va aparte: este corte es a propósito.
+  const logs = fs.mkdtempSync(path.join(os.tmpdir(), "aps-registro-"));
+  const quiet = { APS_PUSH_MS: "0", TEMP: logs, TMP: logs, TMPDIR: logs };
+  const slow = chat(dir, { env: quiet });
   assert.match(slow.reason(two(other)), /no pudo comprobar/);
   assert.equal(slow.decide(two(other)), "ask");
-  assert.equal(chat(dir, { env: { APS_PUSH_MS: "0" }, extra: { turn_id: "t1", prompt_id: undefined } }).decide(two(other)), "deny");
+  assert.equal(chat(dir, { env: quiet, extra: { turn_id: "t1", prompt_id: undefined } }).decide(two(other)), "deny");
   assert.doesNotMatch(slow.reason("git push"), /no pudo comprobar/, "una sola carpeta no gasta el presupuesto");
 });
 

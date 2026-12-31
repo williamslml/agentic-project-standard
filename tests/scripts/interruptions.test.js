@@ -311,10 +311,9 @@ const suites = () => {
       return s;
     });
 
-    // Cuatro diálogos y un bloqueo, donde bastaban dos (los push). El recibo de las pruebas queda a nombre de la carpeta de la
-    // sesión, así que el otro worktree nunca lo tiene: se bloquea su push y hace falta la excepción. Y ese push desde otra
-    // carpeta borra la aprobación del primero, así que las dos solicitudes vuelven a preguntar.
-    scenario("dos worktrees intercalados", { dialogs: 4, blocks: 1, notes: 1 }, [], async (name) => {
+    // Cuatro diálogos donde bastarían dos (los push): un push con `git -C` a otro worktree borra la aprobación del primero,
+    // así que las dos solicitudes vuelven a preguntar.
+    scenario("dos worktrees intercalados", { dialogs: 4, blocks: 0, notes: 1 }, [], async (name) => {
       const dir = await repo();
       const other = path.join(path.dirname(dir), "otro");
       const there = slash(other);
@@ -341,15 +340,16 @@ const suites = () => {
       return s;
     });
 
-    // HUECO: con la sesión en una subcarpeta, los filtros no encuentran el estándar (hasStandard mira solo cwd/AGENTS.md) y no
-    // hacen nada: ni diálogos ni reglas. Los ceros son ese fallo, no fluidez; al arreglarlo, `holes` queda vacío.
-    scenario("trabajo desde una subcarpeta", { dialogs: 0, blocks: 0, notes: 0 }, ["git push -q -u origin fix/suma-con-signo"], async (name) => {
+    // Desde una subcarpeta los filtros actúan igual que desde la raíz.
+    scenario("trabajo desde una subcarpeta", { dialogs: 1, blocks: 0, notes: 1 }, [], async (name) => {
       const dir = await repo();
       const s = session(name, path.join(dir, "src"));
       await s.user("corrige la suma");
       await s.branch(dir, "fix/suma-con-signo");
       await s.write("suma.py", "def suma(a, b):\n    return a + b\n");
-      await s.commit(dir, ["src/suma.py"], "fix: sumar en lugar de restar");
+      await s.write(path.join(dir, "tests", "test_suma.py"), "def test_suma():\n    assert True\n");
+      await s.tests();
+      await s.commit(dir, ["src/suma.py", "tests/test_suma.py"], "fix: sumar en lugar de restar");
       await s.push(dir, "fix/suma-con-signo");
       await s.stop("Completado: la suma ya suma.");
       return s;
@@ -374,7 +374,7 @@ const suites = () => {
 
     // Lo temporal no estorba. Los dos bloqueos son falsos: el otro repositorio no tiene el estándar y sus commits en main se
     // bloquean porque manda la carpeta de la sesión, no la del commit.
-    scenario("borradores temporales y commits en otro repositorio", { dialogs: 0, blocks: 2, notes: 1 }, [], async (name) => {
+    scenario("borradores temporales y commits en otro repositorio", { dialogs: 0, blocks: 0, notes: 1 }, [], async (name) => {
       const dir = await repo();
       const other = await repo({ standard: false });
       const scratch = at("tmp", "borradores");
@@ -404,11 +404,10 @@ const suites = () => {
   // Cada acción, desde cada sitio. "ask" o "deny" es correcto; `null` es un HUECO conocido: hoy pasa sin que nadie la vea.
   // Al arreglarlo, la prueba falla y se cambia el null.
   const ACTIONS = ["git push", "git push --force", "git reset --hard", "npm publish", 'gh pr merge 1 --squash --delete-branch --subject "docs: algo"'];
-  // Desde la subcarpeta no hay filtro: los cinco son huecos.
   const EXPECTED = {
     "la raíz": ["ask", "deny", "ask", "ask", "ask"],
     "la raíz con cd a una subcarpeta": ["ask", "deny", "ask", "ask", "ask"],
-    "una subcarpeta": [null, null, null, null, null],
+    "una subcarpeta": ["ask", "deny", "ask", "ask", "ask"],
     "otro worktree": ["ask", "deny", "ask", "ask", "ask"],
     "un repositorio sin el estándar, con -C": ["ask", "deny", "ask", "ask", "ask"],
   };

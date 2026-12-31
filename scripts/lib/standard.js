@@ -46,9 +46,21 @@ function historyMode(dir) {
   return match ? match[1] : "por cambio";
 }
 
+// La raíz del proyecto con el estándar al que pertenece una carpeta, o null: ella o, dentro de un repositorio, una de las
+// de encima hasta la raíz de este. Sin repositorio solo cuenta la propia carpeta: así nada se hereda de fuera.
+function projectRoot(dir) {
+  const marked = (at) => Boolean(read(path.join(at, "AGENTS.md"))?.includes(START));
+  const from = path.resolve(dir);
+  let found = null;
+  for (let at = from; ; at = path.dirname(at)) {
+    if (!found && marked(at)) found = at;
+    if (fs.existsSync(path.join(at, ".git"))) return found;
+    if (at === path.dirname(at)) return marked(from) ? from : null;
+  }
+}
+
 function hasStandard(dir) {
-  const agents = read(path.join(dir, "AGENTS.md"));
-  return Boolean(agents && agents.includes(START));
+  return projectRoot(dir) !== null;
 }
 
 // Quita los bloques de código y el código en línea, para no confundirlos con texto.
@@ -1064,6 +1076,7 @@ module.exports = {
   documents,
   ignored,
   hasStandard,
+  projectRoot,
   checkReadme,
   readmeWarnings,
   SECTIONS,
