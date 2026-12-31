@@ -58,7 +58,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio. La excepción es [lo pequeño](#agrupar-lo-pequeño).
 - **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
 - **Una rama ya fusionada o cerrada no se reutiliza;** una que crece o envejece se integra por partes.
-- **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia; si las partes no funcionan solas, salen en una sola solicitud.
+- **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia: en cuanto comprueba e integra el trabajo de un agente, borra su rama y su worktree si no queda en ellos nada propio, sin esperar al final; si alguno queda, dice cuál es y por qué, para que no confunda; si las partes no funcionan solas, salen en una sola solicitud.
 - **El asistente decide,** lo dice en una línea y, si no puede saber si las cosas van juntas, las separa. Con historial por día, la rama es la del día.
 - **Cortas:** salen de la rama principal y se borran después del merge.
 
