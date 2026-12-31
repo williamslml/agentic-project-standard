@@ -126,6 +126,24 @@ test("vocabulario: cada idioma define lo mismo y los filtros no llevan palabras 
   }
 });
 
+test("vocabulario: qué cuenta como un sí, como un no y como la pregunta de aplicar", () => {
+  const { agrees, refuses, asksToApply } = require("../../scripts/lib/language");
+  const yes = ["sí", "s", "sí, escríbelas", "pues sí, no hagas push", "yes, go ahead", "vale, gracias"];
+  const no = ["vale la pena?", "sí, pero antes corrige el typo", "por supuesto que no", "sí, y si no pasan las pruebas para", "sí, pero espera", "continúa"];
+  assert.deepEqual(
+    yes.filter((text) => !agrees(text)),
+    [],
+  );
+  assert.deepEqual(
+    no.filter((text) => agrees(text)),
+    [],
+  );
+  assert.ok(asksToApply("Plan.\n\n¿Lo aplico?"));
+  assert.ok(!asksToApply("¿Quieres cambiar algo antes de aplicarlo?"));
+  assert.ok(refuses("no, gracias", "¿Lo aplico?"));
+  assert.ok(!refuses("no, quita oasdiff", "¿Lo aplico?"));
+});
+
 test("vocabulario: un mensaje hecho para agotar el tiempo se decide al momento", () => {
   const { agrees } = require("../../scripts/lib/language");
   const inputs = [`mira esto.\n${" ".repeat(3900)}y entonces push push push push push que pasa?`, `no ${"pr,".repeat(2666)}`, `${"x ".repeat(500000)}push`];

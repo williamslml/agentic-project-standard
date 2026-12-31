@@ -45,10 +45,8 @@ const LANGUAGES = {
     hold:
       "espera\\w*|esp[eé]rate|todav[ií]a no|a[uú]n no|mejor no|m[aá]s tarde|quiz[aá]s?|tal vez|no s[eé]|detente|d[eé]ja(?:lo|me)\\w*|dame|un (?:momento|segundo|rato)|" +
       "olv[ií]da\\w*|nada|ning[uú]n\\w*|basta|l[oa]s? hago yo|yo (?:l[oa]s? )?hago|me encargo yo|yo me encargo",
-    // Una pregunta del asistente que empieza así propone esperar, y un sí a ella no aprueba nada: "¿Omito el push?".
     // Lo que convierte un sí en otra cosa: "sí, pero antes corrige el typo", "sí, mañana".
     but: "pero|antes|despu[eé]s|luego|ma[nñ]ana|si|aunque|primero|salvo que|a menos que",
-    // Una pregunta que da a elegir no se contesta con un sí: "¿Hago el merge o termino el arreglo?". "En hooks o scripts" no da a elegir.
     negationBefore: "no|nunca|jam[aá]s|ni|sin|tampoco|evita|evitar",
     negationAfter: "(?:todav[ií]a\\s+|a[uú]n\\s+|por ahora\\s+)?no(?:\\s+(?:todav[ií]a|a[uú]n|por ahora))?|nunca|jam[aá]s",
     // Niegan la acción que llevan justo detrás: "cancela el push", "todo menos el push". No "menos el .env y súbelo" ni "al menos haz el commit".
@@ -82,8 +80,6 @@ const LANGUAGES = {
     // Lo que acompaña al nombre sin decir nada de él: "el push de la rama", "el merge a main".
     object:
       "de|del|a|al|en|con|para|hacia|la|el|los|las|lo|est[aeo]s?|es[aeo]s?|mi|tu|su|que|todo|tod[oa]s|ramas?|cambios?|arreglos?|archivos?|solicitud|solicitudes|main|master|origin|remoto|hoy|ayer|ahora|ya|tambi[eé]n|primero|luego|despu[eé]s|nada|m[aá]s|solamente|solo|pendientes?|qued[oó]|queda|falta|faltaba|nuev[oa]s?|est[aá]|mensaje|docs?|documentos?|bien|aprobad[oa]|autorizad[oa]|perfecto|gracias|directo|normal|abro|hago|subo|cierro|squash|y|e|o",
-    // Afirma algo de la acción en lugar de pedirla. En la pregunta del asistente, un sí a esto no la aprueba.
-    state: "(?:ya )?(?:est[aá]|queda|qued[oó]|fue|es|ya|se|sali[oó]|pas[oó]|termin[oó])",
     // Lo que se deja fuera de lo que se pide: "y el merge aparte", "dejo el push para después", "omito la solicitud".
     apart: "aparte|por separado",
     later: "(?:despu[eé]s|luego)(?! del?(?![a-záéíóúñ]))|m[aá]s tarde|ma[nñ]ana|otro d[ií]a",
@@ -92,12 +88,6 @@ const LANGUAGES = {
     negated: "hagas|haga|lances|ejecutes|quiero|queremos",
     // Lo que puede ir entre el no y ese verbo: "no quiero que hagas:". No otra cosa: "si no hay cambios quiero:" pide.
     between: "quiero|queremos|que|t[uú]|usted",
-    // Lo mismo delante ("y tú te encargas del merge") o detrás ("el merge cuando tú digas"), solo en la pregunta del asistente.
-    // "Tú" y "usted" también, salvo que la acción cuelgue de un "que": "y tú luego el merge", no "¿Quiere usted que haga el merge?".
-    handsOver: "te (?:encargas|ocupas|toca|dejo)|haces|hagas|(?:tú|usted)(?![^,;]*\\sque(?:\\s+yo)?(?:\\s+\\S+)?(?:\\s+(?:el|la|los|las|un|una))?\\s*$)",
-    whenever: "cuando (?:t[uú] )?(?:me )?(?:lo )?(?:digas|quieras|puedas|decidas)",
-    // Lo que el asistente deja en manos de la persona: "y el merge lo haces tú".
-    yours: "(?:lo|la) hac(?:es t[uú]|e usted)",
     // Un día, solo justo detrás: "el merge el lunes", no "el informe del lunes".
     day: "(?:(?:para|hasta) )?(?:el (?:pr[oó]ximo )?(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|la (?:pr[oó]xima semana|semana que viene))",
     leaving: "dej\\w*",
@@ -167,14 +157,10 @@ const LANGUAGES = {
       "do|make|create|open|run|go|go ahead|perform|execute|start|finish|complete|send|submit|ship|proceed|continue|close|approve|authori[sz]e|trigger|raise|launch|confirm|want|need|prepare|publish|redo|retry|repeat|split|amend|let'?s|just|only|also|plus|and|including|with|into",
     object:
       "of|to|into|on|in|for|from|with|the|a|this|that|these|those|my|your|our|all|everything|branch(?:es)?|changes?|fix(?:es)?|files?|main|master|origin|remote|today|yesterday|now|too|also|first|then|only|just|please|thanks|pending|left|new|message|docs?|documents?|is|are|looks?|fine|good|ok|okay|approved|great|squash|and|or|it|do",
-    state: "(?:is|was|are|were|has|had|got|went|looks|passed|finished)",
     apart: "separately|apart",
     later: "later|tomorrow|afterwards",
     negated: "do|make|run|want",
     between: "want|you|to|that",
-    handsOver: "you (?:do|handle|make|run|decide|take care of)|^\\s*you\\s*$",
-    whenever: "when(?:ever)? you (?:say|want|like|decide|tell me|are ready)",
-    yours: "(?:is|stays) (?:yours|up to you|with you)|you (?:do|handle)(?: it)?",
     day: "(?:(?:on|for|until) )?(?:next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week)(?= *$)",
     leaving: "leav\\w*",
     until: "for|until|pending",
@@ -251,7 +237,6 @@ const STUDY = new RegExp(`(?<!${LETTER})(?:${all("study")})(?:\\s+(?:${all("glue
 // ¿El nombre de la acción está pedido o solo se habla de ella? Sin artículo delante es el verbo o la orden ("commit y push").
 const ARTICLE = new RegExp(`(?:^|\\s|[¿(])(?:${all("article")})\\s*$`, "i");
 const ORDER = new RegExp(`(?<!${LETTER})(?:${all("order")}|${all("request")}|${all("yes")})(?!${LETTER})`, "i");
-const STATE = new RegExp(`^\\s+(?:${all("state")})(?!${LETTER})`, "i");
 const OBJECT = new RegExp(`^(?:${all("object")}|${EVERY})$`, "i");
 // Cada palabra que lo acompaña es conocida, o es un número, una ruta o una rama. Una sola que no lo sea ya dice otra cosa.
 const COURTESY = new RegExp(`(?<!${LETTER})(?:${all("polite")})(?!${LETTER})`, "gi");
@@ -261,11 +246,9 @@ const plain = (rest) =>
     .split(/\s+/)
     .filter(Boolean)
     .every((word) => OBJECT.test(word) || /[\d/_.\x60-]/.test(word));
-function requested(clauses, own, rest, asking) {
+function requested(clauses, own, rest) {
   // En "after that push it", lo que sigue dice que es el verbo.
   if (!ARTICLE.test(own) || /^\s+(?:it|them|the|these|those|everything)(?!\S)/i.test(rest)) return true;
-  // La pregunta del asistente la nombra con cualquier verbo ("¿Apruebas el merge?"), salvo que cuente cómo está.
-  if (asking) return !STATE.test(rest);
   // "quiero que el push vaya más rápido" pide otra cosa: detrás de "que", el verbo tiene que ser de los que la piden.
   const parts = own.replace(ARTICLE, " ").split(/(?<!\S)(?:que|that)(?!\S)/i);
   const near = parts.pop();
@@ -280,9 +263,6 @@ const JOINT = new RegExp(`[()]|(?<!\\S)(?:${all("joint")})(?!\\S)`, "i");
 const APART = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("apart")})(?!${LETTER})`, "i");
 const LATER = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("later")})(?!${LETTER})`, "i");
 const DAY = new RegExp(`^\\s+(?:${all("day")})(?!${LETTER})`, "i");
-const YOURS = new RegExp(`^\\s+(?:${all("yours")})(?!${LETTER})`, "i");
-const HANDS_OVER = family(all("handsOver"));
-const WHENEVER = new RegExp(`^(?:\\s+\\S+){0,3}?\\s+(?:${all("whenever")})(?!${LETTER})`, "i");
 const LEAVE = family(all("leave"));
 const LEAVING = family(all("leaving"));
 const UNTIL = new RegExp(`^\\s+(?:${all("until")})(?!${LETTER})`, "i");
@@ -341,7 +321,7 @@ function agrees(text) {
 // "sin push", "el commit no", "cancela el push", "el push lo hago yo") y null si no la nombra, o solo de pasada
 // ("antes del commit", "si subes el timeout…"). La negación se mira dentro de la misma cláusula y se hereda en una
 // lista ("no hagas commit, push ni merge"). En el mensaje de la persona, una pregunta solo cuenta si alguna de sus
-// cláusulas empieza pidiendo ("perfecto, ¿puedes subirlo?"); en la del asistente (`asking`), la pregunta es lo que se aprueba.
+// cláusulas empieza pidiendo ("perfecto, ¿puedes subirlo?").
 // La frase donde está un trozo de texto: lo que lleva delante, si es una pregunta y dónde acaba. Una petición en forma de
 // pregunta ("¿puedes hacer el commit?") no cuenta como pregunta.
 function sentenceOf(source, index, end) {
@@ -388,7 +368,7 @@ function asList(text) {
   }
   return lines.join("\n");
 }
-function mentions(text, wanted, asking = false) {
+function mentions(text, wanted) {
   const source = asList(clean(text));
   const found = new RegExp(wanted.source, wanted.flags.replace("g", "") + "g");
   let named = null;
@@ -399,7 +379,7 @@ function mentions(text, wanted, asking = false) {
     const end = match.index + match[0].length;
     const after = source.slice(end);
     const { lead, asked } = sentenceOf(source, match.index, end);
-    if (asked && !asking) continue;
+    if (asked) continue;
     // Tampoco pide nada dentro de un nombre, y un sí que habla de "pre-commit" no es un sí limpio al push.
     if (inName(source, match.index, end)) {
       passing = true;
@@ -431,10 +411,11 @@ function mentions(text, wanted, asking = false) {
       (inherited && LIST.test(own + match[0] + rest)) ||
       NEGATION_AFTER.test(rest) ||
       NEGATION_APART.test(after) ||
-      (asking ? YOURS.test(rest) || WHENEVER.test(rest) || HANDS_OVER.test(own.split(JOINT).pop()) : MINE_BEFORE.test(own) || MINE_AFTER.test(rest));
+      MINE_BEFORE.test(own) ||
+      MINE_AFTER.test(rest);
     if (negated) named = false;
     // Con artículo y sin nadie que la pida, solo se habla de ella: "el push nos dio guerra".
-    else if (NOUN.test(match[0]) && !requested(clauses, own, rest, asking)) passing = true;
+    else if (NOUN.test(match[0]) && !requested(clauses, own, rest)) passing = true;
     else return true;
   }
   return passing ? PASSING : named;
@@ -516,7 +497,5 @@ function stateOf(line) {
   }
   return -1;
 }
-// Lo citado y lo que va en código habla de la frase, no de lo que se pide o se hizo.
-const unquoted = (text) => String(text).replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”|`[^`\n]*`|^\s*>.*$/gm, "");
 
-module.exports = { LANGUAGES, agrees, refuses, asksToApply, mentions, stateOf, unquoted, detect, useLanguage, say };
+module.exports = { LANGUAGES, agrees, refuses, asksToApply, stateOf, useLanguage, say };
