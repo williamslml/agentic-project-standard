@@ -241,5 +241,8 @@ test("presupuesto: sin tiempo para leer una orden larga, pregunta aunque lo irre
   const dir = project();
   const command = `${"git status\n".repeat(40)}npm publish`;
   const data = { session_id: `corte-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command } };
-  assert.equal(hook("pre-tool", data, { ...process.env, APS_BUDGET_MS: "0" }).hookSpecificOutput.permissionDecision, "ask");
+  // Su registro de errores va aparte: este corte es a propósito.
+  const logs = fs.mkdtempSync(path.join(os.tmpdir(), "aps-registro-"));
+  const env = { ...process.env, APS_BUDGET_MS: "0", TEMP: logs, TMP: logs, TMPDIR: logs };
+  assert.equal(hook("pre-tool", data, env).hookSpecificOutput.permissionDecision, "ask");
 });

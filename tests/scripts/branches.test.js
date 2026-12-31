@@ -1,7 +1,9 @@
 // El modelo de ramas declarado en docs/preferences.md: qué se cuida como la rama principal, qué se puede crear, cuándo se
 // integra sin squash y qué dicen los diálogos. Uso: node --test tests/scripts
 
-const { test } = require("node:test");
+const { test: declare } = require("node:test");
+const mine = require("./helpers/shard")(__filename, 2);
+const test = (...args) => mine() && declare(...args);
 const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");

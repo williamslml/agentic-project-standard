@@ -31,7 +31,7 @@ const {
   DIR,
 } = require("../lib/hook");
 const { useLanguage, say } = require("../lib/language");
-const { hasStandard, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
+const { hasStandard, projectRoot, ignored, historyMode, branchMode, riskOf, read, SECRET_FILE } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 const batch = require("../lib/batch");
@@ -281,10 +281,25 @@ function withoutMessages(text) {
   return out + text.slice(at);
 }
 // El commit no sube nada y no se pregunta, salvo que no se sepa con certeza qué parte de la orden es texto: entonces un
-// mensaje podría esconder otra orden y decide la persona. Se lee de principio a fin, sin escapes, comentarios ni variables;
-// los únicos heredocs son los de texto literal.
-const PART =
-  /("\$\(cat[ \t]*<<-?[ \t]*'([\w-]+)'\r?\n[\s\S]*?\n\2\r?\n[ \t]*\)"|<<-?[ \t]*'([\w-]+)'[ \t]*\r?\n[\s\S]*?\n\3(?=\r?\n|$))|('[^']*'|"(?:\\[\s\S]|[^"\\$`])*")|@(?!['"])|[^'"\\#<`$(){}@\u2018-\u201e]+/y;
+// mensaje podría esconder otra orden y decide la persona. Se lee de principio a fin y solo pasa lo que no puede ejecutar
+// nada: textos literales, los únicos heredocs de texto literal, un comentario sin comillas, \ ni ` que lo alarguen, la \ de la ruta de
+// un cd y, en el mensaje de un commit entre comillas, variables simples y $(date).
+const EXPANDS = String.raw`\$(?:[A-Za-z_]\w*(?::\w+)?|\{[A-Za-z_]\w*\}|\(date(?:[ \t]+-u)?(?:[ \t]+\+(?:'[^'"$\x60\\\n]*'|[%\w:./-]+))?\))`;
+const PART = new RegExp(
+  [
+    // 1: texto de un heredoc literal (2 y 3, su marca).
+    String.raw`("\$\(cat[ \t]*<<-?[ \t]*'([\w-]+)'\r?\n[\s\S]*?\n\2\r?\n[ \t]*\)"|<<-?[ \t]*'([\w-]+)'[ \t]*\r?\n[\s\S]*?\n\3(?=\r?\n|$))`,
+    // 4: un texto entre comillas.
+    String.raw`('[^']*'|"(?:\\[\s\S]|[^"\\$\x60])*")`,
+    // 5: el mensaje de un commit, con lo que se expande sin ejecutar nada que suba.
+    String.raw`(?<=(?:^|[;&|\n])[ \t]*(?:[A-Za-z_]\w*=[\w./:-]*[ \t]+)*git[ \t][^;&|\n]*?\bcommit\b[^;&|\n]*?[ \t](?:-[a-zA-Z]*m|--message=?)[ \t]*)("(?:\\[\s\S]|[^"\\$\x60]|${EXPANDS})*")`,
+    String.raw`(?<![^ \t\n])#[^\n\\\x60'"\u2018-\u201e]*(?![^\n])`,
+    String.raw`(?<=(?:^|[;&\n])[ \t]*(?:cd|pushd|Set-Location)[ \t]+(?:[\w.:/~-]|\\[\w.~-])*)\\[\w.~-]`,
+    String.raw`@(?!['"])`,
+    String.raw`[^'"\\#<\x60$(){}@\u2018-\u201e]+`,
+  ].join("|"),
+  "y",
+);
 const HERE_STRING = /@(['"])\r?\n[\s\S]*?\r?\n\1@/y;
 function clearCommit(command, powershell) {
   let texts = 0;
@@ -295,7 +310,7 @@ function clearCommit(command, powershell) {
     if (!part) return false;
     if (here || part[1]) texts++;
     // Un texto que nombra un commit o una solicitud confunde dónde empieza el mensaje.
-    else if (part[4] && new RegExp(WITH_MESSAGE.source).test(part[4])) return false;
+    else if (new RegExp(WITH_MESSAGE.source).test(part[4] || part[5] || "")) return false;
     at += part[0].length;
   }
   return !PIPED.test(command) && heredocs(command).found.length === texts;
@@ -324,7 +339,7 @@ let merges = [];
 const moves = (text) =>
   text.matchAll(
     new RegExp(
-      String.raw`(?:^|[\s;&|(])git\s+(?:switch|checkout)\s+(?:(?:-q|--quiet)\s+)?(-[cCbB]\s+|--create\s+)?["']?([\w./-]+)["']?(\s+(?:origin\/)?(?:${mainPattern()}))?(?:\s*\d*>>?\s*(?:&\d|[\w./-]+))*\s*(?=$|[;&|\n])`,
+      String.raw`(?:^|[\s;&|(])git\s+(?:switch|checkout)\s+(?:(?:-q|--quiet)\s+)?(-[cCbB]\s+|--create\s+)?["']?([\w./-]+)["']?(\s+(?:origin\/)?(?:${mainPattern()}))?(?:\s+(?:--no-track|--quiet|-q))*(?:\s*\d*>>?\s*(?:&\d|[\w./-]+))*\s*(?=$|[;&|\n])`,
       "g",
     ),
   );
@@ -660,7 +675,7 @@ function approval(pending, asks, data, cwd, code, advice) {
   if (!data.turn_id) {
     const state = loadState(data.session_id);
     // La corrección de la CI, con sus límites, sube sin diálogo: es la única excepción del push.
-    if (pending.size === 1 && pending.has("push") && !asks.length && !EXCEPTION_MARK.test(command) && flow.ciFix(cwd, data.session_id, command)) return;
+    if (pending.size === 1 && pending.has("push") && !asks.length && !EXCEPTION_MARK.test(command) && flow.ciFix(projectRoot(cwd) || cwd, data.session_id, command)) return;
     // El push de este turno ya se aprobó incluyendo su solicitud: no se pregunta otra vez, y vale para una.
     if (pending.has("pr") && !pending.has("push") && state.push?.solo !== false && receipt.pushedNow(cwd, data, state.push) && plainPr(code, receipt.branchOf(cwd))) {
       pending.delete("pr");
@@ -739,9 +754,9 @@ function approval(pending, asks, data, cwd, code, advice) {
 
 // El README de la raíz (ADR 0020): el primer intento de la sesión entrega sus reglas y no escribe; desde ahí pasa
 // (ADR 0028). Con un plan /aps: aprobado no actúa: la persona ya dijo que sí.
-function readmeGate(step, changed, data, state, cwd) {
+function readmeGate(step, changed, data, state, cwd, root) {
   if (step || state.readme) return;
-  if (!changed.some(({ file }) => path.relative(cwd, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;
+  if (!changed.some(({ file }) => path.relative(root, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;
   saveState(data.session_id, { ...state, readme: "entregado" });
   deny(
     say(
@@ -781,7 +796,8 @@ function asksPermanent(command) {
 }
 
 function permitted(data, state, cwd) {
-  const why = hasStandard(cwd) ? layout.closed(cwd, () => mains) : null;
+  const root = projectRoot(cwd);
+  const why = root ? layout.closed(root, () => mains) : null;
   if (!why || why.into) return;
   if (data.turn_id || /^(bypassPermissions|dontAsk)$/.test(data.permission_mode || ""))
     deny(
@@ -807,7 +823,8 @@ function batchOf(command) {
 }
 
 function askBatch(data, state, cwd, numbers) {
-  if (!hasStandard(cwd)) return;
+  const root = projectRoot(cwd);
+  if (!root) return;
   if (data.turn_id || /^(bypassPermissions|dontAsk)$/.test(data.permission_mode || ""))
     deny(
       say(
@@ -815,7 +832,7 @@ function askBatch(data, state, cwd, numbers) {
         "There is no dialog here to confirm the list: the person approves or runs each merge on its own.",
       ),
     );
-  const model = layout.model(cwd, mains);
+  const model = layout.model(root, mains);
   const found = batch.plan(cwd, numbers, mains, (name) => mains.includes(name) || Boolean(layout.find(model, name)));
   if (found.problems) deny(`${say("La lista no está lista; quita o arregla", "The list is not ready; remove or fix")}: ${found.problems.join("; ")}.`);
   saveState(data.session_id, { ...state, batch: { id: data.tool_use_id, prs: found.prs } });
@@ -832,16 +849,19 @@ function check(data) {
   const started = Date.now();
   const cwd = data.cwd || process.cwd();
   const state = loadState(data.session_id);
-  useLanguage({ dir: cwd, prompt: state.prompt });
+  // Las órdenes corren en cwd; las reglas y los documentos del proyecto se leen desde su raíz.
+  const project = projectRoot(cwd);
+  const root = project || cwd;
+  useLanguage({ dir: root, prompt: state.prompt });
   const step = state.aps ? state.step || "plan" : null;
-  if (!step && !hasStandard(cwd)) return;
+  if (!step && !project) return;
   mains = receipt.mainBranches(cwd);
 
   const tool = data.tool_name;
   const args = data.tool_input || {};
   const command = tool === "Bash" || tool === "PowerShell" ? String(args.command || "") : null;
   const changed = edits(data);
-  model = command !== null && /\b(git|gh)\b/i.test(command) ? layout.model(cwd, mains) : null;
+  model = command !== null && /\b(git|gh)\b/i.test(command) ? layout.model(root, mains) : null;
 
   if (step === "plan" || step === "lectura" || step === "issues") {
     const why =
@@ -859,11 +879,11 @@ function check(data) {
     if (secret) deny(secret);
     // Leer no cambia nada, y en la carpeta temporal se puede escribir: allí van las descargas.
     if (command === null || /^\*\*\* Begin Patch/m.test(command)) {
-      if (changed.some(({ file }) => !inTemp(path.resolve(cwd, file), cwd))) deny(why);
+      if (changed.some(({ file }) => !inTemp(path.resolve(cwd, file), root))) deny(why);
       return;
     }
     const rest = withoutHeredocs(command);
-    const changes = (order) => (CHANGES.test(order.text) || shellWrites(order.text).length > 0) && !/^[\w.-]+\s+--(help|version)$/.test(order.text) && !allowed(order.text) && !onlyTemp(order, cwd);
+    const changes = (order) => (CHANGES.test(order.text) || shellWrites(order.text).length > 0) && !/^[\w.-]+\s+--(help|version)$/.test(order.text) && !allowed(order.text) && !onlyTemp(order, root);
     if (walk(PIPED.test(rest) ? rest.replace(/["']/g, " ") : inert(bare(rest)), cwd).some(changes)) deny(why);
     return;
   }
@@ -921,6 +941,30 @@ function check(data) {
     return dirs.map((dir) => (path.relative(dir, cwd) ? dir : cwd));
   };
 
+  const gitIn = (folder, ...args) => {
+    try {
+      return execFileSync("git", args, { cwd: folder, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r?\n$/, "");
+    } catch {
+      return null;
+    }
+  };
+  // El repositorio de una carpeta, el mismo en todas sus copias (worktrees); de la que aún no existe, el de la más cercana.
+  const repoOf = once((dir) => {
+    let at = dir;
+    while (!fs.existsSync(at) && at !== path.dirname(at)) at = path.dirname(at);
+    const common = gitIn(at, "rev-parse", "--git-common-dir");
+    return common === null ? null : real(path.resolve(at, common));
+  });
+  // ¿Un commit en esa carpeta queda fuera de lo que rige el estándar? En otro repositorio sin él; o fuera de todo
+  // repositorio, si la orden crea uno nuevo y nada en ella saca otra copia de este ni apunta a él.
+  // Con un cambio de carpeta que no se sigue, no se sabe dónde corre el commit: las reglas de la sesión rigen además.
+  const untracked = /\b(?:push-location|pop-location|popd|builtin|command|source|eval)\b|(?:^|[;&|\n])[^\S\n]*\.\s/i.test(String(command || "").replace(/"[^"]*"|'[^']*'/g, "Q"));
+  const foreign = (dir) => {
+    const repo = repoOf(dir);
+    if (repo === null) return /\bgit\s+(?:init|clone)\b/.test(command) && !/\bworktree\b|\bln\b|mklink|SymbolicLink|Junction|GIT_DIR|git-dir/i.test(command);
+    return repo !== repoOf(root) && !hasStandard(dir);
+  };
+
   // Las ramas del repositorio, en una sola consulta. Si no se pueden leer, cualquiera puede existir.
   const branches = once(() => {
     try {
@@ -941,8 +985,14 @@ function check(data) {
 
   // Una orden partida con \\ o con ` al final de la línea es una sola.
   const joined = (text) => text.replace(/[\\`]\r?\n/g, " ");
-  const committed = once((all) => receipt.commitFiles(cwd, command, all));
-  const missing = once(() => receipt.missing(cwd));
+  // Git da las rutas desde la raíz; las de "git add" se escriben desde la carpeta de la orden. En una que no existe, Git no
+  // responde y quedan solo las escritas.
+  const committed = once((all) => {
+    const tracked = receipt.commitFiles(root, "", all);
+    const added = receipt.commitFiles(path.join(DIR, "sin-git"), command, false);
+    return [...new Set([...tracked, ...added.map((file) => path.relative(root, path.resolve(cwd, file)).split(path.sep).join("/") || file)])];
+  });
+  const missing = once((dir) => receipt.missing(dir));
   // El texto del mensaje de un commit o de una solicitud: -m o --body, aunque ocupe varias líneas, un heredoc, o el archivo
   // de -F o --body-file, también si lo crea la misma orden. Llega desde la acción hasta la siguiente.
   const messageText = (segment, next) => {
@@ -1123,7 +1173,7 @@ function check(data) {
         const release = /^release\/\d+\.\d+$/.test(name);
         // La que el modelo del proyecto declara se permite con su nombre; el resto de reglas sigue igual.
         const listed = Boolean(declared(name));
-        if (!listed && release && branchMode(cwd) !== "con versiones") {
+        if (!listed && release && branchMode(root) !== "con versiones") {
           unless(
             say(
               `Las ramas release/X.Y solo existen con "Ramas: con versiones" en docs/preferences.md (git.md, Metodología). En desarrollo troncal se publica desde main con una etiqueta.`,
@@ -1147,7 +1197,7 @@ function check(data) {
               `The branch "${name}" does not follow git.md: <type>/<effect-in-2-to-5-words>, lowercase with hyphens, under 50 characters and without empty words (wip, final, tmp). Rename it before pushing: git branch -m ${name} fix/<short-effect>.`,
             ),
           );
-        if (!listed && historyMode(cwd) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
+        if (!listed && historyMode(root) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
           const today = new Date().toISOString().slice(0, 10);
           unless(
             say(
@@ -1166,7 +1216,9 @@ function check(data) {
         const own = literal
           .slice(created.index + 1, created.index + NEAR)
           .replace(/\d*>>?\s*(?:&\d|[\w./-]+)/g, "")
-          .split(/[;&|]/, 1)[0];
+          .split(/[;&|]/, 1)[0]
+          // Una opción detrás del punto de partida no lo cambia.
+          .replace(/\s(?:--no-track|--quiet|-q)(?=\s|$)/g, "");
         if (from && !isMain(from) && !new RegExp(String.raw`\s(?:origin\/)?(?:${mainPattern()})\s*$`).test(own)) {
           unless(
             say(
@@ -1241,7 +1293,7 @@ function check(data) {
             ),
           );
         checkLength(title);
-        const template = path.join(cwd, ".github", "pull_request_template.md");
+        const template = path.join(root, ".github", "pull_request_template.md");
         // Qué apartados no pueden faltar lo dice la propia plantilla, con la marca; los demás se omiten si no dicen nada.
         // Sin ninguna marca no se sabe: solo se avisa de una descripción que no sigue la plantilla en nada.
         const sections = (read(template) || "").split(/^(?=## )/m).filter((part) => part.startsWith("## "));
@@ -1322,11 +1374,36 @@ function check(data) {
         if (!COMMIT_FORMAT.test(subject))
           unless(say(`El asunto "${subject}" no sigue Conventional Commits (git.md, Commits).`, `The subject "${subject}" does not follow Conventional Commits (git.md, Commits).`));
       }
-      if (has("commit")) {
+      // Cada commit de la línea, en la rama en la que estará: el segundo de "… && git switch main && git commit" cae en main.
+      const folders = new Set();
+      // Los proyectos en los que puede caer algún commit; null, el de la sesión.
+      const targets = new Set();
+      const commits = has("commit") ? [...code.matchAll(new RegExp(ACTIONS[0].run.source, "g"))].slice(0, 20) : [];
+      const lands = commits.flatMap((commit) => {
+        const prefix = before(index, code, commit.index + 1);
+        const [dir, ...also] = dirsAt(prefix + commit[0].slice(1), commit[0], elsewhere);
+        if (untracked) also.push(cwd);
+        const others = also.filter((folder) => !foreign(folder)).map(branch);
+        for (const at of [dir, ...also]) if (!at || !foreign(at)) targets.add(at ? projectRoot(at) : null);
+        if (foreign(dir)) return others;
+        // En otra carpeta solo cuentan los cambios de rama hechos allí, después del cd.
+        const since = dir === cwd ? prefix : /\s-C\s/.test(commit[0]) ? "" : prefix.split(/(?:^|[\s;&|])(?:cd|pushd|chdir|[sS]et-[lL]ocation)\s/).pop();
+        const move = movedTo(since);
+        if (!move) folders.add(dir);
+        return reached(move) || [move && isMain(move.to) ? move.to : !move && far(index, code, commit.index + 1) ? "main" : branch(dir), ...others];
+      });
+      // Si todos caen fuera, sus reglas no son las de este proyecto.
+      if (has("commit") && (lands.length || !commits.length)) {
         // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
-        if (committed(/\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s)).some(receipt.isCode)) {
-          const untested = missing();
-          if (receipt.unknownTestRow(cwd))
+        const all = /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s);
+        // En otro worktree o proyecto (cd … && git commit) cuentan sus archivos y su recibo, no los de la sesión.
+        const elsewise = (dir) => Boolean(dir && path.relative(dir, root));
+        const others = [...targets].filter(elsewise);
+        const here = !others.length || [...targets].some((dir) => !elsewise(dir));
+        const pending = [...(here && committed(all).some(receipt.isCode) ? [root] : []), ...others.filter((dir) => receipt.commitFiles(dir, command, all).some(receipt.isCode))];
+        if (pending.length) {
+          const untested = [...new Set(pending.flatMap((dir) => missing(dir)))];
+          if (receipt.unknownTestRow(root))
             advise(
               say(
                 'AGENTS.md no tiene una fila de pruebas que el filtro reconozca, así que no comprueba que pasaron. Ejecútalas antes de cerrar y nombra esa fila "Probar" (rules.md, Recibo de pruebas).',
@@ -1342,17 +1419,6 @@ function check(data) {
             );
           }
         }
-        // Cada commit de la línea, en la rama en la que estará: el segundo de "… && git switch main && git commit" cae en main.
-        const folders = new Set();
-        const lands = [...code.matchAll(new RegExp(ACTIONS[0].run.source, "g"))].slice(0, 20).flatMap((commit) => {
-          const prefix = before(index, code, commit.index + 1);
-          const [dir, ...also] = dirsAt(prefix + commit[0].slice(1), commit[0], elsewhere);
-          // En otra carpeta solo cuentan los cambios de rama hechos allí, después del cd.
-          const since = dir === cwd ? prefix : /\s-C\s/.test(commit[0]) ? "" : prefix.split(/(?:^|[\s;&|])(?:cd|pushd|chdir|[sS]et-[lL]ocation)\s/).pop();
-          const move = movedTo(since);
-          if (!move) folders.add(dir);
-          return reached(move) || [move && isMain(move.to) ? move.to : !move && far(index, code, commit.index + 1) ? "main" : branch(dir), ...also.map(branch)];
-        });
         const current = lands.find(isMain) || lands[0] || branch(cwd);
         if (isMain(current))
           unless(
@@ -1534,7 +1600,7 @@ function check(data) {
           ),
         );
       // Un commit en la misma orden no sustituye al recibo: lo que ya está confirmado sube igual.
-      if (!untestedIn.has(at)) untestedIn.set(at, flow.untested(at));
+      if (!untestedIn.has(at)) untestedIn.set(at, flow.untested(projectRoot(at) || at));
       const untested = untestedIn.get(at);
       if (untested.length)
         unless(
@@ -1567,18 +1633,12 @@ function check(data) {
 
   // Nada se escribe en una rama permanente ni en una ya integrada: el trabajo empieza en su rama. Cuenta el repositorio de
   // cada archivo; fuera de uno con el estándar o en lo que Git ignora no estorba.
-  const gitIn = (folder, ...args) => {
-    try {
-      return execFileSync("git", args, { cwd: folder, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r?\n$/, "");
-    } catch {
-      return null;
-    }
-  };
   const spots = new Map();
   const spot = (folder) => {
     if (!spots.has(folder)) {
       const [top, prefix] = (gitIn(folder, "rev-parse", "--show-toplevel", "--show-prefix") ?? "").split(/\r?\n/);
-      const why = top && hasStandard(top) ? layout.closed(top, receipt.mainBranches) : null;
+      const own = top ? projectRoot(folder) : null;
+      const why = own ? layout.closed(own, receipt.mainBranches) : null;
       spots.set(folder, why && { ...why, top, prefix: prefix || "" });
     }
     return spots.get(folder);
@@ -1627,7 +1687,7 @@ function check(data) {
     const line = loosen(inert(bare(withoutHeredocs(command))));
     // Con comillas que no se saben emparejar, se mira todo.
     const paired = !TRICKY.test(line) && !quoteAfterHash(line);
-    for (const order of walk(line, cwd)) {
+    for (const order of walk(line, cwd, { made: true })) {
       if (overBudget(seen++, started)) throw new Error("sin tiempo: la orden tiene demasiadas líneas");
       const [go] = flow.gitOrders(order.text, order.dir || cwd);
       const words = flow.wordsOf(order.text);
@@ -1655,10 +1715,10 @@ function check(data) {
     }
   }
   for (const { file, content } of changed) {
-    const rel = path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/");
+    const rel = path.relative(root, path.resolve(cwd, file)).split(path.sep).join("/");
     // Las preferencias, del proyecto o personales, solo cambian con la aprobación de la persona (process.md, Preferencias).
     const personal = /[\\/]\.claude[\\/]CLAUDE\.md$|[\\/]\.codex[\\/]AGENTS\.md$/.test(path.resolve(cwd, file));
-    if (personal || (rel === "docs/preferences.md" && fs.existsSync(path.join(cwd, rel)))) {
+    if (personal || (rel === "docs/preferences.md" && fs.existsSync(path.join(root, rel)))) {
       unless(
         say(
           dialog
@@ -1673,7 +1733,7 @@ function check(data) {
     if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
     // Los casos de eval no son documentación: claude plugin eval los lee como .md.
     const evalCase = /^tests?\/evals\/.+\/(prompt|graders\/[^/]+)\.md$/i.test(rel);
-    if (/^(src|app|lib|scripts|tests?)\/.+\.md$/i.test(rel) && !evalCase && !/(^|\/)(README|AGENTS|CLAUDE|CHANGELOG|SKILL)\.md$/i.test(rel) && !fs.existsSync(path.join(cwd, rel))) {
+    if (/^(src|app|lib|scripts|tests?)\/.+\.md$/i.test(rel) && !evalCase && !/(^|\/)(README|AGENTS|CLAUDE|CHANGELOG|SKILL)\.md$/i.test(rel) && !fs.existsSync(path.join(root, rel))) {
       unless(
         say(
           `La documentación va en docs/, no dentro del código: ${rel}. Busca su sitio en el mapa de AGENTS.md (Dónde va cada cosa).`,
@@ -1681,7 +1741,7 @@ function check(data) {
         ),
       );
     }
-    if (!rel.includes("/") && rel.toLowerCase().endsWith(".md") && !ROOT_DOCS.has(rel) && !fs.existsSync(path.join(cwd, rel))) {
+    if (!rel.includes("/") && rel.toLowerCase().endsWith(".md") && !ROOT_DOCS.has(rel) && !fs.existsSync(path.join(root, rel))) {
       unless(
         say(
           `En la raíz solo van README.md, AGENTS.md, CLAUDE.md y CHANGELOG.md. ${rel} va en su sitio del mapa (docs/) o, si es un borrador, en la carpeta temporal del sistema.`,
@@ -1690,7 +1750,7 @@ function check(data) {
       );
     }
     const secret = content.match(SECRET_VALUE);
-    if (secret && !ignored(cwd, rel)) {
+    if (secret && !ignored(root, rel)) {
       deny(
         say(
           `${rel} llevaría un valor con forma de secreto (${secret[0].slice(0, 8)}…) en un archivo que Git sube. Léelo de una variable de entorno y deja el valor en .env, que no se versiona (security.md).`,
@@ -1708,7 +1768,7 @@ function check(data) {
       );
     }
   }
-  readmeGate(step, changed, data, state, cwd);
+  readmeGate(step, changed, data, state, cwd, root);
   const advice = notes.length ? `${say("Nota (no bloquea):", "Note (not blocking):")}\n- ${[...new Set(notes)].join("\n- ")}` : "";
   approval(pending, asks, data, cwd, executed, advice);
   if (advice) note(advice, "PreToolUse");

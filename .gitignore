@@ -35,6 +35,9 @@ secrets.toml
 .claude/*.local.*
 CLAUDE.local.md
 
+# Worktrees de sesiones en paralelo
+.claude/worktrees/
+
 # Resultados de claude plugin eval
 tests/evals/results/
 

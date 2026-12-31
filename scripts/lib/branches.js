@@ -213,6 +213,34 @@ const lines = (text) =>
     .split("\n")
     .filter(Boolean);
 
+// ¿Está ya en `into` todo lo que `ref` cambia desde `base`? Entonces fusionarla (también tras un squash) no cambiaría nada.
+function contained(dir, ref, base, into) {
+  // Los tres árboles de una vez: si el trabajo no cambia nada desde la base, no hay nada que dar por integrado.
+  const [mine, common, theirs] = lines(git(dir, "rev-parse", `${ref}^{tree}`, `${base}^{tree}`, `${into}^{tree}`));
+  return mine !== common && lines(git(dir, "merge-tree", "--write-tree", into, ref))[0] === theirs;
+}
+
+// ¿Está probado que `into` tiene el contenido de `ref`? Un merge driver propio puede descartar cambios en el ensayo.
+function provablyIn(dir, ref, into) {
+  const base = git(dir, "merge-base", ref, into);
+  return Boolean(base) && git(dir, "config", "--get-regexp", "^merge\\..+\\.driver$") === null && plainMerge(dir, ref, base) && contained(dir, ref, base, into);
+}
+
+// ¿Se fusionan como siempre los archivos que cambia `ref`? Con el atributo merge (union, binary…) el ensayo puede dar por
+// integrado lo que no está.
+function plainMerge(dir, ref, base) {
+  // Desde la raíz: diff da rutas desde ella y check-attr las lee desde la carpeta en la que corre.
+  const top = git(dir, "rev-parse", "--show-toplevel") || dir;
+  const changed = git(dir, "diff", "--name-only", "--no-renames", "-z", base, ref);
+  if (!changed) return changed === "";
+  try {
+    const out = execFileSync("git", ["check-attr", "--stdin", "-z", "merge"], { cwd: top, encoding: "utf8", input: changed, stdio: ["pipe", "pipe", "ignore"] });
+    return out.split("\0").every((value, i) => i % 3 !== 2 || value === "unspecified" || value === "set");
+  } catch {
+    return false;
+  }
+}
+
 // La permanente en la que el trabajo de la rama actual ya está, o null. Con commit de merge, HEAD es un padre que no es el
 // primero y no está en la línea de ninguna permanente (una rama recién creada sí lo está). Tras un squash, fusionarla no
 // cambiaría nada. Un fast-forward no se distingue de una rama nueva, y sin traer los cambios del remoto no se ve: entonces
@@ -236,11 +264,7 @@ function integrated(dir, permanent, head) {
       const merged = lines(git(dir, "rev-list", "--merges", "--parents", "--max-count=500", `HEAD..${ref}`)).some((line) => line.split(" ").slice(2).includes(head));
       if (merged) own ??= new Set(lines(git(dir, "rev-list", "--first-parent", "--max-count=5000", ...refs)));
       done = merged && !own.has(head);
-    } else if (base) {
-      // Los tres árboles de una vez: si el trabajo no cambia nada desde la base, no hay nada que dar por integrado.
-      const [mine, common, theirs] = lines(git(dir, "rev-parse", "HEAD^{tree}", `${base}^{tree}`, `${ref}^{tree}`));
-      if (mine !== common) done = lines(git(dir, "merge-tree", "--write-tree", ref, "HEAD"))[0] === theirs;
-    }
+    } else if (base) done = contained(dir, "HEAD", base, ref);
     if (done) return ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, "");
   }
   return null;
@@ -339,4 +363,4 @@ function rewrites(name, args, git) {
   return { paths: scripted ? files : files.slice(1) };
 }
 
-module.exports = { MAY_WRITE, rewrites, closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN };
+module.exports = { MAY_WRITE, rewrites, closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN, provablyIn };

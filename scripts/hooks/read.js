@@ -6,7 +6,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { main, input, loadState, commandOf, deny } = require("../lib/hook");
-const { hasStandard } = require("../lib/standard");
+const { projectRoot } = require("../lib/standard");
 const { secretTool } = require("../lib/secrets");
 const { useLanguage, say } = require("../lib/language");
 
@@ -25,11 +25,12 @@ main(() => {
     const secret = secretTool(data.tool_name, args, cwd);
     if (secret) deny(secret);
   }
-  if (!hasStandard(cwd)) return;
+  const root = projectRoot(cwd);
+  if (!root) return;
   useLanguage({ dir: cwd, prompt: state.prompt });
   let agents;
   try {
-    agents = fs.readFileSync(path.join(cwd, "AGENTS.md"), "utf8");
+    agents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8");
   } catch {
     return;
   }
@@ -37,7 +38,7 @@ main(() => {
   if (map === undefined) return;
 
   const target = args.file_path || args.path || "";
-  const rel = target ? path.relative(cwd, path.resolve(cwd, target)).split(path.sep).join("/") : "";
+  const rel = target ? path.relative(root, path.resolve(cwd, target)).split(path.sep).join("/") : "";
   if (!rel || rel.startsWith("..") || map.includes(rel) || map.includes(rel.split("/")[0] + "/")) return;
 
   let why = "";

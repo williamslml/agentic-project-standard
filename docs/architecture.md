@@ -32,6 +32,8 @@ flowchart LR
     libsecrets --> liblanguage
     hookscripts --> libcode["scripts/lib/code.js"]
     libreceipt --> libcode
+    libreceipt --> libstandard
+    libreceipt --> libhook
     libreceipt --> liblanguage
     libstandard --> libcode
     libflow --> libhook

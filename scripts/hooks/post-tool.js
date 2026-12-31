@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { main, input, loadState, saveState, edits, note } = require("../lib/hook");
-const { hasStandard, checkFile, ignored, readmeWarnings, wordingWarnings, read } = require("../lib/standard");
+const { hasStandard, projectRoot, checkFile, ignored, readmeWarnings, wordingWarnings, read } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 const { useLanguage, say } = require("../lib/language");
@@ -16,8 +16,8 @@ main(() => {
   const data = input();
   const cwd = data.cwd || process.cwd();
   useLanguage({ dir: cwd, prompt: loadState(data.session_id).prompt });
-  // RDD: una ejecución de las pruebas del proyecto deja su recibo con el código de ese momento.
-  if (["Bash", "PowerShell"].includes(data.tool_name) && hasStandard(cwd)) receipt.record(cwd, data);
+  // RDD: una ejecución de las pruebas del proyecto deja su recibo con el código de ese momento, donde corrió.
+  if (["Bash", "PowerShell"].includes(data.tool_name)) receipt.record(cwd, data, hasStandard);
   // La persona aprobó en el diálogo trabajar en la permanente y la orden corrió.
   // Lo mismo con una lista de solicitudes.
   const loaded = loadState(data.session_id);
@@ -36,17 +36,19 @@ main(() => {
   const changed = edits(data);
   if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) return;
 
-  const inside = changed.map(({ file }) => path.relative(cwd, path.resolve(cwd, file)).split(path.sep).join("/")).filter((rel) => !rel.startsWith("..") && !path.isAbsolute(rel));
+  // Los documentos se juzgan desde la raíz del proyecto, aunque la sesión esté en una subcarpeta.
+  const root = projectRoot(cwd) || cwd;
+  const inside = changed.map(({ file }) => path.relative(root, path.resolve(cwd, file)).split(path.sep).join("/")).filter((rel) => !rel.startsWith("..") && !path.isAbsolute(rel));
   // De una orden de terminal solo se adivina el destino ("x => x", "n > 1"): cuenta si es un archivo del proyecto y no lleva "$".
   const shell = ["Bash", "PowerShell"].includes(data.tool_name) && !/^\*\*\* Begin Patch/m.test(String(data.tool_input?.command || ""));
   const isFile = (rel) => {
     try {
-      return fs.statSync(path.join(cwd, rel)).isFile();
+      return fs.statSync(path.join(root, rel)).isFile();
     } catch {
       return false;
     }
   };
-  const project = inside.filter((rel) => (!shell || (!rel.includes("$") && isFile(rel))) && !ignored(cwd, rel));
+  const project = inside.filter((rel) => (!shell || (!rel.includes("$") && isFile(rel))) && !ignored(root, rel));
   if (project.length) {
     const state = loadState(data.session_id);
     saveState(data.session_id, { ...state, wrote: true, wroteCode: state.wroteCode || project.some(receipt.isCode) });
@@ -54,9 +56,9 @@ main(() => {
 
   const report = [];
   for (const rel of inside) {
-    const problems = checkFile(cwd, rel);
+    const problems = checkFile(root, rel);
     const governed = /^(README|AGENTS|CLAUDE|CHANGELOG)\.md$/.test(rel) || /^(docs|\.github)\//.test(rel) || /^\.(claude|agents)\/skills\//.test(rel);
-    if (governed && ignored(cwd, rel)) {
+    if (governed && ignored(root, rel)) {
       problems.push(
         say(
           "Git ignora esta ruta y no se subiría: ajusta la línea del .gitignore que la cubre (git check-ignore -v) o elige otro sitio del mapa",
@@ -70,8 +72,8 @@ main(() => {
   const notes = inside
     .filter((rel) => /^(README|AGENTS|CLAUDE)\.md$|^(docs|\.github)\/.*\.md$/.test(rel))
     .map((rel) => {
-      const text = read(path.join(cwd, rel)) || "";
-      const warnings = [...(rel === "README.md" ? readmeWarnings(text, cwd) : []), ...wordingWarnings(text)];
+      const text = read(path.join(root, rel)) || "";
+      const warnings = [...(rel === "README.md" ? readmeWarnings(text, root) : []), ...wordingWarnings(text)];
       return warnings.length ? say(`Avisos de ${rel} (no bloquean):\n- ${warnings.join("\n- ")}`, `${rel} warnings (not blocking):\n- ${warnings.join("\n- ")}`) : "";
     })
     .filter(Boolean)

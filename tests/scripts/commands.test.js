@@ -1,7 +1,9 @@
 // Qué decide el filtro PreToolUse con cada forma de escribir una orden de terminal: comillas, comentarios, heredocs, varias
 // órdenes en una línea y otros programas que las ejecutan. Uso: node --test tests/scripts
 
-const { test } = require("node:test");
+const { test: declare } = require("node:test");
+const mine = require("./helpers/shard")(__filename, 5);
+const test = (...args) => mine() && declare(...args);
 const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");

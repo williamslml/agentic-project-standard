@@ -208,9 +208,9 @@ function split(command) {
 // La ruta que nombra una orden, desde la carpeta en la que corre; null si no se puede saber (variables, comodines).
 // Una variable de la carpeta temporal solo vale si tiene valor y la orden no la cambia (`temps`).
 function resolvePath(dir, word, temps = true) {
-  let target = String(word)
-    .replace(/["']/g, "")
-    .replace(/^\/tmp(?=$|[\\/])/, () => os.tmpdir());
+  let target = String(word).replace(/["']/g, "");
+  // En Windows, /tmp es de Git Bash y apunta a la carpeta temporal; en el resto es una carpeta como otra.
+  if (process.platform === "win32") target = target.replace(/^\/tmp(?=$|[\\/])/, () => os.tmpdir());
   if (temps) target = target.replace(/^(?:\$\{?(TMPDIR|TEMP|TMP)\}?|\$env:(TEMP|TMP))(?=$|[\\/])/i, (all, name, env) => process.env[name || env] || all);
   target = target.replace(/^(?:~|\$HOME)(?=$|[\\/])/, () => os.homedir());
   if (!target || target === "-" || /[$`*?%]/.test(target)) return null;
@@ -235,7 +235,22 @@ function quoteAfterHash(text) {
   }
   return false;
 }
-function walk(command, cwd) {
+// ¿La orden anterior acaba de crear esa carpeta, fuera de todo repositorio? Con mkdir -p sin condiciones y sobre una
+// carpeta que existe, el cd no falla: lo que sigue ya no puede correr en la de partida.
+function justMade(orders, target) {
+  const [before, made] = [orders.at(-3), orders.at(-2)];
+  const word = made?.text.match(/^mkdir\s+-p\s+("[^"]*"|'[^']*'|[^\s"';&|<>]+)$/)?.[1];
+  if (!word || !["&&", ";", "\n"].includes(made.sep) || (before && !["", ";", "\n"].includes(before.sep))) return false;
+  if (resolvePath(made.dir, word, made.temps) !== target) return false;
+  let existing = null;
+  for (let at = target; ; at = path.dirname(at)) {
+    existing ??= fs.statSync(at, { throwIfNoEntry: false });
+    if (fs.existsSync(path.join(at, ".git"))) return false;
+    if (at === path.dirname(at)) return Boolean(existing?.isDirectory());
+  }
+}
+// `made` permite dar por segura una carpeta recién creada; solo lo pide quien mira dónde se escribe.
+function walk(command, cwd, { made = false } = {}) {
   const text = String(command);
   const unquoted = text.replace(/"[^"]*"|'[^']*'/g, "Q");
   // Con un solo cambio de carpeta, lo que viene después (||, paréntesis, bucles) no puede mover lo que ya se unió a él.
@@ -262,7 +277,7 @@ function walk(command, cwd) {
         if (!sure && possible) also = [...also, possible];
         else if (previous !== "&&") also = [];
         dir = sure;
-        ifJoined = Boolean(sure) && (previous === "&&" || !fs.statSync(sure, { throwIfNoEntry: false })?.isDirectory());
+        ifJoined = Boolean(sure) && !(made && justMade(orders, sure)) && (previous === "&&" || !fs.statSync(sure, { throwIfNoEntry: false })?.isDirectory());
       }
     }
     // Tras un || se corre tanto si lo anterior falló como si no: ya no se sabe en qué carpeta.

@@ -1,6 +1,8 @@
 // Varias solicitudes listas con un solo diálogo (ADR 0029): qué entra en la lista y qué merge pasa sin preguntar.
 
-const { test } = require("node:test");
+const { test: declare } = require("node:test");
+const mine = require("./helpers/shard")(__filename, 2);
+const test = (...args) => mine() && declare(...args);
 const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");

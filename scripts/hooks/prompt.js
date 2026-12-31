@@ -16,7 +16,7 @@ const BATCH = path.join(__dirname, "..", "merge-batch.js").split(path.sep).join(
 const { main, input, loadState, saveState, lastAssistantText, pendingQuestion, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
 const branches = require("../lib/branches");
-const { hasStandard } = require("../lib/standard");
+const { hasStandard, projectRoot } = require("../lib/standard");
 const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
@@ -71,7 +71,7 @@ main(() => {
   const wroteCode = Boolean(previous.wroteCode) && receipt.missing(data.cwd || process.cwd()).length > 0;
   // Cada recordatorio, una vez por sesión. Una pregunta no es un pedido de trabajo. El del push, además, solo donde abrirá
   // un diálogo: no en Codex (lo pregunta su regla), ni con los permisos saltados o en modo plan.
-  const cwd = data.cwd || process.cwd();
+  const cwd = projectRoot(data.cwd || process.cwd()) || data.cwd || process.cwd();
   const work = !aps && !/^[/¿]|\?$/.test(prompt);
   const stateRule = work && !previous.stateRule && hasStandard(cwd);
   const remind = work && !previous.pushRule && !data.turn_id && !/^(bypassPermissions|plan|dontAsk)$/.test(data.permission_mode || "") && hasPushRule(cwd);

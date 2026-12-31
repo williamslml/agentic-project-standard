@@ -10,7 +10,9 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { TESTED } = require("./code");
+const { projectRoot } = require("./standard");
 const { LANGUAGES } = require("./language");
+const { walk, split, withoutHeredocs, resolvePath } = require("./hook");
 
 const DIR = path.join(os.tmpdir(), "aps-hooks", "recibos");
 const MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -39,9 +41,12 @@ const COMMAND_HEADER = new RegExp(String.raw`\|\s*(?:${named("commandColumn")})\
 const COMMAND_TITLE = new RegExp(String.raw`^#+\s*(?:${named("commandColumn")})\s*$`, "i");
 const UNDEFINED = new RegExp(`^(?:${named("undefinedCommand")})$`, "i");
 
+// Las pruebas y su recibo son del proyecto, se lancen desde la carpeta que se lancen.
+const home = (dir) => projectRoot(dir) || dir;
+
 function agentsLines(cwd) {
   try {
-    return fs.readFileSync(path.join(cwd, "AGENTS.md"), "utf8").split(/\r?\n/);
+    return fs.readFileSync(path.join(home(cwd), "AGENTS.md"), "utf8").split(/\r?\n/);
   } catch {
     return [];
   }
@@ -78,7 +83,8 @@ function unknownTestRow(cwd) {
 }
 
 // El hash de todo el código del proyecto (versionado o sin versionar y no ignorado), o null si no se puede calcular.
-function codeHash(cwd) {
+function codeHash(dir) {
+  const cwd = home(dir);
   let list;
   try {
     list = git(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]).split("\0").filter(Boolean);
@@ -116,14 +122,18 @@ function exitCodeOf(response) {
   return m ? Number(m[1]) : undefined;
 }
 
-function receiptFile(cwd) {
-  // La misma carpeta por un enlace (en macOS, /var es /private/var) es un solo recibo.
-  let dir = path.resolve(cwd);
+// La misma carpeta por un enlace (en macOS, /var es /private/var) es una sola. Si no existe todavía, vale la ruta tal cual.
+function real(dir) {
   try {
-    dir = fs.realpathSync(dir);
+    return fs.realpathSync(dir);
   } catch {
-    // Si no existe todavía, vale la ruta tal cual.
+    return path.resolve(dir);
   }
+}
+const sameFolder = (a, b) => path.relative(real(a), real(b)) === "";
+
+function receiptFile(cwd) {
+  const dir = real(home(cwd));
   return path.join(DIR, `${crypto.createHash("sha1").update(dir).digest("hex")}.json`);
 }
 
@@ -165,16 +175,73 @@ function inBackground(data, command, test) {
   return false;
 }
 
-// Anota que un comando de pruebas terminó bien con el código de ahora.
-function record(cwd, data) {
-  const wanted = testCommands(cwd);
-  const command = String(data.tool_input?.command || "");
-  const matched = wanted.filter((c) => command.includes(c) && !inBackground(data, command, c));
-  if (!matched.length) return;
+// ── Dónde corrieron las pruebas ───────────────────────────────────────────
+// Ante cualquier duda no se sabe, y no se anota: un recibo solo certifica el código que se probó.
+const CD_ORDER = /^(?:cd|pushd|chdir|set-location|sl)(?![\w-])/i;
+const MOVES = /(?<![\w.-])(?:cd|pushd|popd|chdir|set-location|sl)(?![\w.-])/i;
+
+// La aplicación puede dar como carpeta de la sesión la de después de la orden. Entonces un `cd` relativo ya está aplicado.
+function mayBeApplied(word, cwd, dir) {
+  if (sameFolder(dir, cwd)) return false;
+  const tail = word
+    .replace(/["']/g, "")
+    .replace(/\\/g, "/")
+    .replace(/^(?:\.\.?(?:\/|$))+/, "")
+    .replace(/\/+$/, "");
+  return !tail || `${path.resolve(cwd).replace(/\\/g, "/")}/`.toLowerCase().endsWith(`/${tail.toLowerCase()}/`);
+}
+
+// La carpeta desde la que arranca la orden `start` (las de la prueba llegan hasta `end`), o null.
+function sureFolder(orders, start, end, cwd) {
+  const { text, dir, also } = orders[start] || {};
+  if (!dir || also.length || !fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) return null;
+  // Un cambio de carpeta que no se sigue: bash -c "cd x && …", builtin cd, eval…
+  if (!CD_ORDER.test(text) && MOVES.test(text)) return null;
+  let anchored = false;
+  for (const [i, order] of orders.entries()) {
+    const moves = MOVES.test(order.text);
+    if (i < start && moves) {
+      if (!CD_ORDER.test(order.text)) return null;
+      const word = (order.text.match(/^\S+\s+(?:-(?:LiteralPath|Path)\s+)?("[^"]*"|'[^']*'|\S+)/i) || [])[1] || "";
+      if (resolvePath(null, word) !== null) anchored = true;
+      else if (!anchored && mayBeApplied(word, cwd, dir)) return null;
+    } else if (i > end && moves && !anchored) return null;
+  }
+  return dir;
+}
+
+// Todas las veces que la orden nombra la prueba tienen que correr en la misma carpeta.
+function testFolder(command, test, cwd) {
+  const orders = walk(command, cwd);
+  const first = split(test)[0].tokens.join("").trim();
+  let folder = null;
+  for (let at = command.indexOf(test); at >= 0; at = command.indexOf(test, at + 1)) {
+    const before = command.slice(0, at);
+    const dir = sureFolder(orders, walk(before + first, cwd).length - 1, walk(before + test, cwd).length - 1, cwd);
+    if (!dir || (folder && !sameFolder(folder, dir))) return null;
+    folder = dir;
+  }
+  return folder;
+}
+
+// Anota que un comando de pruebas terminó bien con el código de ahora, en la carpeta en la que corrió (`cd otra && …`).
+// `allowed` dice en qué carpetas se anota.
+function record(cwd, data, allowed = () => true) {
   const code = exitCodeOf(data.tool_response);
   if (code !== undefined && code !== 0) return;
-  const hash = codeHash(cwd);
-  if (hash) save(cwd, hash, matched);
+  // Lo de un heredoc son datos, no órdenes que hayan corrido.
+  const command = withoutHeredocs(String(data.tool_input?.command || ""));
+  const folders = new Set([cwd, ...walk(command, cwd).map((order) => order.dir)].filter(Boolean).map((dir) => path.resolve(dir)));
+  for (const dir of folders) {
+    if (!allowed(dir)) continue;
+    const ranHere = (test) => {
+      const folder = testFolder(command, test, cwd);
+      return folder !== null && sameFolder(folder, dir);
+    };
+    const matched = testCommands(dir).filter((c) => command.includes(c) && !inBackground(data, command, c) && ranHere(c));
+    const hash = matched.length && codeHash(dir);
+    if (hash) save(dir, hash, matched);
+  }
 }
 
 // Anota los comandos que terminaron bien con ese código.
@@ -231,13 +298,24 @@ function pushArgs(code) {
 }
 const ELSEWHERE = /(?:^|[\s;&|(])(?:cd|pushd|popd|chdir|set-location|git\s+switch|git\s+checkout)(?:\s|$)|\bgit\s+-/i;
 
+// `git -C <carpeta> push`: solo vale la de la propia sesión, que es la que miran el diálogo y la solicitud. El hook corre
+// en ella; confirmPush lo comprueba otra vez con la que da la aplicación.
+const IN_FOLDER = /\bgit\s+-C\s+("[^"]*"|'[^']*'|[^\s"';&|<>]+)(?=\s+push(?:\s|$))/;
+const isFolder = (cwd, word) => {
+  const dir = resolvePath(cwd, word);
+  return dir !== null && sameFolder(dir, cwd);
+};
+
 // Qué sube una orden con un solo push, o null: otra carpeta, otra rama o una opción que no sube la actual.
 function pushTarget(code) {
-  const words = ELSEWHERE.test(code) ? null : pushArgs(code);
+  const named = code.match(IN_FOLDER);
+  if (named && !isFolder(process.cwd(), named[1])) return null;
+  const here = named ? code.replace(IN_FOLDER, "git") : code;
+  const words = ELSEWHERE.test(here) ? null : pushArgs(here);
   if (!words) return null;
   const names = words.filter((word) => !word.startsWith("-"));
   if (names.length > 2 || words.some((word) => word.startsWith("-") && !SAFE_FLAG.test(word))) return null;
-  return { remote: names[0] || "", ref: names[1] || "" };
+  return { remote: names[0] || "", ref: names[1] || "", ...(named && { dir: named[1] }) };
 }
 
 // Lo que un push borra (`drop`) y sube (`to`; vacío, la rama actual), para decirlo en el diálogo; null si no se sabe.
@@ -282,6 +360,7 @@ const headOf = (cwd) => ask(cwd, "rev-parse", "--verify", "-q", "HEAD");
 // Tras correr la orden aprobada: la rama y el HEAD que se subían.
 function confirmPush(cwd, data, push) {
   if (!push || push.ran || push.id !== data.tool_use_id || push.turn !== turnOf(data) || push.command !== data.tool_input?.command) return push;
+  if (push.dir && !isFolder(cwd, push.dir)) return undefined;
   const branch = branchOf(cwd);
   const head = headOf(cwd);
   if (!branch || !head || !sameBranch(push.ref, branch)) return undefined;
