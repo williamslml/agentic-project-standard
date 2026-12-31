@@ -62,3 +62,10 @@ test("ramas: volver a crear una con commits que nadie más tiene pregunta; una n
   for (const command of ["git switch -C feat/con-trabajo", "git checkout -B feat/con-trabajo", "git switch --force-create feat/con-trabajo main"]) assert.equal(decide(dir, command), "ask", command);
   assert.notEqual(decide(dir, "git switch -C feat/otra-nueva"), "ask");
 });
+
+const { resolvePath } = require("../../scripts/lib/hook");
+
+test("rutas: /tmp solo se traduce a la carpeta temporal en Windows", () => {
+  const expected = process.platform === "win32" ? path.join(os.tmpdir(), "x") : path.resolve("/tmp/x");
+  assert.equal(resolvePath(process.cwd(), "/tmp/x"), expected);
+});

@@ -208,9 +208,9 @@ function split(command) {
 // La ruta que nombra una orden, desde la carpeta en la que corre; null si no se puede saber (variables, comodines).
 // Una variable de la carpeta temporal solo vale si tiene valor y la orden no la cambia (`temps`).
 function resolvePath(dir, word, temps = true) {
-  let target = String(word)
-    .replace(/["']/g, "")
-    .replace(/^\/tmp(?=$|[\\/])/, () => os.tmpdir());
+  let target = String(word).replace(/["']/g, "");
+  // En Windows, /tmp es de Git Bash y apunta a la carpeta temporal; en el resto es una carpeta como otra.
+  if (process.platform === "win32") target = target.replace(/^\/tmp(?=$|[\\/])/, () => os.tmpdir());
   if (temps) target = target.replace(/^(?:\$\{?(TMPDIR|TEMP|TMP)\}?|\$env:(TEMP|TMP))(?=$|[\\/])/i, (all, name, env) => process.env[name || env] || all);
   target = target.replace(/^(?:~|\$HOME)(?=$|[\\/])/, () => os.homedir());
   if (!target || target === "-" || /[$`*?%]/.test(target)) return null;
