@@ -65,6 +65,24 @@ test("ramas: volver a crear una con commits que nadie más tiene pregunta; una n
 
 const { resolvePath } = require("../../scripts/lib/hook");
 
+// Un proyecto en la principal, con un documento preparado para confirmar.
+function onMain() {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "main");
+  fs.writeFileSync(path.join(dir, "nota.md"), "nota\n");
+  git(dir, "add", "nota.md");
+  return dir;
+}
+
+test("principal: escribir por un enlace que apunta a una subcarpeta del proyecto se rechaza", () => {
+  const dir = onMain();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "aps-enlace-"));
+  temps.push(outside);
+  const link = path.join(outside, "enlace");
+  fs.symlinkSync(path.join(dir, "src"), link, "junction");
+  assert.equal(decide(dir, `echo 1 > "${posix(link)}/z.py"`), "deny");
+});
+
 test("rutas: /tmp solo se traduce a la carpeta temporal en Windows", () => {
   const expected = process.platform === "win32" ? path.join(os.tmpdir(), "x") : path.resolve("/tmp/x");
   assert.equal(resolvePath(process.cwd(), "/tmp/x"), expected);

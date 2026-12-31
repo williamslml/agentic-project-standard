@@ -50,12 +50,23 @@ function historyMode(dir) {
 // de encima hasta la raíz de este. Sin repositorio solo cuenta la propia carpeta: así nada se hereda de fuera.
 function projectRoot(dir) {
   const marked = (at) => Boolean(read(path.join(at, "AGENTS.md"))?.includes(START));
+  const above = (from) => {
+    let found = null;
+    for (let at = from; ; at = path.dirname(at)) {
+      if (!found && marked(at)) found = at;
+      if (fs.existsSync(path.join(at, ".git"))) return found;
+      if (at === path.dirname(at)) return marked(from) ? from : null;
+    }
+  };
   const from = path.resolve(dir);
-  let found = null;
-  for (let at = from; ; at = path.dirname(at)) {
-    if (!found && marked(at)) found = at;
-    if (fs.existsSync(path.join(at, ".git"))) return found;
-    if (at === path.dirname(at)) return marked(from) ? from : null;
+  const found = above(from);
+  if (found) return found;
+  // Un enlace a una subcarpeta del proyecto: las carpetas de encima son las de su destino.
+  try {
+    const real = fs.realpathSync.native(from);
+    return real === from ? null : above(real);
+  } catch {
+    return null;
   }
 }
 
