@@ -39,6 +39,7 @@
         { "type": "generic", "path": "examples/python-data-ml/AGENTS.md" },
         { "type": "generic", "path": "examples/python-library/AGENTS.md" },
         { "type": "generic", "path": "examples/react-frontend/AGENTS.md" },
+        { "type": "generic", "path": "examples/skill-plugin/AGENTS.md" },
         { "type": "generic", "path": "examples/terraform-infra/AGENTS.md" }
       ],
       "changelog-sections": [
