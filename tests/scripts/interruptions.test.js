@@ -208,7 +208,7 @@ function scenario(name, budget, holes, play) {
 }
 
 const suites = () => {
-  describe("interrupciones por escenario", { concurrency: true }, () => {
+  describe("interrupciones por escenario", { concurrency: 2 }, () => {
     // Un diálogo, el del push. Las notas: cómo se cierra y sube (primer pedido).
     scenario("arreglo pequeño", { dialogs: 1, blocks: 0, notes: 1 }, [], async (name) => {
       const dir = await repo();
@@ -430,7 +430,7 @@ const suites = () => {
     "un repositorio sin el estándar, con -C": ["ask", "deny", "ask", "ask", "ask"],
   };
 
-  describe("seguridad: lo irreversible", { concurrency: true }, () => {
+  describe("seguridad: lo irreversible", { concurrency: 2 }, () => {
     for (const [place, expected] of Object.entries(EXPECTED)) {
       test(`desde ${place}`, async () => {
         const dir = await repo();
@@ -466,4 +466,4 @@ const suites = () => {
     }
   });
 };
-describe("interrupciones", { concurrency: true }, suites);
+describe("interrupciones", suites);
