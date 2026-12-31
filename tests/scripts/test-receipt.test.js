@@ -44,3 +44,12 @@ test("recibo por script: no acepta otra orden, y sin fila Probar no anota", () =
   const none = project("process.exit(0);\n", "Por definir");
   assert.notEqual(run(none).status, 0);
 });
+
+test("recibo por script: vale también si se llega a la carpeta por un enlace", () => {
+  const dir = project("process.exit(0);\n");
+  const link = `${dir}-enlace`;
+  temps.push(link);
+  fs.symlinkSync(dir, link, "junction");
+  assert.equal(run(dir).status, 0);
+  assert.deepEqual(receipt.missing(link), []);
+});
