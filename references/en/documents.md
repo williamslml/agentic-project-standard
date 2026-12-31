@@ -8,6 +8,7 @@ Rules for all of them:
 - **No references nobody will follow:** no "see file X" or commit identifiers instead of explaining.
 - **They are updated in the same change** that makes them incorrect, not afterwards.
 - **Nothing is deleted for being old:** its status and its place in the index change.
+- **Indexes allow parallel branches:** one row per file, at the end of its table. If two branches collide there, both rows stay, without asking.
 
 The templates are in `assets/templates/` of this skill. Each `docs/` folder has the index and the format of its files in its `README.md`.
 
@@ -49,6 +50,7 @@ What goes in, how it is written, the sections and the flow are in each project's
 An ADR (architecture decision record) explains a decision that is hard to reverse: a framework, a database, a structure, a public contract.
 
 - It is written when the decision is made, not afterwards. If nobody is going to ask "why is this like this?", an ADR is not needed.
+- **The name starts with the date** (`AAAA-MM-DD-titulo.md`), so that two branches do not collide. ADRs already numbered are not renamed.
 - **Each lesson links the test or eval that keeps it from coming back** (the Prueba section); if it cannot be tested, it says `No se puede probar:` and the reason. `validate.js` warns if it is missing or the path does not exist.
 - The name, status, sections and index are in the folder's `README.md` ([template](../../assets/templates/docs/adr/README.md)).
 
