@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.2](https://github.com/williamslml/agentic-project-standard/compare/v0.3.1...v0.3.2) (2026-12-31)
+
+
+### Added
+
+* **standard:** corregir las instrucciones de agentes que estorban ([00d8f6c](https://github.com/williamslml/agentic-project-standard/commit/00d8f6c7289835e6739139131ecc798a68d82cfd))
+* **standard:** fusionar varias solicitudes con una confirmación ([22dea62](https://github.com/williamslml/agentic-project-standard/commit/22dea628e33a702e23d2a8bc6979e3c8993ed684))
+* **standard:** no ejecutar evals ni CI para descubrir errores ([4218150](https://github.com/williamslml/agentic-project-standard/commit/4218150a3709097aecc65fec7c1e03573f6e4b17))
+* **standard:** proteger las ramas permanentes de cada proyecto ([f085368](https://github.com/williamslml/agentic-project-standard/commit/f0853688f5ce2c7ea5096c8f912ef440641fbe42))
+* **standard:** trabajar sin repetir respuestas ni perder el hilo ([3a8c4ce](https://github.com/williamslml/agentic-project-standard/commit/3a8c4ce4434341c2e80707f42ea454f86d86ab85))
+* **standard:** unificar commits pequeños sin subir con /aps:squash ([84c38d5](https://github.com/williamslml/agentic-project-standard/commit/84c38d58b7e44c3d92e72235a0da5f60e2538603))
+
+
+### Fixed
+
+* **examples:** arrancar el servidor de node-api en Windows ([d504195](https://github.com/williamslml/agentic-project-standard/commit/d504195b9fc4d9b98ea279c6020b9762fbff618b))
+* **hooks:** reconocer el recibo de pruebas por un enlace ([ac1f376](https://github.com/williamslml/agentic-project-standard/commit/ac1f37638177c411b98cbc7925bfcdd136f434fe))
+
 ## [0.3.1](https://github.com/williamslml/agentic-project-standard/compare/v0.3.0...v0.3.1) (2026-12-30)
 
 
