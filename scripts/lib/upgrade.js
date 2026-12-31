@@ -55,11 +55,11 @@ function commonDir(dir) {
   }
 }
 
-// ¿Puede esta sesión poner el proyecto al día? La primera que llega se queda el cerrojo. Sin repositorio, siempre.
-function claim(dir, session, version) {
+// ¿Le toca a esta sesión? La primera que llega se queda el cerrojo de `name` para eso (`version`). Sin repositorio, siempre.
+function claim(dir, session, version, name = "aps-upgrade.lock") {
   const common = commonDir(dir);
   if (!common) return true;
-  const file = path.join(common, "aps-upgrade.lock");
+  const file = path.join(common, name);
   const lock = JSON.stringify({ session, version, at: Date.now() });
   try {
     fs.writeFileSync(file, lock, { flag: "wx" });
@@ -109,4 +109,4 @@ function upgradeNote(dir, session) {
   return reasons.join(" ");
 }
 
-module.exports = { upgradeNote };
+module.exports = { upgradeNote, claim };
