@@ -8,7 +8,7 @@ Se aplica al crear o actualizar el `README.md`, con o sin comandos `/aps:`.
 2. Elige la sección o un documento aparte.
 3. Escribe corto y con formato.
 4. Revisa el README entero, como se ve publicado, y quita lo repetido.
-5. Muestra cómo queda y espera el sí.
+5. Muestra cómo queda al cerrar; se aprueba con el resto al subir.
 
 ## Contenido
 

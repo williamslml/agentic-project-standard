@@ -36,7 +36,7 @@ This section is the standard's complete methodology. `AGENTS.md` and the guides 
 - **The high-risk list is closed** and lives in each project's testing guide ([testing.md](../../assets/templates/docs/guidelines/testing.md#ceremonia-según-el-riesgo)). What is not listed is low risk; when in doubt, the level is full.
 - **Never relaxed:** approval of the push, the pull request and the merge, secret protection and a green CI. Nobody works on the main branch either.
 - **With the history modes** of [git.md](git.md#history): per change, each purpose has its branch ([Branches](git.md#branches)), whatever its level; per day, everything goes on the day's branch and the level only decides whether the test is needed.
-- **The commit filter enforces it:** a `feat` or a `fix` that changes code with no test at all is blocked; skipping it is decided by the person in the dialog ([Skipping a rule](rules.md#skipping-a-rule)). It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
+- **The commit filter enforces it:** on a `feat` or a `fix` that changes code with no test at all it warns the assistant without blocking; the test is added before pushing, or the summary says why there is none. It looks at the staged files, those the same command adds and, with `-a`, the modified ones.
 
 ### TDD: what is verified
 

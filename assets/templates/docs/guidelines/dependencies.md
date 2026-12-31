@@ -5,7 +5,7 @@ Cuándo se añade una dependencia, cómo se elige y cómo se mantiene al día.
 ## Añadir
 
 - Solo si resuelve algo que el lenguaje o una dependencia que ya está no resuelve en pocas líneas.
-- Se aprueba una sola vez: en Claude Code, en el diálogo al instalarla, sin pedir antes otro sí en el chat.
+- Si cambia lo que el proyecto declara, se aprueba una sola vez: en Claude Code, en el diálogo al instalarla, sin pedir antes otro sí en el chat.
 - Se justifica en la solicitud de cambios: qué resuelve y qué alternativas se miraron.
 
 ## Elegir

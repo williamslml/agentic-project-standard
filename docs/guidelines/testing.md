@@ -42,7 +42,7 @@ Cuánta ceremonia pide un cambio depende de su riesgo (ODD). Hay dos niveles:
 
 - Lo que no cambia con el nivel: la aprobación de la persona para el push, la solicitud y el merge, la revisión de secretos y la CI en verde.
 - Con el historial por día, todo va en la rama del día; el nivel solo decide si hace falta la prueba.
-- Un `feat` o un `fix` que cambia código lleva su prueba en el mismo commit. El filtro de commit del plugin lo comprueba; saltarlo lo decide la persona en el diálogo.
+- Un `feat` o un `fix` que cambia código lleva su prueba en el mismo commit. El filtro de commit del plugin avisa si falta; se añade antes de subir, o el cierre dice por qué no la lleva.
 - Ante la duda, nivel completo.
 
 ### Alto riesgo
