@@ -99,8 +99,29 @@ const plain = (args) => args.filter((arg) => !arg.startsWith("-"));
 // Hay trabajo que perder si la consulta devuelve algo, o si no se pudo hacer.
 const some = (dir, ...args) => git(dir, ...args) !== "";
 
-// ¿Se perdería trabajo? Una orden de git que descarta cambios, borra archivos o deja commits sin rama.
-function loses({ sub, args, dir }, cwd) {
+// Las ramas locales a las que los switch y checkout anteriores pueden llevar a una orden; "$", si no se puede saber. Sobran
+// antes que faltan: solo sirven para preguntar. Se consulta Git una vez, y solo si hay algo que perder después.
+function destinations(earlier, at) {
+  const words = new Set(earlier.filter(({ sub, args }) => ["switch", "checkout"].includes(sub) && !args.includes("--")).flatMap(({ args }) => args));
+  if (!words.size) return [];
+  if ([...words].some((word) => /[$`]/.test(word))) return ["$"];
+  const locals = new Set(
+    String(git(at, "for-each-ref", "--format=%(refname)", "refs/heads") || "")
+      .split("\n")
+      .map((ref) => ref.trim().replace(/^refs\/heads\//, "")),
+  );
+  if (words.has("-"))
+    words.add(
+      String(git(at, "rev-parse", "--symbolic-full-name", "@{-1}") || "$")
+        .replace(/^refs\/heads\//, "")
+        .trim(),
+    );
+  return [...words].filter((word) => word === "$" || locals.has(word));
+}
+
+// ¿Se perdería trabajo? Una orden de git que descarta cambios, borra archivos o deja commits sin rama. `earlier`, las
+// órdenes de la misma línea que corrieron antes en esa carpeta: pudieron cambiar de rama.
+function loses({ sub, args, dir }, cwd, earlier = []) {
   if (!["reset", "clean", "checkout", "switch", "restore", "branch", "stash", "rm", "checkout-index", "worktree"].includes(sub) || has(args, "--help")) return false;
   const at = dir || cwd;
   const unsure = !dir || args.some((arg) => /[$`]/.test(arg));
@@ -130,12 +151,15 @@ function loses({ sub, args, dir }, cwd) {
   if (sub === "reset") {
     if (!has(before, "--hard")) return false;
     const target = plain(before)[0] || "HEAD";
-    const branch = receipt.branchOf(at);
-    return (
-      unsure ||
-      some(at, "status", "--porcelain", "--untracked-files=no") ||
-      some(at, "rev-list", "-n", "1", "HEAD", "--not", target, "--remotes", ...(branch ? [`--exclude=${branch}`] : []), "--branches")
-    );
+    // Quedan sin rama los commits de `head` que no tengan el destino, el remoto ni otra rama.
+    const strands = (head, branch) => {
+      // HEAD y @ en el destino son los de la rama en la que corre.
+      const to = head === "HEAD" ? target : target.replace(/^(?:(?:HEAD|@)(?=$|[~^]|@\{)|(?=@\{))/, head);
+      return some(at, "rev-list", "-n", "1", head, "--not", to, "--remotes", ...(branch ? [`--exclude=${branch}`] : []), "--branches");
+    };
+    if (unsure || some(at, "status", "--porcelain", "--untracked-files=no") || strands("HEAD", receipt.branchOf(at))) return true;
+    const visited = destinations(earlier, at);
+    return visited.includes("$") || visited.some((name) => strands(name, name));
   }
   if (sub === "clean") {
     if (!has(before, "--force", "f") || has(before, "--dry-run", "n")) return false;
@@ -152,7 +176,19 @@ function loses({ sub, args, dir }, cwd) {
   }
   if (sub === "checkout" || sub === "switch") {
     if (has(before, "--force", "f") || has(before, "--discard-changes")) return unsure || tracked();
-    if (sub === "switch" || has(before, "-b") || has(before, "-B")) return false;
+    // -B y -C vuelven a crear una rama que ya existe: sus commits se pierden si nadie más los tiene.
+    const again = before.findIndex((arg) => (sub === "switch" ? /^(-C|--force-create)/ : /^-B/).test(arg));
+    if (again >= 0) {
+      const joined = before[again].replace(/^(-[BC]|--force-create=?)/, "");
+      const rest = plain(before.slice(again + 1));
+      const name = joined || rest[0];
+      const target = (joined ? rest[0] : rest[1]) || "HEAD";
+      if (unsure) return true;
+      return (
+        git(at, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null && some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", target, `--exclude=${name}`, "--branches", "--remotes")
+      );
+    }
+    if (sub === "switch" || has(before, "-b")) return false;
     if (after.length) return unsure || (plain(before).length ? tracked(...after) : some(at, "diff", "--name-only", "--", ...after));
     // Sin --, un nombre que no es una rama ni un commit es una ruta.
     // Un patrón (*.txt) o una ruta mágica (:/) los resuelve git, no el disco.
@@ -166,13 +202,18 @@ function loses({ sub, args, dir }, cwd) {
   // branch -D: sus commits se pierden si ninguna otra rama ni el remoto los tiene.
   if (!(has(before, "-D") || (has(before, "--delete", "d") && has(before, "--force", "f"))) || has(before, "--remotes", "r")) return false;
   const names = plain(args);
-  return (
-    unsure ||
-    names.some(
-      (name) =>
-        git(at, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null &&
-        some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", ...names.map((n) => `--exclude=${n}`), "--branches", "--remotes"),
-    )
+  if (unsure) return true;
+  // Tras un squash sus commits no están en otra parte, pero su contenido sí: en una principal que no se borra.
+  const mains = () =>
+    receipt
+      .mainBranches(at)
+      .flatMap((main) => [...(names.includes(main) ? [] : [`refs/heads/${main}`]), `refs/remotes/origin/${main}`])
+      .filter((ref) => git(at, "rev-parse", "--verify", "-q", ref) !== null);
+  return names.some(
+    (name) =>
+      git(at, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null &&
+      some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", ...names.map((n) => `--exclude=${n}`), "--branches", "--remotes") &&
+      !mains().some((main) => branches.provablyIn(at, `refs/heads/${name}`, main)),
   );
 }
 
@@ -204,7 +245,13 @@ const ALWAYS = [
 // Lo irreversible de una orden: cómo llamarlo y, si la tiene, su regla de Codex.
 function irreversible(text, cwd, loosen) {
   const found = [];
-  for (const order of gitOrders(text, cwd, loosen)) if (loses(order, cwd)) found.push({ name: `git ${order.sub} ${order.args.join(" ")}`.trim().slice(0, 80) });
+  const run = new Map();
+  for (const order of gitOrders(text, cwd, loosen)) {
+    const at = order.dir || cwd;
+    if (!run.has(at)) run.set(at, []);
+    if (loses(order, cwd, run.get(at))) found.push({ name: `git ${order.sub} ${order.args.join(" ")}`.trim().slice(0, 80) });
+    run.get(at).push(order);
+  }
   for (const { words } of orders(text, cwd, loosen)) {
     for (const { tools, words: rule, match } of ALWAYS) {
       const at = words.findIndex((word) => tools.includes(nameOf(word)));
