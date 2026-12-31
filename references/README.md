@@ -12,4 +12,5 @@ El estándar y las reglas que comparten los comandos. Abre solo el archivo que a
 | [process.md](process.md) | Al decidir qué documento se actualiza y cuánta ceremonia pide un cambio |
 | [rules.md](rules.md) | Al aplicar un comando: reglas, flujo, mensajes y detección |
 | [structure.md](structure.md) | Al decidir dónde va un archivo y cómo se llama |
+| [sync.md](sync.md) | Al poner al día solo un proyecto que ya tiene el estándar |
 | [tools.md](tools.md) | Al instalar o comprobar una herramienta y los ajustes de GitHub |

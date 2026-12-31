@@ -37,6 +37,8 @@ Then, in Codex, approve the plugin filters with `/hooks`.
 
 In your project folder, type `/aps:init`: the assistant shows you the plan, asks once and organizes the project. Only `/aps:fix` touches your code, after your yes. No command pushes anything without your confirmation.
 
+Once the standard is installed, no command is needed to maintain it: when a session starts, the assistant [adds what is missing](../references/en/sync.md) with no plan, in a local commit, and asks about anything that deletes, installs, changes permissions or publishes. In Codex on Windows the filters do not run: the version and the missing documents are not brought up to date on their own, so use `$aps:update`.
+
 `/aps:prompt` only writes: from your request and what it reads in the project, it gives you a prompt to copy into another AI or specs tool. If you say it is for a session already working, it writes only what to add; with several ideas, it splits them into tasks, and into phases when they depend on each other.
 
 | Action | Claude | Codex |
