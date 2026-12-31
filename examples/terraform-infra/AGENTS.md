@@ -16,7 +16,7 @@ Sustituye `<entorno>` por `staging` o `prod`.
 
 ### Dónde va cada cosa
 
-Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, pregunta. Nunca dejes borradores, notas ni descargas en el repositorio.
+Cada archivo tiene un único sitio. Antes de crear uno, comprueba que encaja aquí; si no encaja en ninguno, va en lo más cercano y lo dices, sin carpetas nuevas. Nunca dejes borradores, notas ni descargas en el repositorio.
 
 - Código nuevo: un entorno nuevo en `envs/<entorno>/`; lo reutilizable, como módulo en `modules/<recurso>/`.
 - Pruebas: Por definir (el proyecto no tiene pruebas; `terraform test` las buscaría en `tests/` de cada módulo).
@@ -51,7 +51,7 @@ Lee solo la fila de tu tarea. Lo que la tabla no nombra (otra carpeta, dependenc
 - Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `terraform -chdir=envs/<entorno> validate` pasa.
-- Actualiza en el mismo cambio los documentos que deje incorrectos.
+- Los documentos se mantienen al día sin preguntar, en el mismo cambio: los que deje incorrectos y, si toca, un ADR (decisión difícil de revertir), una lección (fallo no obvio), un término del glosario, un runbook (paso manual repetible) o el modelo de datos. Si el proyecto quedó atrás o creció (base de datos, API, interfaz, despliegue, secreto, producción), usa la skill `aps:sync`.
 - Criterio antes que casos fijos: los ejemplos ilustran y lo del proyecto se lee de él. Ante un caso no previsto que pueda perder, publicar o desplegar algo, pregunta.
 - Nada caro o remoto (evals, CI, despliegues) se ejecuta para descubrir errores: `testing.md`, «Ejecuciones caras».
 - Antes de escribir código, sigue la skill `ponytail` si el proyecto la tiene: solo lo que se pidió y la solución más simple, sin recortar validación, errores, seguridad ni accesibilidad.
@@ -61,7 +61,6 @@ Lee solo la fila de tu tarea. Lo que la tabla no nombra (otra carpeta, dependenc
 - **Retomar:** si un trabajo va a quedar a medias (lo pide la persona o hay un aviso), y en uno largo al terminar cada paso, anota donde ya se sigue (su plan en `docs/specs/`, su issue o su solicitud; si no hay, un plan allí) qué falta, lo decidido y lo no comprobado, sin repetir código, Git ni spec, y sin secretos ni datos personales. Nunca en notas sueltas ni solo en tu memoria; publicarlo pide permiso. Al continuar, contrástalo con el estado real.
 - La ceremonia sigue el riesgo del cambio (ODD): uno de alto riesgo va en su rama y con la prueba escrita antes; uno solo de documentos no pide prueba nueva. La aprobación nunca se relaja. La lista y los niveles: `docs/guidelines/testing.md`.
 - Para especificar, planificar, probar, depurar y revisar, usa las skills de agent-skills. En Git, documentos y estructura mandan estas reglas y `docs/guidelines/`.
-- Si un cambio añade una base de datos, una API, una interfaz, un despliegue, un secreto o el paso a producción, propón ejecutar `/aps:update` (en Codex, `$aps:update`).
 
 ### Herramientas del proyecto
 

@@ -4,7 +4,7 @@ Se aplica al crear o actualizar el `README.md`, con o sin comandos `/aps:`.
 
 ## Flujo
 
-1. Decide si el cambio aporta valor a quien lee. Si no, no toques el README y dilo; si dudas, pregunta.
+1. Decide si el cambio aporta valor a quien lee. Si no, o si dudas, no toques el README y dilo.
 2. Elige la sección o un documento aparte.
 3. Escribe corto y con formato.
 4. Revisa el README entero, como se ve publicado, y quita lo repetido.
@@ -38,7 +38,7 @@ En este orden, sin insignias ni otro texto:
 
 ## Secciones
 
-Van en este orden, con título de una palabra. Lo normal son de 3 a 6; otra más, solo si aporta de verdad. Si ningún nombre encaja, propón otro y pregunta.
+Van en este orden, con título de una palabra. Lo normal son de 3 a 6; otra más, solo si aporta de verdad. Si ningún nombre encaja, usa el que mejor lo diga y menciónalo al mostrar el cambio.
 
 | Sección | Lleva | Excluye | Condición |
 |---|---|---|---|

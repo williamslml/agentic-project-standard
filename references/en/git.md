@@ -62,7 +62,7 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **What would be reviewed or reverted apart goes on a new branch** from the up-to-date main one, without dragging unfinished work along (if there is any, in another worktree). If it depends on something not merged, it waits or is stacked on that branch and merged afterwards.
 - **A branch already merged or closed is not reused;** one that grows or ages is merged in parts.
 - **Several agents write at once** only if they share no files, each on its own branch and worktree from the same base. A coordinator joins, tests and cleans up; if the parts do not work on their own, they go out in a single pull request.
-- **The assistant decides,** says so in one line and only asks if it cannot know whether the things belong together. With the daily history, the branch is the day's.
+- **The assistant decides,** says so in one line and, if it cannot know whether the things belong together, keeps them apart. With the daily history, the branch is the day's.
 - **Short-lived:** they branch off the main branch and are deleted after the merge.
 
 | Bad | Good |

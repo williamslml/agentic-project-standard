@@ -13,9 +13,25 @@ Development work (specifying, planning, building, testing, debugging and reviewi
 | A problem, idea or tool appears that is not solved in this change | It is evaluated before being dropped or postponed and is reported in the closing; the issue only if the person asks and, if it is decided to solve it, a line of `docs/roadmap.md` that links it | GitHub CLI |
 | A failure was not obvious and may happen again | A lesson in `docs/lessons/` | — |
 | A manual step appears that someone will repeat | A runbook in `docs/runbooks/` | — |
+| A business term appears or changes | `docs/glossary.md` | — |
+| The entities or their relations change | `docs/data-model.md` | — |
 | The pull request is prepared | The description with the template; the commit subject, which will be the CHANGELOG line | GitHub CLI |
 | A version is released | CHANGELOG, version, tag and release | release-please |
 | A dependency has a new version | The pull request Dependabot opens | Dependabot |
+
+## Autonomy
+
+The assistant asks only when there is a decision that belongs to the person. This table is the only place for the rule.
+
+| Action | Cases |
+|---|---|
+| Do without asking | Documents that follow the code, lessons, project preferences the person states and the documents that a new database, API, deployment or secret requires |
+| Do and say it in one line | Bringing the standard version up to date, additive only, on its own branch |
+| Ask | Deleting or moving team content, touching code outside the request, installing, permissions, secrets, GitHub settings, relaxing a rule, writing to personal instructions and publishing |
+
+- **Push and merge** are confirmed as [git.md](git.md#publishing) says.
+- **Never relaxed:** the confirmation of push and merge, secret protection, tests or what protects against things that cannot be undone.
+- **What the table does not name,** if it can be undone and does not leave the machine, is decided with a reasonable value and stated.
 
 ## Methodology
 
@@ -63,7 +79,7 @@ No idea, tool or problem is dropped or postponed without evaluating it first. Th
 The standard and the assistant build judgment: what is wanted, why and how to decide. A rule that only serves one exact scenario fails in all the others.
 
 - **Examples illustrate.** The phrases, case tables and situations of a rule or a request are not a closed list, and they are not copied as cases. Between two solutions, the one that solves the general case wins, in any project, programming language and human language.
-- **What belongs to the project is read from the project:** branches, files, folders, tools, commands and language. They are not taken for granted; if they cannot be known, the person is asked.
+- **What belongs to the project is read from the project:** branches, files, folders, tools, commands and language. They are not taken for granted; if they cannot be known, the value that neither loses nor publishes anything is taken and stated, and if there is none, the person is asked.
 - **What needs judgment goes into a rule or a skill,** not into a list of words in a filter. A filter that can only guess warns and does not block.
 - **What protects stays fixed:** blocks, secrets, steps that require approval and whatever must always give the same result. It lives in a single place, with its test and the reason it is fixed, and it is not copied into the skills.
 - **A fixed list is a floor, not the limit.** A command, a programming language or a tool that is not on it is treated with the same judgment: if something can be lost, published or deployed, ask first.
@@ -112,7 +128,7 @@ There are two kinds, and each has its place:
 
 - **What prevails:** in what belongs to the project, `AGENTS.md`; in how each person works, their preferences.
 - **The skill reads them:** `/aps:init` and `/aps:update` look for the "Preferencias" section of the personal instructions. If it carries a history mode, they propose it for the project instead of "por cambio".
-- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant proposes recording it where it belongs, project or personal, and never writes it without their approval. It is asked once: in Claude Code it is the dialog when writing it, not beforehand in the chat.
+- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant records a project one without asking in the chat; a personal one, or one that relaxes a rule, only with their yes ([Autonomy](#autonomy)). If a filter opens a dialog when writing it, that dialog is the only question.
 - **Response preferences:** a closed set, so that a filter can check it; nothing like "whatever the person wants". `Detalle`: breve, normal or detallado (normal by default). `Idioma`: español or inglés (the person's own by default). Personal ones go in the "Preferencias" section (`- Detalle: breve.`); in `docs/preferences.md` only what the team decides to share, and `validate.js` checks its values.
 - **Breve** is the first line with the state and the result and only the blocks that change what the person does (**Avisos**, **Riesgos**, **Pendiente** and **Siguiente**), with **Cambios** and **Pruebas** on one line each. **Detallado** adds the why of each change and the evidence of the tests. With "breve" there is no need to install short-answer tools ([catalog](catalog.md#reviewed-and-excluded)).
 - **Breve never trims** the plan of `init`, `update`, `fix` and `remove`, the security warnings (secrets, deletions) or the approval questions: those messages are written for someone who does not know the standard ([Messages](rules.md#messages)). The standard titles, the single question at the end and the **Siguiente** block of the summary hold at all three levels, and the format filter checks them the same.
@@ -122,7 +138,7 @@ There are two kinds, and each has its place:
 ```markdown
 ## Preferencias
 
-- Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
+- Respuestas: títulos de una palabra, bloques cortos y, si hay una decisión, una sola pregunta al final.
 - Aprobación: el commit local se hace sin preguntar; una confirmación para el push con su solicitud y otra para el merge.
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
@@ -134,7 +150,7 @@ Verifying belongs to TDD; proving it was verified belongs to RDD: a commit with 
 
 ## On-demand documents
 
-At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. The assistant proposes updating when a change brings any of these new elements, and the audit warns if it was forgotten:
+At install time only what the project needs today is created. **Updating** looks at the whole project again and adds what now applies, without touching what already exists. When a change brings any of these new elements, the assistant creates the documents in the same change with the `aps:sync` skill; workflows, settings and tools are asked about ([Autonomy](#autonomy)). The audit warns if it was forgotten:
 
 | Moment | Document |
 |---|---|
@@ -166,4 +182,4 @@ The standard's automations use GitHub Actions. On GitLab, Bitbucket or another s
 
 - **Documents are updated in the same change** that makes them incorrect ([documents.md](documents.md)).
 - **In names, documents and structure, this standard prevails** over any skill ([catalog.md](catalog.md#who-decides-on-each-topic)).
-- **The assistant uploads nothing without approval:** push, pull request and merge, as [git.md](git.md#publishing) says. The local commit is not asked about.
+- **What is asked** is stated in [Autonomy](#autonomy). The local commit is not asked about.

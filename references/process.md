@@ -11,9 +11,25 @@ El trabajo de desarrollo (especificar, planificar, construir, probar, depurar y 
 | Aparece un problema, una idea o una herramienta que no se resuelve en este cambio | Se evalúa antes de descartarlo o aplazarlo y se cuenta en el cierre; el issue, solo si la persona lo pide y, si se decide resolverlo, una línea de `docs/roadmap.md` que lo enlaza | GitHub CLI |
 | Un fallo no era obvio y puede repetirse | Una lección en `docs/lessons/` | — |
 | Aparece un paso manual que alguien repetirá | Un runbook en `docs/runbooks/` | — |
+| Aparece o cambia un término del negocio | `docs/glossary.md` | — |
+| Cambian las entidades o sus relaciones | `docs/data-model.md` | — |
 | Se prepara la solicitud de cambios | La descripción con la plantilla; el asunto del commit, que será la línea del CHANGELOG | GitHub CLI |
 | Se publica una versión | CHANGELOG, versión, tag y publicación | release-please |
 | Una dependencia tiene versión nueva | La solicitud que abre Dependabot | Dependabot |
+
+## Autonomía
+
+Se pregunta solo cuando hay una decisión que es de la persona. Esta tabla es el único sitio de la regla.
+
+| Actuación | Casos |
+|---|---|
+| Hacer sin preguntar | Documentos que siguen al código, lecciones, preferencias del proyecto que la persona dice y los documentos que pide una base de datos, una API, un despliegue o un secreto nuevos |
+| Hacer y decirlo en una línea | Poner al día la versión del estándar, solo sumando, en su propia rama |
+| Preguntar | Borrar o mover contenido del equipo, tocar código fuera del pedido, instalar, permisos, secretos, ajustes de GitHub, relajar una regla, escribir en las instrucciones personales y publicar |
+
+- **Push y merge** se confirman como dice [git.md](git.md#publicar).
+- **Nunca se relaja** la confirmación del push y del merge, la protección de secretos, las pruebas ni lo que protege de lo que no se puede deshacer.
+- **Lo que la tabla no nombra,** si se puede deshacer y no sale del equipo, se decide con un valor razonable y se dice.
 
 ## Metodología
 
@@ -61,7 +77,7 @@ Ninguna idea, herramienta ni problema se descarta ni se aplaza sin evaluarlo ant
 El estándar y el asistente desarrollan criterio: qué se busca, por qué y cómo decidir. Una regla que solo sirve para un escenario exacto falla en todos los demás.
 
 - **Los ejemplos ilustran.** Las frases, tablas de casos y situaciones de una regla o de un pedido no son una lista cerrada ni se copian como casos. Ante dos soluciones, gana la que resuelve el caso general, en cualquier proyecto, lenguaje e idioma.
-- **Lo que es del proyecto se lee del proyecto:** ramas, archivos, carpetas, herramientas, órdenes e idioma. No se dan por hechos; si no se pueden saber, se pregunta.
+- **Lo que es del proyecto se lee del proyecto:** ramas, archivos, carpetas, herramientas, órdenes e idioma. No se dan por hechos; si no se pueden saber, se toma el valor que no pierde ni publica nada y se dice, y si no lo hay, se pregunta.
 - **Lo que pide juicio va a una regla o a una skill,** no a una lista de palabras en un filtro. Un filtro que solo puede adivinar avisa y no bloquea.
 - **Lo que protege se queda fijo:** bloqueos, secretos, pasos que requieren aprobación y lo que debe dar siempre el mismo resultado. Vive en un solo sitio, con su prueba y el motivo de que sea fijo, y no se copia en las skills.
 - **Una lista fija es un suelo, no el límite.** Una orden, un lenguaje o una herramienta que no está en ella se trata con el mismo criterio: si se puede perder, publicar o desplegar algo, se pregunta antes.
@@ -110,7 +126,7 @@ Hay dos tipos, y cada uno tiene su sitio:
 
 - **Qué manda:** en lo que es del proyecto, `AGENTS.md`; en cómo trabaja cada persona, sus preferencias.
 - **La skill las lee:** `/aps:init` y `/aps:update` buscan el apartado "Preferencias" de las instrucciones personales. Si trae un modo de historial, lo proponen para el proyecto en lugar de "por cambio".
-- **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), el asistente propone anotarla donde corresponde, del proyecto o personal, y nunca la escribe sin su aprobación. Se pide una vez: en Claude Code es el diálogo al escribirla, no antes en el chat.
+- **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), la del proyecto la anota el asistente sin preguntarlo en el chat; una personal, o una que relaje una regla, solo con su sí ([Autonomía](#autonomía)). Si un filtro abre un diálogo al escribirla, ese diálogo es la única pregunta.
 - **Preferencias de respuesta:** un conjunto cerrado, para que un filtro pueda comprobarlo; nada de "lo que quiera la persona". `Detalle`: breve, normal o detallado (normal por defecto). `Idioma`: español o inglés (el de la persona por defecto). Lo personal va en el apartado "Preferencias" (`- Detalle: breve.`); en `docs/preferences.md` solo lo que el equipo decida compartir, y `validate.js` revisa sus valores.
 - **Breve** es la primera línea con el estado y el resultado y solo los bloques que cambian lo que la persona hace (**Avisos**, **Riesgos**, **Pendiente** y **Siguiente**), con **Cambios** y **Pruebas** a una línea cada uno. **Detallado** añade el porqué de cada cambio y la evidencia de las pruebas. Con "breve" no hace falta instalar herramientas de respuestas cortas ([catálogo](catalog.md#revisadas-y-fuera)).
 - **Breve nunca recorta** el plan de `init`, `update`, `fix` y `remove`, las advertencias de seguridad (secretos, borrados) ni las preguntas de aprobación: esos mensajes se escriben para quien no conoce el estándar ([Mensajes](rules.md#mensajes)). Los títulos estándar, la sola pregunta al final y el bloque **Siguiente** del resumen valen en los tres niveles, y el filtro de formato los comprueba igual.
@@ -120,7 +136,7 @@ Hay dos tipos, y cada uno tiene su sitio:
 ```markdown
 ## Preferencias
 
-- Respuestas: títulos de una palabra, bloques cortos y una sola pregunta al final.
+- Respuestas: títulos de una palabra, bloques cortos y, si hay una decisión, una sola pregunta al final.
 - Aprobación: el commit local se hace sin preguntar; una confirmación para el push con su solicitud y otra para el merge.
 - Historial por defecto: por cambio.
 - Cuenta de GitHub: <cuenta>; no usar <otra cuenta>.
@@ -132,7 +148,7 @@ Verificar es de TDD; probar que se verificó es de RDD: un commit con código ll
 
 ## Documentos bajo demanda
 
-Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. El asistente propone actualizar cuando un cambio trae alguna de estas novedades, y la auditoría avisa si se olvidó:
+Al instalar se crea solo lo que el proyecto necesita hoy. **Actualizar** vuelve a mirar el proyecto entero y añade lo que ahora le corresponde, sin tocar lo que ya existe. Cuando un cambio trae alguna de estas novedades, el asistente crea los documentos en el mismo cambio con la skill `aps:sync`; los flujos, los ajustes y las herramientas se preguntan ([Autonomía](#autonomía)). La auditoría avisa si se olvidó:
 
 | Momento | Documento |
 |---|---|
@@ -164,4 +180,4 @@ Las automatizaciones del estándar usan GitHub Actions. En GitLab, Bitbucket u o
 
 - **Los documentos se actualizan en el mismo cambio** que los vuelve incorrectos ([documents.md](documents.md)).
 - **En nombres, documentos y estructura manda este estándar** sobre cualquier skill ([catalog.md](catalog.md#quién-manda-en-cada-tema)).
-- **El asistente no sube nada sin aprobación:** push, solicitud y merge, como dice [git.md](git.md#publicar). El commit local no se pregunta.
+- **Qué se pregunta** lo dice [Autonomía](#autonomía). El commit local no se pregunta.

@@ -60,7 +60,7 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
 - **Una rama ya fusionada o cerrada no se reutiliza;** una que crece o envejece se integra por partes.
 - **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia; si las partes no funcionan solas, salen en una sola solicitud.
-- **El asistente decide,** lo dice en una línea y solo pregunta si no puede saber si las cosas van juntas. Con historial por día, la rama es la del día.
+- **El asistente decide,** lo dice en una línea y, si no puede saber si las cosas van juntas, las separa. Con historial por día, la rama es la del día.
 - **Cortas:** salen de la rama principal y se borran después del merge.
 
 | Mal | Bien |

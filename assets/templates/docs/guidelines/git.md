@@ -9,7 +9,7 @@ Nombres y publicación.
 - El tipo, el de los commits. Se borra tras el merge.
 - La principal no se edita. Una rama, un propósito: lo que se revisa, integra y deshace junto, un commit por cambio. Lo demás va en otra desde la principal al día, sin trabajo a medias (o en otro worktree); si depende de algo sin fusionar, espera o se apila. Ya fusionada, no se reutiliza; si crece o envejece, se integra por partes.
 - Varios agentes escriben a la vez solo sin archivos comunes, cada uno en su rama y worktree; uno junta, prueba y limpia.
-- El asistente decide y lo dice en una línea; pregunta solo si no sabe si van juntas. Por día, la rama es la del día.
+- El asistente decide y lo dice en una línea; si no sabe si van juntas, las separa. Por día, la rama es la del día.
 
 ## Commits
 
