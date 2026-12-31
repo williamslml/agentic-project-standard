@@ -55,9 +55,9 @@ Format: `<type>/<effect-in-a-few-words>`, with a ticket number at the end only i
 - **The type is the same as for commits:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`, `build`.
 - **The description states the effect**, in 2 to 5 words: what someone will notice when it is done.
 - **Lowercase, numbers and hyphens**, without spaces, accents, `ñ` or symbols. Fewer than 50 characters.
-- **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **No names of people, dates or empty words** (`tmp`, `final`, `nuevo`, `cambios`, `wip`), except the day's branch ([Grouping the small stuff](#grouping-the-small-stuff)).
 - **The main branch is not edited,** nor any other permanent one; with other [models](#branch-model), "main" is the model's source branch. The assistant never brings work into a permanent branch without a pull request on its own (merge, cherry-pick, rebase or push from another): if the person asks for it, they approve it in the dialog. Bringing it up to date with its remote does not count. Moving it to another commit with `git reset` rewrites it and is blocked. If the person expressly asks to change something on a permanent branch, they confirm it in a dialog that is valid for that request.
-- **A branch holds a single purpose:** what is reviewed, integrated and reverted together. What serves that purpose goes on the open branch, one commit per change.
+- **A branch holds a single purpose:** what is reviewed, integrated and reverted together. What serves that purpose goes on the open branch, one commit per change. The exception is [the small stuff](#grouping-the-small-stuff).
 - **What would be reviewed or reverted apart goes on a new branch** from the up-to-date main one, without dragging unfinished work along (if there is any, in another worktree). If it depends on something not merged, it waits or is stacked on that branch and merged afterwards.
 - **A branch already merged or closed is not reused;** one that grows or ages is merged in parts.
 - **Several agents write at once** only if they share no files, each on its own branch and worktree from the same base. A coordinator joins, tests and cleans up; if the parts do not work on their own, they go out in a single pull request.
@@ -76,11 +76,35 @@ The person chooses how they want the main branch history, and it is recorded in 
 
 | Mode | Branches | Main |
 |---|---|---|
-| Per change | Those of [Branches](#branches): one per purpose, each change in its commit | One commit per pull request, with squash: a trace of each big change stays |
+| Per change | Those of [Branches](#branches): one per purpose, each change in its commit, and [the small stuff](#grouping-the-small-stuff) together on the day's one | One commit per pull request, with squash: a trace of each big change stays |
 | Per day | One branch per day (`chore/dia-AAAA-MM-DD`), with one commit per change | At the end of the day, a single pull request with squash: one commit per day |
 
 - **In both modes,** the detail of each commit is kept in its pull request, and the main branch is not rewritten.
 - **Changing mode** means changing that line of `docs/preferences.md`; it applies from the next change.
+
+## Grouping the small stuff
+
+Each commit on the main branch costs a pull request, a CI run and a confirmation per merge. Small changes are grouped to spend less, without removing any check. With history per change, the assistant does it on its own, with no command and no questions; with history per day everything already goes on the day's branch.
+
+Each change is classified in order, and the first that applies wins:
+
+| Order | Case | Size |
+|---|---|---|
+| 1 | Touches security, permissions, data or dependencies, or breaks compatibility | Big |
+| 2 | Adds a feature the user notices | Big |
+| 3 | Migrates, changes architecture or removes routes from an API | Big |
+| 4 | Is mechanical (the same replacement or rename), even if it touches many files | Small |
+| 5 | Is a one-off fix, a test, a text, configuration or documentation | Small |
+| 6 | Fits none of the above | Big if it goes over about 200 lines; otherwise small |
+
+- **Big:** its own branch and pull request. A typo or an adjustment to that work, not yet merged, goes there.
+- **Small:** a commit on the day's shared branch, `chore/dia-AAAA-MM-DD`, the only one with a date in its name. It is committed locally and not pushed one by one. It is the exception to "one branch, one purpose" and to "push when finished".
+- **When the day's branch goes out:** it is pushed and its single pull request opened when the person asks or, at the latest, when the first session of the next day sees it pending; the plugin says so when the session starts.
+- **With the pull request open,** whatever arrives is added locally and all of it is pushed together before the merge. If it was already merged, it goes on a new branch (`chore/dia-AAAA-MM-DD-2`); main is not rewritten.
+- **Urgent or security:** it goes out alone, with its own pull request, and this is said in one line.
+- **Parallel sessions:** each one in its worktree, on its own branch from the day's one, and it brings its commits to the day's branch with `git cherry-pick` in the worktree that holds it, only if it is clean: it never tramples others' work.
+- **CI:** before each push, what CI runs passes locally and everything is fixed together. The day's branch is not pushed while another session has small changes half done. If CI fails, all the causes are gathered and fixed in a single push. The branch is not updated from main unless there is a conflict or main requires it.
+- **Merge:** the person approves it, with squash: one commit. The subject carries the type that decides the version and, with several `feat` or `fix`, the others are noted at the end of the message (`--body`), one paragraph each in commit format, as [release-please](catalog.md#release-please) reads it: the CHANGELOG loses none.
 
 ## Commits
 
@@ -147,7 +171,7 @@ When a request has several deliveries, the assistant recommends, once it knows t
 
 ## Publishing
 
-At most two confirmations per delivery: push and merge. [Several ready pull requests](#several-ready-pull-requests) share the merge one.
+At most two confirmations per delivery: push and merge. [The small stuff](#grouping-the-small-stuff) waits locally. [Several ready pull requests](#several-ready-pull-requests) share the merge one.
 
 - **A request is already the yes to do it:** the assistant does not ask permission to start or continue something requested; it asks only for the missing data and moves on with the rest. The plan of an `/aps:` command, pushing, merging and what cannot be undone keep their confirmation.
 - **Finished:** everything asked for is done, the tests ran with that code, the documents are up to date and nothing of its own is uncommitted. Before that it does not propose, or narrate how it will do, a push, a pull request or a merge; if the person asks to push earlier, it does.

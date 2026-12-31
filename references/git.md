@@ -53,9 +53,9 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **El tipo es el mismo que el de los commits:** `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`, `build`.
 - **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
 - **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
-- **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
+- **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`), salvo la rama del día ([Agrupar lo pequeño](#agrupar-lo-pequeño)).
 - **La rama principal no se edita,** ni ninguna otra permanente; con otros [modelos](#modelo-de-ramas), "principal" es la rama de origen del modelo. Meter trabajo en una permanente sin solicitud (merge, cherry-pick, rebase o push desde otra) no lo hace el asistente por su cuenta: si la persona lo pide, lo aprueba en el diálogo. Ponerla al día con su remoto no cuenta. Moverla con `git reset` a otro commit la reescribe y se bloquea. Si la persona pide expresamente cambiar algo en una permanente, lo confirma en un diálogo que vale para ese pedido.
-- **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio.
+- **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio. La excepción es [lo pequeño](#agrupar-lo-pequeño).
 - **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
 - **Una rama ya fusionada o cerrada no se reutiliza;** una que crece o envejece se integra por partes.
 - **Varios agentes escriben a la vez** solo si no comparten archivos, cada uno en su rama y worktree desde la misma base. Un coordinador junta, prueba y limpia; si las partes no funcionan solas, salen en una sola solicitud.
@@ -74,11 +74,35 @@ La persona elige cómo quiere el historial de la rama principal, y queda anotado
 
 | Modo | Ramas | Principal |
 |---|---|---|
-| Por cambio | Las de [Ramas](#ramas): una por propósito, cada cambio en su commit | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
+| Por cambio | Las de [Ramas](#ramas): una por propósito, cada cambio en su commit, y [lo pequeño](#agrupar-lo-pequeño) junto en la del día | Un commit por solicitud de cambios, con squash: queda el rastro de cada cambio grande |
 | Por día | Una rama por día (`chore/dia-AAAA-MM-DD`), con un commit por cambio | Al final del día, una sola solicitud con squash: un commit por día |
 
 - **En los dos modos,** el detalle de cada commit se conserva en su solicitud de cambios, y la rama principal no se reescribe.
 - **Cambiar de modo** es cambiar esa línea de `docs/preferences.md`; se aplica desde el siguiente cambio.
+
+## Agrupar lo pequeño
+
+Cada commit de la rama principal cuesta una solicitud, una ejecución de CI y una confirmación por merge. Los cambios pequeños se juntan para gastar menos, sin quitar ninguna comprobación. Con historial por cambio, el asistente lo hace solo, sin comando ni preguntas; con historial por día todo va ya en la rama del día.
+
+Cada cambio se clasifica en orden y vale la primera que cumpla:
+
+| Orden | Caso | Tamaño |
+|---|---|---|
+| 1 | Toca seguridad, permisos, datos o dependencias, o rompe compatibilidad | Grande |
+| 2 | Agrega una funcionalidad que el usuario nota | Grande |
+| 3 | Migra, cambia arquitectura o quita rutas de una API | Grande |
+| 4 | Es mecánico (un mismo reemplazo o renombre), aunque toque muchos archivos | Pequeño |
+| 5 | Es un arreglo puntual, una prueba, un texto, configuración o documentación | Pequeño |
+| 6 | No encaja en las anteriores | Grande si pasa de unas 200 líneas; si no, pequeño |
+
+- **Grande:** su rama y su solicitud. Una errata o un ajuste de ese trabajo, aún sin fusionar, va ahí.
+- **Pequeño:** un commit en la rama compartida del día, `chore/dia-AAAA-MM-DD`, la única con fecha en el nombre. Se confirma en local y no se sube uno por uno. Es la excepción a «una rama, un propósito» y a «subir al terminar».
+- **Cuándo sale la rama del día:** se sube y se abre su única solicitud cuando la persona lo pida o, a más tardar, cuando la primera sesión del día siguiente la vea pendiente; el plugin lo avisa al empezar la sesión.
+- **Con la solicitud abierta,** lo que llegue se suma en local y se sube todo junto antes del merge. Si ya se fusionó, va en una rama nueva (`chore/dia-AAAA-MM-DD-2`); la principal no se reescribe.
+- **Urgente o de seguridad:** sale solo, con su solicitud, y se dice en una línea.
+- **Sesiones en paralelo:** cada una en su worktree, en una rama propia desde la del día, y lleva sus commits a la del día con `git cherry-pick` en el worktree que la tiene, solo si está limpio: nunca pisa lo ajeno.
+- **CI:** antes de cada push pasa en local lo que ejecuta la CI y se corrige todo junto. La rama del día no se sube mientras otra sesión tenga cambios pequeños a medias. Si la CI falla, se reúnen todas las causas y se corrigen en un solo push. La rama no se pone al día con la principal salvo conflicto o que la principal lo exija.
+- **Merge:** lo aprueba la persona, con squash: un commit. El asunto lleva el tipo que decide la versión y, con varios `feat` o `fix`, los demás se anotan al final del mensaje (`--body`), un párrafo por cada uno en formato de commit, como lee [release-please](catalog.md#release-please): el CHANGELOG no pierde ninguno.
 
 ## Commits
 
@@ -145,7 +169,7 @@ Cuando un pedido tiene varias entregas, el asistente recomienda, al conocerlas y
 
 ## Publicar
 
-Como mucho dos confirmaciones por entrega: subir y fusionar. [Varias listas](#varias-solicitudes-listas) comparten la de fusionar.
+Como mucho dos confirmaciones por entrega: subir y fusionar. [Lo pequeño](#agrupar-lo-pequeño) espera en local. [Varias listas](#varias-solicitudes-listas) comparten la de fusionar.
 
 - **Un encargo ya es el sí para hacerlo:** el asistente no pide permiso para empezar ni para seguir algo encargado; pregunta solo el dato que falta y avanza con el resto. El plan de un comando `/aps:`, subir, fusionar y lo irreversible mantienen su confirmación.
 - **Terminado:** todo lo pedido hecho, las pruebas ejecutadas con ese código, los documentos al día y sin cambios propios sin confirmar. Antes no se propone ni se narra cómo se hará el push, la solicitud o el merge; si la persona pide subir antes, se hace.

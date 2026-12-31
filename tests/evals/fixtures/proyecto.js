@@ -45,7 +45,7 @@ function old(dir) {
   fs.rmSync(path.join(dir, "docs/guidelines/readme-style.md"));
   edit(dir, "docs/guidelines/writing.md", /^- Lo que no aporta no sale.*\n/m, "");
   edit(dir, ".github/pull_request_template.md", /^<!-- aps:required -->\r?\n/gm, "");
-  edit(dir, "docs/guidelines/git.md", /de forma expresa\./, "de forma expresa. Antes de un push con commits pequeños, se propone unirlos; sin un sí, se sube igual.");
+  edit(dir, "docs/guidelines/git.md", /salvo pedido expreso\./, "salvo pedido expreso. Antes de un push con commits pequeños, se propone unirlos; sin un sí, se sube igual.");
   edit(dir, "docs/guidelines/git.md", /## Publicar\n[\s\S]*?(?=## Versiones)/, "");
   write(
     dir,

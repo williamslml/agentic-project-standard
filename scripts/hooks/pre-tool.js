@@ -1245,8 +1245,8 @@ function check(data) {
               `The branch "${name}" does not follow git.md: <type>/<effect-in-2-to-5-words>, lowercase with hyphens, under 50 characters and without empty words (wip, final, tmp). Rename it before pushing: git branch -m ${name} fix/<short-effect>.`,
             ),
           );
-        if (!listed && historyMode(root) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
-          const today = new Date().toISOString().slice(0, 10);
+        if (!listed && historyMode(root) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(name)) {
+          const today = layout.today();
           flag(
             "daily-branch",
             say(
