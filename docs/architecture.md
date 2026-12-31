@@ -21,6 +21,8 @@ flowchart LR
     hookscripts --> libupgrade["scripts/lib/upgrade.js"]
     libupgrade --> libstandard
     libupgrade --> liblanguage
+    libupgrade --> libreceipt
+    libupgrade --> libbranches
     receiptrun["scripts/test-receipt.js"]
     receiptrun --> libreceipt
     allow["scripts/allow-permanent.js"]
