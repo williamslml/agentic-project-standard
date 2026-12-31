@@ -12,6 +12,29 @@ const receipt = require("../lib/receipt");
 const flow = require("../lib/flow");
 const { useLanguage, say } = require("../lib/language");
 
+// Las órdenes que traen a la rama el trabajo de otra.
+const INTEGRATES = /^(cherry-pick|merge|rebase|apply|commit)$/;
+
+// Tras integrar trabajo, borra lo de los agentes ya terminados y lo cuenta en una línea, con el commit para recuperarlo.
+function agentCleanup(data, cwd) {
+  const command = String(data.tool_input?.command || "");
+  if (!["Bash", "PowerShell"].includes(data.tool_name) || !/\bgit\b/i.test(command)) return "";
+  const dirs = new Set(
+    flow
+      .gitOrders(command, cwd)
+      .filter(({ sub }) => INTEGRATES.test(sub))
+      .map(({ dir }) => dir || cwd),
+  );
+  const used = [cwd, process.env.CLAUDE_PROJECT_DIR, ...dirs].filter(Boolean);
+  const removed = [...dirs].filter(hasStandard).flatMap((dir) => flow.cleanAgents(dir, used));
+  if (!removed.length) return "";
+  const list = removed.map(({ branch, sha }) => `${branch} (${sha})`).join(", ");
+  return say(
+    `Borrados, con su worktree, porque su trabajo ya está en la rama actual: ${list}. Para recuperar una: git branch <rama> <sha>.`,
+    `Deleted, with their worktree, because their work is already in the current branch: ${list}. To recover one: git branch <branch> <sha>.`,
+  );
+}
+
 main(() => {
   const data = input();
   const cwd = data.cwd || process.cwd();
@@ -33,8 +56,12 @@ main(() => {
     // Ese push abre además la excepción para corregir la CI de su solicitud.
     if (push?.ran && !session.push.ran) flow.approved(cwd, data.session_id, push);
   }
+  const cleanup = agentCleanup(data, cwd);
   const changed = edits(data);
-  if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) return;
+  if (!changed.length || (!loadState(data.session_id).aps && !hasStandard(cwd))) {
+    if (cleanup) note(cleanup);
+    return;
+  }
 
   // Los documentos se juzgan desde la raíz del proyecto, aunque la sesión esté en una subcarpeta.
   const root = projectRoot(cwd) || cwd;
@@ -80,6 +107,6 @@ main(() => {
     .join("\n\n");
   // Un fallo de forma no detiene el trabajo: llega como nota (ADR 0021).
   if (report.length) report.push(say("No bloquea: corrígelo en este mismo trabajo, sin preguntar.", "Not blocking: fix it as part of this task, without asking."));
-  const all = [...report, notes].filter(Boolean).join("\n\n");
+  const all = [cleanup, ...report, notes].filter(Boolean).join("\n\n");
   if (all) note(all);
 });

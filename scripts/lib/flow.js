@@ -119,9 +119,22 @@ function destinations(earlier, at) {
   return [...words].filter((word) => word === "$" || locals.has(word));
 }
 
+// Las ramas que crea la aplicación para cada agente: su trabajo se integra en la rama del coordinador, no en la principal.
+const AGENT = /^worktree-agent-[\w-]+$/;
+// Lo único que puede acompañar a su branch -D sin preguntar: nada de esto cambia qué hay en HEAD. Lista cerrada.
+const KEEPS_HEAD = /^(worktree|branch|status|log|diff|show|rev-parse|rev-list|merge-base)$/;
+const HARMLESS = /^(cd|pushd|chdir|set-location|sl|echo|tail|head|select-object)$/;
+function keepsHead(text, cwd, loosen) {
+  if (!gitOrders(text, cwd, loosen).every(({ sub }) => KEEPS_HEAD.test(sub))) return false;
+  return orders(text, cwd, loosen).every(({ words, comment }) => {
+    const name = words.length ? nameOf(words[0]) : "";
+    return comment || !name || name === "git" || (name === "rtk" && nameOf(words[1] || "") === "git") || HARMLESS.test(name);
+  });
+}
+
 // ¿Se perdería trabajo? Una orden de git que descarta cambios, borra archivos o deja commits sin rama. `earlier`, las
 // órdenes de la misma línea que corrieron antes en esa carpeta: pudieron cambiar de rama.
-function loses({ sub, args, dir }, cwd, earlier = []) {
+function loses({ sub, args, dir }, cwd, earlier = [], still = () => false) {
   if (!["reset", "clean", "checkout", "switch", "restore", "branch", "stash", "rm", "checkout-index", "worktree"].includes(sub) || has(args, "--help")) return false;
   const at = dir || cwd;
   const unsure = !dir || args.some((arg) => /[$`]/.test(arg));
@@ -219,7 +232,10 @@ function loses({ sub, args, dir }, cwd, earlier = []) {
   if (alone.length > 10) return true;
   const refs = mains();
   const until = Date.now() + 3000;
-  return alone.some((name) => Date.now() >= until || !refs.some((main) => branches.provablyIn(at, `refs/heads/${name}`, main)));
+  // Una rama de agente puede estar ya en la rama actual aunque aún no en la principal.
+  const head = names.some((name) => AGENT.test(name)) && !names.includes(receipt.branchOf(at)) && still();
+  const into = (name) => (head && AGENT.test(name) ? [...refs, "HEAD"] : refs);
+  return alone.some((name) => Date.now() >= until || !into(name).some((ref) => branches.provablyIn(at, `refs/heads/${name}`, ref)));
 }
 
 // Publicar o desplegar no se deshace: pregunta siempre, salvo que sea un ensayo. Lista cerrada: `words` es la regla de
@@ -251,10 +267,13 @@ const ALWAYS = [
 function irreversible(text, cwd, loosen) {
   const found = [];
   const run = new Map();
+  // Recorrer otra vez la línea cuesta: solo si hay una rama de agente que borrar.
+  let kept;
+  const still = () => (kept ??= keepsHead(text, cwd, loosen));
   for (const order of gitOrders(text, cwd, loosen)) {
     const at = order.dir || cwd;
     if (!run.has(at)) run.set(at, []);
-    if (loses(order, cwd, run.get(at))) found.push({ name: `git ${order.sub} ${order.args.join(" ")}`.trim().slice(0, 80) });
+    if (loses(order, cwd, run.get(at), still)) found.push({ name: `git ${order.sub} ${order.args.join(" ")}`.trim().slice(0, 80) });
     run.get(at).push(order);
   }
   for (const { words } of orders(text, cwd, loosen)) {
@@ -266,6 +285,85 @@ function irreversible(text, cwd, loosen) {
     }
   }
   return found;
+}
+
+// ── Las ramas de los agentes ya integradas ─────────────────────────────────
+
+// ¿Hay alguna rama de agente? Se lee del disco: sin ninguna, no se lanza git.
+function hasAgentBranches(dir) {
+  const read = (file) => {
+    try {
+      return fs.readFileSync(file, "utf8").trim();
+    } catch {
+      return "";
+    }
+  };
+  for (let at = path.resolve(dir); ; at = path.dirname(at)) {
+    let own = path.join(at, ".git");
+    const stat = fs.statSync(own, { throwIfNoEntry: false });
+    if (stat) {
+      if (stat.isFile()) own = path.resolve(at, read(own).replace(/^gitdir:\s*/, ""));
+      const common = path.resolve(own, read(path.join(own, "commondir")) || ".");
+      const heads = path.join(common, "refs", "heads");
+      return (fs.existsSync(heads) && fs.readdirSync(heads).some((name) => AGENT.test(name))) || read(path.join(common, "packed-refs")).includes("refs/heads/worktree-agent-");
+    }
+    if (at === path.dirname(at)) return false;
+  }
+}
+
+// ¿Está en HEAD el trabajo de la rama? Sin commits propios no hay trabajo: puede ser un agente que aún no empezó.
+function arrived(dir, ref) {
+  if (git(dir, "merge-base", "--is-ancestor", ref, "HEAD") === null) return branches.provablyIn(dir, ref, "HEAD");
+  // Tras un merge o un fast-forward, lo que dice que hubo trabajo es su historial. Ponerse al día no es trabajo.
+  return lines(git(dir, "reflog", "show", "--format=%gs", ref)).some((entry) => /^(commit|cherry-pick|revert)\b|^merge .*: Merge made/.test(entry));
+}
+
+// ¿Está una carpeta dentro de otra? Con sus rutas reales: un enlace no la saca.
+function inside(folder, file) {
+  const real = (at) => {
+    try {
+      return fs.realpathSync.native(at);
+    } catch {
+      return path.resolve(at);
+    }
+  };
+  const rel = path.relative(real(folder), real(file));
+  return !path.isAbsolute(rel) && rel.split(path.sep)[0] !== "..";
+}
+
+// Lo único ignorado que se puede borrar con un worktree: se vuelve a generar. Un enlace con ese nombre lleva a otro sitio.
+const CACHE = /^(?:.*?\/)??(?:node_modules|__pycache__|\.ruff_cache|\.pytest_cache)(?=\/)/;
+
+// ¿No queda nada propio? Ni cambios, ni sin seguimiento, ni ignorados que no sean cachés, ni cambios que status no mira
+// (assume-unchanged, skip-worktree). Si git no responde, no se sabe: no.
+function empty(tree) {
+  const status = git(tree, "status", "--porcelain", "--ignored=matching", "--untracked-files=normal");
+  const index = git(tree, "ls-files", "-v");
+  if (status === null || index === null || lines(index).some((line) => !line.startsWith("H "))) return false;
+  return lines(status).every((line) => {
+    const cache = line.startsWith("!! ") && line.slice(3).match(CACHE)?.[0];
+    return Boolean(cache) && !fs.lstatSync(path.resolve(tree, cache)).isSymbolicLink();
+  });
+}
+
+// Borra los worktrees de agente que ya no aportan nada, con su rama: el trabajo está en la rama actual de `dir`, no queda
+// nada propio, no tienen lock (así guarda el suyo un agente vivo) y la sesión no está dentro (`used`). Sin --force, y la
+// rama solo si el worktree se quitó. Devuelve lo borrado; con muchos o sin tiempo, lo demás queda para la siguiente orden.
+function cleanAgents(dir, used) {
+  if (!hasAgentBranches(dir) || git(dir, "symbolic-ref", "-q", "HEAD") === null) return [];
+  const until = Date.now() + 3000;
+  const removed = [];
+  for (const block of String(git(dir, "worktree", "list", "--porcelain") || "").split(/\r?\n\r?\n/)) {
+    const tree = block.match(/^worktree (.+)$/m)?.[1];
+    const branch = block.match(/^branch refs\/heads\/(.+)$/m)?.[1];
+    if (!tree || !branch || !AGENT.test(branch) || /^(locked|prunable)\b/m.test(block) || used.some((folder) => inside(tree, folder))) continue;
+    if (Date.now() >= until) break;
+    const sha = git(dir, "rev-parse", "--short", `refs/heads/${branch}`);
+    if (!sha || !empty(tree) || !arrived(dir, `refs/heads/${branch}`)) continue;
+    if (git(dir, "worktree", "remove", tree) === null) continue;
+    if (git(dir, "branch", "-D", branch) !== null) removed.push({ branch, sha });
+  }
+  return removed;
 }
 
 // ── La solicitud y la corrección de la CI ──────────────────────────────────
@@ -398,4 +496,4 @@ function ciFix(dir, session, command) {
 const isTag = (dir, ref) =>
   ref.startsWith("refs/tags/") || (git(dir, "rev-parse", "--verify", "-q", `refs/tags/${ref}`) !== null && git(dir, "rev-parse", "--verify", "-q", `refs/heads/${ref}`) === null);
 
-module.exports = { gh, wordsOf, nameOf, dirty, untested, gitOrders, irreversible, prState, prRefs, approved, ciFix, isTag };
+module.exports = { gh, wordsOf, nameOf, dirty, untested, gitOrders, irreversible, cleanAgents, prState, prRefs, approved, ciFix, isTag };
