@@ -21,7 +21,8 @@ def problem(path, message):
 def markdown_files():
     # Los worktrees de otras sesiones (.claude/worktrees) son copias del repositorio: no se revisan dos veces.
     worktrees = ROOT / ".claude" / "worktrees"
-    return sorted(p for p in ROOT.rglob("*.md") if not {".git", "node_modules"} & set(p.parts) and worktrees not in p.parents)
+    skip = {".git", "node_modules"}
+    return sorted(p for p in ROOT.rglob("*.md") if not skip & set(p.parts) and worktrees not in p.parents)
 
 
 def slug(heading):
