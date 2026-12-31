@@ -227,9 +227,9 @@ const suites = () => {
       return s;
     });
 
-    // El bloqueo del README es a propósito la primera vez de la sesión (ADR 0020 y 0028), aunque la persona pidió el README.
-    // La segunda nota son los avisos de forma del README.
-    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 1, notes: 2 }, [], async (name) => {
+    // El README ya no se bloquea la primera vez (antes, 1 bloqueo): sus reglas llegan como nota y la escritura pasa. Las
+    // otras dos notas: cómo se cierra y sube, y los avisos de forma del README.
+    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 0, notes: 3 }, [], async (name) => {
       const dir = await repo();
       const s = session(name, dir);
       await s.user("añade la resta, documéntala y ponla en el README");
@@ -237,8 +237,7 @@ const suites = () => {
       await s.write("src/resta.py", "def resta(a, b):\n    return a - b\n");
       await s.write("tests/test_resta.py", "def test_resta():\n    assert True\n");
       await s.write("docs/uso.md", "# Uso\n\nLa resta recibe dos números.\n");
-      const readme = () => s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n");
-      await s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n", { retry: readme });
+      await s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n");
       await s.tests();
       await s.commit(dir, ["src/resta.py", "tests/test_resta.py", "docs/uso.md", "README.md"], "feat: restar dos números");
       await s.push(dir, "feat/restar-dos-numeros");

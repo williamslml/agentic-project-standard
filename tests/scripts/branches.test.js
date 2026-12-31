@@ -130,7 +130,8 @@ test("permanentes: una rama de trabajo sale de ellas; de otra rama de trabajo, n
   assert.equal(c.decide("git switch -c fix/total-en-cero"), "pasa");
   const work = chat(project());
   assert.equal(work.decide("git switch -c fix/total-en-cero estable"), "pasa", "un urgente parte de producción");
-  assert.equal(work.decide("git switch -c fix/total-en-cero"), "deny");
+  assert.equal(work.decide("git switch -c fix/total-en-cero"), "pasa", "desde otra rama de trabajo solo se avisa");
+  assert.match(work.note("git switch -c fix/total-en-cero"), /salen de la rama principal/);
 });
 
 test("nombres: las ramas declaradas se crean sin bloqueo ni aviso; las demás, como hoy", () => {

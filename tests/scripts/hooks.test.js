@@ -109,7 +109,7 @@ test("un texto que nombra git no es un commit, y un push con opciones -c sí lo 
   say(id, dir, "corrige los documentos");
   assert.equal(bash(id, dir, "python - <<'EOF'\nrep('references/git.md', 'ver [git.md](git.md#commits)')\nEOF"), "allow");
   assert.equal(bash(id, dir, "python - <<'EOF'\nprint('`<aprobaciones>` son las de [git.md](git.md)')\nopen('x') > NOTAS.md\nEOF"), "allow");
-  assert.equal(bash(id, dir, "cat > NOTAS.md <<'EOF'\nhola\nEOF"), "deny");
+  assert.match(noted(id, dir, "cat > NOTAS.md <<'EOF'\nhola\nEOF"), /En la raíz solo van/);
   assert.equal(bash(id, dir, "git -c credential.helper='!f() { echo username=x; echo password=y; }; f' push -u origin feat/prueba"), "allow");
 });
 
@@ -142,7 +142,7 @@ test("en un proyecto con el estándar, la raíz y los documentos se validan", ()
   const dir = project();
   const id = session();
   say(id, dir, "mejora la documentación");
-  assert.equal(write(id, dir, "NOTAS.md"), "ask");
+  assert.equal(write(id, dir, "NOTAS.md"), "allow");
   assert.equal(write(id, dir, "CHANGELOG.md"), "allow");
   const out = written(id, dir, "README.md", "# App\n\n## Instalación\n\nPor definir.\n");
   assert.match(context(out), /Por definir/);
@@ -189,7 +189,7 @@ test("paso aplicar: tras el sí, se escribe sin tocar código, sin ejecutar el p
   assert.equal(bash(id, dir, "mkdir -p docs/adr"), "allow");
   assert.equal(write(id, dir, "src/index.js"), "deny");
   assert.equal(write(id, dir, "package.json"), "deny");
-  assert.equal(write(id, dir, "NOTAS.md"), "ask");
+  assert.equal(write(id, dir, "NOTAS.md"), "allow");
   assert.equal(bash(id, dir, "npm install"), "deny");
   assert.equal(bash(id, dir, 'bash -c "npm test"'), "deny");
   for (const run of [
@@ -307,7 +307,7 @@ test("una rama nueva sale de main si la misma orden vuelve antes a main", () => 
   const id = session();
   say(id, dir, "arregla el registro");
   assert.equal(bash(id, dir, "git switch main && git pull && git switch -c fix/registro-duplicado"), "allow");
-  assert.equal(bash(id, dir, "git pull && git switch -c fix/registro-duplicado"), "deny");
+  assert.match(noted(id, dir, "git pull && git switch -c fix/registro-duplicado"), /salen de la rama principal/);
   say(id, dir, "haz el commit");
   assert.equal(bash(id, dir, 'git switch main && git commit -m "docs: aclarar el uso"'), "deny");
 });
@@ -318,7 +318,7 @@ test("listar las ramas no es crear una, aunque la orden siga", () => {
   say(id, dir, "¿qué ramas hay?");
   for (const list of ["git branch", "git branch | cat", "git branch && ls", "git branch; ls", "git branch 2>/dev/null", "git branch > ramas.txt", "git branch # ver", "(git branch)"])
     assert.equal(bash(id, dir, list), "allow", list);
-  for (const create of ["git branch mala | cat", "git branch && git branch mala", "git switch -c 2-mala", 'git branch "mala"']) assert.equal(bash(id, dir, create), "deny", create);
+  for (const create of ["git branch mala | cat", "git branch && git branch mala", "git switch -c 2-mala", 'git branch "mala"']) assert.match(noted(id, dir, create), /no sigue git\.md/, create);
 });
 
 test("el motivo de un bloqueo es corto aunque la orden sea enorme: entero, no cabe en la tubería y el bloqueo se pierde", () => {
@@ -603,8 +603,8 @@ test("lo que se escribe desde la terminal pasa por los mismos filtros", () => {
   const dir = project();
   const id = session();
   say(id, dir, "toma notas");
-  assert.equal(bash(id, dir, 'powershell -Command "Set-Content -LiteralPath NOTAS.md -Value hola"'), "deny");
-  assert.equal(bash(id, dir, "echo hola > NOTAS.md"), "deny");
+  assert.match(noted(id, dir, 'powershell -Command "Set-Content -LiteralPath NOTAS.md -Value hola"'), /En la raíz solo van/);
+  assert.match(noted(id, dir, "echo hola > NOTAS.md"), /En la raíz solo van/);
   assert.equal(bash(id, dir, "echo hola > docs/notas.md"), "allow");
   assert.equal(bash(id, dir, "git status 2>&1"), "allow");
   say(id, dir, "/aps:init");
@@ -673,17 +673,17 @@ test("ramas desde main, dependencias con aprobación y documentos fuera del cód
   const dir = project();
   const id = session();
   say(id, dir, "arregla el login");
-  assert.equal(bash(id, dir, "git switch -c fix/login-roto"), "deny");
+  assert.match(noted(id, dir, "git switch -c fix/login-roto"), /salen de la rama principal/);
   assert.equal(bash(id, dir, "git switch -c fix/login-roto main"), "allow");
   assert.equal(raw(id, dir, "npm install left-pad"), "ask");
   assert.equal(bash(id, dir, "npm install"), "allow");
-  assert.equal(write(id, dir, "src/notas.md"), "ask");
+  assert.equal(write(id, dir, "src/notas.md"), "allow");
   assert.equal(write(id, dir, "src/README.md"), "allow");
   // claude plugin eval pide que cada caso sea un .md en tests/evals/.
   assert.equal(write(id, dir, "tests/evals/init-api/prompt.md"), "allow");
   assert.equal(write(id, dir, "tests/evals/init-api/graders/no-edita.md"), "allow");
-  assert.equal(write(id, dir, "tests/evals/notas.md"), "ask");
-  assert.equal(write(id, dir, "tests/notas.md"), "ask");
+  assert.equal(write(id, dir, "tests/evals/notas.md"), "allow");
+  assert.equal(write(id, dir, "tests/notas.md"), "allow");
 });
 
 test("metodología troncal: sin develop ni hotfix, y release/X.Y solo con versiones mantenidas y solo con arreglos", () => {
@@ -932,8 +932,8 @@ test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () 
   fs.writeFileSync(path.join(dir, "NOTAS-DEL-EQUIPO.txt"), "texto\n");
   git("add", "src/login.js");
   say(id, dir, "haz el commit");
-  assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "deny");
-  assert.equal(bash(id, dir, 'git commit -m "feat(login): recordar la sesión"'), "deny");
+  assert.match(noted(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), /sin ninguna prueba/);
+  assert.match(noted(id, dir, 'git commit -m "feat(login): recordar la sesión"'), /sin ninguna prueba/);
   assert.equal(bash(id, dir, 'git commit -m "refactor(login): separar la lectura"'), "allow");
   assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +" # aps:exception'), "allow");
   say(id, dir, "haz el commit");
@@ -941,7 +941,7 @@ test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () 
   assert.equal(bash(id, dir, 'git commit -m "fix(login): aceptar correos con +"'), "allow");
   // Un commit que encadena git add: se miran también las rutas que añade el mismo comando.
   git("reset", "-q");
-  assert.equal(bash(id, dir, 'git add src/login.js && git commit -m "fix(login): aceptar correos con +"'), "deny");
+  assert.match(noted(id, dir, 'git add src/login.js && git commit -m "fix(login): aceptar correos con +"'), /sin ninguna prueba/);
   assert.equal(bash(id, dir, 'git add src/login.js tests/login.test.js && git commit -m "fix(login): aceptar correos con +"'), "allow");
   // Un cambio solo de documentos (nivel orgánico) no pide prueba.
   git("reset", "-q");

@@ -77,8 +77,8 @@ test("desde una subcarpeta, las rutas de las reglas salen de la raíz del proyec
   const dir = repo();
   const src = path.join(dir, "src");
   put(dir, "docs/preferences.md", "- Ramas: troncal.\n");
-  for (const file of ["notas.md", "src/notas.md", "docs/preferences.md"]) assert.equal(write(src, path.join(dir, file)), "ask", file);
-  assert.equal(write(src, "../README.md"), "deny", "las reglas del README");
+  assert.equal(write(src, path.join(dir, "docs/preferences.md")), "ask");
+  for (const file of ["notas.md", "src/notas.md", "../README.md"]) assert.equal(write(src, path.resolve(src, file.startsWith("..") ? file : path.join(dir, file))), "allow", `${file}: solo se avisa`);
   assert.equal(write(src, path.join(dir, "docs", "uso.md")), "allow");
   const id = session();
   saveState(id, { aps: "audit", step: "lectura" });
@@ -173,7 +173,8 @@ test("lo que puede esconder otra orden junto a un commit sigue preguntando", () 
 test("una rama nueva desde la principal admite --no-track en cualquier sitio", () => {
   const dir = repo();
   each(dir, "allow", ["git switch -c fix/algo-roto origin/main --no-track", "git checkout -b fix/algo-roto origin/main --no-track", "git branch fix/algo-roto main --no-track"]);
-  each(dir, "deny", ["git switch -c fix/algo-roto feat/prueba-uno --no-track", "git switch -c fix/algo-roto --no-track"]);
+  // Desde otra rama de trabajo solo se avisa.
+  each(dir, "allow", ["git switch -c fix/algo-roto feat/prueba-uno --no-track", "git switch -c fix/algo-roto --no-track"]);
   const main = repo({ branch: "main" });
   assert.equal(run(main, 'git switch -c fix/algo-roto origin/main --no-track && git commit -m "chore: y"'), "allow");
 });
