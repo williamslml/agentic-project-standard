@@ -90,6 +90,23 @@ test("recibo: tras un cambio de carpeta que no se sigue, cuenta también el de l
   assert.equal(decide(session, command), "deny");
 });
 
+test("ramas: la unión de git se ve también desde una subcarpeta", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "main");
+  const list = path.join(dir, "src", "list.txt");
+  fs.writeFileSync(path.join(dir, ".gitattributes"), "src/list.txt merge=union\n");
+  fs.writeFileSync(list, "a\nb\nc\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "docs: lista");
+  git(dir, "switch", "-q", "-c", "feat/quitar");
+  fs.writeFileSync(list, "a\nc\n");
+  git(dir, "commit", "-q", "-am", "docs: quitar");
+  git(dir, "switch", "-q", "main");
+  fs.writeFileSync(list, "a\nB2\nc\n");
+  git(dir, "commit", "-q", "-am", "docs: cambiar");
+  assert.equal(decide(path.join(dir, "src"), "git branch -D feat/quitar"), "ask");
+});
+
 const { resolvePath } = require("../../scripts/lib/hook");
 
 // Un proyecto en la principal, con un documento preparado para confirmar.
@@ -124,6 +141,39 @@ test("recibo: un segundo commit en otro worktree no quita el de la sesión", () 
   git(session, "add", "nuevo.js", "nuevo.test.js");
   const there = `git -C "${posix(other)}" commit --allow-empty -m "docs: b"`;
   for (const command of [`git commit -m "chore: a" && ${there}`, `${there} ; git commit -m "chore: a"`]) assert.equal(decide(session, command), "deny", command);
+});
+
+test("ramas: borrar una que la unión de git daría por integrada pregunta", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "main");
+  const list = path.join(dir, "list.txt");
+  fs.writeFileSync(path.join(dir, ".gitattributes"), "list.txt merge=union\n");
+  fs.writeFileSync(list, "a\nb\nc\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "docs: lista");
+  git(dir, "switch", "-q", "-c", "feat/quitar");
+  fs.writeFileSync(list, "a\nc\n");
+  git(dir, "commit", "-q", "-am", "docs: quitar");
+  git(dir, "switch", "-q", "main");
+  fs.writeFileSync(list, "a\nB2\nc\n");
+  git(dir, "commit", "-q", "-am", "docs: cambiar");
+  assert.equal(decide(dir, "git branch -D feat/quitar"), "ask");
+});
+
+test("ramas: borrar muchas de una vez pregunta antes de que el filtro se quede sin tiempo", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "main");
+  const names = Array.from({ length: 11 }, (_, i) => `fix/unida-${i}`);
+  for (const [i, name] of names.entries()) {
+    git(dir, "switch", "-q", "-c", name, "main");
+    fs.writeFileSync(path.join(dir, `n${i}.md`), "x\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", `docs: ${name}`);
+    git(dir, "switch", "-q", "main");
+    git(dir, "merge", "-q", "--squash", name);
+    git(dir, "commit", "-q", "-m", `docs: unir ${name}`);
+  }
+  assert.equal(decide(dir, `git branch -D ${names.join(" ")}`), "ask");
 });
 
 test("rutas: /tmp solo se traduce a la carpeta temporal en Windows", () => {

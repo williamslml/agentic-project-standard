@@ -209,12 +209,17 @@ function loses({ sub, args, dir }, cwd, earlier = []) {
       .mainBranches(at)
       .flatMap((main) => [...(names.includes(main) ? [] : [`refs/heads/${main}`]), `refs/remotes/origin/${main}`])
       .filter((ref) => git(at, "rev-parse", "--verify", "-q", ref) !== null);
-  return names.some(
+  const alone = names.filter(
     (name) =>
       git(at, "rev-parse", "--verify", "-q", `refs/heads/${name}`) !== null &&
-      some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", ...names.map((n) => `--exclude=${n}`), "--branches", "--remotes") &&
-      !mains().some((main) => branches.provablyIn(at, `refs/heads/${name}`, main)),
+      some(at, "rev-list", "-n", "1", `refs/heads/${name}`, "--not", ...names.map((n) => `--exclude=${n}`), "--branches", "--remotes"),
   );
+  if (!alone.length) return false;
+  // Comprobar cada una cuesta varias órdenes de git: con muchas, o si tarda, se pregunta antes de que corten el filtro.
+  if (alone.length > 10) return true;
+  const refs = mains();
+  const until = Date.now() + 3000;
+  return alone.some((name) => Date.now() >= until || !refs.some((main) => branches.provablyIn(at, `refs/heads/${name}`, main)));
 }
 
 // Publicar o desplegar no se deshace: pregunta siempre, salvo que sea un ensayo. Lista cerrada: `words` es la regla de

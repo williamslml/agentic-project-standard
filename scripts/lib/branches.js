@@ -223,7 +223,22 @@ function contained(dir, ref, base, into) {
 // ¿Está probado que `into` tiene el contenido de `ref`? Un merge driver propio puede descartar cambios en el ensayo.
 function provablyIn(dir, ref, into) {
   const base = git(dir, "merge-base", ref, into);
-  return Boolean(base) && git(dir, "config", "--get-regexp", "^merge\\..+\\.driver$") === null && contained(dir, ref, base, into);
+  return Boolean(base) && git(dir, "config", "--get-regexp", "^merge\\..+\\.driver$") === null && plainMerge(dir, ref, base) && contained(dir, ref, base, into);
+}
+
+// ¿Se fusionan como siempre los archivos que cambia `ref`? Con el atributo merge (union, binary…) el ensayo puede dar por
+// integrado lo que no está.
+function plainMerge(dir, ref, base) {
+  // Desde la raíz: diff da rutas desde ella y check-attr las lee desde la carpeta en la que corre.
+  const top = git(dir, "rev-parse", "--show-toplevel") || dir;
+  const changed = git(dir, "diff", "--name-only", "--no-renames", "-z", base, ref);
+  if (!changed) return changed === "";
+  try {
+    const out = execFileSync("git", ["check-attr", "--stdin", "-z", "merge"], { cwd: top, encoding: "utf8", input: changed, stdio: ["pipe", "pipe", "ignore"] });
+    return out.split("\0").every((value, i) => i % 3 !== 2 || value === "unspecified" || value === "set");
+  } catch {
+    return false;
+  }
 }
 
 // La permanente en la que el trabajo de la rama actual ya está, o null. Con commit de merge, HEAD es un padre que no es el
