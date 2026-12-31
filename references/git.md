@@ -208,7 +208,7 @@ Cuando la persona lo pide, o cuando ya no queda trabajo y hay más de una lista,
 - **El mensaje del squash sigue el formato de commit**, no la lista automática de la plataforma.
 - **Sin el número de la solicitud en el asunto.** GitHub añade `(#42)` al final por defecto; se quita escribiendo el asunto al fusionar (`gh pr merge <número> --squash --delete-branch --subject "<asunto>"`, o editándolo en la web antes de confirmar). La solicitud sigue enlazada desde el commit en GitHub.
 - **Nunca el texto por defecto** (`Merge branch 'feat/…'`) en la rama principal.
-- **La rama se borra** después del merge, salvo que sea permanente.
+- **La rama se borra** después del merge, salvo que sea permanente. La copia local, tras un squash, en dos órdenes: primero `git fetch -q` y, cuando termine, `git branch -D <rama>`. En una sola línea, el filtro la revisa antes del fetch, con la principal del remoto atrasada, y pregunta.
 - **No se reescribe la historia publicada** de la rama principal, salvo que la persona lo pida de forma explícita. Entonces el asistente avisa de lo que implica (etiquetas, versiones, protección de la rama), lo hace y lo deja escrito en un ADR.
 
 ## Versiones y publicaciones

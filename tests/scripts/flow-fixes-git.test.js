@@ -111,3 +111,12 @@ test("reset --hard tras cambiar de rama en la misma orden: cuenta la rama de des
   for (const command of ["git switch feat/a && git reset --hard", "git switch main && git reset --hard vacia", "git switch -c feat/nueva && git reset --hard main", "git switch feat/a && git log"])
     assert.equal(asks(dir, command), false, command);
 });
+
+test("git.md dice que tras un squash el fetch va en una orden aparte, antes de borrar la rama", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  for (const file of ["references/git.md", "references/en/git.md"]) {
+    const text = fs.readFileSync(path.resolve(__dirname, "..", "..", file), "utf8");
+    assert.match(text, /`git fetch -q`[^\n]*`git branch -D <[^\n]*>`/, file);
+  }
+});
