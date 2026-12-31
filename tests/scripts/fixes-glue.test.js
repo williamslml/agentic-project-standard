@@ -63,6 +63,33 @@ test("ramas: volver a crear una con commits que nadie más tiene pregunta; una n
   assert.notEqual(decide(dir, "git switch -C feat/otra-nueva"), "ask");
 });
 
+test("principal: una orden que no se sigue no tapa el commit de la sesión tras uno en otro repositorio", () => {
+  const dir = project();
+  git(dir, "switch", "-q", "-c", "main");
+  git(dir, "switch", "-q", "-c", "feat/unida");
+  fs.writeFileSync(path.join(dir, "nota.md"), "nota\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "docs: nota");
+  git(dir, "switch", "-q", "main");
+  git(dir, "merge", "-q", "--squash", "feat/unida");
+  git(dir, "commit", "-q", "-m", "docs: unir nota");
+  git(dir, "switch", "-q", "feat/unida");
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "aps-ajeno-"));
+  temps.push(other);
+  git(other, "init", "-q", "-b", "feat/prueba");
+  const command = `source x.sh && git -C "${posix(other)}" commit --allow-empty -m "docs: f" && git commit --allow-empty -m "docs: y"`;
+  assert.equal(decide(dir, command), "deny");
+});
+
+test("recibo: tras un cambio de carpeta que no se sigue, cuenta también el de la sesión", () => {
+  const [session, other] = [project(), project()];
+  fs.writeFileSync(path.join(session, "nuevo.js"), "// sin probar\n");
+  fs.writeFileSync(path.join(session, "nuevo.test.js"), "// su prueba\n");
+  git(session, "add", "nuevo.js", "nuevo.test.js");
+  const command = `cd "${posix(other)}" && Push-Location "${posix(session)}" && git commit -m "chore: x"`;
+  assert.equal(decide(session, command), "deny");
+});
+
 const { resolvePath } = require("../../scripts/lib/hook");
 
 // Un proyecto en la principal, con un documento preparado para confirmar.
@@ -83,7 +110,30 @@ test("principal: escribir por un enlace que apunta a una subcarpeta del proyecto
   assert.equal(decide(dir, `echo 1 > "${posix(link)}/z.py"`), "deny");
 });
 
+test("principal: volver al proyecto con una orden que no se sigue no lo da por otro repositorio", () => {
+  const dir = onMain();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "aps-fuera-"));
+  temps.push(outside);
+  for (const back of ["Push-Location", "builtin cd"]) assert.equal(decide(dir, `cd "${posix(outside)}" && git init -q s && ${back} "${posix(dir)}" && git commit -m "docs: x"`), "deny", back);
+});
+
+test("recibo: un segundo commit en otro worktree no quita el de la sesión", () => {
+  const [session, other] = [project(), project()];
+  fs.writeFileSync(path.join(session, "nuevo.js"), "// sin probar\n");
+  fs.writeFileSync(path.join(session, "nuevo.test.js"), "// su prueba\n");
+  git(session, "add", "nuevo.js", "nuevo.test.js");
+  const there = `git -C "${posix(other)}" commit --allow-empty -m "docs: b"`;
+  for (const command of [`git commit -m "chore: a" && ${there}`, `${there} ; git commit -m "chore: a"`]) assert.equal(decide(session, command), "deny", command);
+});
+
 test("rutas: /tmp solo se traduce a la carpeta temporal en Windows", () => {
   const expected = process.platform === "win32" ? path.join(os.tmpdir(), "x") : path.resolve("/tmp/x");
   assert.equal(resolvePath(process.cwd(), "/tmp/x"), expected);
+});
+
+test("principal: escribir con la herramienta de archivos se rechaza igual, sin orden que leer", () => {
+  const dir = onMain();
+  const data = { cwd: dir, session_id: `write-${process.pid}`, tool_name: "Write", tool_input: { file_path: path.join(dir, "src", "z.py"), content: "x = 1\n" }, permission_mode: "default" };
+  const out = spawnSync(process.execPath, [path.join(HOOKS, "pre-tool.js")], { cwd: dir, input: JSON.stringify(data), encoding: "utf8", env: { ...process.env, APS_LANG: "es" } }).stdout;
+  assert.equal(out && JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
 });

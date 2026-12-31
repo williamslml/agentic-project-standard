@@ -957,6 +957,8 @@ function check(data) {
   });
   // ¿Un commit en esa carpeta queda fuera de lo que rige el estándar? En otro repositorio sin él; o fuera de todo
   // repositorio, si la orden crea uno nuevo y nada en ella saca otra copia de este ni apunta a él.
+  // Con un cambio de carpeta que no se sigue, no se sabe dónde corre el commit: las reglas de la sesión rigen además.
+  const untracked = /\b(?:push-location|pop-location|popd|builtin|command|source|eval)\b|(?:^|[;&|\n])[^\S\n]*\.\s/i.test(String(command || "").replace(/"[^"]*"|'[^']*'/g, "Q"));
   const foreign = (dir) => {
     const repo = repoOf(dir);
     if (repo === null) return /\bgit\s+(?:init|clone)\b/.test(command) && !/\bworktree\b|\bln\b|mklink|SymbolicLink|Junction|GIT_DIR|git-dir/i.test(command);
@@ -1374,11 +1376,15 @@ function check(data) {
       }
       // Cada commit de la línea, en la rama en la que estará: el segundo de "… && git switch main && git commit" cae en main.
       const folders = new Set();
+      // Los proyectos en los que puede caer algún commit; null, el de la sesión.
+      const targets = new Set();
       const commits = has("commit") ? [...code.matchAll(new RegExp(ACTIONS[0].run.source, "g"))].slice(0, 20) : [];
       const lands = commits.flatMap((commit) => {
         const prefix = before(index, code, commit.index + 1);
         const [dir, ...also] = dirsAt(prefix + commit[0].slice(1), commit[0], elsewhere);
+        if (untracked) also.push(cwd);
         const others = also.filter((folder) => !foreign(folder)).map(branch);
+        for (const at of [dir, ...also]) if (!at || !foreign(at)) targets.add(at ? projectRoot(at) : null);
         if (foreign(dir)) return others;
         // En otra carpeta solo cuentan los cambios de rama hechos allí, después del cd.
         const since = dir === cwd ? prefix : /\s-C\s/.test(commit[0]) ? "" : prefix.split(/(?:^|[\s;&|])(?:cd|pushd|chdir|[sS]et-[lL]ocation)\s/).pop();
@@ -1391,8 +1397,10 @@ function check(data) {
         // RDD: un commit con código pide el recibo de que las pruebas se ejecutaron con ese mismo código.
         const all = /\s-[a-zA-Z]*a[a-zA-Z]*(\s|$)|\s--all(\s|$)/.test(s);
         // En otro worktree o proyecto (cd … && git commit) cuentan sus archivos y su recibo, no los de la sesión.
-        const others = [...folders].map(projectRoot).filter((dir) => dir && path.relative(dir, root));
-        const pending = (others.length ? others : [root]).filter((dir) => (others.length ? receipt.commitFiles(dir, command, all) : committed(all)).some(receipt.isCode));
+        const elsewise = (dir) => Boolean(dir && path.relative(dir, root));
+        const others = [...targets].filter(elsewise);
+        const here = !others.length || [...targets].some((dir) => !elsewise(dir));
+        const pending = [...(here && committed(all).some(receipt.isCode) ? [root] : []), ...others.filter((dir) => receipt.commitFiles(dir, command, all).some(receipt.isCode))];
         if (pending.length) {
           const untested = [...new Set(pending.flatMap((dir) => missing(dir)))];
           if (receipt.unknownTestRow(root))
