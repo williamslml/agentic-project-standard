@@ -14,7 +14,7 @@ Qué plantillas se crean según lo detectado, y cómo se rellenan.
 | `.github/workflows/architecture.yml` | GitHub y Módulos |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (los dos últimos, en GitHub) |
 | `docs/guidelines/frontend.md` y `design.md` | Interfaz |
-| `docs/user-guide.md` | Interfaz; API que usan otros; o skill, CLI o librería que no cabe en el README |
+| `docs/user-guide.md` | Interfaz; API que usan otros; o skill, plugin, CLI o librería que no cabe en el README |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Base |
 | `docs/runbooks/deploy.md` | Despliegue |
 | `.env.example`, `docs/runbooks/rotate-secrets.md` | Secretos |
@@ -32,6 +32,11 @@ Además:
 - **Una `LICENSE`** si falta en un proyecto que se comparte, elegida por la persona en la misma confirmación.
 
 **No se crea** `docs/README.md` ni ningún archivo fuera del mapa.
+
+**En un Plugin / Skill** ([structure.md](structure.md#cómo-se-elige-el-perfil)) las filas se cumplen como en cualquier proyecto: sin API, interfaz, base ni despliegue, sus documentos no se crean, y tampoco carpetas de código vacías.
+
+- El apartado **Evals** de `testing.md` se deja solo si el proyecto tiene evals, que en un plugin van en `tests/evals/`; si no, se quita.
+- Con release-please, cada manifiesto con versión (`.claude-plugin/`, `.codex-plugin/` y `.agents/plugins/`) va en `extra-files`, con `"type": "json"` y su `jsonpath` (`$.version` o `$.plugins[0].version`).
 
 **Las guías** (`docs/guidelines/`) se rellenan con lo que el proyecto ya hace: el framework, la librería de validación, el formato de errores existente, el tema o las variables CSS. Cada apartado sin información queda `Por definir.`
 

@@ -43,6 +43,7 @@ Una decisión por archivo, `AAAA-MM-DD-titulo-en-kebab-case.md`, con la fecha en
 | [0034](0034-una-tabla-de-gravedad-para-los-filtros.md) | La gravedad de cada filtro está en una tabla: lo que no merece un diálogo solo avisa | Accepted |
 | [2026-12-31](2026-12-31-escribir-el-readme-sin-filtro-previo.md) | Escribir el README no tiene filtro previo; reemplaza en parte 0020, 0028 y 0034 | Accepted |
 | [2026-12-31](2026-12-31-agrupar-los-cambios-pequenos.md) | Los cambios pequeños se agrupan en la rama del día; reemplaza 0030 y en parte 0026 | Accepted |
+| [2026-12-31](2026-12-31-perfil-plugin-skill.md) | Los plugins y las skills tienen su propio perfil, Plugin / Skill | Accepted |
 
 ## Reemplazadas
 

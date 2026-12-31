@@ -38,7 +38,7 @@ The owner of each point:
 | Point | Owner |
 |---|---|
 | A part of the standard or a tool is missing, or its version is old | `/aps:update` |
-| Form and place: a document outside the map, an incomplete index, the README, the `AGENTS.md` block or a lesson without its format, lines missing from `.gitignore` | `/aps:update` |
+| Form and place: a document outside the map, an incomplete index, a plugin manifest missing from `release-please-config.json`, the README, the `AGENTS.md` block or a lesson without its format, lines missing from `.gitignore` | `/aps:update` |
 | GitHub settings and labels | `/aps:update` |
 | A secret or configuration written in the code, or a pushed file that must be ignored | `/aps:fix` |
 | An assistant instruction that prevents meeting the standard or contradicts another, and is not a version migration | `/aps:fix` |
@@ -115,11 +115,12 @@ A dependency is asked only if it changes what the project declares (not a global
 
 ## Detection
 
-Read, without running anything: the manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), the folder structure, the existing documents, the remote (`git remote -v`), the main branch and the last 20 commits.
+Read, without running anything: the manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), the plugin manifests (`.claude-plugin/`, `.codex-plugin/`) and `skills/<nombre>/SKILL.md`, the folder structure, the existing documents, the remote (`git remote -v`), the main branch and the last 20 commits.
 
 | Trait | Signal |
 |---|---|
 | Profile | "How the profile is chosen" in [structure.md](structure.md); in a monorepo, one per package |
+| Plugin | `.claude-plugin/`, `.codex-plugin/` or `skills/<nombre>/SKILL.md`, per package in a monorepo; skills copied into `.claude/skills/` or `.agents/skills/` do not count. Its `scripts/` and `hooks/` are part of the product and count as Code |
 | API | HTTP routes declared with a framework |
 | Interface | Code that runs in the browser, on mobile or on desktop |
 | Database | Migrations, ORM models or a database client |

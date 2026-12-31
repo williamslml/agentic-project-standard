@@ -29,6 +29,7 @@ Cada archivo que se sube al repositorio tiene un único sitio. Lo que no está e
 | Configuración | En la raíz, los de cada herramienta (`.gitignore`, `.editorconfig`, `.env.example`, `package.json`, `Dockerfile`…); la del proyecto por entorno, en `config/` |
 | Otras carpetas | Las de [Nombres estándar de carpetas](#nombres-estándar-de-carpetas), con su nombre |
 | Archivos de los asistentes | `.claude/`, `.agents/`, `.codex/` ([Archivos de los asistentes](#archivos-de-los-asistentes)) |
+| Plugins y skills | `skills/`, `references/`, `hooks/`, `.claude-plugin/`, `.codex-plugin/` y `.agents/plugins/`, en un proyecto con el perfil [Plugin / Skill](#perfiles) |
 | CI y plantillas de GitHub | `.github/` |
 | Temporales, borradores, notas y descargas | Nunca en el repositorio: la carpeta temporal del sistema |
 
@@ -203,6 +204,7 @@ Se elige uno por proyecto, o uno por paquete en un monorepo. **Inicio** es la es
 
 | Perfil | Inicio | Umbral | Evolución | Dependencias |
 |---|---|---|---|---|
+| Plugin / Skill | Una carpeta por skill (`skills/<nombre>/SKILL.md`); `references/`, `assets/`, `scripts/` y `hooks/` solo si existen; los manifiestos de Claude Code (`.claude-plugin/`) y de Codex (`.codex-plugin/`), y los casos de evaluación en `tests/evals/` | Varias skills repiten texto o código, o una ya no se lee de una vez | Lo compartido pasa a `references/` (texto) o `scripts/` (código), y lo largo de una skill, a archivos que abre solo cuando hacen falta | Una skill no lee la carpeta de otra; lo compartido vive en `references/`, `assets/` o `scripts/` |
 | API / backend | Una carpeta por recurso (`src/features/orders/`) con rutas, lógica y datos juntos; `src/shared/` solo para autenticación, configuración y errores | Más de 8 a 10 funcionalidades, reglas de negocio que cruzan varias, o hace falta probar la lógica sin el framework | Capas dentro de cada funcionalidad (entrada, casos de uso, datos) o arquitectura hexagonal si el dominio lo pide | Una funcionalidad no importa a otra; lo compartido pasa por `shared/` |
 | Frontend | Una carpeta por funcionalidad o página (`src/features/checkout/`) con componentes, lógica y estado; `src/shared/ui/` solo para lo usado en dos o más | Un componente se repite en tres o más funcionalidades, aparece un sistema de diseño propio o el paquete final crece sin carga por partes | Paquete `ui/` o `design-system/` real; lógica separada de los componentes en funcionalidades complejas | Una funcionalidad no importa componentes internos de otra; solo lo publicado en `shared/ui/` |
 | Fullstack | Una carpeta por funcionalidad que cruza interfaz, lógica y datos, respetando las rutas del framework | Frontend y backend se despliegan o escalan por separado, o los mantienen equipos distintos | Dos proyectos, o dos paquetes de un monorepo, con el mismo criterio | La interfaz no accede a la base de datos; pasa por la API de su funcionalidad |
@@ -215,12 +217,13 @@ Se elige uno por proyecto, o uno por paquete en un monorepo. **Inicio** es la es
 ## Cómo se elige el perfil
 
 1. **Monorepo** si hay workspaces declarados (`pnpm-workspace.yaml`, `workspaces` en `package.json`, `nx.json`, `turbo.json`, `go.work`, varios `Cargo.toml` miembros). Cada paquete tiene luego su propio perfil.
-2. **Infraestructura** si lo principal son archivos de Terraform, Pulumi, Helm o Kubernetes.
-3. **Móvil** si hay Android (`build.gradle` con `com.android`), iOS (`*.xcodeproj`), React Native o Flutter.
-4. **Datos / ML** si lo principal son notebooks o pipelines de entrenamiento.
-5. **Fullstack** si un mismo framework sirve interfaz y API (Next.js, Nuxt, SvelteKit, Remix, Rails con vistas, Django con plantillas).
-6. **Frontend** si solo hay interfaz.
-7. **Librería / SDK** si el proyecto se publica para que otros lo importen y no tiene aplicación propia.
-8. **API / backend** en el resto de casos.
+2. **Plugin / Skill** si tiene `.claude-plugin/`, `.codex-plugin/` o `skills/<nombre>/SKILL.md`, aunque no tenga código. Las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan: son herramientas del proyecto, no un plugin suyo. Si además es una aplicación, manda el perfil de la aplicación y la duda se anota en `AGENTS.md`.
+3. **Infraestructura** si lo principal son archivos de Terraform, Pulumi, Helm o Kubernetes.
+4. **Móvil** si hay Android (`build.gradle` con `com.android`), iOS (`*.xcodeproj`), React Native o Flutter.
+5. **Datos / ML** si lo principal son notebooks o pipelines de entrenamiento.
+6. **Fullstack** si un mismo framework sirve interfaz y API (Next.js, Nuxt, SvelteKit, Remix, Rails con vistas, Django con plantillas).
+7. **Frontend** si solo hay interfaz.
+8. **Librería / SDK** si el proyecto se publica para que otros lo importen y no tiene aplicación propia.
+9. **API / backend** en el resto de casos.
 
 Si quedan dos perfiles posibles, se elige el que tenga más código y se anota la duda en `AGENTS.md` para que el equipo la confirme.
