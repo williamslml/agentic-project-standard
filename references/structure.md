@@ -217,7 +217,7 @@ Se elige uno por proyecto, o uno por paquete en un monorepo. **Inicio** es la es
 ## Cómo se elige el perfil
 
 1. **Monorepo** si hay workspaces declarados (`pnpm-workspace.yaml`, `workspaces` en `package.json`, `nx.json`, `turbo.json`, `go.work`, varios `Cargo.toml` miembros). Cada paquete tiene luego su propio perfil.
-2. **Plugin / Skill** si tiene `.claude-plugin/`, `.codex-plugin/` o `skills/<nombre>/SKILL.md`, aunque no tenga código. Las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan: son herramientas del proyecto, no un plugin suyo. Si además es una aplicación, manda el perfil de la aplicación y la duda se anota en `AGENTS.md`.
+2. **Plugin / Skill** si tiene `.claude-plugin/`, `.codex-plugin/` o `skills/<nombre>/SKILL.md`, o un marketplace de Codex (`.agents/plugins/marketplace.json`) con un plugin del propio repositorio, aunque no tenga código. Las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan: son herramientas del proyecto, no un plugin suyo. Solo si no encaja ningún otro perfil (el «resto de casos» no cuenta) o si las skills son claramente lo principal del repositorio; si no, manda el otro y la duda se anota en `AGENTS.md`.
 3. **Infraestructura** si lo principal son archivos de Terraform, Pulumi, Helm o Kubernetes.
 4. **Móvil** si hay Android (`build.gradle` con `com.android`), iOS (`*.xcodeproj`), React Native o Flutter.
 5. **Datos / ML** si lo principal son notebooks o pipelines de entrenamiento.

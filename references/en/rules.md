@@ -120,7 +120,7 @@ Read, without running anything: the manifests (`package.json`, `pyproject.toml`,
 | Trait | Signal |
 |---|---|
 | Profile | "How the profile is chosen" in [structure.md](structure.md); in a monorepo, one per package |
-| Plugin | `.claude-plugin/`, `.codex-plugin/` or `skills/<nombre>/SKILL.md`, per package in a monorepo; skills copied into `.claude/skills/` or `.agents/skills/` do not count. Its `scripts/` and `hooks/` are part of the product and count as Code |
+| Plugin | `.claude-plugin/`, `.codex-plugin/`, `skills/<nombre>/SKILL.md` or an own plugin in `.agents/plugins/marketplace.json`, per package in a monorepo; skills copied into `.claude/skills/` or `.agents/skills/` do not count. Its `scripts/` and `hooks/` are part of the product and count as Code |
 | API | HTTP routes declared with a framework |
 | Interface | Code that runs in the browser, on mobile or on desktop |
 | Database | Migrations, ORM models or a database client |

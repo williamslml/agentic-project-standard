@@ -87,3 +87,23 @@ test("plugin: sin release-please o sin ser plugin no se pide nada", () => {
   assert.doesNotMatch(validate(project(manifests())), /release-please/);
   assert.doesNotMatch(validate(project({ "package.json": { version: "1.0.0" }, "release-please-config.json": config([]) })), /release-please-config\.json:/);
 });
+
+const codex = (source) => ({ ".agents/plugins/marketplace.json": { plugins: [{ name: "a", version: "0.1.0", source }] } });
+
+test("plugin: un archivo llamado skills no rompe la detección ni el validador", () => {
+  const dir = project({ skills: "notas", "release-please-config.json": config([]) });
+  assert.equal(isPlugin(dir), false);
+  assert.match(validate(dir), /^Todo correcto\./);
+});
+
+test('plugin: un marketplace con "plugins" que no es una lista no rompe el validador', () => {
+  const dir = project({ ".claude-plugin/marketplace.json": { plugins: { a: { version: "0.1.0" } } }, "release-please-config.json": config([]) });
+  assert.match(validate(dir), /^Todo correcto\./);
+});
+
+test("plugin: el marketplace de Codex con un plugin propio basta; con uno de otro repositorio, no", () => {
+  const own = project({ ...codex({ source: "local", path: "./" }), "release-please-config.json": config([]) });
+  assert.equal(isPlugin(own), true);
+  assert.match(validate(own), /\.agents\/plugins\/marketplace\.json/);
+  assert.equal(isPlugin(project(codex({ source: "github", repo: "x/b" }))), false);
+});

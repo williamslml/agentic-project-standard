@@ -219,7 +219,7 @@ One is chosen per project, or one per package in a monorepo. **Start** is the st
 ## How the profile is chosen
 
 1. **Monorepo** if there are declared workspaces (`pnpm-workspace.yaml`, `workspaces` in `package.json`, `nx.json`, `turbo.json`, `go.work`, several member `Cargo.toml` files). Each package then has its own profile.
-2. **Plugin / Skill** if it has `.claude-plugin/`, `.codex-plugin/` or `skills/<nombre>/SKILL.md`, even with no code. Skills copied into `.claude/skills/` or `.agents/skills/` do not count: they are tools of the project, not a plugin of its own. If it is also an application, the application profile wins and the doubt is noted in `AGENTS.md`.
+2. **Plugin / Skill** if it has `.claude-plugin/`, `.codex-plugin/` or `skills/<nombre>/SKILL.md`, or a Codex marketplace (`.agents/plugins/marketplace.json`) with a plugin of the repository itself, even with no code. Skills copied into `.claude/skills/` or `.agents/skills/` do not count: they are tools of the project, not a plugin of its own. Only if no other profile fits (the "all other cases" one does not count) or if the skills are clearly the main content of the repository; otherwise the other one wins and the doubt is noted in `AGENTS.md`.
 3. **Infrastructure** if the main content is Terraform, Pulumi, Helm or Kubernetes files.
 4. **Mobile** if there is Android (`build.gradle` with `com.android`), iOS (`*.xcodeproj`), React Native or Flutter.
 5. **Data / ML** if the main content is notebooks or training pipelines.

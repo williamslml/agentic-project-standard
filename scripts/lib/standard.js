@@ -893,30 +893,34 @@ function entries(dir, folder) {
 // Los documentos del proyecto que se revisan.
 const documents = (dir) => ["README.md", "AGENTS.md", "CLAUDE.md", ...entries(dir, "docs").files, ...entries(dir, ".github").files];
 
+// En un marketplace solo cuenta el plugin de este repositorio: su origen es una ruta, no otro repositorio.
+const isLocal = ({ source }) => (typeof source === "string" ? source.startsWith(".") : source?.source === "local");
+const readJson = (file) => {
+  try {
+    return JSON.parse(read(file));
+  } catch {
+    return null;
+  }
+};
+// Los plugins propios que lista un marketplace.
+const localPlugins = (data) => (Array.isArray(data?.plugins) ? data.plugins.filter((plugin) => plugin && isLocal(plugin)) : []);
+
 // Un plugin o una skill propia (structure.md, Cómo se elige el perfil), en la carpeta del proyecto o de un paquete. Las
 // skills copiadas en .claude/skills/ o .agents/skills/ son del proyecto que las usa y no cuentan.
 function isPlugin(dir) {
   if ([".claude-plugin", ".codex-plugin"].some((folder) => fs.existsSync(path.join(dir, folder)))) return true;
+  if (localPlugins(readJson(path.join(dir, ".agents/plugins/marketplace.json"))).length) return true;
   const skills = path.join(dir, "skills");
-  return fs.existsSync(skills) && fs.readdirSync(skills).some((name) => fs.existsSync(path.join(skills, name, "SKILL.md")));
+  return !!fs.statSync(skills, { throwIfNoEntry: false })?.isDirectory() && fs.readdirSync(skills).some((name) => fs.existsSync(path.join(skills, name, "SKILL.md")));
 }
 
 // Los manifiestos que repiten la versión del plugin: los que leen Claude Code y Codex.
 const MANIFESTS = [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json"];
-// En un marketplace solo cuenta el plugin de este repositorio: su origen es una ruta, no otro repositorio.
-const isLocal = ({ source }) => (typeof source === "string" ? source.startsWith(".") : source?.source === "local");
 
 // En un plugin, release-please sube la versión de cada manifiesto solo si está en extra-files de su paquete.
 function checkManifestVersions(dir) {
-  const json = (file) => {
-    try {
-      return JSON.parse(read(file));
-    } catch {
-      return null;
-    }
-  };
   const problems = [];
-  for (const [folder, options] of Object.entries(json(path.join(dir, "release-please-config.json"))?.packages || {})) {
+  for (const [folder, options] of Object.entries(readJson(path.join(dir, "release-please-config.json"))?.packages || {})) {
     const base = path.join(dir, folder);
     if (!isPlugin(base)) continue;
     // Una ruta que empieza por / es desde la raíz del repositorio; las demás, desde la del paquete.
@@ -927,8 +931,8 @@ function checkManifestVersions(dir) {
       }),
     );
     for (const manifest of MANIFESTS) {
-      const data = json(path.join(base, manifest));
-      const versioned = data?.version || data?.plugins?.some((plugin) => plugin.version && isLocal(plugin));
+      const data = readJson(path.join(base, manifest));
+      const versioned = data?.version || localPlugins(data).some((plugin) => plugin.version);
       if (!versioned || listed.has(path.resolve(base, manifest))) continue;
       const file = path.posix.join(folder, manifest);
       problems.push(

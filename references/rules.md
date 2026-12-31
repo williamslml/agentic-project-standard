@@ -118,7 +118,7 @@ Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.
 | Rasgo | Señal |
 |---|---|
 | Perfil | "Cómo se elige el perfil" de [structure.md](structure.md); en un monorepo, uno por paquete |
-| Plugin | `.claude-plugin/`, `.codex-plugin/` o `skills/<nombre>/SKILL.md`, por paquete en un monorepo; las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan. Sus `scripts/` y `hooks/` son parte del producto y cuentan como Código |
+| Plugin | `.claude-plugin/`, `.codex-plugin/`, `skills/<nombre>/SKILL.md` o un plugin propio en `.agents/plugins/marketplace.json`, por paquete en un monorepo; las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan. Sus `scripts/` y `hooks/` son parte del producto y cuentan como Código |
 | API | Rutas HTTP declaradas con un framework |
 | Interfaz | Código que corre en el navegador, en móvil o en escritorio |
 | Base | Migraciones, modelos de un ORM o un cliente de base de datos |
