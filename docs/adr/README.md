@@ -39,6 +39,7 @@ Una decisión por archivo, `AAAA-MM-DD-titulo-en-kebab-case.md`, con la fecha en
 | [0029](0029-fusionar-varias-solicitudes-con-una-confirmacion.md) | Varias solicitudes listas se fusionan con una sola confirmación | Accepted |
 | [0030](0030-unificar-commits-sin-subir.md) | `/aps:squash` une los commits pequeños sin subir y también se activa al pedirlo | Accepted |
 | [0031](0031-no-ejecutar-para-descubrir-errores.md) | Nada caro se ejecuta para descubrir errores, y un eval solo con la auditoría limpia; reemplaza en parte 0023 | Accepted |
+| [0032](0032-subir-sin-dialogo-por-opcion-personal.md) | Subir ramas de trabajo sin diálogo, por opción personal, y una tanda que sobrevive a los mensajes | Proposed |
 | [0033](0033-sincronizar-sin-preguntar.md) | El estándar se pone al día sin comando, sin plan y sin preguntas, solo sumando | Accepted |
 | [0034](0034-una-tabla-de-gravedad-para-los-filtros.md) | La gravedad de cada filtro está en una tabla: lo que no merece un diálogo solo avisa | Accepted |
 
