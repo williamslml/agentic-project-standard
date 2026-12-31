@@ -227,9 +227,9 @@ const suites = () => {
       return s;
     });
 
-    // El README ya no se bloquea la primera vez (antes, 1 bloqueo): sus reglas llegan como nota y la escritura pasa. Las
-    // otras dos notas: cómo se cierra y sube, y los avisos de forma del README.
-    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 0, notes: 3 }, [], async (name) => {
+    // El README se escribe sin filtro previo (antes, 1 nota; antes aún, 1 bloqueo). Las dos notas: cómo se cierra y sube, y
+    // los avisos de forma del README.
+    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 0, notes: 2 }, [], async (name) => {
       const dir = await repo();
       const s = session(name, dir);
       await s.user("añade la resta, documéntala y ponla en el README");

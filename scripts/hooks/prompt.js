@@ -86,8 +86,6 @@ main(() => {
     prompt,
     prevAssistant: answered.slice(-4000),
     wroteCode,
-    // Las reglas del README se entregan una vez por sesión (ADR 0028).
-    readme: previous.readme,
     stateRule: previous.stateRule || stateRule,
     pushRule: previous.pushRule || remind,
   });

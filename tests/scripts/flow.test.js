@@ -259,21 +259,6 @@ test("plan: lo demás que se vio en ese plan no se pierde al pedir la pregunta",
   assert.match(loadState(c.id).notes.join(" "), /sin negrita/);
 });
 
-test("README: las reglas se entregan una vez por sesión", () => {
-  const c = chat();
-  const edit = () => {
-    const out = c.tool("Edit", { file_path: path.join(c.dir, "README.md") });
-    assert.equal(out?.permissionDecision, undefined);
-    return out?.additionalContext;
-  };
-  c.say("agrega al README que los registros salen en color");
-  assert.match(edit(), /Reglas del README/);
-  c.say("sí", "Así quedaría. ¿Lo escribo?");
-  assert.equal(edit(), undefined);
-  c.say("y ahora documenta los filtros en el README");
-  assert.equal(edit(), undefined);
-});
-
 test("dependencias y preferencias: el diálogo es la única aprobación", () => {
   const c = chat();
   const dependency = c.bash("npm install lodash");

@@ -569,7 +569,6 @@ const SEVERITY = {
   "pr-fill": "note",
   "pr-template": "note",
   "pr-title": "note",
-  readme: "note",
   "subject-format": "note",
   "subject-length": "note",
   "test-row": "note",
@@ -808,21 +807,6 @@ function approval(pending, asks, data, cwd, code, advice) {
       );
     }
   }
-}
-
-// El README de la raíz (ADR 0020): la primera escritura de la sesión pasa y entrega sus reglas como nota, una vez (ADR 0028).
-// Con un plan /aps: aprobado no actúa: la persona ya dijo que sí.
-function readmeRules(step, changed, data, state, cwd, root, flag) {
-  if (step || state.readme) return;
-  if (!changed.some(({ file }) => path.relative(root, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;
-  saveState(data.session_id, { ...state, readme: "entregado" });
-  flag(
-    "readme",
-    say(
-      "Reglas del README, para este cambio: 1) comprueba que aporta valor a quien lee (decidir, instalar o usar el proyecto); si no, deshazlo y dilo; ante la duda, no lo cambies. 2) Déjalo en su sección, corto, y revisa el README entero. 3) Muestra cómo queda. Reglas completas: docs/guidelines/readme-style.md.",
-      "README rules, for this change: 1) check that it adds value for the reader (choosing, installing or using the project); if not, undo it and say so; when in doubt, leave it unchanged. 2) Keep it in its section and short, and review the whole README. 3) Show how it looks. Full rules: docs/guidelines/readme-style.md.",
-    ),
-  );
 }
 
 // Si el filtro falla con una orden que sube algo, no la deja pasar. Sin tiempo no llegó a leer la orden entera, así que
@@ -1866,7 +1850,6 @@ function check(data) {
       );
     }
   }
-  readmeRules(step, changed, data, state, cwd, root, flag);
   const advice = notes.length ? `${say("Nota (no bloquea):", "Note (not blocking):")}\n- ${[...new Set(notes)].join("\n- ")}` : "";
   approval(pending, asks, data, cwd, executed, advice);
   if (advice) note(advice, "PreToolUse");

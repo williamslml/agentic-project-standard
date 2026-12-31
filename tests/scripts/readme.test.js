@@ -24,12 +24,6 @@ function project(files = {}) {
   return dir;
 }
 
-function transcript(dir, text) {
-  const file = path.join(dir, "transcript.jsonl");
-  fs.writeFileSync(file, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text }] } })}\n`);
-  return file;
-}
-
 // Un README con la cabecera correcta y las secciones pedidas: [título, contenido].
 function readme(sections, { header = "" } = {}) {
   const menu = sections.map(([title]) => `[${title}](#${title.toLowerCase().replace(/ /g, "-")})`).join(" · ");
@@ -192,67 +186,21 @@ test("el catálogo de cada readme-style.md es el del validador, y writing.md que
   }
 });
 
-// El filtro del README de la raíz (ADR 0020): la primera escritura de la sesión pasa y entrega las reglas como nota.
+// Escribir el README no tiene filtro previo (ADR 2026-12-31): la primera escritura pasa sin diálogo, bloqueo ni nota.
 let sessions = 0;
 function hook(name, data) {
   const out = spawnSync(process.execPath, [path.join(ROOT, "scripts", "hooks", `${name}.js`)], { input: JSON.stringify(data), encoding: "utf8", env: { ...process.env, APS_LANG: "es" } }).stdout;
   return out ? JSON.parse(out).hookSpecificOutput : undefined;
 }
-function chat(files, extra = {}) {
-  const session_id = `readme-filtro-${process.pid}-${++sessions}`;
-  const dir = project(files);
-  const say = (prompt, answered) => hook("prompt", { session_id, cwd: dir, prompt, transcript_path: answered ? transcript(dir, answered) : null });
-  const output = (tool_name, tool_input) => hook("pre-tool", { session_id, cwd: dir, tool_name, tool_input, ...extra });
-  const tool = (tool_name, tool_input) => output(tool_name, tool_input)?.permissionDecision || "allow";
-  const edit = (file = "README.md") => tool("Edit", { file_path: path.join(dir, file) });
-  // ¿Entregó esta escritura las reglas? Nunca la detiene: ni pregunta ni deniega.
-  const rules = (name, input) => {
-    const out = output(name, input);
-    assert.equal(out?.permissionDecision, undefined);
-    return /Reglas del README/.test(out?.additionalContext || "");
-  };
-  return { dir, say, output, tool, edit, rules };
-}
 
-test("filtro del README: solo la primera escritura de la sesión entrega las reglas, sin detenerla", () => {
-  const { dir, say, output, tool, edit } = chat();
-  say("agrega al README que los registros salen en color");
-  const first = output("Edit", { file_path: path.join(dir, "README.md") });
-  assert.equal(first.permissionDecision, undefined);
-  assert.match(first.additionalContext, /valor[\s\S]*docs\/guidelines\/readme-style\.md/);
-  assert.equal(output("Edit", { file_path: path.join(dir, "README.md") }), undefined);
-  say("sí");
-  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
-  say("y otra cosa");
-  assert.equal(tool("Bash", { command: "echo hola >> README.md" }), "allow");
-  assert.equal(edit(), "allow");
-  assert.equal(edit("docs/README.md"), "allow");
-});
-
-test("filtro del README: igual en Codex y con los permisos saltados", () => {
-  for (const extra of [{ turn_id: "t1" }, { permission_mode: "bypassPermissions" }]) {
-    const { say, rules } = chat({}, extra);
-    say("agrega al README que hay colores");
-    const patch = () => rules("apply_patch", { command: "*** Begin Patch\n*** Update File: README.md\n+hola\n*** End Patch" });
-    assert.equal(patch(), true);
-    assert.equal(patch(), false);
+test("la primera escritura del README pasa sin diálogo, bloqueo ni nota, también en Codex y con los permisos saltados", () => {
+  for (const extra of [{}, { turn_id: "t1" }, { permission_mode: "bypassPermissions" }]) {
+    const session_id = `readme-libre-${process.pid}-${++sessions}`;
+    const dir = project();
+    hook("prompt", { session_id, cwd: dir, prompt: "agrega al README que los registros salen en color" });
+    const tool = (tool_name, tool_input) => hook("pre-tool", { session_id, cwd: dir, tool_name, tool_input, ...extra });
+    assert.equal(tool("Edit", { file_path: path.join(dir, "README.md") }), undefined);
+    assert.equal(tool("Bash", { command: "echo hola >> README.md" }), undefined);
+    assert.equal(tool("apply_patch", { command: "*** Begin Patch\n*** Update File: README.md\n+hola\n*** End Patch" }), undefined);
   }
-});
-
-test("filtro del README: no actúa sin el estándar ni mientras /aps: aplica su plan", () => {
-  const plain = chat({ "AGENTS.md": "# Otro\n" });
-  plain.say("cambia el README");
-  assert.equal(plain.edit(), "allow");
-  const { dir, say, edit, rules } = chat();
-  say("/aps:update");
-  assert.equal(edit(), "deny");
-  say("sí", "Propuesta: x.\n\n¿Lo aplico?");
-  assert.equal(rules("Edit", { file_path: path.join(dir, "README.md") }), false);
-});
-
-test("filtro del README: una orden que rompe otra regla no gasta la entrega de las reglas", () => {
-  const { say, tool, rules } = chat();
-  say("cambia el README y súbelo todo");
-  assert.equal(tool("Bash", { command: "echo a >> README.md && git add ." }), "deny");
-  assert.equal(rules("Bash", { command: "echo a >> README.md" }), true);
 });

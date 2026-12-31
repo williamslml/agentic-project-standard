@@ -42,6 +42,7 @@ Una decisión por archivo, `AAAA-MM-DD-titulo-en-kebab-case.md`, con la fecha en
 | [0032](0032-subir-sin-dialogo-por-opcion-personal.md) | Subir ramas de trabajo sin diálogo, por opción personal, y una tanda que sobrevive a los mensajes | Proposed |
 | [0033](0033-sincronizar-sin-preguntar.md) | El estándar se pone al día sin comando, sin plan y sin preguntas, solo sumando | Accepted |
 | [0034](0034-una-tabla-de-gravedad-para-los-filtros.md) | La gravedad de cada filtro está en una tabla: lo que no merece un diálogo solo avisa | Accepted |
+| [2026-12-31](2026-12-31-escribir-el-readme-sin-filtro-previo.md) | Escribir el README no tiene filtro previo; reemplaza en parte 0020, 0028 y 0034 | Accepted |
 
 ## Reemplazadas
 
