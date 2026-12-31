@@ -60,10 +60,6 @@ def check_links():
                 problem(path, f"el enlace {target} apunta a una sección que no existe")
 
 
-# Las skills que además se activan cuando la persona lo pide con sus palabras. El resto, solo por comando.
-BY_WORDS = {"squash"}
-
-
 def check_skills():
     for skill_md in sorted((ROOT / "skills").glob("*/SKILL.md")):
         folder = skill_md.parent
@@ -83,8 +79,6 @@ def check_skills():
         body = skill_md.read_text(encoding="utf-8")
         if "herramienta de lectura" in body and "léelos con la terminal, solo para leer" not in body:
             problem(skill_md, "falta leer con la terminal si no hay herramienta de lectura (Codex no la tiene)")
-        if folder.name in BY_WORDS:
-            continue
         if fields.get("disable-model-invocation") != "true":
             problem(skill_md, "falta disable-model-invocation: true (solo por comando en Claude Code)")
         policy = folder / "agents" / "openai.yaml"

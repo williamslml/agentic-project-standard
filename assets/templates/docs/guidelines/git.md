@@ -5,7 +5,7 @@ Nombres y publicación.
 ## Ramas
 
 - Desarrollo troncal: `{{DEFAULT_BRANCH}}` lista y ramas cortas con squash; con versiones, además `release/X.Y`, solo arreglos. Con `Ramas: según modelo` (`docs/preferences.md`), la principal es la de integración, y toda permanente se cuida así.
-- `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`. Aparte, las locales `copia/<rama>-<fecha-hora>`.
+- `tipo/efecto-corto`, en minúsculas y con guiones: `feat/exportar-pedidos`, `fix/total-negativo`.
 - El tipo, el de los commits. Se borra tras el merge.
 - La principal no se edita. Una rama, un propósito: lo que se revisa, integra y deshace junto, un commit por cambio. Lo demás va en otra desde la principal al día, sin trabajo a medias (o en otro worktree); si depende de algo sin fusionar, espera o se apila. Ya fusionada, no se reutiliza; si crece o envejece, se integra por partes.
 - Varios agentes escriben a la vez solo sin archivos comunes, cada uno en su rama y worktree; uno junta, prueba y limpia.

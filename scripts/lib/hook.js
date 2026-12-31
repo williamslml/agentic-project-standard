@@ -25,7 +25,6 @@ const COMMANDS = {
   audit: { enters: "lectura", issues: true, score: true },
   check: { enters: "lectura" },
   prompt: { enters: "lectura", reserved: true },
-  squash: { enters: "plan", frees: true },
 };
 // La puntuación con la que empieza el informe de audit: "Cumple 25 de 31 puntos: 81 %". En otro idioma se reconoce por sus
 // cifras: cumplidos, total, dos puntos y porcentaje. Sin los dos puntos, un avance ("3 de 12, un 25 %") no es un informe.

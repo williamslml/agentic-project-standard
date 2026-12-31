@@ -50,7 +50,6 @@ Con el estándar ya instalado no hace falta un comando para mantenerlo: al empez
 | Comprobar en segundos | `/aps:check` | `$aps:check` |
 | Retirar | `/aps:remove` | `$aps:remove` |
 | Redactar un prompt | `/aps:prompt <pedido>` | `$aps:prompt <pedido>` |
-| Unificar commits sin subir, también al pedirlo con tus palabras | `/aps:squash` | `$aps:squash` |
 | Solo una parte | `/aps:update deploy`, `/aps:audit readme` | `$aps:update deploy`, `$aps:audit readme` |
 
 El estándar añade solo lo que necesitas hoy, como muestran los [ejemplos](examples), uno por perfil.
@@ -69,7 +68,7 @@ El estándar añade solo lo que necesitas hoy, como muestran los [ejemplos](exam
 
 | Carpeta | Contenido |
 |---|---|
-| `skills/` | Los comandos: `init`, `update`, `check`, `audit`, `fix`, `remove`, `prompt` y `squash` |
+| `skills/` | Los comandos: `init`, `update`, `check`, `audit`, `fix`, `remove` y `prompt` |
 | `references/` | El estándar y las reglas que comparten los comandos, con su traducción al inglés en `references/en/` |
 | `assets/templates/` | Las plantillas que se copian a cada proyecto |
 | `scripts/` y `hooks/` | Los filtros en JavaScript: el validador de cada paso y los hooks de Claude Code y Codex |

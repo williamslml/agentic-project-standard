@@ -54,7 +54,6 @@ Formato: `<tipo>/<efecto-en-pocas-palabras>`, con un número de ticket al final 
 - **La descripción dice el efecto**, de 2 a 5 palabras: qué notará alguien cuando esté hecho.
 - **Minúsculas, números y guiones**, sin espacios, tildes, `ñ` ni símbolos. Menos de 50 caracteres.
 - **Sin nombres de personas, fechas ni palabras vacías** (`tmp`, `final`, `nuevo`, `cambios`, `wip`).
-- **Las copias** `copia/<rama>-<fecha-hora>` que guarda `/aps:squash` son locales y quedan fuera de estas reglas de nombres.
 - **La rama principal no se edita,** ni ninguna otra permanente; con otros [modelos](#modelo-de-ramas), "principal" es la rama de origen del modelo. Meter trabajo en una permanente sin solicitud (merge, cherry-pick, rebase o push desde otra) no lo hace el asistente por su cuenta: si la persona lo pide, lo aprueba en el diálogo. Ponerla al día con su remoto no cuenta. Moverla con `git reset` a otro commit la reescribe y se bloquea. Si la persona pide expresamente cambiar algo en una permanente, lo confirma en un diálogo que vale para ese pedido.
 - **Una rama reúne un solo propósito:** lo que se revisa, se integra y se deshace junto. Lo que sirve a ese propósito va en la rama abierta, un commit por cambio.
 - **Lo que se revisaría o desharía aparte va en una rama nueva** desde la principal actualizada, sin arrastrar trabajo a medias (si lo hay, en otro worktree). Si depende de algo sin fusionar, espera o se apila sobre esa rama y se integra después.
@@ -96,7 +95,7 @@ La persona elige cómo quiere el historial de la rama principal, y queda anotado
 - **Antes de cada commit:** mira el diff e incluye solo lo propio, con rutas concretas, nunca `git add .` ni `-A`. Sin temporales; ningún secreto entra ([structure.md](structure.md#configuración-y-secretos)) y, si hay uno, dice dónde está sin mostrar su valor.
 - **Lo ajeno sin confirmar** se nombra; no se incluye ni se borra.
 - **La historia ya subida** no se reescribe para juntar commits, salvo que la persona lo pida de forma expresa.
-- **Antes de un push no se propone unir commits:** el squash de la solicitud ya los junta. `/aps:squash` es para cuando la persona lo pide.
+- **Antes de un push no se propone unir commits:** el squash de la solicitud ya los junta.
 - **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). Si el asistente añade una, se quita antes del commit o de abrir la solicitud de cambios. La autoría es de quien hace el commit.
 
 ```text

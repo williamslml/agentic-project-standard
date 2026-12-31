@@ -518,8 +518,6 @@ const LINT_CONFIG = { "pyproject.toml": "ruff", "eslint.config": "eslint", "pret
 // Lo que cambia algo: archivos, Git, herramientas instaladas o ajustes de GitHub. En el paso plan o lectura no se permite.
 const CHANGES =
   /(^|[^2&])>>?\s*(?!&|\/dev\/null|\$null|nul\b)\S|(?:^|[\s;&|(])(rm|mv|cp|mkdir|rmdir|touch|ln|chmod|tee|sed\s+-i|del|copy|move|ren)(?=\s|$)|\b(New-Item|Remove-Item|Copy-Item|Move-Item|Rename-Item|Set-Content|Add-Content|Out-File|Clear-Content)\b|\bgit\s+(mv|rm|add|commit|push|checkout|switch|restore|reset|stash(?!\s+(?:list|show)\b)|clone|merge|rebase|tag\s+(?!-l\b|--list\b|-n\d*\b)\S|branch\s+-[dDmM])|\b(claude|codex)\s+plugin\s+(install|add|update|uninstall|remove|marketplace\s+(add|upgrade|remove))\b|\bgh\s+(api\s+[^\n]*-X\s*(PUT|PATCH|POST|DELETE)|label\s+create|repo\s+edit|issue\s+create|pr\s+(create|merge)|auth\s+switch|config\s+set)\b/i;
-// La copia que /aps:squash guarda antes de reescribir: local y temporal, fuera de las reglas de nombres (git.md, Ramas).
-const BACKUP = /(?:^|[\s;&|(])git\s+branch\s+"?copia\/[\w./-]+-\d{8}-\d{6}"?$/;
 const BRANCH_TYPES = "feat|fix|refactor|docs|test|chore|perf|ci|build";
 const EMPTY_WORDS = /(^|-)(tmp|temp|final|nuevo|nueva|cambios|wip|varios|test\d*)(-|$)/;
 const SECRET_VALUE =
@@ -1216,7 +1214,6 @@ function check(data) {
       const literal = unclear ? s : code;
       for (const created of literal.matchAll(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+(?!\d*[|&;<>()#])("[^"]+"|[^\s-][^\s|&;<>()]*)/g)) {
         if (++seen > 20) break;
-        if (BACKUP.test(created[0])) continue;
         const name = created[1].replace(/"/g, "");
         const release = /^release\/\d+\.\d+$/.test(name);
         // La que el modelo del proyecto declara se permite con su nombre; el resto de reglas sigue igual.
