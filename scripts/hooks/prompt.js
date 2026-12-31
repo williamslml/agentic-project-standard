@@ -16,7 +16,7 @@ const BATCH = path.join(__dirname, "..", "merge-batch.js").split(path.sep).join(
 const { main, input, loadState, saveState, lastAssistantText, pendingQuestion, commandOf, note, SCORE } = require("../lib/hook");
 const receipt = require("../lib/receipt");
 const branches = require("../lib/branches");
-const { hasStandard, projectRoot } = require("../lib/standard");
+const { hasStandard, projectRoot, historyMode } = require("../lib/standard");
 const { agrees, refuses, asksToApply, useLanguage, say, LANGUAGES } = require("../lib/language");
 
 // Los avisos de la aplicación (tareas en segundo plano, CI) llegan como mensajes, pero no son de la persona: ni reemplazan
@@ -86,24 +86,33 @@ main(() => {
     prompt,
     prevAssistant: answered.slice(-4000),
     wroteCode,
-    // Las reglas del README se entregan una vez por sesión (ADR 0028).
-    readme: previous.readme,
     stateRule: previous.stateRule || stateRule,
     pushRule: previous.pushRule || remind,
   });
+  // Con historial por día todo va ya en la rama del día.
+  const grouped = branches.grouping(cwd) && historyMode(cwd) !== "por día";
+  const day = `chore/dia-${branches.today()}`;
   const notes = [];
   if (stateRule || remind || branchRule || previous.notes?.length) useLanguage({ dir: cwd, prompt });
   if (branchRule)
     notes.push(
       at
-        ? say(
-            `Estás en ${at.name}${at.into ? `, ya integrada en ${at.into}` : ", una rama permanente"}. Si este pedido cambia archivos, antes de tocar nada crea su rama desde ${at.into || at.name} al día, sin preguntar: git switch -c <tipo>/<efecto> (git.md, Ramas).`,
-            `You are on ${at.name}${at.into ? `, already merged into ${at.into}` : ", a permanent branch"}. If this request changes files, before touching anything create its branch from an up-to-date ${at.into || at.name}, without asking: git switch -c <type>/<effect> (git.md, Branches).`,
-          )
-        : say(
-            "Una rama reúne un solo propósito (git.md, Ramas): si este pedido se revisaría o desharía aparte del de la rama actual, empieza en otra desde la principal; si le sirve, sigue en ella. Decídelo y dilo en una línea.",
-            "A branch holds a single purpose (git.md, Branches): if this request would be reviewed or reverted apart from that of the current branch, it starts on another one from main; if it serves it, it stays. Decide and say so in one line.",
-          ),
+        ? (grouped
+            ? say(`Si es pequeño, esa rama es la del día ${day} (con -2 si esa ya se integró). `, `If it is small, that branch is the day's ${day} (with -2 if that one is already merged). `)
+            : "") +
+            say(
+              `Estás en ${at.name}${at.into ? `, ya integrada en ${at.into}` : ", una rama permanente"}. Si este pedido cambia archivos, antes de tocar nada crea su rama desde ${at.into || at.name} al día, sin preguntar: git switch -c <tipo>/<efecto> (git.md, Ramas).`,
+              `You are on ${at.name}${at.into ? `, already merged into ${at.into}` : ", a permanent branch"}. If this request changes files, before touching anything create its branch from an up-to-date ${at.into || at.name}, without asking: git switch -c <type>/<effect> (git.md, Branches).`,
+            )
+        : grouped
+          ? say(
+              `Clasifica el cambio y dilo en una línea (git.md, Agrupar lo pequeño): lo grande, en su rama y solicitud; lo pequeño, un commit en la rama del día ${day}, sin subirlo.`,
+              `Classify the change and say so in one line (git.md, Agrupar lo pequeño): big work on its own branch and pull request; small work, one commit on the day's branch ${day}, without pushing it.`,
+            )
+          : say(
+              "Una rama reúne un solo propósito (git.md, Ramas): si este pedido se revisaría o desharía aparte del de la rama actual, empieza en otra desde la principal; si le sirve, sigue en ella. Decídelo y dilo en una línea.",
+              "A branch holds a single purpose (git.md, Branches): if this request would be reviewed or reverted apart from that of the current branch, it starts on another one from main; if it serves it, it stays. Decide and say so in one line.",
+            ),
     );
   if (stateRule) {
     const states = say(LANGUAGES.es.states, LANGUAGES.en.states).split("|");
@@ -119,8 +128,10 @@ main(() => {
     notes.push(
       say(
         "Petición permanente de este proyecto, ya hecha por la persona (git.md, Flujo): al terminar todo lo pedido, ejecuta git push y abre la solicitud sin preguntarlo en el chat; el diálogo de la aplicación es la confirmación. Con el trabajo a medias, no." +
+          (grouped ? " Lo pequeño espera en local en la rama del día hasta que la persona lo pida o hasta el día siguiente (git.md, Agrupar lo pequeño)." : "") +
           ` Varias solicitudes listas se fusionan con un solo diálogo: node "${BATCH}" <números en orden>, y después gh pr merge <número> --squash --delete-branch --subject --match-head-commit <sha> de una en una (git.md, Merge).`,
         "Standing request of this project, already made by the person (git.md, Flujo): when everything asked for is finished, run git push and open the pull request without asking in the chat; the application's dialog is the confirmation. Not while the work is unfinished." +
+          (grouped ? " Small changes wait locally on the day's branch until the person asks or until the next day (git.md, Agrupar lo pequeño)." : "") +
           ` Several ready pull requests are merged with a single dialog: node "${BATCH}" <numbers in order>, then gh pr merge <number> --squash --delete-branch --subject --match-head-commit <sha> one at a time (git.md, Merge).`,
       ),
     );

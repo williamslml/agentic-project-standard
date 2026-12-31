@@ -2,7 +2,7 @@
 
 | Status | Date |
 |---|---|
-| Accepted | 2026-12-30 |
+| Superseded by 2026-12-31-agrupar-los-cambios-pequenos | 2026-12-30 |
 
 ## Contexto
 Una rama acumula erratas y retoques que no se revisan ni se deshacen solos. El estándar prohibía reescribir lo subido para juntar commits, pero no decía cómo juntar lo que aún no se subió.

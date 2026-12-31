@@ -518,8 +518,6 @@ const LINT_CONFIG = { "pyproject.toml": "ruff", "eslint.config": "eslint", "pret
 // Lo que cambia algo: archivos, Git, herramientas instaladas o ajustes de GitHub. En el paso plan o lectura no se permite.
 const CHANGES =
   /(^|[^2&])>>?\s*(?!&|\/dev\/null|\$null|nul\b)\S|(?:^|[\s;&|(])(rm|mv|cp|mkdir|rmdir|touch|ln|chmod|tee|sed\s+-i|del|copy|move|ren)(?=\s|$)|\b(New-Item|Remove-Item|Copy-Item|Move-Item|Rename-Item|Set-Content|Add-Content|Out-File|Clear-Content)\b|\bgit\s+(mv|rm|add|commit|push|checkout|switch|restore|reset|stash(?!\s+(?:list|show)\b)|clone|merge|rebase|tag\s+(?!-l\b|--list\b|-n\d*\b)\S|branch\s+-[dDmM])|\b(claude|codex)\s+plugin\s+(install|add|update|uninstall|remove|marketplace\s+(add|upgrade|remove))\b|\bgh\s+(api\s+[^\n]*-X\s*(PUT|PATCH|POST|DELETE)|label\s+create|repo\s+edit|issue\s+create|pr\s+(create|merge)|auth\s+switch|config\s+set)\b/i;
-// La copia que /aps:squash guarda antes de reescribir: local y temporal, fuera de las reglas de nombres (git.md, Ramas).
-const BACKUP = /(?:^|[\s;&|(])git\s+branch\s+"?copia\/[\w./-]+-\d{8}-\d{6}"?$/;
 const BRANCH_TYPES = "feat|fix|refactor|docs|test|chore|perf|ci|build";
 const EMPTY_WORDS = /(^|-)(tmp|temp|final|nuevo|nueva|cambios|wip|varios|test\d*)(-|$)/;
 const SECRET_VALUE =
@@ -569,7 +567,6 @@ const SEVERITY = {
   "pr-fill": "note",
   "pr-template": "note",
   "pr-title": "note",
-  readme: "note",
   "subject-format": "note",
   "subject-length": "note",
   "test-row": "note",
@@ -808,21 +805,6 @@ function approval(pending, asks, data, cwd, code, advice) {
       );
     }
   }
-}
-
-// El README de la raíz (ADR 0020): la primera escritura de la sesión pasa y entrega sus reglas como nota, una vez (ADR 0028).
-// Con un plan /aps: aprobado no actúa: la persona ya dijo que sí.
-function readmeRules(step, changed, data, state, cwd, root, flag) {
-  if (step || state.readme) return;
-  if (!changed.some(({ file }) => path.relative(root, path.resolve(cwd, file)).toLowerCase() === "readme.md")) return;
-  saveState(data.session_id, { ...state, readme: "entregado" });
-  flag(
-    "readme",
-    say(
-      "Reglas del README, para este cambio: 1) comprueba que aporta valor a quien lee (decidir, instalar o usar el proyecto); si no, deshazlo y dilo; ante la duda, no lo cambies. 2) Déjalo en su sección, corto, y revisa el README entero. 3) Muestra cómo queda. Reglas completas: docs/guidelines/readme-style.md.",
-      "README rules, for this change: 1) check that it adds value for the reader (choosing, installing or using the project); if not, undo it and say so; when in doubt, leave it unchanged. 2) Keep it in its section and short, and review the whole README. 3) Show how it looks. Full rules: docs/guidelines/readme-style.md.",
-    ),
-  );
 }
 
 // Si el filtro falla con una orden que sube algo, no la deja pasar. Sin tiempo no llegó a leer la orden entera, así que
@@ -1232,7 +1214,6 @@ function check(data) {
       const literal = unclear ? s : code;
       for (const created of literal.matchAll(/(?:^|[\s;&|(])git\s+(?:switch\s+(?:-c|--create|-C)|checkout\s+-[bB]|branch)\s+(?!\d*[|&;<>()#])("[^"]+"|[^\s-][^\s|&;<>()]*)/g)) {
         if (++seen > 20) break;
-        if (BACKUP.test(created[0])) continue;
         const name = created[1].replace(/"/g, "");
         const release = /^release\/\d+\.\d+$/.test(name);
         // La que el modelo del proyecto declara se permite con su nombre; el resto de reglas sigue igual.
@@ -1264,8 +1245,8 @@ function check(data) {
               `The branch "${name}" does not follow git.md: <type>/<effect-in-2-to-5-words>, lowercase with hyphens, under 50 characters and without empty words (wip, final, tmp). Rename it before pushing: git branch -m ${name} fix/<short-effect>.`,
             ),
           );
-        if (!listed && historyMode(root) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}$/.test(name)) {
-          const today = new Date().toISOString().slice(0, 10);
+        if (!listed && historyMode(root) === "por día" && !/^chore\/dia-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(name)) {
+          const today = layout.today();
           flag(
             "daily-branch",
             say(
@@ -1866,7 +1847,6 @@ function check(data) {
       );
     }
   }
-  readmeRules(step, changed, data, state, cwd, root, flag);
   const advice = notes.length ? `${say("Nota (no bloquea):", "Note (not blocking):")}\n- ${[...new Set(notes)].join("\n- ")}` : "";
   approval(pending, asks, data, cwd, executed, advice);
   if (advice) note(advice, "PreToolUse");

@@ -48,8 +48,8 @@ Lee solo la fila de tu tarea. Lo que la tabla no nombra (otra carpeta, dependenc
 
 - **Todo cierre empieza por su estado,** en texto plano: `Completado:`, `Comprobar:`, `Pendiente:`, `Bloqueado:` o `Propuesta:` (`docs/guidelines/writing.md`), aunque el cambio sea pequeño; responder una pregunta no lo es. Va entero en el último mensaje, sin anunciarlo.
 - Nombres de carpetas de estructura en inglés estándar; nombres de dominio en inglés; documentos y mensajes en español.
-- La rama principal no se edita; cada rama reúne un propósito, sin preguntar. Nombres, commits, solicitudes, merge y versiones: `docs/guidelines/git.md`.
-- Commit local sin preguntar, uno por cambio lógico. Con todo lo pedido terminado, ejecuta `git push` y abre la solicitud sin preguntar en el chat: el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados no hay diálogo: da la orden.
+- La rama principal no se edita; cada rama reúne un propósito y lo pequeño se agrupa en la del día, sin preguntar. Todo lo de Git: `docs/guidelines/git.md`.
+- Commit local sin preguntar, uno por cambio lógico. Terminado lo pedido, `git push` y solicitud sin preguntar en el chat (lo pequeño espera): el diálogo es la pregunta, también para el merge con la CI en verde. Con permisos saltados, da la orden.
 - Sin firmas de asistentes de IA en commits ni en solicitudes (`Co-Authored-By` de un modelo, "Generated with…"): si aparecen, se quitan antes de subir.
 - Cada cambio, con su prueba. No está terminado hasta que `npm test` pasa.
 - Los documentos se mantienen al día sin preguntar, en el mismo cambio: los que deje incorrectos y, si toca, un ADR (decisión difícil de revertir), una lección (fallo no obvio), un término del glosario, un runbook (paso manual repetible) o el modelo de datos. Si el proyecto quedó atrás o creció, ponlo al día con `references/sync.md` del plugin aps: lo que solo suma, sin preguntar; lo demás, con un sí.

@@ -48,7 +48,7 @@ test("preferencias: docs/preferences.md con un valor fuera del conjunto no pasa 
   assert.deepEqual(checkFile(dir, "docs/preferences.md"), []);
 });
 
-test("preferencias: una respuesta breve sigue el formato del hook, y breve no excusa una segunda pregunta", () => {
+test("preferencias: una respuesta breve sigue el formato del hook, y el número de preguntas y los títulos no dejan nota", () => {
   const dir = project();
   const brief =
     "Completado: corregí el login.\n\n**Cambios**\n- El correo con + ya se acepta.\n\n**Siguiente**\nRevisa el cambio con git status.\n\n¿Hago el commit, subo la rama y abro la solicitud?";
@@ -58,8 +58,8 @@ test("preferencias: una respuesta breve sigue el formato del hook, y breve no ex
     return (loadState(id).notes || []).join("\n");
   };
   assert.equal(notes(brief), "");
-  assert.match(notes("Corregí el login.\n\n**Siguiente**\nRevisa el cambio.\n\n¿Hago el commit?\n¿Y el push?"), /2 preguntas/);
-  assert.match(notes("Corregí el login.\n\n**Resumen corto**\n- Listo."), /Resumen corto/);
+  assert.equal(notes(`${brief}\n¿Y el push?`), "");
+  assert.equal(notes("Completado: corregí el login.\n\n**Resumen corto**\n- Listo."), "");
 });
 
 test("preferencias: una preferencia personal solo se escribe con la aprobación de la persona", () => {

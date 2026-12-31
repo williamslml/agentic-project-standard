@@ -58,15 +58,6 @@ test("nota: un .md nuevo en la raíz, en el código o en las pruebas no detiene 
   }
 });
 
-test("nota: la primera escritura del README pasa con sus reglas, una vez por sesión", () => {
-  for (const extra of MODES) {
-    const dir = project();
-    const session = { session_id: id(), ...extra };
-    noted(write(dir, "README.md", session), /Reglas del README[\s\S]*readme-style\.md/, "primera");
-    assert.deepEqual(write(dir, "README.md", session), {}, "segunda");
-  }
-});
-
 test("nota: una rama desde otra que no es la principal se crea", () => {
   const dir = project("feat/prueba");
   for (const extra of MODES) noted(bash(dir, "git switch -c fix/otra-cosa", extra), /salen de la rama principal/, "rama");

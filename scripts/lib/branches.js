@@ -286,6 +286,32 @@ function closed(dir, mainsOf) {
   return into ? { name, into } : null;
 }
 
+// La rama compartida de los cambios pequeños (git.md, Agrupar lo pequeño). Solo donde el proyecto tiene la regla escrita.
+const DAY_BRANCH = /^chore\/dia-(\d{4}-\d{2}-\d{2})(-\d+)?$/;
+// Con la fecha local de la persona.
+const today = () => new Date().toLocaleDateString("sv-SE");
+function grouping(dir) {
+  try {
+    return /^## Agrupar lo pequeño/m.test(fs.readFileSync(path.join(dir, "docs", "guidelines", "git.md"), "utf8"));
+  } catch {
+    return false;
+  }
+}
+
+// Las ramas del día de fechas anteriores con commits que ningún remoto tiene y que la principal aún no recibió.
+function pendingDays(dir, mains) {
+  if (!git(dir, "remote")) return [];
+  const old = lines(git(dir, "for-each-ref", "--format=%(refname:short)", "refs/heads/chore")).filter((name) => (name.match(DAY_BRANCH)?.[1] || today()) < today());
+  if (!old.length) return [];
+  const main = mains.flatMap((name) => [`origin/${name}`, name]).find((ref) => git(dir, "rev-parse", "--verify", "-q", ref));
+  if (!main) return [];
+  return old.flatMap((name) => {
+    const count = Number(git(dir, "rev-list", "--count", name, "--not", "--remotes"));
+    const base = git(dir, "merge-base", name, main);
+    return count && base && !contained(dir, name, base, main) ? [{ name, count }] : [];
+  });
+}
+
 // Las opciones de merge, rebase y sus parientes cuyo valor va en la palabra siguiente.
 const VALUED = /^(-m|-F|-s|--strategy|-X|--strategy-option|--cleanup|--onto|--exec|-x|--whitespace|--empty|--mainline)$/;
 
@@ -363,4 +389,4 @@ function rewrites(name, args, git) {
   return { paths: scripted ? files : files.slice(1) };
 }
 
-module.exports = { MAY_WRITE, rewrites, closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN, provablyIn };
+module.exports = { today, grouping, pendingDays, MAY_WRITE, rewrites, closed, brings, ROLES, DECLARED, rows, valid, pattern, find, model, endangered, switched, apiEndangered, UNKNOWN, provablyIn };

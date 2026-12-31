@@ -129,11 +129,11 @@ test("la entrega con títulos, # y bloques anidados dentro de una valla larga o 
   }
 });
 
-test("fuera del bloque entregado, el formato se sigue revisando", () => {
+test("fuera del bloque entregado, el formato es guía y no deja nota", () => {
   for (const delivery of ["\u{1F600} Aquí va.\n\n```\nx\n```", "# Prompt\n\n```\nx\n```", "```\nx\n```\n\n¿Vale?\n¿Sigo?"]) {
     const t = start();
     t.stop(delivery);
-    assert.ok(loadState(t.id).notes?.length, delivery);
+    assert.equal(loadState(t.id).notes, undefined, delivery);
   }
 });
 
