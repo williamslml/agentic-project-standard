@@ -117,7 +117,14 @@ function exitCodeOf(response) {
 }
 
 function receiptFile(cwd) {
-  return path.join(DIR, `${crypto.createHash("sha1").update(path.resolve(cwd)).digest("hex")}.json`);
+  // La misma carpeta por un enlace (en macOS, /var es /private/var) es un solo recibo.
+  let dir = path.resolve(cwd);
+  try {
+    dir = fs.realpathSync(dir);
+  } catch {
+    // Si no existe todavía, vale la ruta tal cual.
+  }
+  return path.join(DIR, `${crypto.createHash("sha1").update(dir).digest("hex")}.json`);
 }
 
 function load(cwd) {
