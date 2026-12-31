@@ -14,6 +14,8 @@ Tras un `git cherry-pick`, `merge`, `rebase`, `apply` o `commit`, el hook borra 
 - Su contenido está probado en la rama actual.
 - El worktree no tiene lock, cambios, archivos sin seguimiento ni ignorados, salvo `node_modules`, `__pycache__`, `.ruff_cache` y `.pytest_cache`.
 - La sesión no está dentro.
+- Las cachés no tienen ningún enlace dentro: en Windows, `git worktree remove` sigue las uniones y borra lo enlazado.
+- La rama actual no es de otro agente ni hay un cherry-pick, merge, revert o rebase a medias.
 
 Ante una duda o un error, no borra. A mano, `git branch -D` de una de esas ramas ya integrada en `HEAD` tampoco pregunta, si la línea no hace nada que mueva `HEAD`.
 

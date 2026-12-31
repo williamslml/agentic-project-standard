@@ -141,6 +141,37 @@ test("no borra la carpeta de la sesión ni sin haber integrado nada", () => {
   assert.ok(exists(idle));
 });
 
+test("un enlace dentro de una caché conserva el worktree y lo enlazado", () => {
+  const p = project();
+  const outside = path.join(BASE, "fuera");
+  put(outside, "valioso.txt");
+  put(p.tree, "node_modules/@s/otro.js");
+  fs.symlinkSync(outside, path.join(p.tree, "node_modules", "@s", "link"), "junction");
+  assert.strictEqual(integrate_(p), "");
+  assert.ok(exists(p));
+  assert.ok(fs.existsSync(path.join(outside, "valioso.txt")));
+});
+
+test("no borra desde la rama de otro agente ni con una integración a medias", () => {
+  const other = project();
+  const second = path.join(BASE, "segundo");
+  git(other.dir, "worktree", "add", "-q", "-b", "worktree-agent-b2", second, other.agent);
+  commit(second, "b2.txt");
+  assert.strictEqual(integrate_(other, `git -C "${second.split(path.sep).join("/")}" commit -m x`, second), "");
+  assert.ok(exists(other));
+  const half = project();
+  fs.writeFileSync(path.join(half.dir, ".git", "CHERRY_PICK_HEAD"), git(half.dir, "rev-parse", "HEAD"));
+  assert.strictEqual(integrate_(half), "");
+  assert.ok(exists(half));
+});
+
+test("una caché en una carpeta con espacios no impide borrar", () => {
+  const p = project();
+  put(p.tree, "a b/node_modules/x.js");
+  assert.match(integrate_(p), /worktree-agent-a1/);
+  assert.ok(!fs.existsSync(p.tree));
+});
+
 test("branch -D de una rama de agente ya integrada en HEAD no pregunta", () => {
   const p = project();
   assert.strictEqual(decision(p, `git worktree remove "${p.tree.split(path.sep).join("/")}" && git branch -D worktree-agent-a1`), undefined);

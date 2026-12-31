@@ -334,23 +334,41 @@ function inside(folder, file) {
 // Lo único ignorado que se puede borrar con un worktree: se vuelve a generar. Un enlace con ese nombre lleva a otro sitio.
 const CACHE = /^(?:.*?\/)??(?:node_modules|__pycache__|\.ruff_cache|\.pytest_cache)(?=\/)/;
 
+// Sin un solo enlace dentro, a cualquier profundidad: git worktree remove sigue las uniones de Windows y borra lo enlazado.
+// Si no se termina de mirar a tiempo, no se sabe: false.
+function linkless(folder, until) {
+  if (Date.now() >= until || fs.lstatSync(folder).isSymbolicLink()) return false;
+  return fs.readdirSync(folder, { withFileTypes: true }).every((entry) => !entry.isSymbolicLink() && (!entry.isDirectory() || linkless(path.join(folder, entry.name), until)));
+}
+
 // ¿No queda nada propio? Ni cambios, ni sin seguimiento, ni ignorados que no sean cachés, ni cambios que status no mira
 // (assume-unchanged, skip-worktree). Si git no responde, no se sabe: no.
-function empty(tree) {
-  const status = git(tree, "status", "--porcelain", "--ignored=matching", "--untracked-files=normal");
+function empty(tree, until) {
+  const status = git(tree, "status", "--porcelain", "-z", "--ignored=matching", "--untracked-files=normal");
   const index = git(tree, "ls-files", "-v");
   if (status === null || index === null || lines(index).some((line) => !line.startsWith("H "))) return false;
-  return lines(status).every((line) => {
-    const cache = line.startsWith("!! ") && line.slice(3).match(CACHE)?.[0];
-    return Boolean(cache) && !fs.lstatSync(path.resolve(tree, cache)).isSymbolicLink();
-  });
+  return String(status)
+    .split("\0")
+    .filter(Boolean)
+    .every((entry) => {
+      const cache = entry.startsWith("!! ") && entry.slice(3).match(CACHE)?.[0];
+      return Boolean(cache) && linkless(path.resolve(tree, cache), until);
+    });
 }
+
+// Con una integración a medias, lo que parece estar en HEAD puede no quedar allí.
+const halfway = (dir) =>
+  ["CHERRY_PICK_HEAD", "MERGE_HEAD", "REVERT_HEAD", "sequencer", "rebase-merge", "rebase-apply"].some((name) => {
+    const file = git(dir, "rev-parse", "--git-path", name);
+    return !file || fs.existsSync(path.resolve(dir, file));
+  });
 
 // Borra los worktrees de agente que ya no aportan nada, con su rama: el trabajo está en la rama actual de `dir`, no queda
 // nada propio, no tienen lock (así guarda el suyo un agente vivo) y la sesión no está dentro (`used`). Sin --force, y la
 // rama solo si el worktree se quitó. Devuelve lo borrado; con muchos o sin tiempo, lo demás queda para la siguiente orden.
 function cleanAgents(dir, used) {
-  if (!hasAgentBranches(dir) || git(dir, "symbolic-ref", "-q", "HEAD") === null) return [];
+  // Desde la rama de otro agente no se limpia: que él la contenga no dice que el coordinador la tenga.
+  if (!hasAgentBranches(dir) || git(dir, "symbolic-ref", "-q", "HEAD") === null || AGENT.test(receipt.branchOf(dir)) || halfway(dir)) return [];
   const until = Date.now() + 3000;
   const removed = [];
   for (const block of String(git(dir, "worktree", "list", "--porcelain") || "").split(/\r?\n\r?\n/)) {
@@ -359,9 +377,13 @@ function cleanAgents(dir, used) {
     if (!tree || !branch || !AGENT.test(branch) || /^(locked|prunable)\b/m.test(block) || used.some((folder) => inside(tree, folder))) continue;
     if (Date.now() >= until) break;
     const sha = git(dir, "rev-parse", "--short", `refs/heads/${branch}`);
-    if (!sha || !empty(tree) || !arrived(dir, `refs/heads/${branch}`)) continue;
-    if (git(dir, "worktree", "remove", tree) === null) continue;
-    if (git(dir, "branch", "-D", branch) !== null) removed.push({ branch, sha });
+    try {
+      if (!sha || !empty(tree, until) || !arrived(dir, `refs/heads/${branch}`)) continue;
+      if (git(dir, "worktree", "remove", tree) === null) continue;
+      if (git(dir, "branch", "-D", branch) !== null) removed.push({ branch, sha });
+    } catch {
+      // Lo que no se puede mirar se conserva, sin perder el aviso de lo ya borrado.
+    }
   }
   return removed;
 }
