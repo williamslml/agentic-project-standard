@@ -52,9 +52,9 @@ const put = (dir, file, text = "x\n") => {
 };
 
 let sessions = 0;
-function hook(name, cwd, command) {
+function hook(name, cwd, command, session = `limpieza-${process.pid}-${++sessions}`) {
   const input = {
-    session_id: `limpieza-${++sessions}`,
+    session_id: session,
     cwd,
     tool_name: "Bash",
     tool_input: { command },
@@ -68,7 +68,7 @@ function hook(name, cwd, command) {
   });
   return run.stdout ? JSON.parse(run.stdout).hookSpecificOutput || {} : {};
 }
-const integrate_ = (p, command = "git cherry-pick abc", cwd = p.dir) => hook("post-tool", cwd, command).additionalContext || "";
+const integrate_ = (p, command = "git cherry-pick abc", cwd = p.dir, session) => hook("post-tool", cwd, command, session).additionalContext || "";
 const decision = (p, command) => hook("pre-tool", p.dir, command).permissionDecision;
 const exists = (p) => fs.existsSync(p.tree) && git(p.dir, "branch", "--list", p.agent).trim() !== "";
 
@@ -88,20 +88,44 @@ test("borra el worktree y la rama integrados y dice cómo recuperarlos", () => {
   }
 });
 
-test("conserva todo lo que pueda tener algo propio o seguir vivo", () => {
+test("conserva lo integrado que tiene algo propio y lo nombra con el motivo, una vez por sesión", () => {
+  const cases = [
+    [/cambios sin confirmar \(parte\.txt\)/, (p) => put(p.tree, "parte.txt", "otra\n")],
+    [/sin seguimiento \(nuevo\.txt\)/, (p) => put(p.tree, "nuevo.txt")],
+    [/ignorado que no es caché \(\.env\)/, (p) => put(p.tree, ".env")],
+    [/ignorado que no es caché \(config\/\)/, (p) => put(p.tree, "config/local.json")],
+    [
+      /cambios ocultos a git status/,
+      (p) => {
+        git(p.tree, "update-index", "--assume-unchanged", "parte.txt");
+        put(p.tree, "parte.txt", "otra\n");
+      },
+    ],
+  ];
+  for (const [reason, change] of cases) {
+    const p = project();
+    change(p);
+    const session = `conservado-${process.pid}-${++sessions}`;
+    const text = integrate_(p, undefined, p.dir, session);
+    assert.match(text, /worktree-agent-a1/, `${reason}`);
+    assert.match(text, reason);
+    assert.strictEqual(text.trim().split("\n").length, 1);
+    assert.strictEqual(integrate_(p, undefined, p.dir, session), "", `${reason}: ya se dijo`);
+    assert.ok(exists(p), `${reason}`);
+  }
+});
+
+test("conserva sin nombrarlo lo que sigue vivo o sin integrar", () => {
   const cases = {};
   const add = (name, change, options) => {
     const p = project(options);
     change?.(p);
     cases[name] = p;
   };
-  add("cambios", (p) => put(p.tree, "parte.txt", "otra\n"));
-  add("sin seguimiento", (p) => put(p.tree, "nuevo.txt"));
-  add(".env ignorado", (p) => put(p.tree, ".env"));
-  add("carpeta ignorada", (p) => put(p.tree, "config/local.json"));
-  add("cambio oculto", (p) => {
-    git(p.tree, "update-index", "--assume-unchanged", "parte.txt");
-    put(p.tree, "parte.txt", "otra\n");
+  add("sin integrar con cambios", (p) => put(p.tree, "nuevo.txt"), { integrate: "no" });
+  add("con lock y cambios", (p) => {
+    put(p.tree, "nuevo.txt");
+    git(p.dir, "worktree", "lock", p.tree);
   });
   add("con lock", (p) => git(p.dir, "worktree", "lock", p.tree));
   add("sin integrar", null, { integrate: "no" });
@@ -147,7 +171,7 @@ test("un enlace dentro de una caché conserva el worktree y lo enlazado", () => 
   put(outside, "valioso.txt");
   put(p.tree, "node_modules/@s/otro.js");
   fs.symlinkSync(outside, path.join(p.tree, "node_modules", "@s", "link"), "junction");
-  assert.strictEqual(integrate_(p), "");
+  assert.match(integrate_(p), /worktree-agent-a1[^\n]*enlaces \(node_modules\)/);
   assert.ok(exists(p));
   assert.ok(fs.existsSync(path.join(outside, "valioso.txt")));
 });
