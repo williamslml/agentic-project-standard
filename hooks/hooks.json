@@ -1,6 +1,17 @@
 {
   "description": "Filtros de agentic-project-standard: bloquean lo que rompe una regla y validan lo que crea cada paso",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require((process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT)+'/scripts/hooks/'+process.argv[1])\" session.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

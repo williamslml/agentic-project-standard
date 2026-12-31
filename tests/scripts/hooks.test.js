@@ -954,7 +954,7 @@ test("TDD: un feat o un fix con código lleva su prueba en el mismo commit", () 
 test("cada hook arranca en cualquier terminal, sin depender de que expanda variables", () => {
   const groups = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks).flat();
   const commands = groups.flatMap((group) => group.hooks.map((hook) => hook.command));
-  assert.equal(commands.length, 5);
+  assert.equal(commands.length, 6);
   // Codex pasa CLAUDE_PLUGIN_ROOT como variable y lanza el comando tal cual: cmd.exe /C "<comando>" en Windows y sh -lc en el resto
   // (codex-rs/hooks/src/engine/command_runner.rs, 0.172.0). Ni cmd ni PowerShell expanden ${VARIABLE}.
   const launches =
