@@ -199,11 +199,25 @@ test("documentos: un fallo de forma es una nota, no un bloqueo", () => {
 test("respuesta: en el trabajo normal no se reescribe; la nota llega con el siguiente mensaje, una vez", () => {
   const c = chat();
   c.say("arregla el login");
-  assert.equal(c.stop("Listo.\n\n**Lo que hice**\n- algo\n\n¿Sigo?\n\n¿Seguro?"), null);
+  assert.equal(c.stop("Listo.\n\n**Cambios**\n- algo"), null);
   const first = c.say("gracias");
-  assert.match(first, /Lo que hice[\s\S]*2 preguntas|2 preguntas[\s\S]*Lo que hice/);
+  assert.match(first, /estado en texto plano/);
   assert.match(first, /no la repitas/);
   assert.equal(c.say("y ahora"), "");
+});
+
+test("respuesta: el formato es guía: un título propio, un emoji, dos preguntas o un encabezado no dejan nota", () => {
+  const free = "## Cómo quedó\n\n**1. Lo que hice hoy**\n- Listo \u{1F600}\n\n¿Sigo?\n¿Y el push?";
+  for (const [prompt, text] of [
+    ["arregla el login", `Completado: listo.\n\n${free}`],
+    ["/aps:audit", `Cumple 6 de 8 puntos.\n\n${free}`],
+    ["/aps:check", free],
+  ]) {
+    const c = chat();
+    c.say(prompt);
+    assert.equal(c.stop(text), null, prompt);
+    assert.equal(loadState(c.id).notes, undefined, prompt);
+  }
 });
 
 test("respuesta: un Completado falso avisa a la persona sin reescribir", () => {
@@ -218,8 +232,8 @@ test("respuesta: un Completado falso avisa a la persona sin reescribir", () => {
 test("respuesta: en un comando /aps: tampoco se reescribe; los fallos llegan con el siguiente mensaje", () => {
   const c = chat();
   c.say("/aps:audit");
-  assert.equal(c.stop("Cumple 6 de 8 puntos.\n\n**README.md**\n- algo"), null);
-  assert.match(c.say("gracias"), /README\.md[\s\S]*título estándar/);
+  assert.equal(c.stop("El informe.\n\n**README.md**\n- algo"), null);
+  assert.match(c.say("gracias"), /puntuación/);
   c.say("/aps:init");
   assert.match(c.stop("Completado: listo.\n\n**Pendiente**\n- algo").systemMessage, /no está completado/);
 });
@@ -241,8 +255,8 @@ test("plan: si la pregunta no queda al final se pide solo la pregunta, y el plan
 test("plan: lo demás que se vio en ese plan no se pierde al pedir la pregunta", () => {
   const c = chat();
   c.say("/aps:init");
-  c.stop("Propuesta: organizo x.\n\n## Herramientas\n- ESLint.\n\n¿Lo aplico?\n\nQuedo atento.");
-  assert.match(loadState(c.id).notes.join(" "), /encabezados con #/);
+  c.stop("**Propuesta:** organizo x.\n\n**Herramientas**\n- ESLint.\n\n¿Lo aplico?\n\nQuedo atento.");
+  assert.match(loadState(c.id).notes.join(" "), /sin negrita/);
 });
 
 test("README: las reglas se entregan una vez por sesión", () => {

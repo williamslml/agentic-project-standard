@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stop: mientras se ejecuta un comando /aps:, revisa el mensaje final según su paso (Mensajes, en references/rules.md),
 // y que el cierre de un trabajo empiece por su estado (writing.md, Respuestas):
-//   plan     → títulos estándar y una sola pregunta, al final.
+//   plan     → la pregunta, al final.
 //   aplicar  → el resumen dice que no hubo commits y termina con Siguiente.
 //   lectura  → el informe empieza con la puntuación.
 // Nunca hace reescribir: anota los fallos para el siguiente mensaje y, si un "Completado" es falso, avisa a la persona. Solo
@@ -14,11 +14,8 @@ const { hasStandard } = require("../lib/standard");
 const receipt = require("../lib/receipt");
 const { useLanguage, say, asksToApply, stateOf, LANGUAGES } = require("../lib/language");
 
-const TITLES = ["Documentos", "Herramientas", "GitHub", "Avisos", "Prioridades", "Pendiente", "Siguiente"];
-// Los de writing.md, para las respuestas del asistente cuando trabaja en un proyecto con el estándar, en cualquier idioma.
+// Los nombres de los bloques de writing.md, en cada idioma del filtro.
 const titlesOf = (language) => LANGUAGES[language].titles.split("|");
-const WORK_TITLES = Object.keys(LANGUAGES).flatMap(titlesOf);
-const AREAS = ["Orden", "Necesidades", "Secretos", "Estructura", "Pruebas", "Documentos", "Aprendizaje", "Git", "Comunidad", "Detalle", "Plan", "Resumen"];
 // El linter que le falta al proyecto (structure.md, Formateador y linter): el plan de init y update tiene que nombrarlo.
 function missingLinter(cwd) {
   const read = (name) => {
@@ -36,7 +33,6 @@ function missingLinter(cwd) {
   return null;
 }
 
-const EMOJI = /\p{Extended_Pictographic}/u;
 // Solo el bloque Cambios cierra un trabajo: con Pruebas, Hallazgos o Pendiente también se responde una pregunta (ADR 0028).
 const PENDING = 5;
 const NO_COMMITS = new RegExp(
@@ -118,37 +114,21 @@ main(() => {
 
   const cwd = data.cwd || process.cwd();
   const first = lines.find((l) => l.trim()) || "";
-  // Un encabezado con # no vale como título, pero su contenido es un bloque: la reescritura también lleva estado.
-  const blocks = [...prose.matchAll(/^#{1,6}\s+(.+?):?\s*$/gm)].map((m) => m[1]);
+  // Un encabezado con # también es un bloque.
+  const headings = [...prose.matchAll(/^#{1,6}\s+(.+?):?\s*$/gm)].map((m) => m[1]);
+  // Una línea de estado en negrita no es un bloque.
+  const bold = lines
+    .filter((line) => line !== first || stateOf(first) < 0)
+    .map((line) => line.match(/^\s*(?:\d+\.\s*)?\*\*([^*]+?)\*\*\s*(?:\(.*\))?:?\s*$/) || line.match(/^\s*\*\*([^*]+?):\*\*/))
+    .filter(Boolean)
+    .map((title) => title[1].replace(/:$/, "").trim());
+  const blocks = [...headings, ...bold];
   const problems = [];
   const command = commandOf(state.aps);
-  for (const line of lines) {
-    if (line === first && stateOf(first) >= 0) continue;
-    const title = line.match(/^\s*(?:\d+\.\s*)?\*\*([^*]+?)\*\*\s*(?:\(.*\))?:?\s*$/) || line.match(/^\s*\*\*([^*]+?):\*\*/);
-    if (!title) continue;
-    const name = title[1].replace(/:$/, "").trim();
-    blocks.push(name);
-    // Un bloque por archivo (/aps:check) no es un título estándar.
-    if (/\d/.test(name) || /cumple/i.test(name) || (state.step === "lectura" && command.files)) continue;
-    if (/^\s*\d+\./.test(line)) problems.push(say(`"${line.trim()}": los bloques no van numerados`, `"${line.trim()}": blocks must not be numbered`));
-    // Los títulos de los comandos solo existen en español: en otro idioma se pide que sean de una palabra.
-    const allowed = working ? WORK_TITLES : say([...TITLES, ...AREAS], null);
-    if (name.split(/\s+/).length > 1 || (allowed && !allowed.includes(name))) {
-      problems.push(
-        say(
-          `"${name}" no es un título estándar; usa uno de una palabra: ${(working ? titlesOf("es") : TITLES).join(", ")}`,
-          `"${name}" is not a standard title; use a one-word one: ${(working ? titlesOf("en") : TITLES).join(", ")}`,
-        ),
-      );
-    }
-  }
-  const questions = lines.filter((l) => /\?\s*\**\s*$/.test(l.trim()));
-  if (questions.length > 1) problems.push(say(`hay ${questions.length} preguntas; deja una sola, al final`, `there are ${questions.length} questions; keep only one, at the end`));
-  if (EMOJI.test(command.reserved ? prose : text)) problems.push(say("quita los emojis", "remove the emojis"));
-  if (/^#{1,6}\s/m.test(prose)) problems.push(say("usa títulos en negrita, no encabezados con #", "use bold titles, not # headings"));
+  const asked = lines.some((l) => /\?\s*\**\s*$/.test(l.trim()));
 
   const last = lines.filter((l) => l.trim()).pop() || "";
-  const misplaced = state.step === "plan" && questions.length > 0 && !/\?\s*\**\s*$/.test(last.trim());
+  const misplaced = state.step === "plan" && asked && !/\?\s*\**\s*$/.test(last.trim());
   if (state.step === "plan" && command.linter && asksToApply(prose)) {
     const linter = missingLinter(data.cwd || process.cwd());
     if (linter && !linter.test(prose))

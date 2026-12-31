@@ -15,16 +15,15 @@ const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 //   linter  → su plan nombra el linter que le falta al proyecto.
 //   summary → su resumen dice que no hubo commits y termina con Siguiente.
 //   score   → su informe empieza con la puntuación.
-//   files   → su informe lleva un bloque por archivo: sus títulos no son los estándar.
 //   reserved → lo que entrega va en un bloque de código para enviarlo fuera: no lee archivos con secretos, y lo del bloque
-//              no cuenta como pregunta ni como formato de la respuesta.
+//              no cuenta como pregunta.
 const COMMANDS = {
   init: { enters: "plan", linter: true, summary: true },
   update: { enters: "plan", linter: true, summary: true },
   remove: { enters: "plan", summary: true },
   fix: { enters: "plan", frees: true },
   audit: { enters: "lectura", issues: true, score: true },
-  check: { enters: "lectura", files: true },
+  check: { enters: "lectura" },
   prompt: { enters: "lectura", reserved: true },
   squash: { enters: "plan", frees: true },
 };

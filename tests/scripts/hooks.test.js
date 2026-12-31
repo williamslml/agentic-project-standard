@@ -707,8 +707,8 @@ test("al trabajar en un proyecto con el estándar, la respuesta sigue writing.md
   const dir = project();
   const id = session();
   say(id, dir, "arregla el login");
-  const bad = transcript(dir, "Listo.\n\n**Lo que hice**\n- algo\n\n¿Sigo?\n\n¿Seguro?");
-  assert.match(stopped(id, dir, { transcript_path: bad })?.reason || "", /Lo que hice/);
+  const bad = transcript(dir, "Listo.\n\n**Cambios**\n- algo");
+  assert.match(stopped(id, dir, { transcript_path: bad })?.reason || "", /estado/);
   const good = transcript(dir, "Completado: arreglé el login.\n\n**Cambios**\n- algo\n\n**Pruebas**\n- pasan\n\n¿Hago el commit?");
   assert.equal(run("stop", { session_id: id, cwd: dir, transcript_path: good }), null);
   const other = project({ standard: false });
@@ -1032,7 +1032,6 @@ test("estado: con un bloque Pendiente no se cierra como Completado, en ningún i
     const lead = state.includes(":") ? state : `${state}:`;
     const out = stop(`${lead} el login funciona.\n\n**${block}**\n- El correo de aviso.`);
     assert.equal(out?.noted, true, state);
-    assert.doesNotMatch(out.reason, /título estándar/, state);
   }
   assert.equal(stop("Done: the login works.\n\n**Changes**\n- the form\n\n**Tests**\n- 3 pass"), null);
   // Lo que se cuenta con palabras no se adivina con una lista de frases: lo dice writing.md.
@@ -1050,7 +1049,7 @@ test("estado: los títulos de bloque son los de writing.md, ni uno más", () => 
   const dir = project();
   const id = session();
   say(id, dir, "arregla el login");
-  assert.match(closing(dir, id)("Completado: listo.\n\n**Recomendación**\n- algo")?.reason || "", /título estándar/);
+  assert.equal(closing(dir, id)("Completado: listo.\n\n**Recomendación**\n- algo"), null, "el título es guía, no lo exige el filtro");
 });
 
 test("estado: con código cambiado sin las pruebas ejecutadas con él no se cierra como Completado", () => {
