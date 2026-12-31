@@ -4,6 +4,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const { mainBranches } = require("./receipt");
+const { provablyIn } = require("./branches");
 const { checkFile, read, START } = require("./standard");
 const { say } = require("./language");
 
@@ -79,6 +82,27 @@ function claim(dir, session, version, name = "aps-upgrade.lock") {
   return true;
 }
 
+// La rama de la puesta al día a `version` con trabajo que la principal aún no tiene, local o de un remoto; o null.
+function pendingBranch(dir, version) {
+  const git = (...args) => {
+    try {
+      return execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return "";
+    }
+  };
+  const name = `chore/estandar-${version}`;
+  const refs = git("for-each-ref", "--format=%(refname)", `refs/heads/${name}`, `refs/remotes/*/${name}`).split("\n").filter(Boolean);
+  if (!refs.length) return null;
+  const mains = mainBranches(dir)
+    .flatMap((main) => [`refs/heads/${main}`, `refs/remotes/origin/${main}`])
+    .filter((ref) => git("rev-parse", "--verify", "-q", ref));
+  const targets = mains.length ? mains : ["HEAD"];
+  // Integrada: sin commits propios en alguna principal, o con su contenido ya allí tras un squash.
+  const pending = refs.some((ref) => targets.every((main) => git("rev-list", "-n", "1", ref, "--not", main) && !provablyIn(dir, ref, main)));
+  return pending ? name : null;
+}
+
 // La nota para el asistente, o "" si no hay nada que decir.
 function upgradeNote(dir, session) {
   const version = pluginVersion();
@@ -91,7 +115,14 @@ function upgradeNote(dir, session) {
       `The project uses agentic-project-standard ${current} and the aps plugin is ${version}: do not rewrite the standard block in AGENTS.md; tell the person to update the plugin.`,
     );
   const files = missing(dir);
-  if ((!order && !files.length) || !claim(dir, session, version)) return "";
+  if (!order && !files.length) return "";
+  const branch = pendingBranch(dir, version);
+  if (branch)
+    return say(
+      `La puesta al día a ${version} ya está en la rama ${branch}, sin fusionar: no la repitas ni crees otra.`,
+      `The update to ${version} is already on branch ${branch}, not merged yet: do not repeat it or create another.`,
+    );
+  if (!claim(dir, session, version)) return "";
   const reasons = [];
   if (order)
     reasons.push(
