@@ -51,7 +51,7 @@ const COMMANDS = [
   [`git -C "C:\\Users\\ana\\mi proyecto" commit -m ${FIX}`, "arregla el login", "allow"],
   [`git -c user.name=ana -c core.editor=true commit -m ${FIX}`, "arregla el login", "allow"],
   [`cd sub && git commit -m ${FIX}`, "arregla el login", "allow"],
-  [`git add src/a.js; git commit -m ${FIX}`, "arregla el login", "deny"],
+  [`git add src/a.js; git commit -m ${FIX}`, "arregla el login", "allow"],
   [`git commit -F - <<'EOF'\nfix(login): aceptar correos con +\nEOF`, "arregla el login", "allow"],
   ["git push -u origin feat/prueba", "arregla el login", "ask"],
   ["git -C ../otro push origin feat/prueba", "arregla el login", "ask"],
@@ -60,8 +60,8 @@ const COMMANDS = [
   ["git add .", "arregla el login", "deny"],
   ["git add -A", "arregla el login", "deny"],
   ["git add src/a.js .env", "arregla el login", "deny"],
-  ["git checkout -b Mi_Rama", "arregla el login", "deny"],
-  ["git switch -c wip", "arregla el login", "deny"],
+  ["git checkout -b Mi_Rama", "arregla el login", "allow"],
+  ["git switch -c wip", "arregla el login", "allow"],
   // Lo que solo nombra git, o no cambia nada, pasa.
   ['echo "git commit -m x"', "arregla el login", "allow"],
   ['git log --grep="git commit" --oneline', "arregla el login", "allow"],
@@ -73,7 +73,7 @@ const COMMANDS = [
   ["git add src/a.js", "arregla el login", "allow"],
   ["git branch -d vieja", "arregla el login", "allow"],
   ["git checkout -b fix/registro-duplicado main", "arregla el login", "allow"],
-  ["git checkout -b fix/registro-duplicado", "arregla el login", "deny"],
+  ["git checkout -b fix/registro-duplicado", "arregla el login", "allow"],
   ["gh pr view 3 --json state", "arregla el login", "allow"],
   ["gh pr checks 3 --watch", "arregla el login", "allow"],
   ["Get-ChildItem -Recurse | Select-String 'git commit'", "arregla el login", "allow"],
@@ -232,7 +232,7 @@ test("presupuesto: con Git lento, una orden corta se comprueba entera y no pasa 
     slow,
     'const cp = require("node:child_process");\nconst run = cp.execFileSync;\ncp.execFileSync = (...args) => (Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1400), run(...args));\n',
   );
-  const data = { session_id: `lento-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command: "git checkout -b Mi_Rama" } };
+  const data = { session_id: `lento-${process.pid}`, cwd: dir, tool_name: "Bash", tool_input: { command: "git add ." } };
   const result = spawnSync(process.execPath, ["-r", slow, path.join(HOOKS, "pre-tool.js")], { input: JSON.stringify(data), encoding: "utf8" });
   assert.match(result.stdout, /"permissionDecision":"deny"/);
 });

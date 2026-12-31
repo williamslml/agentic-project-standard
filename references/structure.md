@@ -13,7 +13,7 @@
 
 ## Mapa del repositorio
 
-Cada archivo que se sube al repositorio tiene un único sitio. Lo que no está en este mapa no se crea; si algo no encaja en ninguno, se pregunta antes de inventar una ubicación.
+Cada archivo que se sube al repositorio tiene un único sitio. Lo que no está en este mapa no se crea; si algo no encaja en ninguno, no se inventa una ubicación: va en lo más cercano y se dice.
 
 | Tipo | Sitio |
 |---|---|

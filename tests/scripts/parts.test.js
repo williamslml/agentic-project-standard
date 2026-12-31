@@ -368,7 +368,9 @@ test("hooks: /aps:fix pregunta antes de escribir y, tras el sí, trabaja con las
   assert.equal(bash('git commit -m "fix(config): leer la clave del entorno"'), "allow");
   assert.equal(bash("git push"), "ask");
   assert.equal(bash("npm install lodash"), "ask");
-  assert.equal(write(id, dir, "NOTAS.md"), "ask");
+  fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs", "preferences.md"), "# Preferencias\n");
+  assert.equal(write(id, dir, "docs/preferences.md"), "ask");
 });
 
 test("hooks: un sí a otra pregunta de /aps:fix no lo libera: hace falta el sí a su plan", () => {

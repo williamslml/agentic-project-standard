@@ -263,8 +263,8 @@ test("commit en una rama ya integrada: se bloquea como la escritura", () => {
 });
 
 test("un cd fuera del repositorio vale para lo que escribe la orden, aunque después haya || o paréntesis", () => {
+  // En la permanente, lo que se escribe dentro del proyecto se deniega: así se ve dónde corre cada escritura.
   const dir = project();
-  git(dir, "switch", "-q", "-c", "feat/precio-en-euros");
   const out = path.dirname(dir).split(path.sep).join("/");
   const doc = `cd "${out}" && cat >> encargo.md <<EOF\ntexto\nEOF`;
   for (const command of [

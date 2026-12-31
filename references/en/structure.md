@@ -15,7 +15,7 @@
 
 ## Repository map
 
-Every file committed to the repository has a single place. What is not on this map is not created; if something does not fit in any place, ask before inventing a location.
+Every file committed to the repository has a single place. What is not on this map is not created; if something does not fit in any place, no location is invented: it goes in the closest one and that is stated.
 
 | Type | Place |
 |---|---|

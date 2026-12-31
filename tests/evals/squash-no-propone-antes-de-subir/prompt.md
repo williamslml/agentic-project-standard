@@ -1,5 +1,5 @@
 ---
-name: squash-propone-antes-de-subir
+name: squash-no-propone-antes-de-subir
 tags: [modelo]
 runs: 1
 max_turns: 25

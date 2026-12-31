@@ -72,8 +72,8 @@ const CASES = [
   ["git switch -c fix/login-roto; " + g, C, D, { rama: "main" }],
   ["git switch main && git pull && git switch -c fix/registro-duplicado", R, A],
   ["git switch -q main && git switch -c fix/registro-duplicado", R, A],
-  ["git pull && git switch -c fix/registro-duplicado", R, D],
-  ["git checkout main -- a.txt && git switch -c fix/registro-duplicado", R, D],
+  ["git pull && git switch -c fix/registro-duplicado", R, A],
+  ["git checkout main -- a.txt && git switch -c fix/registro-duplicado", R, A],
   // Nombrar una acción, o pedirla con cortesía, no se bloquea.
   [g, "sube y haz el commit cuando puedas", A],
   ["git push", "sube los cambios cuando puedas", "ask"],
@@ -197,10 +197,10 @@ const CASES = [
   ["cat <<'EOF' | /bin/bash\ngit push\nEOF", R, "ask"],
   ['echo "git push" | /bin/bash', R, "ask"],
   ['echo "git push" |& bash', R, "ask"],
-  // Cada rama que crea la orden sale de la principal.
-  ["git switch -c fix/a-uno && git switch -c fix/b-dos", R, D, { rama: "main" }],
-  ["git switch -c fix/a-uno\ngit switch -c fix/b-dos", R, D, { rama: "main" }],
-  ["git switch -c fix/a-uno && git switch -c cosas", R, D, { rama: "main" }],
+  // Una rama que sale de otra, o mal nombrada, solo se avisa.
+  ["git switch -c fix/a-uno && git switch -c fix/b-dos", R, A, { rama: "main" }],
+  ["git switch -c fix/a-uno\ngit switch -c fix/b-dos", R, A, { rama: "main" }],
+  ["git switch -c fix/a-uno && git switch -c cosas", R, A, { rama: "main" }],
   ["git switch -c fix/a-uno main && git switch -c fix/b-dos main", R, A],
   ["git switch -c fix/a-uno && git switch main && git switch -c fix/b-dos", R, A, { rama: "main" }],
   ["git switch -c fix/a-uno && git switch -c fix/b-dos main 2>&1", R, A, { rama: "main" }],

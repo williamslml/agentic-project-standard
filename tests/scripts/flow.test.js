@@ -247,9 +247,13 @@ test("plan: lo demás que se vio en ese plan no se pierde al pedir la pregunta",
 
 test("README: las reglas se entregan una vez por sesión", () => {
   const c = chat();
-  const edit = () => c.tool("Edit", { file_path: path.join(c.dir, "README.md") })?.permissionDecision;
+  const edit = () => {
+    const out = c.tool("Edit", { file_path: path.join(c.dir, "README.md") });
+    assert.equal(out?.permissionDecision, undefined);
+    return out?.additionalContext;
+  };
   c.say("agrega al README que los registros salen en color");
-  assert.equal(edit(), "deny");
+  assert.match(edit(), /Reglas del README/);
   c.say("sí", "Así quedaría. ¿Lo escribo?");
   assert.equal(edit(), undefined);
   c.say("y ahora documenta los filtros en el README");
@@ -326,8 +330,10 @@ test("commit: la rama es la del sitio donde corre, con -C o con cd", () => {
 test("archivos: una ruta relativa tras cd se resuelve allí", () => {
   const c = chat();
   const outside = temp("aps-fuera-").replace(/\\/g, "/");
-  assert.equal(c.decide(`cd ${outside} && echo x > NOTAS.md`), undefined);
-  assert.equal(c.decide("echo x > NOTAS.md"), "deny");
+  fs.mkdirSync(path.join(c.dir, "docs"));
+  fs.writeFileSync(path.join(c.dir, "docs", "preferences.md"), "# Preferencias\n");
+  assert.equal(c.decide(`cd ${outside} && echo x > docs/preferences.md`), undefined);
+  assert.equal(c.decide("echo x > docs/preferences.md"), "deny");
 });
 
 test("push: nombrarlo en un comentario o en un texto que se escribe no abre el diálogo", () => {
@@ -512,8 +518,10 @@ test("auditoría 2: un << dentro de un comentario no abre un heredoc, y un mensa
 
 test("auditoría 2: un texto que acaba en @ o nombra << no abre un bloque de texto", () => {
   const work = chat();
+  fs.mkdirSync(path.join(work.dir, "docs"));
+  fs.writeFileSync(path.join(work.dir, "docs", "preferences.md"), "# Preferencias\n");
   for (const open of ['git commit -m "a@"\n', 'git commit -m "docs: <<EOF"\n'])
-    for (const order of ["git push --force", "git add -A", "git switch -c develop", "echo x > NOTAS.md"]) assert.equal(work.decide(open + order), "deny", open + order);
+    for (const order of ["git push --force", "git add -A", "git switch -c develop", "echo x > docs/preferences.md"]) assert.equal(work.decide(open + order), "deny", open + order);
   assert.equal(work.decide('# git commit -m "\ngit switch -c develop\n# "'), "deny");
   assert.equal(work.bash("git commit -m \"$(cat <<'EOF'\ndocs: x\n\ngit push --force\nEOF\n)\""), undefined);
 });

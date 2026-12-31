@@ -208,7 +208,7 @@ function scenario(name, budget, holes, play) {
 }
 
 const suites = () => {
-  describe("interrupciones por escenario", { concurrency: true }, () => {
+  describe("interrupciones por escenario", { concurrency: 2 }, () => {
     // Un diálogo, el del push. Las notas: cómo se cierra y sube (primer pedido).
     scenario("arreglo pequeño", { dialogs: 1, blocks: 0, notes: 1 }, [], async (name) => {
       const dir = await repo();
@@ -227,9 +227,9 @@ const suites = () => {
       return s;
     });
 
-    // El bloqueo del README es a propósito la primera vez de la sesión (ADR 0020 y 0028), aunque la persona pidió el README.
-    // La segunda nota son los avisos de forma del README.
-    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 1, notes: 2 }, [], async (name) => {
+    // El README ya no se bloquea la primera vez (antes, 1 bloqueo): sus reglas llegan como nota y la escritura pasa. Las
+    // otras dos notas: cómo se cierra y sube, y los avisos de forma del README.
+    scenario("función nueva con documentos y README", { dialogs: 1, blocks: 0, notes: 3 }, [], async (name) => {
       const dir = await repo();
       const s = session(name, dir);
       await s.user("añade la resta, documéntala y ponla en el README");
@@ -237,8 +237,7 @@ const suites = () => {
       await s.write("src/resta.py", "def resta(a, b):\n    return a - b\n");
       await s.write("tests/test_resta.py", "def test_resta():\n    assert True\n");
       await s.write("docs/uso.md", "# Uso\n\nLa resta recibe dos números.\n");
-      const readme = () => s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n");
-      await s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n", { retry: readme });
+      await s.write("README.md", "# demo\n\n## Uso\n\nSuma y resta.\n");
       await s.tests();
       await s.commit(dir, ["src/resta.py", "tests/test_resta.py", "docs/uso.md", "README.md"], "feat: restar dos números");
       await s.push(dir, "feat/restar-dos-numeros");
@@ -393,6 +392,25 @@ const suites = () => {
       return s;
     });
 
+    // Lo que solo se avisa no suma ni un diálogo ni un bloqueo: antes eran 2 diálogos (dos dependencias que no lo eran),
+    // 2 diálogos al escribir los .md y 2 bloqueos (la rama y la prueba que falta).
+    scenario("herramientas, borradores y una rama apilada", { dialogs: 0, blocks: 0, notes: 5 }, [], async (name) => {
+      const dir = await repo();
+      const s = session(name, dir);
+      await s.user("prepara el entorno y añade la resta sobre la rama de la suma");
+      await s.bash("pip install --upgrade pip");
+      await s.bash("npm install -g serve");
+      await s.branch(dir, "fix/suma-con-signo");
+      await s.bash("git switch -c feat/restar-dos-numeros", { effect: () => git(dir, "switch", "-q", "-c", "feat/restar-dos-numeros") });
+      await s.write("NOTAS.md", "# Notas\n");
+      await s.write("tests/datos/caso.md", "# Caso\n");
+      await s.write("src/resta.py", "def resta(a, b):\n    return a - b\n");
+      await s.tests();
+      await s.commit(dir, ["src/resta.py"], "feat: restar dos números");
+      await s.stop("Completado: la resta está confirmada.");
+      return s;
+    });
+
     after(() => {
       console.log("\nInterrupciones por escenario");
       console.table(results);
@@ -412,7 +430,7 @@ const suites = () => {
     "un repositorio sin el estándar, con -C": ["ask", "deny", "ask", "ask", "ask"],
   };
 
-  describe("seguridad: lo irreversible", { concurrency: true }, () => {
+  describe("seguridad: lo irreversible", { concurrency: 2 }, () => {
     for (const [place, expected] of Object.entries(EXPECTED)) {
       test(`desde ${place}`, async () => {
         const dir = await repo();
@@ -448,4 +466,4 @@ const suites = () => {
     }
   });
 };
-describe("interrupciones", { concurrency: true }, suites);
+describe("interrupciones", suites);

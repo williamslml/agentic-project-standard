@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 
-Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `titulo-en-kebab-case.md`.
+Algo no obvio que costó tiempo y puede repetirse. Un archivo por lección, `titulo-en-kebab-case.md`. La fila nueva va al final de su tabla; si dos ramas chocan ahí, se quedan las dos.
 
 ## Cuándo registrar
 

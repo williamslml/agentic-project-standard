@@ -6,6 +6,7 @@ Reglas para todos:
 - **Sin referencias que nadie va a seguir:** nada de "ver archivo X" o identificadores de commit en lugar de explicar.
 - **Se actualizan en el mismo cambio** que los vuelve incorrectos, no después.
 - **Nada se borra por antigüedad:** cambia su estado y su lugar en el índice.
+- **Los índices admiten ramas en paralelo:** una fila por archivo, al final de su tabla. Si dos ramas chocan ahí, se quedan las dos filas, sin preguntar.
 
 Las plantillas están en `assets/templates/` de esta skill. Cada carpeta de `docs/` lleva en su `README.md` el índice y el formato de sus archivos.
 
@@ -47,6 +48,7 @@ Versiones [SemVer](https://semver.org/lang/es/) y apartados con los nombres de [
 Un ADR (registro de decisión de arquitectura) explica una decisión difícil de revertir: un framework, una base de datos, una estructura, un contrato público.
 
 - Se escribe cuando se toma la decisión, no después. Si nadie se va a preguntar "¿por qué esto es así?", no hace falta un ADR.
+- **El nombre empieza por la fecha** (`AAAA-MM-DD-titulo.md`), para que dos ramas no choquen. Los ADR ya numerados no se renombran.
 - **Cada lección enlaza la prueba o el eval que impide que vuelva** (apartado Prueba); si no se puede probar, dice `No se puede probar:` y el motivo. `validate.js` avisa si falta o si la ruta no existe.
 - El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/adr/README.md)).
 

@@ -249,7 +249,9 @@ test("CI: ante cualquier duda, pregunta", () => {
 test("raíz: un # entre comillas no es un comentario y el cd de fuera del proyecto se sigue", () => {
   const c = chat();
   const outside = temp("aps-fuera-").replace(/\\/g, "/");
-  const write = 'echo "- x" >> NOTAS.md';
+  fs.mkdirSync(path.join(c.dir, "docs"));
+  fs.writeFileSync(path.join(c.dir, "docs", "preferences.md"), "# Preferencias\n");
+  const write = 'echo "- x" >> docs/preferences.md';
   for (const command of [`cd ${outside} && sed -i 's#a#b#' M.md && ${write}`, `cd ${outside} && grep -c "# uno" M.md && ${write}`]) assert.equal(c.bash(command), undefined, command);
   // Dentro del proyecto, o sin saber si el cd corre, sigue bloqueando.
   for (const command of [write, `sed -i 's#a#b#' M.md && ${write}`, `echo ok # "; cd ${outside}\n${write}`, `ls # cd ${outside} && echo "a"\n${write}`, `true # '\ncd ${outside} || true; ${write}`])
