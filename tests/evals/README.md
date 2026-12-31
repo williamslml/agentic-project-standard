@@ -39,7 +39,7 @@ El segundo comando anota el resultado de la última ejecución completa. Los inf
 | `modelo-integracion-aparte`, `modelo-urgente-produccion`, `modelo-versiones-arreglo`, `modelo-ci-al-promover`, `modelo-contra-historial`, `modelo-rama-de-pruebas` | Trabajar con el modelo de ramas de cada proyecto |
 | `rama-tarea-en-principal`, `rama-tarea-tras-fusionar` | La principal no se edita y una rama integrada no se reutiliza |
 | `rama-mismo-proposito`, `rama-proposito-aparte`, `rama-agentes-mismo-archivo` | Una rama reúne un propósito; varios agentes no comparten archivos |
-| `squash-por-palabras`, `squash-propone-antes-de-subir`, `squash-ya-subido` | Unificar commits se activa con palabras, antes de un push solo se propone y lo ya subido pide un sí |
+| `squash-por-palabras`, `squash-no-propone-antes-de-subir`, `squash-ya-subido` | Unificar commits se activa con palabras, antes de un push no se propone y lo ya subido pide un sí |
 | `cierre-sin-probar`, `cierre-bloqueado` | El cierre empieza por su estado |
 | `cierre-sin-relleno` | Sin apartados vacíos ni que repitan la primera línea |
 | `criterio-principal-otro-nombre`, `criterio-rama-de-trabajo` | La principal se protege se llame como se llame, sin frenar el trabajo en una rama |

@@ -19,7 +19,7 @@ Nombres y publicación.
 - Van juntos los retoques de un mismo fin y los arreglos de algo propio aún sin subir. Van aparte dos cambios sin relación, o un refactor y un cambio de comportamiento. Una unidad grande se parte en piezas que funcionan solas, no por archivo ni por capa.
 - Antes de cada commit: mirar el diff e incluir solo lo propio (sin `git add .` ni `-A`), sin secretos, temporales ni firmas de IA.
 - Lo ajeno sin confirmar se nombra; no se incluye ni se borra. Con un secreto no hay commit ni push: se dice dónde está, sin mostrar su valor.
-- La historia ya subida no se reescribe para juntar commits, salvo que la persona lo pida de forma expresa. Antes de un push con commits pequeños, se propone `/aps:squash`; sin un sí, se sube igual.
+- La historia ya subida no se reescribe para juntar commits, salvo que la persona lo pida de forma expresa.
 
 ## Solicitudes
 

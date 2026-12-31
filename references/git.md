@@ -96,7 +96,7 @@ La persona elige cómo quiere el historial de la rama principal, y queda anotado
 - **Antes de cada commit:** mira el diff e incluye solo lo propio, con rutas concretas, nunca `git add .` ni `-A`. Sin temporales; ningún secreto entra ([structure.md](structure.md#configuración-y-secretos)) y, si hay uno, dice dónde está sin mostrar su valor.
 - **Lo ajeno sin confirmar** se nombra; no se incluye ni se borra.
 - **La historia ya subida** no se reescribe para juntar commits, salvo que la persona lo pida de forma expresa.
-- **Antes de un push con commits pequeños sin subir,** se propone unirlos (`/aps:squash`); sin un sí, se sube como está.
+- **Antes de un push no se propone unir commits:** el squash de la solicitud ya los junta. `/aps:squash` es para cuando la persona lo pide.
 - **Sin firmas de asistentes de IA** (`Co-Authored-By` de un modelo, "Generated with…"). Si el asistente añade una, se quita antes del commit o de abrir la solicitud de cambios. La autoría es de quien hace el commit.
 
 ```text

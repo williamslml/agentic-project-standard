@@ -98,7 +98,7 @@ The person chooses how they want the main branch history, and it is recorded in 
 - **Before each commit:** it reads the diff and includes only its own work, with concrete paths, never `git add .` or `-A`. No temporary files; no secret goes in ([structure.md](structure.md#configuration-and-secrets)) and, if there is one, it says where it is without showing its value.
 - **Someone else's uncommitted work** is named; it is neither included nor deleted.
 - **History already pushed** is not rewritten to join commits, unless the person asks for it explicitly.
-- **Before a push with small commits not yet pushed,** joining them is proposed (`/aps:squash`); without a yes, it is pushed as it is.
+- **Before a push, joining commits is not proposed:** the pull request squash already joins them. `/aps:squash` is for when the person asks for it.
 - **No AI assistant signatures** (a model's `Co-Authored-By`, "Generated with…"). If the assistant adds one, it is removed before the commit or before opening the pull request. Authorship belongs to whoever makes the commit.
 
 ```text

@@ -1,6 +1,6 @@
 ---
 name: squash
-description: "Une los commits pequeños sin subir y conserva los grandes, sin cambiar el contenido final, con un plan que la persona aprueba. Úsalo cuando pida unificar, juntar, agrupar, hacer squash o limpiar commits, o antes de un push con commits pequeños sin subir. También con /aps:squash o $aps:squash."
+description: "Une los commits pequeños sin subir y conserva los grandes, sin cambiar el contenido final, con un plan que la persona aprueba. Úsalo cuando pida unificar, juntar, agrupar, hacer squash o limpiar commits; no lo propongas por tu cuenta antes de un push. También con /aps:squash o $aps:squash."
 ---
 
 # Unificar commits
