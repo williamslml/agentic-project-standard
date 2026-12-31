@@ -23,7 +23,7 @@ Se pregunta solo cuando hay una decisión que es de la persona. Esta tabla es el
 
 | Actuación | Casos |
 |---|---|
-| Hacer sin preguntar | Documentos que siguen al código, lecciones, preferencias del proyecto que la persona dice y los documentos que pide una base de datos, una API, un despliegue o un secreto nuevos |
+| Hacer sin preguntar | Documentos que siguen al código, lecciones, preferencias del proyecto que la persona dice (se aprueban en el diálogo al escribirlas o, sin diálogo, con su sí) y los documentos que pide una base de datos, una API, un despliegue o un secreto nuevos |
 | Hacer y decirlo en una línea | Poner al día la versión del estándar, solo sumando, en su propia rama |
 | Preguntar | Borrar o mover contenido del equipo, tocar código fuera del pedido, instalar, permisos, secretos, ajustes de GitHub, relajar una regla, escribir en las instrucciones personales y publicar |
 
@@ -126,7 +126,7 @@ Hay dos tipos, y cada uno tiene su sitio:
 
 - **Qué manda:** en lo que es del proyecto, `AGENTS.md`; en cómo trabaja cada persona, sus preferencias.
 - **La skill las lee:** `/aps:init` y `/aps:update` buscan el apartado "Preferencias" de las instrucciones personales. Si trae un modo de historial, lo proponen para el proyecto en lugar de "por cambio".
-- **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), la del proyecto la anota el asistente sin preguntarlo en el chat; una personal, o una que relaje una regla, solo con su sí ([Autonomía](#autonomía)). Si un filtro abre un diálogo al escribirla, ese diálogo es la única pregunta.
+- **Una preferencia nueva se anota:** si la persona expresa una ("quiero un commit por día", "responde con títulos de una palabra"), la del proyecto la anota el asistente sin preguntarlo antes en el chat (se aprueba en el diálogo al escribirla o, sin diálogo, con su sí); una personal, o una que relaje una regla, solo con su sí ([Autonomía](#autonomía)). Si un filtro abre un diálogo al escribirla, ese diálogo es la única pregunta.
 - **Preferencias de respuesta:** un conjunto cerrado, para que un filtro pueda comprobarlo; nada de "lo que quiera la persona". `Detalle`: breve, normal o detallado (normal por defecto). `Idioma`: español o inglés (el de la persona por defecto). Lo personal va en el apartado "Preferencias" (`- Detalle: breve.`); en `docs/preferences.md` solo lo que el equipo decida compartir, y `validate.js` revisa sus valores.
 - **Breve** es la primera línea con el estado y el resultado y solo los bloques que cambian lo que la persona hace (**Avisos**, **Riesgos**, **Pendiente** y **Siguiente**), con **Cambios** y **Pruebas** a una línea cada uno. **Detallado** añade el porqué de cada cambio y la evidencia de las pruebas. Con "breve" no hace falta instalar herramientas de respuestas cortas ([catálogo](catalog.md#revisadas-y-fuera)).
 - **Breve nunca recorta** el plan de `init`, `update`, `fix` y `remove`, las advertencias de seguridad (secretos, borrados) ni las preguntas de aprobación: esos mensajes se escriben para quien no conoce el estándar ([Mensajes](rules.md#mensajes)). Los títulos estándar, la sola pregunta al final y el bloque **Siguiente** del resumen valen en los tres niveles, y el filtro de formato los comprueba igual.

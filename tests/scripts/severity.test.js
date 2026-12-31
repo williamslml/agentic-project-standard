@@ -116,3 +116,15 @@ test("dependencias: lo que añade o cambia una del proyecto pregunta, y sin diá
     for (const extra of MODES.slice(1)) assert.equal(bash(dir, command, extra).permissionDecision, "deny", command);
   }
 });
+
+test("dependencias: una opción anulada con false o un --save explícito sí cambia lo declarado y pregunta", () => {
+  const dir = project();
+  for (const command of [
+    "npm install --global false express",
+    "npm install -g false express",
+    "npm install --dry-run false express",
+    "npm install express --no-save --save",
+    "npm install express --no-save --save-dev",
+  ])
+    assert.equal(bash(dir, command).permissionDecision, "ask", command);
+});

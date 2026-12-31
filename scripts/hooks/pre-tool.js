@@ -487,7 +487,9 @@ function packagesOf(line) {
 const IS_SHELL = /^(?:(?:ba|z|da|k)?sh|pwsh|powershell|cmd)$/i;
 const managerOf = (word) => word.replace(/^.*[\\/]/, "").replace(/\.(?:cmd|exe)$/i, "");
 function installed({ verbs, valued, apart = [], own = [] }, words, dotnet) {
-  if (words.some((word, i) => word === "--dry-run" || apart.includes(word) || (word === "--location" && words[i + 1] === "global" && apart.length))) return [];
+  // En npm, "false" detrás anula la opción y un --save explícito gana a --no-save: entonces sí cambia lo declarado.
+  const skips = (word, i) => words[i + 1] !== "false" && (word === "--dry-run" || apart.includes(word) || (word === "--location" && words[i + 1] === "global" && apart.length));
+  if (words.some(skips) && !words.some((word) => /^(--save(-[\w-]+)?|-[SDOP])$/.test(word))) return [];
   const plain = [];
   for (let i = 0; i < words.length; i++) {
     if (valued.includes(words[i])) i++;

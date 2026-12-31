@@ -25,7 +25,7 @@ The assistant asks only when there is a decision that belongs to the person. Thi
 
 | Action | Cases |
 |---|---|
-| Do without asking | Documents that follow the code, lessons, project preferences the person states and the documents that a new database, API, deployment or secret requires |
+| Do without asking | Documents that follow the code, lessons, project preferences the person states (approved in the dialog when written or, without one, with their yes) and the documents that a new database, API, deployment or secret requires |
 | Do and say it in one line | Bringing the standard version up to date, additive only, on its own branch |
 | Ask | Deleting or moving team content, touching code outside the request, installing, permissions, secrets, GitHub settings, relaxing a rule, writing to personal instructions and publishing |
 
@@ -128,7 +128,7 @@ There are two kinds, and each has its place:
 
 - **What prevails:** in what belongs to the project, `AGENTS.md`; in how each person works, their preferences.
 - **The skill reads them:** `/aps:init` and `/aps:update` look for the "Preferencias" section of the personal instructions. If it carries a history mode, they propose it for the project instead of "por cambio".
-- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant records a project one without asking in the chat; a personal one, or one that relaxes a rule, only with their yes ([Autonomy](#autonomy)). If a filter opens a dialog when writing it, that dialog is the only question.
+- **A new preference is recorded:** if the person expresses one ("I want one commit per day", "reply with one-word titles"), the assistant records a project one without asking in the chat first (it is approved in the dialog when written or, without one, with their yes); a personal one, or one that relaxes a rule, only with their yes ([Autonomy](#autonomy)). If a filter opens a dialog when writing it, that dialog is the only question.
 - **Response preferences:** a closed set, so that a filter can check it; nothing like "whatever the person wants". `Detalle`: breve, normal or detallado (normal by default). `Idioma`: español or inglés (the person's own by default). Personal ones go in the "Preferencias" section (`- Detalle: breve.`); in `docs/preferences.md` only what the team decides to share, and `validate.js` checks its values.
 - **Breve** is the first line with the state and the result and only the blocks that change what the person does (**Avisos**, **Riesgos**, **Pendiente** and **Siguiente**), with **Cambios** and **Pruebas** on one line each. **Detallado** adds the why of each change and the evidence of the tests. With "breve" there is no need to install short-answer tools ([catalog](catalog.md#reviewed-and-excluded)).
 - **Breve never trims** the plan of `init`, `update`, `fix` and `remove`, the security warnings (secrets, deletions) or the approval questions: those messages are written for someone who does not know the standard ([Messages](rules.md#messages)). The standard titles, the single question at the end and the **Siguiente** block of the summary hold at all three levels, and the format filter checks them the same.
