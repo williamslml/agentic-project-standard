@@ -1,6 +1,8 @@
 // Pruebas de los hooks y del validador. Uso: node --test tests/scripts
 
-const { test } = require("node:test");
+const { test: declare } = require("node:test");
+const mine = require("./helpers/shard")(__filename, 3);
+const test = (...args) => mine() && declare(...args);
 const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");

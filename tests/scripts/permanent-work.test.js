@@ -1,7 +1,9 @@
 // Nada de trabajo se hace en una rama permanente, ni en una ya integrada: editar pide crear la rama, y meter trabajo en una
 // permanente lo decide la persona. Uso: node --test tests/scripts
 
-const { test } = require("node:test");
+const { test: declare } = require("node:test");
+const mine = require("./helpers/shard")(__filename, 2);
+const test = (...args) => mine() && declare(...args);
 const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
