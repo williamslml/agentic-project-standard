@@ -393,12 +393,16 @@ const withoutWritten = (line) =>
     return written && !EXECUTES.test(before) ? " " : text;
   });
 // Los gestores de paquetes: con qué verbo añaden y qué opciones llevan un valor, que no es un paquete.
+// Solo cuenta lo que cambia lo que el proyecto declara: no una instalación global, un ensayo, sin guardar, ni las
+// herramientas del propio pip (`own`).
 const JS = {
   verbs: ["add", "install", "i"],
+  apart: ["-g", "--global", "--location=global", "--no-save"],
   valued: ["--prefix", "--registry", "--tag", "--cache", "--filter", "-F", "--dir", "-C", "--cwd", "--omit", "--include", "--loglevel", "--network-timeout"],
 };
 const PIP = {
   verbs: ["install"],
+  own: ["pip", "setuptools", "wheel"],
   valued: [
     "-r",
     "--requirement",
@@ -482,14 +486,15 @@ function packagesOf(line) {
 }
 const IS_SHELL = /^(?:(?:ba|z|da|k)?sh|pwsh|powershell|cmd)$/i;
 const managerOf = (word) => word.replace(/^.*[\\/]/, "").replace(/\.(?:cmd|exe)$/i, "");
-function installed({ verbs, valued }, words, dotnet) {
+function installed({ verbs, valued, apart = [], own = [] }, words, dotnet) {
+  if (words.some((word, i) => word === "--dry-run" || apart.includes(word) || (word === "--location" && words[i + 1] === "global" && apart.length))) return [];
   const plain = [];
   for (let i = 0; i < words.length; i++) {
     if (valued.includes(words[i])) i++;
     else if (words[i] && !words[i].startsWith("-")) plain.push(words[i]);
   }
-  // "yarn global add x" y "yarn workspace app add x".
-  if (plain[0] === "global") plain.shift();
+  // "yarn global add x" y "composer global require x" no tocan el proyecto; "yarn workspace app add x", sí.
+  if (plain[0] === "global") return [];
   if (plain[0] === "workspace") plain.splice(0, 2);
   if (!verbs.includes(plain[0])) return [];
   if (dotnet && !plain.includes("package")) return [];
@@ -499,6 +504,7 @@ function installed({ verbs, valued }, words, dotnet) {
       // Una carpeta del proyecto no es una dependencia nueva.
       .filter((word) => !/^\.{1,2}(?:[\\/[]|$)/.test(word))
       .map((word) => (word.includes("://") ? word : word.replace(/(?<=.)(?:@|:?[=<>~^![]|:\d).*$/, "")))
+      .filter((name) => !own.includes(name.toLowerCase()))
   );
 }
 // Linters y formateadores de structure.md: al aplicar, se instalan y revisan los que el plan aprobado nombra (regla 2).

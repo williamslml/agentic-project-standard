@@ -79,3 +79,40 @@ test("nota: un feat o un fix sin prueba se confirma", () => {
   execFileSync("git", ["add", "src/suma.py"], { cwd: dir });
   for (const extra of MODES) noted(bash(dir, 'git commit -m "feat: sumar dos"', extra), /sin ninguna prueba/, "commit");
 });
+
+test("dependencias: lo que no cambia lo que el proyecto declara no pregunta", () => {
+  const dir = project();
+  for (const command of [
+    "pip install --upgrade pip",
+    "python -m pip install -U pip setuptools wheel",
+    "npm install -g typescript",
+    "npm i --global pnpm",
+    "npm install --location=global serve",
+    "npm install --location global serve",
+    "pnpm add -g serve",
+    "yarn global add serve",
+    "composer global require laravel/installer",
+    "npm install --no-save lodash",
+    "poetry add requests --dry-run",
+    "uv tool install ruff",
+    "pipx install ruff",
+  ])
+    for (const extra of MODES) assert.deepEqual(bash(dir, command, extra), {}, command);
+});
+
+test("dependencias: lo que añade o cambia una del proyecto pregunta, y sin diálogo se deniega", () => {
+  const dir = project();
+  for (const command of [
+    "npm install lodash",
+    "npm install -D vitest",
+    "pip install --upgrade requests",
+    "pip install --upgrade pip requests",
+    "uv add setuptools",
+    "bundle add rails -g test",
+    "npm install -g serve && npm install lodash",
+    "yarn workspace app add lodash",
+  ]) {
+    assert.equal(bash(dir, command).permissionDecision, "ask", command);
+    for (const extra of MODES.slice(1)) assert.equal(bash(dir, command, extra).permissionDecision, "deny", command);
+  }
+});

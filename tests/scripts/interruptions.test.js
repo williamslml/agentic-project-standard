@@ -392,6 +392,25 @@ const suites = () => {
       return s;
     });
 
+    // Lo que solo se avisa no suma ni un diálogo ni un bloqueo: antes eran 2 diálogos (dos dependencias que no lo eran),
+    // 2 diálogos al escribir los .md y 2 bloqueos (la rama y la prueba que falta).
+    scenario("herramientas, borradores y una rama apilada", { dialogs: 0, blocks: 0, notes: 5 }, [], async (name) => {
+      const dir = await repo();
+      const s = session(name, dir);
+      await s.user("prepara el entorno y añade la resta sobre la rama de la suma");
+      await s.bash("pip install --upgrade pip");
+      await s.bash("npm install -g serve");
+      await s.branch(dir, "fix/suma-con-signo");
+      await s.bash("git switch -c feat/restar-dos-numeros", { effect: () => git(dir, "switch", "-q", "-c", "feat/restar-dos-numeros") });
+      await s.write("NOTAS.md", "# Notas\n");
+      await s.write("tests/datos/caso.md", "# Caso\n");
+      await s.write("src/resta.py", "def resta(a, b):\n    return a - b\n");
+      await s.tests();
+      await s.commit(dir, ["src/resta.py"], "feat: restar dos números");
+      await s.stop("Completado: la resta está confirmada.");
+      return s;
+    });
+
     after(() => {
       console.log("\nInterrupciones por escenario");
       console.table(results);
