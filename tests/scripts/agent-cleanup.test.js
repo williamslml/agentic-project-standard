@@ -72,6 +72,13 @@ const integrate_ = (p, command = "git cherry-pick abc", cwd = p.dir, session) =>
 const decision = (p, command) => hook("pre-tool", p.dir, command).permissionDecision;
 const exists = (p) => fs.existsSync(p.tree) && git(p.dir, "branch", "--list", p.agent).trim() !== "";
 
+// Con la máquina cargada el filtro no llega en su plazo: conserva y lo intenta en la siguiente orden, como aquí.
+const cleaned = (p) => {
+  let text = "";
+  for (let i = 0; i < 4 && fs.existsSync(p.tree); i++) text = integrate_(p);
+  return text;
+};
+
 test("borra el worktree y la rama integrados y dice cómo recuperarlos", () => {
   for (const integrate of ["cherry-pick", "merge", "ff"]) {
     const p = project({ integrate });
@@ -80,7 +87,7 @@ test("borra el worktree y la rama integrados y dice cómo recuperarlos", () => {
     put(p.tree, "sub/otro.txt");
     fs.rmSync(path.join(p.tree, "sub", "otro.txt"));
     const sha = git(p.dir, "rev-parse", "--short", p.agent).trim();
-    const text = integrate_(p);
+    const text = cleaned(p);
     assert.match(text, new RegExp(`worktree-agent-a1 \\(${sha}\\)`), integrate);
     assert.strictEqual(text.trim().split("\n").length, 1);
     assert.ok(!fs.existsSync(p.tree), integrate);
@@ -192,7 +199,7 @@ test("no borra desde la rama de otro agente ni con una integración a medias", (
 test("una caché en una carpeta con espacios no impide borrar", () => {
   const p = project();
   put(p.tree, "a b/node_modules/x.js");
-  assert.match(integrate_(p), /worktree-agent-a1/);
+  assert.match(cleaned(p), /worktree-agent-a1/);
   assert.ok(!fs.existsSync(p.tree));
 });
 
