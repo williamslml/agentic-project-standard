@@ -3,7 +3,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.3.2 <!-- x-release-please-version -->. Perfil: **Plugin / Skill**. Se publica como plugin `aps`. Las plantillas no citan este repositorio: se copian a otros.
+Estándar: agentic-project-standard 0.4.0 <!-- x-release-please-version -->. Perfil: **Plugin / Skill**. Se publica como plugin `aps`. Las plantillas no citan este repositorio: se copian a otros.
 
 ### Comandos
 

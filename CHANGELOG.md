@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0](https://github.com/williamslml/agentic-project-standard/compare/v0.3.2...v0.4.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* se quita el comando /aps:squash y las comprobaciones de forma de la respuesta y del README.
+
+### Added
+
+* agrupar los cambios pequeños y quitar lo que sobraba ([c90ee49](https://github.com/williamslml/agentic-project-standard/commit/c90ee49d046468e5179347aebfecc9d66d20727c))
+* borrar solas las ramas de los agentes ya integradas ([8afaaf5](https://github.com/williamslml/agentic-project-standard/commit/8afaaf5fa9eeea7e4427944ba902004b662d8caf))
+* **hooks:** avisar en vez de preguntar cuando no hay nada que decidir ([077698e](https://github.com/williamslml/agentic-project-standard/commit/077698e4df288089044e06c90f1c015793de90d7))
+* perfil Plugin / Skill ([4e076bd](https://github.com/williamslml/agentic-project-standard/commit/4e076bd1fd42b193c5e38207fa7f9d2b7d205070))
+* **standard:** poner el estándar al día sin comando ni preguntas ([b023e65](https://github.com/williamslml/agentic-project-standard/commit/b023e65364fe0fc43107c4d6dea955771cf32e98))
+
+
+### Fixed
+
+* **hooks:** filtrar desde cualquier carpeta y no bloquear sin motivo ([86883a4](https://github.com/williamslml/agentic-project-standard/commit/86883a4cf1ce027353064c4bf4fcb5da0c6353c0))
+
 ## [0.3.2](https://github.com/williamslml/agentic-project-standard/compare/v0.3.1...v0.3.2) (2026-12-31)
 
 

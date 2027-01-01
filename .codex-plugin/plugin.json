@@ -1,6 +1,6 @@
 {
   "name": "aps",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Aplica, actualiza, comprueba, audita, corrige y retira un estándar de organización de proyectos para trabajar con asistentes de IA, y redacta prompts.",
   "author": {
     "name": "williamslml",
