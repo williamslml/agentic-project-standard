@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.3.2 <!-- x-release-please-version -->. Perfil: **Plugin / Skill**. Cada skill vive en su carpeta, `skills/<nombre>/SKILL.md`, con los manifiestos de Claude Code (`.claude-plugin/`) y de Codex (`.codex-plugin/`). Una skill no lee la carpeta de otra; lo que compartan irá en `references/`.
+Estándar: agentic-project-standard 0.4.0 <!-- x-release-please-version -->. Perfil: **Plugin / Skill**. Cada skill vive en su carpeta, `skills/<nombre>/SKILL.md`, con los manifiestos de Claude Code (`.claude-plugin/`) y de Codex (`.codex-plugin/`). Una skill no lee la carpeta de otra; lo que compartan irá en `references/`.
 
 ### Comandos
 

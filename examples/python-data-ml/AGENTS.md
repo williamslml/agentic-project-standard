@@ -1,7 +1,7 @@
 <!-- agentic-project-standard:start -->
 ## Organización del proyecto
 
-Estándar: agentic-project-standard 0.3.2 <!-- x-release-please-version -->. Perfil: **Datos / ML**. Se empieza con una carpeta por etapa del proceso (`ingest/`, `features/`, `train/`, `evaluate/`, `serve/`) y los notebooks en `notebooks/`, fuera del código productivo. `serve/` no depende de `notebooks/`.
+Estándar: agentic-project-standard 0.4.0 <!-- x-release-please-version -->. Perfil: **Datos / ML**. Se empieza con una carpeta por etapa del proceso (`ingest/`, `features/`, `train/`, `evaluate/`, `serve/`) y los notebooks en `notebooks/`, fuera del código productivo. `serve/` no depende de `notebooks/`.
 
 ### Comandos
 
