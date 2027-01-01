@@ -210,7 +210,7 @@ When the person asks, or when no work is left and more than one is ready, the as
 - **The squash message follows the commit format**, not the platform's automatic list.
 - **Without the pull request number in the subject.** GitHub appends `(#42)` by default; it is removed by writing the subject when merging (`gh pr merge <número> --squash --delete-branch --subject "<asunto>"`, or editing it on the web before confirming). The pull request is still linked from the commit on GitHub.
 - **Never the default text** (`Merge branch 'feat/…'`) on the main branch.
-- **The branch is deleted** after the merge, unless it is permanent.
+- **The branch is deleted** after the merge, unless it is permanent. The local copy, after a squash, takes two commands: first `git fetch -q` and, once it finishes, `git branch -D <rama>`. In a single line, the hook checks it before the fetch, with the remote main branch still behind, and asks.
 - **Published history** of the main branch is not rewritten, unless the person asks for it explicitly. Then the assistant warns about what it implies (tags, releases, branch protection), does it and records it in an ADR.
 
 ## Versions and releases

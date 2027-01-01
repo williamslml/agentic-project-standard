@@ -197,6 +197,8 @@ test("al empezar la sesión, una rama del día de otra fecha sin subir se avisa;
   };
   const { dir } = pending();
   assert.match(start(dir), /chore\/dia-2000-01-01 quedó sin subir \(commits pendientes: 1\)[\s\S]*diálogo del push/);
+  // En paralelo solo una sesión lo recibe: si no, habría dos push y dos solicitudes.
+  assert.doesNotMatch(start(dir), /quedó sin subir/, "otra sesión en paralelo");
   git(dir, "push", "-q", "origin", old);
   assert.doesNotMatch(start(dir), /quedó sin subir/, "subida");
   // Fusionada con squash y borrada en el remoto: ya no está pendiente.

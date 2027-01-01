@@ -16,6 +16,7 @@ const { useLanguage, say } = require("../lib/language");
 const INTEGRATES = /^(cherry-pick|merge|rebase|apply|commit)$/;
 
 // Tras integrar trabajo, borra lo de los agentes ya terminados y lo cuenta en una línea, con el commit para recuperarlo.
+// Lo integrado que se conserva se nombra en otra, con su motivo y una vez por sesión.
 function agentCleanup(data, cwd) {
   const command = String(data.tool_input?.command || "");
   if (!["Bash", "PowerShell"].includes(data.tool_name) || !/\bgit\b/i.test(command)) return "";
@@ -26,13 +27,28 @@ function agentCleanup(data, cwd) {
       .map(({ dir }) => dir || cwd),
   );
   const used = [cwd, process.env.CLAUDE_PROJECT_DIR, ...dirs].filter(Boolean);
-  const removed = [...dirs].filter(hasStandard).flatMap((dir) => flow.cleanAgents(dir, used));
-  if (!removed.length) return "";
+  const results = [...dirs].filter(hasStandard).map((dir) => flow.cleanAgents(dir, used));
+  const removed = results.flatMap((result) => result.removed);
+  const state = loadState(data.session_id);
+  const told = new Set(state.keptAgents);
+  const kept = results.flatMap((result) => result.kept).filter(({ branch }) => !told.has(branch) && told.add(branch));
+  if (kept.length) saveState(data.session_id, { ...state, keptAgents: [...told] });
   const list = removed.map(({ branch, sha }) => `${branch} (${sha})`).join(", ");
-  return say(
-    `Borrados, con su worktree, porque su trabajo ya está en la rama actual: ${list}. Para recuperar una: git branch <rama> <sha>.`,
-    `Deleted, with their worktree, because their work is already in the current branch: ${list}. To recover one: git branch <branch> <sha>.`,
-  );
+  const rest = kept.map(({ branch, why }) => `${branch}: ${say(...why)}`).join("; ");
+  return [
+    list &&
+      say(
+        `Borrados, con su worktree, porque su trabajo ya está en la rama actual: ${list}. Para recuperar una: git branch <rama> <sha>.`,
+        `Deleted, with their worktree, because their work is already in the current branch: ${list}. To recover one: git branch <branch> <sha>.`,
+      ),
+    rest &&
+      say(
+        `Se conservan, aunque su trabajo ya está en la rama actual, porque queda algo en su worktree: ${rest}.`,
+        `Kept, although their work is already in the current branch, because something is left in their worktree: ${rest}.`,
+      ),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 main(() => {

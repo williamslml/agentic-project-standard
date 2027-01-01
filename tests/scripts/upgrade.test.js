@@ -184,3 +184,31 @@ test("sesión: un .git que no es de Git no recibe el cerrojo", () => {
   assert.ok(start(dir));
   assert.equal(fs.existsSync(path.join(dir, "aps-upgrade.lock")), false);
 });
+
+test("sesión: con la puesta al día ya en su rama sin fusionar, lo dice en vez de pedirla otra vez", () => {
+  const dir = project({ version: "0.0.9" });
+  git(dir, "symbolic-ref", "HEAD", "refs/heads/main");
+  git(dir, "add", ".");
+  git(dir, "commit", "-qm", "inicio");
+  const branch = `chore/estandar-${CURRENT}`;
+  // Sin commits propios no hay trabajo: se sigue pidiendo.
+  git(dir, "branch", branch);
+  assert.match(start(dir), /sync\.md/, "vacía");
+  fs.rmSync(lock(dir));
+  git(dir, "switch", "-q", branch);
+  write(dir, "nuevo.md", "x\n");
+  git(dir, "add", ".");
+  git(dir, "commit", "-qm", "chore: poner al día");
+  git(dir, "switch", "-q", "main");
+  const note = start(dir);
+  assert.ok(note.includes(branch) && !note.includes("sync.md"), note);
+  assert.equal(fs.existsSync(lock(dir)), false, "no reserva nada");
+  // También si solo está en el remoto.
+  git(dir, "update-ref", `refs/remotes/origin/${branch}`, branch);
+  git(dir, "branch", "-q", "-D", branch);
+  assert.ok(!start(dir).includes("sync.md"), "en el remoto");
+  // Fusionada con squash ya no cuenta: lo que falte se vuelve a pedir.
+  git(dir, "merge", "-q", "--squash", `origin/${branch}`);
+  git(dir, "commit", "-qm", "chore: poner al día");
+  assert.match(start(dir), /sync\.md/, "fusionada");
+});

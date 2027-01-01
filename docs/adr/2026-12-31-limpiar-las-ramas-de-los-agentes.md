@@ -17,7 +17,7 @@ Tras un `git cherry-pick`, `merge`, `rebase`, `apply` o `commit`, el hook borra 
 - Las cachés no tienen ningún enlace dentro: en Windows, `git worktree remove` sigue las uniones y borra lo enlazado.
 - La rama actual no es de otro agente ni hay un cherry-pick, merge, revert o rebase a medias.
 
-Ante una duda o un error, no borra. A mano, `git branch -D` de una de esas ramas ya integrada en `HEAD` tampoco pregunta, si la línea no hace nada que mueva `HEAD`.
+Ante una duda o un error, no borra. Un worktree integrado que se conserva porque le queda algo se nombra con su motivo, una vez por sesión; los que tienen lock o están sin integrar no se nombran. A mano, `git branch -D` de una de esas ramas ya integrada en `HEAD` tampoco pregunta, si la línea no hace nada que mueva `HEAD`.
 
 ## Alternativas
 - Solo avisar al asistente: sigue dependiendo de que haga la limpieza y suma órdenes.
