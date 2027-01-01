@@ -604,8 +604,12 @@ function checkIndexes(dir) {
       .filter((e) => !index.includes(`](${e.name}`) && !index.includes(`](${e.name}/`) && !index.includes(`](./${e.name}`))
       .map((e) => say(`falta ${e.name} en el índice`, `${e.name} is missing from the index`));
     if (folder === "adr") {
-      const numbers = [...index.matchAll(/\]\((\d{4})-/g)].map((m) => m[1]);
-      if (numbers.join() !== [...numbers].sort().join()) problems.push(say("los ADR del índice no van en orden de número", "the ADRs in the index are not in number order"));
+      // Cada tabla (empieza en un título o en su fila de guiones) lleva su orden; los ADR con fecha no llevan número.
+      const unsorted = index.split(/^(?:#.*|\s*\|[\s:|-]+\|\s*)$/m).some((table) => {
+        const numbers = [...table.matchAll(/\]\((\d{4})-(?!\d\d-\d\d)/g)].map((m) => m[1]);
+        return numbers.join() !== [...numbers].sort().join();
+      });
+      if (unsorted) problems.push(say("los ADR del índice no van en orden de número", "the ADRs in the index are not in number order"));
     }
     if (problems.length) result[rel] = problems;
   }

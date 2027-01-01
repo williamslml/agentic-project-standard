@@ -401,3 +401,15 @@ test("hooks: un informe largo de audit se reconoce aunque no se pueda leer la tr
   answer("corrige el resto");
   assert.equal(write(id, dir, "docs/x.md"), "allow");
 });
+
+test("validador: el orden de los ADR se mira dentro de cada tabla y solo entre los numerados", () => {
+  const dir = project();
+  const files = ["0001-a.md", "0002-b.md", "0003-c.md", "2026-12-31-d.md"];
+  for (const file of files) put(dir, `docs/adr/${file}`, "# X\n");
+  const table = (...names) => `| ADR | Decisión |\n|---|---|\n${names.map((n) => `| [x](${n}) | x |`).join("\n")}\n`;
+  const order = /no van en orden/;
+  put(dir, "docs/adr/README.md", `## Vigentes\n\n${table("0001-a.md", "0003-c.md", "2026-12-31-d.md")}\n## Reemplazadas\n\n${table("0002-b.md")}`);
+  assert.doesNotMatch(validate(dir, "adr").stdout, order);
+  put(dir, "docs/adr/README.md", `${table("0001-a.md")}\n${table("0003-c.md", "0002-b.md", "2026-12-31-d.md")}`);
+  assert.match(validate(dir, "adr").stdout, order);
+});
