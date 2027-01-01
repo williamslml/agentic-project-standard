@@ -16,7 +16,7 @@ Which templates are created depending on what is detected, and how they are fill
 | `.github/workflows/architecture.yml` | GitHub and Modules |
 | `docs/guidelines/api.md`, `.github/workflows/openapi.yml`, `.spectral.yaml` | API (the last two, on GitHub) |
 | `docs/guidelines/frontend.md` and `design.md` | Interface |
-| `docs/user-guide.md` | Interface; an API others use; or a skill, CLI or library that does not fit in the README |
+| `docs/user-guide.md` | Interface; an API others use; or a skill, plugin, CLI or library that does not fit in the README |
 | `docs/data-model.md`, `docs/runbooks/restore-backup.md` | Database |
 | `docs/runbooks/deploy.md` | Deployment |
 | `.env.example`, `docs/runbooks/rotate-secrets.md` | Secrets |
@@ -34,6 +34,11 @@ Also:
 - **A `LICENSE`** if it is missing in a project that is shared, chosen by the person in the same confirmation.
 
 **Not created:** `docs/README.md` or any file outside the map.
+
+**In a Plugin / Skill** ([structure.md](structure.md#how-the-profile-is-chosen)) the rows apply as in any project: with no API, interface, database or deployment, their documents are not created, and neither are empty code folders.
+
+- The **Evals** section of `testing.md` stays only if the project has evals, which in a plugin go in `tests/evals/`; otherwise it is removed.
+- With release-please, every manifest with a version (`.claude-plugin/`, `.codex-plugin/` and `.agents/plugins/`) goes in `extra-files`, with `"type": "json"` and its `jsonpath` (`$.version` or `$.plugins[0].version`).
 
 **The guidelines** (`docs/guidelines/`) are filled in with what the project already does: the framework, the validation library, the existing error format, the theme or the CSS variables. Each section without information stays `Por definir.`
 

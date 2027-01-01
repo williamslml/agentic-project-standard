@@ -31,6 +31,7 @@ Every file committed to the repository has a single place. What is not on this m
 | Configuration | In the root, each tool's files (`.gitignore`, `.editorconfig`, `.env.example`, `package.json`, `Dockerfile`…); the project's per-environment configuration, in `config/` |
 | Other folders | Those in [Standard folder names](#standard-folder-names), with their name |
 | Assistant files | `.claude/`, `.agents/`, `.codex/` ([Assistant files](#assistant-files)) |
+| Plugins and skills | `skills/`, `references/`, `hooks/`, `.claude-plugin/`, `.codex-plugin/` and `.agents/plugins/`, in a project with the [Plugin / Skill](#profiles) profile |
 | CI and GitHub templates | `.github/` |
 | Temporary files, drafts, notes and downloads | Never in the repository: the system temporary folder |
 
@@ -205,6 +206,7 @@ One is chosen per project, or one per package in a monorepo. **Start** is the st
 
 | Profile | Start | Threshold | Evolution | Dependencies |
 |---|---|---|---|---|
+| Plugin / Skill | One folder per skill (`skills/<nombre>/SKILL.md`); `references/`, `assets/`, `scripts/` and `hooks/` only if they exist; the Claude Code (`.claude-plugin/`) and Codex (`.codex-plugin/`) manifests, and the evaluation cases in `tests/evals/` | Several skills repeat text or code, or one can no longer be read in one go | Shared material moves to `references/` (text) or `scripts/` (code), and the long parts of a skill, to files it opens only when needed | A skill does not read another skill's folder; shared material lives in `references/`, `assets/` or `scripts/` |
 | API / backend | One folder per resource (`src/features/orders/`) with routes, logic and data together; `src/shared/` only for authentication, configuration and errors | More than 8 to 10 features, business rules that cross several, or the logic needs to be tested without the framework | Layers inside each feature (input, use cases, data) or hexagonal architecture if the domain calls for it | A feature does not import another; shared code goes through `shared/` |
 | Frontend | One folder per feature or page (`src/features/checkout/`) with components, logic and state; `src/shared/ui/` only for what is used in two or more | A component is repeated in three or more features, an in-house design system appears, or the final bundle grows without code splitting | A real `ui/` or `design-system/` package; logic separated from components in complex features | A feature does not import another's internal components; only what is published in `shared/ui/` |
 | Fullstack | One folder per feature spanning interface, logic and data, respecting the framework's routes | Frontend and backend are deployed or scaled separately, or maintained by different teams | Two projects, or two packages of a monorepo, with the same criteria | The interface does not access the database; it goes through its feature's API |
@@ -217,12 +219,13 @@ One is chosen per project, or one per package in a monorepo. **Start** is the st
 ## How the profile is chosen
 
 1. **Monorepo** if there are declared workspaces (`pnpm-workspace.yaml`, `workspaces` in `package.json`, `nx.json`, `turbo.json`, `go.work`, several member `Cargo.toml` files). Each package then has its own profile.
-2. **Infrastructure** if the main content is Terraform, Pulumi, Helm or Kubernetes files.
-3. **Mobile** if there is Android (`build.gradle` with `com.android`), iOS (`*.xcodeproj`), React Native or Flutter.
-4. **Data / ML** if the main content is notebooks or training pipelines.
-5. **Fullstack** if a single framework serves the interface and the API (Next.js, Nuxt, SvelteKit, Remix, Rails with views, Django with templates).
-6. **Frontend** if there is only an interface.
-7. **Library / SDK** if the project is published for others to import and has no application of its own.
-8. **API / backend** in all other cases.
+2. **Plugin / Skill** if it has `.claude-plugin/`, `.codex-plugin/` or `skills/<nombre>/SKILL.md`, or a Codex marketplace (`.agents/plugins/marketplace.json`) with a plugin of the repository itself, even with no code. Skills copied into `.claude/skills/` or `.agents/skills/` do not count: they are tools of the project, not a plugin of its own. Only if no other profile fits (the "all other cases" one does not count) or if the skills are clearly the main content of the repository; otherwise the other one wins and the doubt is noted in `AGENTS.md`.
+3. **Infrastructure** if the main content is Terraform, Pulumi, Helm or Kubernetes files.
+4. **Mobile** if there is Android (`build.gradle` with `com.android`), iOS (`*.xcodeproj`), React Native or Flutter.
+5. **Data / ML** if the main content is notebooks or training pipelines.
+6. **Fullstack** if a single framework serves the interface and the API (Next.js, Nuxt, SvelteKit, Remix, Rails with views, Django with templates).
+7. **Frontend** if there is only an interface.
+8. **Library / SDK** if the project is published for others to import and has no application of its own.
+9. **API / backend** in all other cases.
 
 If two profiles remain possible, choose the one with more code and note the doubt in `AGENTS.md` so the team can confirm it.

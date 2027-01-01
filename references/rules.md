@@ -36,7 +36,7 @@ El dueño de cada punto:
 | Punto | Dueño |
 |---|---|
 | Falta una parte del estándar o una herramienta, o su versión es antigua | `/aps:update` |
-| Forma y sitio: un documento fuera del mapa, un índice incompleto, el README, el bloque de `AGENTS.md` o una lección sin su formato, líneas que faltan en `.gitignore` | `/aps:update` |
+| Forma y sitio: un documento fuera del mapa, un índice incompleto, un manifiesto de plugin que falta en `release-please-config.json`, el README, el bloque de `AGENTS.md` o una lección sin su formato, líneas que faltan en `.gitignore` | `/aps:update` |
 | Ajustes y etiquetas de GitHub | `/aps:update` |
 | Un secreto o una configuración escritos en el código, o un archivo subido que se debe ignorar | `/aps:fix` |
 | Una instrucción de un asistente que impide cumplir el estándar o contradice otra, y que no es una migración de versión | `/aps:fix` |
@@ -113,11 +113,12 @@ Una dependencia se pregunta solo si cambia lo que el proyecto declara (no una in
 
 ## Detectar
 
-Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), la estructura de carpetas, los documentos existentes, el remoto (`git remote -v`), la rama principal y los últimos 20 commits.
+Leer, sin ejecutar nada: los manifiestos (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), los manifiestos de plugin (`.claude-plugin/`, `.codex-plugin/`) y `skills/<nombre>/SKILL.md`, la estructura de carpetas, los documentos existentes, el remoto (`git remote -v`), la rama principal y los últimos 20 commits.
 
 | Rasgo | Señal |
 |---|---|
 | Perfil | "Cómo se elige el perfil" de [structure.md](structure.md); en un monorepo, uno por paquete |
+| Plugin | `.claude-plugin/`, `.codex-plugin/`, `skills/<nombre>/SKILL.md` o un plugin propio en `.agents/plugins/marketplace.json`, por paquete en un monorepo; las skills copiadas en `.claude/skills/` o `.agents/skills/` no cuentan. Sus `scripts/` y `hooks/` son parte del producto y cuentan como Código |
 | API | Rutas HTTP declaradas con un framework |
 | Interfaz | Código que corre en el navegador, en móvil o en escritorio |
 | Base | Migraciones, modelos de un ORM o un cliente de base de datos |
