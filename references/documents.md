@@ -49,7 +49,6 @@ Un ADR (registro de decisión de arquitectura) explica una decisión difícil de
 
 - Se escribe cuando se toma la decisión, no después. Si nadie se va a preguntar "¿por qué esto es así?", no hace falta un ADR.
 - **El nombre empieza por la fecha** (`AAAA-MM-DD-titulo.md`), para que dos ramas no choquen. Los ADR ya numerados no se renombran.
-- **Cada lección enlaza la prueba o el eval que impide que vuelva** (apartado Prueba); si no se puede probar, dice `No se puede probar:` y el motivo. `validate.js` avisa si falta o si la ruta no existe.
 - El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/adr/README.md)).
 
 ## Lecciones
@@ -57,6 +56,7 @@ Un ADR (registro de decisión de arquitectura) explica una decisión difícil de
 Una lección registra algo no obvio que costó tiempo y puede repetirse: un error que volvió a aparecer, una trampa de una herramienta, una decisión que se descubrió equivocada.
 
 - No se escribe una lección por cada error: solo si alguien la necesitará. Cuándo se registra y cuándo pasa a regla, en [process.md](process.md#aprendizaje).
+- **Cada lección enlaza la prueba o el eval que impide que vuelva** (apartado Prueba); si no se puede probar, dice `No se puede probar:` y el motivo. `validate.js` avisa si falta o si la ruta no existe.
 - El nombre, el estado, los apartados y el índice están en el `README.md` de la carpeta ([plantilla](../assets/templates/docs/lessons/README.md)).
 
 ## Especificaciones

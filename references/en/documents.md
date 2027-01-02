@@ -51,7 +51,6 @@ An ADR (architecture decision record) explains a decision that is hard to revers
 
 - It is written when the decision is made, not afterwards. If nobody is going to ask "why is this like this?", an ADR is not needed.
 - **The name starts with the date** (`AAAA-MM-DD-titulo.md`), so that two branches do not collide. ADRs already numbered are not renamed.
-- **Each lesson links the test or eval that keeps it from coming back** (the Prueba section); if it cannot be tested, it says `No se puede probar:` and the reason. `validate.js` warns if it is missing or the path does not exist.
 - The name, status, sections and index are in the folder's `README.md` ([template](../../assets/templates/docs/adr/README.md)).
 
 ## Lessons
@@ -59,6 +58,7 @@ An ADR (architecture decision record) explains a decision that is hard to revers
 A lesson records something non-obvious that cost time and may happen again: a bug that came back, a tool trap, a decision that turned out to be wrong.
 
 - A lesson is not written for every mistake: only if someone will need it. When it is recorded and when it becomes a rule, in [process.md](process.md#learning).
+- **Each lesson links the test or eval that keeps it from coming back** (the Prueba section); if it cannot be tested, it says `No se puede probar:` and the reason. `validate.js` warns if it is missing or the path does not exist.
 - The name, status, sections and index are in the folder's `README.md` ([template](../../assets/templates/docs/lessons/README.md)).
 
 ## Specifications
